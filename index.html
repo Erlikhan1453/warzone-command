@@ -1196,7 +1196,7 @@ function cancelSite(b){if(!b||b.dead||b.done)return;const tm=G.teams[b.team];tm.
   tT(b.team,'toast','Bau abgebrochen: '+b.d.name+'. '+b.d.cost+' Credits erstattet.');tT(b.team,'sfx','cancel');refreshUI(true)}
 function queueUnit(team,type){
   const tm=G.teams[team],d=UDEF[type];
-  if(!unitReady(team,d))return false;const q=tm.uq[d.from];if(q.length>=9+3*(Math.min(MAXPAR,bOf(team,d.from).length)-1))return false;
+  if(!unitReady(team,d))return false;const q=tm.uq[d.from];if(q.length>=9+5*(Math.min(MAXPAR,bOf(team,d.from).length)-1))return false;
   if(tm.credits<d.cost){tT(team,'toast','Nicht genug Credits.',true);return false}
   tm.credits-=d.cost;q.push({type,prog:0});return true;
 }
@@ -1220,17 +1220,19 @@ function applyResearch(team,k){
 }
 function updateResearch(tm,dt){
   if(!tm.rq||!hasB(tm.id,'tech'))return;
-  const pm=(tm.pprod>=tm.puse?1:.45)*(!tm.human?G.diff.aiSpeed:1);tm.rq.prog+=dt*pm/RDEF[tm.rq.key].time;
+  const pm=(tm.pprod>=tm.puse?1:.45)*(!tm.human?G.diff.aiSpeed:1);tm.rq.prog+=dt*pm*stackSpd(bOf(tm.id,'tech').length)/RDEF[tm.rq.key].time;
   if(tm.rq.prog>=1){const k=tm.rq.key;tm.res[k]=true;tm.rq=null;applyResearch(tm.id,k);
     if(tm.human){tT(tm.id,'toast','Forschung abgeschlossen: '+RDEF[k].name);tT(tm.id,'sfx','research');tT(tm.id,'say','research');tT(tm.id,'bb')}}
 }
 const MAXPAR=5;
+// every extra building of the same kind also speeds up each unit in production (+35 % each, up to 5 buildings)
+const stackSpd=n=>1+.35*(Math.min(n,MAXPAR)-1);
 function updateProduction(tm,dt){
   const pm=(tm.pprod>=tm.puse?1:.45)*(!tm.human?G.diff.aiSpeed:1);
   for(const kind of PRODS){const q=tm.uq[kind];if(!q.length)continue;const ps=bOf(tm.id,kind).filter(b=>!(b.stunT>G.time));if(!ps.length)continue;
     // two factories = two units at once, three = three ... (up to MAXPAR)
     const par=Math.min(ps.length,MAXPAR);
-    for(let i=0;i<Math.min(par,q.length);i++){const it=q[i];if(!reqMet(tm.id,UDEF[it.type]))continue;it.prog+=dt*pm/UDEF[it.type].time}
+    for(let i=0;i<Math.min(par,q.length);i++){const it=q[i];if(!reqMet(tm.id,UDEF[it.type]))continue;it.prog+=dt*pm*stackSpd(ps.length)/UDEF[it.type].time}
     for(let i=0;i<Math.min(par,q.length);i++){const it=q[i];if(it.prog<1)continue;q.splice(i,1);i--;const b=ps[tm.rot[kind]++%ps.length];const u=spawnFrom(b,it.type);
       if(it.type==='drone'&&hasR(tm.id,'schwarm'))spawnFrom(b,'drone');
       if(tm.human&&u){tT(tm.id,'toast',UDEF[it.type].name+' bereit.');tT(tm.id,'sfx',UDEF[it.type].nav==='sea'?'horn':'ready');tT(tm.id,'say','ready',u)}}}
@@ -3159,7 +3161,7 @@ function refreshUI(){
     if(!b.done){extra=' · Im Bau '+Math.floor(b.bp*100)+' %';if(mine)btns+=`<button type="button" id="cancelBtn" class="warn">Bau abbrechen (+${b.d.cost})</button>`}
     else{if(b.type==='derrick')extra=' · +'+(b.d.income*(hasR(b.team,'erz')?1.5:1))+' Credits/s';
       if(b.type==='tech'&&mine)extra=tm.rq?' · Forscht: '+RDEF[tm.rq.key].name+' '+Math.floor(tm.rq.prog*100)+' %':'';
-      if(prod){const n=Math.min(MAXPAR,bOf(ME,b.type).filter(x=>!(x.stunT>G.time)).length);if(n>1)extra=' · '+n+'× Tempo'}
+      if(prod){const n=Math.min(MAXPAR,bOf(ME,b.type).filter(x=>!(x.stunT>G.time)).length);}
       if(b.type==='ion'&&mine)extra=' · Ladung '+Math.floor(tm.pw.ion*100)+' %';
       if(mine&&b.hp<b.maxHp)btns+=`<button type="button" id="repBtn" aria-pressed="${b.rep}">${b.rep?'Reparatur läuft':'Reparieren'}</button>`;
       if(mine&&b.type!=='hq')btns+=`<button type="button" id="sellBtn">Verkaufen (+${Math.floor(b.d.cost/2)})</button>`}
