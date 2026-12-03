@@ -261,6 +261,15 @@ body.cine #zoomBar{display:none!important}
 #placebar{background:#02050ce6}
 #placebar #placeOk{background:#04303a;border-color:var(--accent);color:#e4fdff;box-shadow:0 0 12px #22e8ff66}
 #selinfo{background:#02050ccc;border-color:var(--line2)}
+
+/* ===== NEO-EDO skin: indigo dusk, rising sun, sakura pink ===== */
+:root{--mag:#ff8cc0;--accent:#7fe3ff}
+.ov{background:radial-gradient(circle at 78% 26%,#ff5a4a 0 9%,#ff7a5a55 9.6%,transparent 22%),radial-gradient(120% 90% at 30% 10%,#3a2a5e 0%,#1a1630 55%,#0d0b1a 100%)}
+.ov h1{color:#fff6f8;text-shadow:0 0 6px #fff,0 0 22px #ff8cc0aa,0 0 48px #ff5a4a55}
+.ov h1 em{color:#ff8cc0;text-shadow:0 0 6px #ffe0ee,0 0 22px #ff8cc0cc}
+.go{background:linear-gradient(180deg,#ffb0d2,#ff6f9f);color:#2a0614;box-shadow:0 0 26px #ff8cc077,0 0 2px #fff inset}
+.eyebrow{text-shadow:0 0 8px #ff8cc088}
+#inTitle b{background:linear-gradient(100deg,#fff6f8 40%,#ffffff 48%,#ff8cc0 52%,#fff6f8 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text}
 </style>
 </head>
 <body>
@@ -285,7 +294,7 @@ body.cine #zoomBar{display:none!important}
       <div class="vig"></div><div class="scan"></div>
       <div id="inHead"><div id="inOp">Operation</div><div id="inMeta"></div></div>
       <div id="inFlags" aria-hidden="true"></div>
-      <div id="inTitle"><b>LICHTREICH</b><span>Das Raster erwacht</span></div>
+      <div id="inTitle"><b>LICHTREICH</b><span>Neo-Edo erwacht</span></div>
       <div id="inBot"><div id="inTxt"></div><button type="button" id="introSkip">Überspringen ›</button></div>
     </div>
     <div id="zoomBar"><button class="chip" id="zoomInBtn" type="button" aria-label="Karte vergrössern">+</button><button class="chip" id="zoomOutBtn" type="button" aria-label="Karte verkleinern">−</button><button class="chip" id="menuBtn" type="button" aria-label="Menü ein- oder ausblenden" aria-pressed="false">☰</button></div>
@@ -296,9 +305,9 @@ body.cine #zoomBar{display:none!important}
     <div class="ov" id="startOv">
       <div class="card">
         <a class="siteBack" href="https://headless-hydcymamlkc-acar28-1406.wix-site-host.com/spiele/index.html" target="_top">← EVCar24 Spiele</a>
-        <div class="eyebrow">Neues Spiel · Version 0.1 · Neon-Fantasy-Echtzeit-Strategie</div>
+        <div class="eyebrow">光の国 · Neo-Edo · Japanische Zukunfts-Echtzeit-Strategie</div>
         <h1>Licht<em>reich</em></h1>
-        <p>Jahr 2187. Die Welt ist ein leuchtendes Raster geworden. Aus Code wurden Golems, Drachen und Irrlichter, und bis zu sechs Fraktionen ringen um die Energiekristalle. Baue deine Zitadelle, ernte Kristalle, erforsche arkane Technik, rufe Lichtkrieger, Lichtrenner und Datendrachen herbei und lösche alle gegnerischen Bauten aus dem Raster.</p>
+        <p>Neo-Edo, Jahr 2187. Zwischen Kirschblüten, Lichtpagoden und Torii-Toren ringen bis zu sechs Clans um die leuchtenden Kristalle. Baue deine Shogun-Pagode aus, ernte Kristalle, erforsche alte und neue Künste, rufe Ashigaru, Samurai-Panzer und Tengu-Flieger herbei und besiege alle gegnerischen Clans.</p>
         <div class="host-only"><div class="lbl">Karte</div><div class="maps" id="mapSel"></div></div>
         <div class="row2 host-only">
           <div><div class="lbl" id="foeLbl">Gegner</div><div class="seg" id="foeSeg">
@@ -326,19 +335,19 @@ body.cine #zoomBar{display:none!important}
           <div class="row"><input id="mpIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button type="button" class="btn" id="mpJoinBtn">Beitreten</button></div>
           <div class="st" id="mpJoinSt"></div>
         </div>
-        <button class="go host-only" id="startBtn" type="button">Raster betreten</button>
+        <button class="go host-only" id="startBtn" type="button">Spiel beginnen</button>
         <div class="ctrl">
           <div><b>iPhone / Touch</b>Einheit antippen, dann Ziel antippen. Ein Finger schiebt die Karte (mit Schwung), zwei Finger zoomen, kräftig drehen dreht die Ansicht. Neue Gebäude erscheinen als Vorschau: mit dem Finger an den Platz ziehen, dann „Bauen“ tippen. „Angriff“ einschalten, damit Truppen unterwegs alles bekämpfen. Gebäude wählen und auf die Karte tippen setzt den Sammelpunkt. G1 bis G3 lange drücken speichert eine Gruppe.</div>
           <div><b>Maus und Tastatur</b>Klicken wählt und befiehlt, Rahmen ziehen wählt mehrere. A + Klick = Angriffsbefehl. Strg + 1 bis 3 speichert Gruppen, 1 bis 3 ruft sie ab. Mausrad zoomt, WASD scrollt, Q/E oder mittlere Maustaste dreht, F wählt alle Truppen.</div>
         </div>
-        <div class="note">Lichtreich ist ein eigenes Spiel aus der Werkstatt von Lichtreich: gleiche Steuerung, gleicher Mehrspieler, ganz neue Welt. Lichtrenner ziehen leuchtende Spuren, Datendrachen fliegen, Irrlichter spähen. Am iPhone quer halten. Kein Ton? Lautlos-Schalter prüfen.</div>
+        <div class="note">Lichtreich ist ein eigenes Spiel aus der Werkstatt von Warzone Command: gleiche Steuerung, gleicher Mehrspieler, eigene Welt. Am iPhone quer halten. Kein Ton? Lautlos-Schalter prüfen.</div>
       </div>
     </div>
 
     <div class="ov" id="endOv" hidden>
       <div class="card">
         <a class="siteBack" href="https://headless-hydcymamlkc-acar28-1406.wix-site-host.com/spiele/index.html" target="_top">← EVCar24 Spiele</a>
-        <div class="eyebrow" id="endEyebrow">Rasterbericht</div>
+        <div class="eyebrow" id="endEyebrow">Bericht des Shogun</div>
         <h1 id="endTitle">Sieg</h1>
         <p id="endText"></p>
         <div class="result" id="endStats"></div>
@@ -399,60 +408,60 @@ const DPR=Math.min(2,window.devicePixelRatio||1);
 
 // Buildings. tech = research needed, oil = must stand on an oil well, wall = cheap barrier
 const BDEF={
-  hq:{name:'Zitadelle',w:3,h:3,hp:2000,cost:0,time:0,power:20,sight:8,req:[]},
-  power:{name:'Energiekern',w:2,h:2,hp:650,cost:300,time:7,power:100,sight:4,req:[]},
-  refinery:{name:'Kristallschmiede',w:3,h:2,hp:900,cost:800,time:12,power:-30,sight:5,req:['power']},
-  derrick:{name:'Datenquelle',w:2,h:2,hp:600,cost:600,time:10,power:-10,sight:5,req:['refinery'],oil:true,income:5},
-  barracks:{name:'Kriegerhalle',w:2,h:2,hp:700,cost:300,time:8,power:-20,sight:5,req:['power']},
-  factory:{name:'Golemschmiede',w:3,h:2,hp:1100,cost:1000,time:15,power:-40,sight:5,req:['refinery']},
-  radar:{name:'Sehender Turm',w:2,h:2,hp:700,cost:700,time:10,power:-30,sight:15,req:['barracks']},
-  repair:{name:'Runenwerkstatt',w:2,h:2,hp:800,cost:600,time:9,power:-20,sight:5,req:['factory']},
-  airfield:{name:'Drachenhorst',w:3,h:3,hp:1000,cost:1100,time:14,power:-40,sight:7,req:['radar']},
-  shipyard:{name:'Tiefenhafen',w:3,h:3,hp:1000,cost:900,time:14,power:-30,sight:7,req:['refinery'],naval:true},
-  tech:{name:'Arkanum',w:2,h:2,hp:800,cost:1200,time:16,power:-60,sight:5,req:['factory']},
-  wall:{name:'Lichtwall',w:1,h:1,hp:450,cost:50,time:2,power:0,sight:1,req:['barracks'],wall:true},
-  turret:{name:'Prismenturm',w:1,h:1,hp:650,cost:500,time:9,power:-20,sight:7,req:['barracks'],weapon:{dmg:40,type:'cannon',range:6.5,rof:1.6}},
-  flak:{name:'Sternenspeer',w:1,h:1,hp:550,cost:600,time:9,power:-20,sight:9,req:['radar'],weapon:{dmg:26,type:'flak',range:8.5,rof:.45,aa:true,ground:false}},
-  missile:{name:'Funkenbatterie',w:1,h:1,hp:520,cost:750,time:11,power:-30,sight:8,req:['tech'],weapon:{dmg:46,type:'rocket',range:8.5,rof:2.4,salvo:2,aa:true}},
-  laser:{name:'Blitzobelisk',w:1,h:1,hp:700,cost:1100,time:13,power:-60,sight:7,req:['tech'],tech:'laser',weapon:{dmg:60,type:'laser',range:6,rof:1.2,chain:3}},
-  shield:{name:'Schildkristall',w:2,h:2,hp:700,cost:1500,time:16,power:-80,sight:5,req:['tech'],tech:'schild'},
-  bunker:{name:'Wachbastion',w:1,h:1,hp:950,cost:400,time:8,power:-10,sight:7,req:['barracks'],weapon:{dmg:13,type:'bullet',range:5.5,rof:.22,aa:true}},
-  tower:{name:'Späherturm',w:1,h:1,hp:420,cost:250,time:5,power:-5,sight:13,req:['barracks'],weapon:{dmg:7,type:'bullet',range:6,rof:.45,aa:true}},
-  howitzer:{name:'Donnerkatapult',w:2,h:2,hp:900,cost:1400,time:16,power:-40,sight:8,req:['radar'],weapon:{dmg:120,type:'shell',range:15,rof:5.5,splash:1.5}},
-  hospital:{name:'Heilquelle',w:2,h:2,hp:650,cost:700,time:9,power:-20,sight:5,req:['barracks'],heal:'inf'},
-  silo:{name:'Kristallspeicher',w:2,h:2,hp:700,cost:600,time:9,power:-10,sight:4,req:['refinery']},
-  ion:{name:'Himmelsauge',w:3,h:3,hp:1400,cost:3500,time:30,power:-150,sight:6,req:['tech'],tech:'orbit'},
+  hq:{name:'Shogun-Pagode',w:3,h:3,hp:2000,cost:0,time:0,power:20,sight:8,req:[]},
+  power:{name:'Lichtschrein',w:2,h:2,hp:650,cost:300,time:7,power:100,sight:4,req:[]},
+  refinery:{name:'Kristallmühle',w:3,h:2,hp:900,cost:800,time:12,power:-30,sight:5,req:['power']},
+  derrick:{name:'Glutquelle',w:2,h:2,hp:600,cost:600,time:10,power:-10,sight:5,req:['refinery'],oil:true,income:5},
+  barracks:{name:'Dojo',w:2,h:2,hp:700,cost:300,time:8,power:-20,sight:5,req:['power']},
+  factory:{name:'Mecha-Werk',w:3,h:2,hp:1100,cost:1000,time:15,power:-40,sight:5,req:['refinery']},
+  radar:{name:'Wachpagode',w:2,h:2,hp:700,cost:700,time:10,power:-30,sight:15,req:['barracks']},
+  repair:{name:'Schmiede',w:2,h:2,hp:800,cost:600,time:9,power:-20,sight:5,req:['factory']},
+  airfield:{name:'Kranichhorst',w:3,h:3,hp:1000,cost:1100,time:14,power:-40,sight:7,req:['radar']},
+  shipyard:{name:'Koi-Hafen',w:3,h:3,hp:1000,cost:900,time:14,power:-30,sight:7,req:['refinery'],naval:true},
+  tech:{name:'Tempel der Weisen',w:2,h:2,hp:800,cost:1200,time:16,power:-60,sight:5,req:['factory']},
+  wall:{name:'Bambuswall',w:1,h:1,hp:450,cost:50,time:2,power:0,sight:1,req:['barracks'],wall:true},
+  turret:{name:'Torwache',w:1,h:1,hp:650,cost:500,time:9,power:-20,sight:7,req:['barracks'],weapon:{dmg:40,type:'cannon',range:6.5,rof:1.6}},
+  flak:{name:'Himmelsbogen',w:1,h:1,hp:550,cost:600,time:9,power:-20,sight:9,req:['radar'],weapon:{dmg:26,type:'flak',range:8.5,rof:.45,aa:true,ground:false}},
+  missile:{name:'Hanabi-Batterie',w:1,h:1,hp:520,cost:750,time:11,power:-30,sight:8,req:['tech'],weapon:{dmg:46,type:'rocket',range:8.5,rof:2.4,salvo:2,aa:true}},
+  laser:{name:'Blitzlaterne',w:1,h:1,hp:700,cost:1100,time:13,power:-60,sight:7,req:['tech'],tech:'laser',weapon:{dmg:60,type:'laser',range:6,rof:1.2,chain:3}},
+  shield:{name:'Schildschrein',w:2,h:2,hp:700,cost:1500,time:16,power:-80,sight:5,req:['tech'],tech:'schild'},
+  bunker:{name:'Wachhaus',w:1,h:1,hp:950,cost:400,time:8,power:-10,sight:7,req:['barracks'],weapon:{dmg:13,type:'bullet',range:5.5,rof:.22,aa:true}},
+  tower:{name:'Laternenturm',w:1,h:1,hp:420,cost:250,time:5,power:-5,sight:13,req:['barracks'],weapon:{dmg:7,type:'bullet',range:6,rof:.45,aa:true}},
+  howitzer:{name:'Taiko-Batterie',w:2,h:2,hp:900,cost:1400,time:16,power:-40,sight:8,req:['radar'],weapon:{dmg:120,type:'shell',range:15,rof:5.5,splash:1.5}},
+  hospital:{name:'Onsen',w:2,h:2,hp:650,cost:700,time:9,power:-20,sight:5,req:['barracks'],heal:'inf'},
+  silo:{name:'Reisspeicher',w:2,h:2,hp:700,cost:600,time:9,power:-10,sight:4,req:['refinery']},
+  ion:{name:'Himmelsspiegel',w:3,h:3,hp:1400,cost:3500,time:30,power:-150,sight:6,req:['tech'],tech:'orbit'},
 };
 const BORDER=['power','refinery','derrick','silo','barracks','factory','radar','repair','hospital','airfield','shipyard','tech','wall','tower','bunker','turret','flak','missile','howitzer','laser','shield','ion'];
 const UDEF={
-  rifle:{name:'Lichtkrieger',from:'barracks',cost:100,time:4,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:9,type:'bullet',range:4,rof:.8,aa:true}},
-  rocket:{name:'Blitzspeer',from:'barracks',cost:250,time:6,hp:55,speed:36,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:34,type:'rocket',range:5.5,rof:2.4,aa:true}},
-  flamer:{name:'Glutmagier',from:'barracks',cost:300,time:6,hp:80,speed:34,armor:'inf',r:6,sight:5,nav:'land',req:[],weapon:{dmg:24,type:'flame',range:2.6,rof:.5,splash:.9}},
-  engineer:{name:'Codeweber',from:'barracks',cost:500,time:6,hp:50,speed:38,armor:'inf',r:6,sight:5,nav:'land',req:[],engineer:true},
-  sniper:{name:'Lichtbogner',from:'barracks',cost:450,time:8,hp:50,speed:38,armor:'inf',r:6,sight:9,nav:'land',req:['tech'],weapon:{dmg:70,type:'snipe',range:8,rof:2.6}},
-  medic:{name:'Heiler',from:'barracks',cost:300,time:5,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],heal:'inf'},
-  commando:{name:'Klingenmeister',from:'barracks',cost:1000,time:11,hp:140,speed:46,armor:'inf',r:6,sight:8,nav:'land',req:['tech'],weapon:{dmg:26,type:'demo',snd:'bullet',range:4.5,rof:.4,aa:true}},
-  scout:{name:'Lichtrenner',from:'factory',cost:400,time:6,hp:170,speed:96,armor:'light',r:10,sight:9,nav:'land',req:[],weapon:{dmg:11,type:'bullet',range:4.5,rof:.4,aa:true}},
-  ifv:{name:'Gleitläufer',from:'factory',cost:650,time:9,hp:320,speed:62,armor:'light',r:12,sight:7,nav:'amph',req:[],weapon:{dmg:16,type:'bullet',range:5,rof:.35,aa:true}},
-  aa:{name:'Sternfänger',from:'factory',cost:700,time:9,hp:280,speed:56,armor:'light',r:12,sight:9,nav:'land',req:['radar'],weapon:{dmg:24,type:'flak',range:8,rof:.4,aa:true,ground:false}},
-  tank:{name:'Lichtgolem',from:'factory',cost:800,time:11,hp:460,speed:50,armor:'heavy',r:13,sight:6,nav:'land',req:[],weapon:{dmg:60,type:'cannon',range:5,rof:2.1}},
-  stealth:{name:'Schattengolem',from:'factory',cost:1100,time:12,hp:380,speed:62,armor:'heavy',r:13,sight:7,nav:'land',req:['tech'],tech:'tarn',stealth:true,weapon:{dmg:52,type:'cannon',range:5,rof:1.8}},
-  flametank:{name:'Glutgolem',from:'factory',cost:950,time:11,hp:480,speed:48,armor:'heavy',r:13,sight:6,nav:'land',req:['barracks'],weapon:{dmg:38,type:'flame',range:3.2,rof:.4,splash:1.1}},
-  railtank:{name:'Prismenlanze',from:'factory',cost:1700,time:17,hp:520,speed:46,armor:'heavy',r:14,sight:8,nav:'land',req:['tech'],tech:'plasma',weapon:{dmg:160,type:'rail',snd:'laser',range:8.5,rof:3.4}},
-  mechanic:{name:'Runenschmied',from:'factory',cost:700,time:9,hp:320,speed:60,armor:'light',r:12,sight:6,nav:'land',req:['repair'],heal:'veh'},
-  hover:{name:'Schwebegleiter',from:'factory',cost:800,time:9,hp:280,speed:104,armor:'light',r:12,sight:8,nav:'amph',req:['radar'],weapon:{dmg:28,type:'rocket',range:5.5,rof:1.6,aa:true}},
-  arty:{name:'Lichtkatapult',from:'factory',cost:950,time:13,hp:220,speed:38,armor:'light',r:13,sight:7,nav:'land',req:[],weapon:{dmg:85,type:'shell',range:10,rof:3.4,splash:1.4}},
-  mlrs:{name:'Funkenschleuder',from:'factory',cost:1400,time:15,hp:300,speed:42,armor:'light',r:14,sight:7,nav:'land',req:['tech'],weapon:{dmg:40,type:'rocket',range:11,rof:5,salvo:6,aa:true}},
-  titan:{name:'Datentitan',from:'factory',cost:3000,time:28,hp:3200,speed:24,armor:'heavy',r:20,sight:8,nav:'land',req:['tech'],tech:'titan',weapon:{dmg:110,type:'cannon',range:7,rof:2,salvo:2}},
-  harvester:{name:'Kristallsammler',from:'factory',cost:1200,time:12,hp:650,speed:42,armor:'heavy',r:14,sight:4,nav:'land',req:[],harvester:true},
-  drone:{name:'Irrlicht',from:'airfield',cost:450,time:6,hp:120,speed:120,armor:'light',r:9,sight:9,nav:'air',req:[],weapon:{dmg:10,type:'bullet',range:4,rof:.3,aa:true}},
-  heli:{name:'Lichtgreif',from:'airfield',cost:1100,time:12,hp:440,speed:82,armor:'light',r:15,sight:8,nav:'air',req:[],weapon:{dmg:36,type:'rocket',range:5.5,rof:1.6,salvo:2,aa:true}},
-  jet:{name:'Neonfalke',from:'airfield',cost:1300,time:12,hp:340,speed:165,armor:'light',r:12,sight:10,nav:'air',req:['radar'],weapon:{dmg:42,type:'rocket',range:6.5,rof:1.3,salvo:2,aa:true,ground:false}},
-  bomber:{name:'Datendrache',from:'airfield',cost:1800,time:18,hp:700,speed:54,armor:'heavy',r:18,sight:7,nav:'air',req:['tech'],weapon:{dmg:140,type:'shell',range:1.6,rof:2.6,splash:1.6}},
-  boat:{name:'Lichtgleiter',from:'shipyard',cost:500,time:8,hp:280,speed:88,armor:'light',r:13,sight:8,nav:'sea',req:[],weapon:{dmg:15,type:'bullet',range:5,rof:.35,aa:true}},
-  sub:{name:'Tiefenschlange',from:'shipyard',cost:1200,time:14,hp:520,speed:60,armor:'heavy',r:16,sight:7,nav:'sea',req:[],stealth:true,weapon:{dmg:95,type:'torpedo',range:6.5,rof:2.4,seaOnly:true}},
-  gunship:{name:'Leviathan',from:'shipyard',cost:1000,time:13,hp:650,speed:56,armor:'heavy',r:17,sight:8,nav:'sea',req:[],weapon:{dmg:70,type:'shell',range:8.5,rof:2.6,splash:1.1}},
-  frigate:{name:'Sternkraken',from:'shipyard',cost:1400,time:16,hp:900,speed:44,armor:'heavy',r:20,sight:9,nav:'sea',req:['tech'],weapon:{dmg:52,type:'rocket',range:10,rof:2.8,salvo:2,aa:true}},
+  rifle:{name:'Ashigaru',from:'barracks',cost:100,time:4,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:9,type:'bullet',range:4,rof:.8,aa:true}},
+  rocket:{name:'Yari-Schütze',from:'barracks',cost:250,time:6,hp:55,speed:36,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:34,type:'rocket',range:5.5,rof:2.4,aa:true}},
+  flamer:{name:'Feuermönch',from:'barracks',cost:300,time:6,hp:80,speed:34,armor:'inf',r:6,sight:5,nav:'land',req:[],weapon:{dmg:24,type:'flame',range:2.6,rof:.5,splash:.9}},
+  engineer:{name:'Baumeister',from:'barracks',cost:500,time:6,hp:50,speed:38,armor:'inf',r:6,sight:5,nav:'land',req:[],engineer:true},
+  sniper:{name:'Kyudo-Schütze',from:'barracks',cost:450,time:8,hp:50,speed:38,armor:'inf',r:6,sight:9,nav:'land',req:['tech'],weapon:{dmg:70,type:'snipe',range:8,rof:2.6}},
+  medic:{name:'Heilerin',from:'barracks',cost:300,time:5,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],heal:'inf'},
+  commando:{name:'Ninja',from:'barracks',cost:1000,time:11,hp:140,speed:46,armor:'inf',r:6,sight:8,nav:'land',req:['tech'],weapon:{dmg:26,type:'demo',snd:'bullet',range:4.5,rof:.4,aa:true}},
+  scout:{name:'Kaze-Bike',from:'factory',cost:400,time:6,hp:170,speed:96,armor:'light',r:10,sight:9,nav:'land',req:[],weapon:{dmg:11,type:'bullet',range:4.5,rof:.4,aa:true}},
+  ifv:{name:'Tanuki-Gleiter',from:'factory',cost:650,time:9,hp:320,speed:62,armor:'light',r:12,sight:7,nav:'amph',req:[],weapon:{dmg:16,type:'bullet',range:5,rof:.35,aa:true}},
+  aa:{name:'Hoshi-Wächter',from:'factory',cost:700,time:9,hp:280,speed:56,armor:'light',r:12,sight:9,nav:'land',req:['radar'],weapon:{dmg:24,type:'flak',range:8,rof:.4,aa:true,ground:false}},
+  tank:{name:'Samurai-Panzer',from:'factory',cost:800,time:11,hp:460,speed:50,armor:'heavy',r:13,sight:6,nav:'land',req:[],weapon:{dmg:60,type:'cannon',range:5,rof:2.1}},
+  stealth:{name:'Kage-Panzer',from:'factory',cost:1100,time:12,hp:380,speed:62,armor:'heavy',r:13,sight:7,nav:'land',req:['tech'],tech:'tarn',stealth:true,weapon:{dmg:52,type:'cannon',range:5,rof:1.8}},
+  flametank:{name:'Ryu-Feuerpanzer',from:'factory',cost:950,time:11,hp:480,speed:48,armor:'heavy',r:13,sight:6,nav:'land',req:['barracks'],weapon:{dmg:38,type:'flame',range:3.2,rof:.4,splash:1.1}},
+  railtank:{name:'Katana-Lanze',from:'factory',cost:1700,time:17,hp:520,speed:46,armor:'heavy',r:14,sight:8,nav:'land',req:['tech'],tech:'plasma',weapon:{dmg:160,type:'rail',snd:'laser',range:8.5,rof:3.4}},
+  mechanic:{name:'Shokunin-Gleiter',from:'factory',cost:700,time:9,hp:320,speed:60,armor:'light',r:12,sight:6,nav:'land',req:['repair'],heal:'veh'},
+  hover:{name:'Koi-Gleiter',from:'factory',cost:800,time:9,hp:280,speed:104,armor:'light',r:12,sight:8,nav:'amph',req:['radar'],weapon:{dmg:28,type:'rocket',range:5.5,rof:1.6,aa:true}},
+  arty:{name:'Taiko-Kanone',from:'factory',cost:950,time:13,hp:220,speed:38,armor:'light',r:13,sight:7,nav:'land',req:[],weapon:{dmg:85,type:'shell',range:10,rof:3.4,splash:1.4}},
+  mlrs:{name:'Hanabi-Werfer',from:'factory',cost:1400,time:15,hp:300,speed:42,armor:'light',r:14,sight:7,nav:'land',req:['tech'],weapon:{dmg:40,type:'rocket',range:11,rof:5,salvo:6,aa:true}},
+  titan:{name:'Shogun-Titan',from:'factory',cost:3000,time:28,hp:3200,speed:24,armor:'heavy',r:20,sight:8,nav:'land',req:['tech'],tech:'titan',weapon:{dmg:110,type:'cannon',range:7,rof:2,salvo:2}},
+  harvester:{name:'Ernte-Kago',from:'factory',cost:1200,time:12,hp:650,speed:42,armor:'heavy',r:14,sight:4,nav:'land',req:[],harvester:true},
+  drone:{name:'Hotaru',from:'airfield',cost:450,time:6,hp:120,speed:120,armor:'light',r:9,sight:9,nav:'air',req:[],weapon:{dmg:10,type:'bullet',range:4,rof:.3,aa:true}},
+  heli:{name:'Tengu-Flieger',from:'airfield',cost:1100,time:12,hp:440,speed:82,armor:'light',r:15,sight:8,nav:'air',req:[],weapon:{dmg:36,type:'rocket',range:5.5,rof:1.6,salvo:2,aa:true}},
+  jet:{name:'Tsubame-Jet',from:'airfield',cost:1300,time:12,hp:340,speed:165,armor:'light',r:12,sight:10,nav:'air',req:['radar'],weapon:{dmg:42,type:'rocket',range:6.5,rof:1.3,salvo:2,aa:true,ground:false}},
+  bomber:{name:'Ryu-Drache',from:'airfield',cost:1800,time:18,hp:700,speed:54,armor:'heavy',r:18,sight:7,nav:'air',req:['tech'],weapon:{dmg:140,type:'shell',range:1.6,rof:2.6,splash:1.6}},
+  boat:{name:'Sampan-Gleiter',from:'shipyard',cost:500,time:8,hp:280,speed:88,armor:'light',r:13,sight:8,nav:'sea',req:[],weapon:{dmg:15,type:'bullet',range:5,rof:.35,aa:true}},
+  sub:{name:'Unagi',from:'shipyard',cost:1200,time:14,hp:520,speed:60,armor:'heavy',r:16,sight:7,nav:'sea',req:[],stealth:true,weapon:{dmg:95,type:'torpedo',range:6.5,rof:2.4,seaOnly:true}},
+  gunship:{name:'Kujira-Kreuzer',from:'shipyard',cost:1000,time:13,hp:650,speed:56,armor:'heavy',r:17,sight:8,nav:'sea',req:[],weapon:{dmg:70,type:'shell',range:8.5,rof:2.6,splash:1.1}},
+  frigate:{name:'Tsunami-Fregatte',from:'shipyard',cost:1400,time:16,hp:900,speed:44,armor:'heavy',r:20,sight:9,nav:'sea',req:['tech'],weapon:{dmg:52,type:'rocket',range:10,rof:2.8,salvo:2,aa:true}},
 };
 const UORDER_A=['rifle','rocket','flamer','medic','engineer','sniper','commando','scout','ifv','hover','aa','tank','flametank','mechanic','stealth','railtank','arty','mlrs','titan','harvester'];
 const UORDER_L=['drone','heli','jet','bomber'];
@@ -460,10 +469,10 @@ const UORDER_S=['boat','sub','gunship','frigate'];
 const PRODS=['barracks','factory','shipyard','airfield'];
 // Research tree (Forschungszentrum)
 const RDEF={
-  panzer:{name:'Prismenpanzer',desc:'+25 % Panzerung für Golems, Gleiter und Flieger',cost:1200,time:30,req:[],ico:'shield'},
+  panzer:{name:'Prismenpanzer',desc:'+25 % Panzerung für Panzer, Gleiter und Flieger',cost:1200,time:30,req:[],ico:'shield'},
   bau:{name:'Baurunen',desc:'Bauten entstehen 40 % schneller, ein Bauplatz mehr',cost:1000,time:25,req:[],ico:'gear'},
   erz:{name:'Kristallveredelung',desc:'Kristalle +30 % wert, Datenquellen +50 %',cost:1300,time:30,req:[],ico:'gem'},
-  uran:{name:'Sternenstahl',desc:'Golemkanonen +30 % Schaden',cost:1600,time:35,req:['panzer'],ico:'bolt'},
+  uran:{name:'Sternenstahl',desc:'Panzerkanonen +30 % Schaden',cost:1600,time:35,req:['panzer'],ico:'bolt'},
   plasma:{name:'Glutkerne',desc:'Speere, Katapulte, Drachenfeuer, Tiefenschüsse +30 %, schaltet die Prismenlanze frei',cost:1600,time:35,req:['erz'],ico:'fire'},
   fusion:{name:'Sonnenherz',desc:'Energiekerne liefern 60 % mehr Energie',cost:1100,time:28,req:['bau'],ico:'atom'},
   nano:{name:'Selbstheilender Code',desc:'Alle Einheiten reparieren sich langsam selbst',cost:1500,time:35,req:['panzer'],ico:'plus'},
@@ -487,31 +496,31 @@ const DIFF={
   hard:{name:'Schwer',aiIncome:7,aiSpeed:1.1,firstWave:140,waveGap:80,waveBase:6,start:3500,cap:18,pPlayer:.65,sites:2,orbit:true},
 };
 const TC=[
-  {main:'#18e4ff',dark:'#06475a',light:'#b8f8ff',rgb:[24,228,255],name:'Lichtorden'},
-  {main:'#ff5a1f',dark:'#5a1a06',light:'#ffc2a0',rgb:[255,90,31],name:'Glutsyndikat'},
-  {main:'#ffe21a',dark:'#5a4c04',light:'#fff3a0',rgb:[255,226,26],name:'Sonnenschwarm'},
-  {main:'#2bff7a',dark:'#06501f',light:'#b4ffd0',rgb:[43,255,122],name:'Smaragdkonzil'},
-  {main:'#a855ff',dark:'#3a1270',light:'#dcc0ff',rgb:[168,85,255],name:'Violetter Zirkel'},
-  {main:'#ff2bd6',dark:'#5a0a4a',light:'#ffbff2',rgb:[255,43,214],name:'Rosenkern'},
+  {main:'#18e4ff',dark:'#06475a',light:'#b8f8ff',rgb:[24,228,255],name:'Sora-Clan'},
+  {main:'#ff5a1f',dark:'#5a1a06',light:'#ffc2a0',rgb:[255,90,31],name:'Kaen-Clan'},
+  {main:'#ffe21a',dark:'#5a4c04',light:'#fff3a0',rgb:[255,226,26],name:'Taiyo-Clan'},
+  {main:'#2bff7a',dark:'#06501f',light:'#b4ffd0',rgb:[43,255,122],name:'Midori-Clan'},
+  {main:'#a855ff',dark:'#3a1270',light:'#dcc0ff',rgb:[168,85,255],name:'Fuji-Clan'},
+  {main:'#ff2bd6',dark:'#5a0a4a',light:'#ffbff2',rgb:[255,43,214],name:'Sakura-Clan'},
 ];
 const MAPS=[
-  {id:'becken',name:'Glutbecken',desc:'Klassisches Raster mit Kristallpässen',w:80,h:64,water:'none',rocks:24},
-  {id:'see',name:'Leuchtsee',desc:'Grosser Datensee, gut für Flotten',w:96,h:80,water:'lake',rocks:20},
-  {id:'fluesse',name:'Zwei Ströme',desc:'Datenströme mit Furten',w:112,h:80,water:'rivers',rocks:24},
-  {id:'ebene',name:'Weites Raster',desc:'Schluchten, viele Kristalle',w:128,h:96,water:'none',rocks:46},
-  {id:'front',name:'Grosses Gitter',desc:'See, Ströme, Kristallketten, Datenquellen',w:192,h:160,water:'mixed',rocks:120,ridges:8,big:true},
-  {id:'kontinent',name:'Hauptplatine',desc:'Riesig: 10× die Startkarte, Meer, Ströme, Gebirge',w:256,h:208,water:'mixed',rocks:210,ridges:13,big:true,huge:true},
-  {id:'gletscher',name:'Frostcode',desc:'Eisblaues Raster, Kristallwälle mit engen Pässen',w:112,h:100,water:'lakes',layout:'walls',theme:'snow',rocks:22},
-  {id:'fjord',name:'Fraktalfjord',desc:'Eisraster, Fjorde zwingen auf Umwege',w:128,h:116,water:'fjords',layout:'fjords',theme:'snow',rocks:26},
-  {id:'inseln',name:'Lichtbrücken',desc:'Inseln, nur schmale Lichtbrücken verbinden sie',w:112,h:112,water:'islands',layout:'islands',rocks:18},
-  {id:'erzland',name:'Kristallreich',desc:'Sehr viele Kristalle und Datenquellen, Tafelberge',w:144,h:120,water:'ponds',layout:'mesas',rocks:14,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2},
-  {id:'gebirge',name:'Violettgipfel',desc:'Violettes Gebirge, Kämpfe in den Tälern',w:144,h:128,water:'valleys',layout:'valleys',theme:'alpine',rocks:6},
-  {id:'stadt',name:'Neonstadt',desc:'Lichtstrassen zwischen leuchtenden Türmen',w:128,h:112,water:'none',layout:'roads',rocks:0},
-  {id:'tropen',name:'Smaragdinseln',desc:'Grüne Leuchtinseln, Sandbänke als Übergänge',w:128,h:112,water:'tropic',layout:'tropic',theme:'tropic',rocks:10},
-  {id:'erzweiten',name:'Kristallweiten',desc:'Riesig, Raster voller Kristalle',w:256,h:224,water:'ponds',layout:'mesas',rocks:40,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2,big:true,neu:true},
-  {id:'erzgebirge',name:'Kristallgebirge',desc:'Riesig, Gebirge mit kristallreichen Tälern',w:240,h:224,water:'valleys',layout:'valleys',theme:'alpine',rocks:10,oreMul:4,oreRich:1.8,gemP:.5,oilMul:1.5,homeOre:2,big:true,neu:true},
-  {id:'erzinseln',name:'Kristall-Archipel',desc:'Riesig, Leuchtinseln voller Kristalle',w:256,h:224,water:'tropic',layout:'tropic',theme:'tropic',rocks:16,oreMul:3,oreRich:1.7,gemP:.5,oilMul:1.6,homeOre:2,big:true,neu:true},
-  {id:'frosterz',name:'Frostkristall',desc:'Riesig, Eisraster, Kristalle überall',w:256,h:224,water:'ponds',layout:'mesas',theme:'snow',rocks:40,oreMul:3,oreRich:1.6,gemP:.55,oilMul:1.6,homeOre:2,big:true,neu:true},
+  {id:'becken',name:'Kyo-Ebene',desc:'Weite Ebene mit Steinpässen',w:80,h:64,water:'none',rocks:24},
+  {id:'see',name:'Koi-See',desc:'Grosser See, gut für Flotten',w:96,h:80,water:'lake',rocks:20},
+  {id:'fluesse',name:'Zwei Flüsse',desc:'Flüsse mit Furten und Brücken',w:112,h:80,water:'rivers',rocks:24},
+  {id:'ebene',name:'Reisterrassen',desc:'Schluchten, viele Kristalle',w:128,h:96,water:'none',rocks:46},
+  {id:'front',name:'Grosse Front',desc:'See, Flüsse, Kristallketten, Glutquellen',w:192,h:160,water:'mixed',rocks:120,ridges:8,big:true},
+  {id:'kontinent',name:'Neo-Nippon',desc:'Riesig: Meer, Flüsse, Gebirge',w:256,h:208,water:'mixed',rocks:210,ridges:13,big:true,huge:true},
+  {id:'gletscher',name:'Schneepass',desc:'Verschneite Pässe zwischen Steinwällen',w:112,h:100,water:'lakes',layout:'walls',theme:'snow',rocks:22},
+  {id:'fjord',name:'Nebelbuchten',desc:'Buchten zwingen auf Umwege',w:128,h:116,water:'fjords',layout:'fjords',theme:'snow',rocks:26},
+  {id:'inseln',name:'Inselbrücken',desc:'Inseln, verbunden durch schmale Brücken',w:112,h:112,water:'islands',layout:'islands',rocks:18},
+  {id:'erzland',name:'Goldene Täler',desc:'Sehr viele Kristalle und Glutquellen',w:144,h:120,water:'ponds',layout:'mesas',rocks:14,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2},
+  {id:'gebirge',name:'Fuji-Gebirge',desc:'Gebirge, Kämpfe in den Tälern',w:144,h:128,water:'valleys',layout:'valleys',theme:'alpine',rocks:6},
+  {id:'stadt',name:'Neo-Edo',desc:'Strassen zwischen Pagoden und Türmen',w:128,h:112,water:'none',layout:'roads',rocks:0},
+  {id:'tropen',name:'Okinawa-Inseln',desc:'Grüne Inseln, Sandbänke als Übergänge',w:128,h:112,water:'tropic',layout:'tropic',theme:'tropic',rocks:10},
+  {id:'erzweiten',name:'Weite Felder',desc:'Riesig, voller Kristalle',w:256,h:224,water:'ponds',layout:'mesas',rocks:40,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2,big:true,neu:true},
+  {id:'erzgebirge',name:'Alpen von Kiso',desc:'Riesig, Gebirge mit reichen Tälern',w:240,h:224,water:'valleys',layout:'valleys',theme:'alpine',rocks:10,oreMul:4,oreRich:1.8,gemP:.5,oilMul:1.5,homeOre:2,big:true,neu:true},
+  {id:'erzinseln',name:'Tausend Inseln',desc:'Riesig, Inseln voller Kristalle',w:256,h:224,water:'tropic',layout:'tropic',theme:'tropic',rocks:16,oreMul:3,oreRich:1.7,gemP:.5,oilMul:1.6,homeOre:2,big:true,neu:true},
+  {id:'frosterz',name:'Winterreich',desc:'Riesig, Schnee und Kristalle',w:256,h:224,water:'ponds',layout:'mesas',theme:'snow',rocks:40,oreMul:3,oreRich:1.6,gemP:.55,oilMul:1.6,homeOre:2,big:true,neu:true},
 ];
 // weather (storms) and day/night: off by default, they made the game hard to read
 let WX=false;try{WX=localStorage.getItem('wzc-wx')==='on'}catch(e){}
@@ -1563,7 +1572,7 @@ function endGame(win){
   const m=Math.floor(G.time/60),s=Math.floor(G.time%60);
   $('#endEyebrow').textContent=win?'Einsatz erfolgreich':'Einsatz gescheitert';
   $('#endTitle').textContent=win?'Sieg':'Niederlage';
-  $('#endText').textContent=win?'Alle gegnerischen Zitadellen sind zu Pixelstaub zerfallen. Das Raster gehört dem Lichtorden.':'Deine Zitadelle ist zerfallen. Andere Fraktionen schreiben jetzt den Code dieser Welt.';
+  $('#endText').textContent=win?'Alle gegnerischen Pagoden sind gefallen. Neo-Edo gehört dem Sora-Clan.':'Deine Pagode ist gefallen. Andere Clans herrschen jetzt über Neo-Edo.';
   const st=G.teams[ME].stats,nres=Object.keys(G.teams[ME].res).length;
   $('#endStats').innerHTML=`<span>Karte</span><span>${G.map.name}</span><span>Dauer</span><span>${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span><span>${G.mp?'Spieler':'Gegner'}</span><span>${G.mp?G.teams.filter(t=>t.human).length+' + '+G.teams.filter(t=>!t.human).length+' KI':G.teams.length-1} · ${G.diff.name}</span><span>Einnahmen</span><span>${st.ore}</span><span>Forschung</span><span>${nres} von ${RORDER.length}</span><span>Zerstört</span><span>${st.kills} Einheiten, ${st.bKills} Gebäude</span><span>Verluste</span><span>${st.lost} Einheiten, ${st.bLost} Gebäude</span>`;
   $('#watchBtn').hidden=!(G.mp&&!G.fin&&NET.mode);
@@ -1584,7 +1593,7 @@ function fogify(m,detail){
     sh.vertexShader='varying vec3 vWPos;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvWPos=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;\n#else\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;\n#endif');
     let fs='uniform sampler2D fogTex;\nuniform vec2 fogSize;\nvarying vec3 vWPos;\n'+(detail?'uniform sampler2D detailTex;\n':'')+sh.fragmentShader;
     if(detail)fs=fs.replace('#include <map_fragment>','#include <map_fragment>\nvec3 dt1=texture2D(detailTex,vWPos.xz*.37).rgb;vec3 dt2=texture2D(detailTex,vWPos.xz*.071+.3).rgb;diffuseColor.rgb*=(dt1*.55+dt2*.45)*1.9;');
-    sh.fragmentShader=fs.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(vec3(.6,.66,.78),gl_FragColor.rgb,texture2D(fogTex,vWPos.xz/fogSize).r);\n#include <fog_fragment>');
+    sh.fragmentShader=fs.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(vec3(.76,.7,.76),gl_FragColor.rgb,texture2D(fogTex,vWPos.xz/fogSize).r);\n#include <fog_fragment>');
   };
   m.customProgramCacheKey=()=>detail?'fogifyD':'fogify';return m;
 }
@@ -1678,7 +1687,7 @@ function nWindows(){if(NTEX.win)return NTEX.win;const r=mulberry(4242);
     for(let yy=4;yy<H-4;yy+=7)for(let xx=4;xx<W-4;xx+=8){const v=r();if(v<.45)continue;x.fillStyle=v<.62?'rgba(255,60,220,.9)':v<.8?'rgba(60,230,255,.9)':'rgba(255,255,255,.55)';x.fillRect(xx,yy,4,3)}
     x.strokeStyle='#4ff0ff';x.lineWidth=3;x.strokeRect(0,0,W,H)})}
 function nGrid(){if(NTEX.grid)return NTEX.grid;
-  const t=canvasTex(64,64,(x,W,H)=>{x.fillStyle='#c6d4ea';x.fillRect(0,0,W,H);x.strokeStyle='rgba(90,130,200,.45)';x.lineWidth=2;x.strokeRect(0,0,W,H);x.strokeStyle='rgba(90,130,200,.15)';x.lineWidth=1;x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke()});
+  const t=canvasTex(64,64,(x,W,H)=>{x.fillStyle='#eadfe4';x.fillRect(0,0,W,H);x.strokeStyle='rgba(170,150,185,.4)';x.lineWidth=2;x.strokeRect(0,0,W,H);x.strokeStyle='rgba(170,150,185,.14)';x.lineWidth=1;x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke()});
   return NTEX.grid=t}
 const NLIGHT=['glow','oreGlow','gemGlow','red','green','amber','white','laserR','ion'];
 function neonMats(m){
@@ -1698,10 +1707,10 @@ function neonMats(m){
   m.gemGlow.color.set('#ff8ff0');m.gemGlow.emissive.set('#ff1fc8');
   m.amber.color.set('#ffb3f2');m.amber.emissive.set('#ff2bd6');
   m.glow.emissive.set('#20e8ff');
-  m.rock.color.set('#eef3fb');m.rock.emissive=new C('#b8d4ff');m.rock.emissiveMap=nFrame('rockf',false);m.rock.emissiveIntensity=.3;m.rock.flatShading=false;m.rock.metalness=.1;m.rock.roughness=.35;
-  m.bush.color.set('#ffffff');m.bush.emissive=new C('#ffffff');m.bush.emissiveIntensity=.45;m.bush.roughness=.2;m.bush.transparent=true;m.bush.opacity=.9;
+  m.rock.color.set('#d8d4ce');m.rock.emissive=new C('#fff4ea');m.rock.emissiveMap=null;m.rock.emissiveIntensity=.08;m.rock.flatShading=false;m.rock.metalness=.1;m.rock.roughness=.35;
+  m.bush.color.set('#ffffff');m.bush.emissive=new C('#ffffff');m.bush.emissiveIntensity=.22;m.bush.roughness=.2;m.bush.transparent=true;m.bush.opacity=.9;
   {const pb=m.bush.onBeforeCompile;m.bush.onBeforeCompile=(sh,r)=>{if(pb)pb.call(m.bush,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance*=vColor;\n#endif')};m.bush.customProgramCacheKey=()=>'lrbush'}
-  m.cactus.color.set('#200a26');m.cactus.emissive=new C('#ff3ad8');m.cactus.emissiveIntensity=.9;
+  m.cactus.color.set('#8cc07a');m.cactus.emissive=new C('#000000');m.cactus.emissiveIntensity=0;
   m.ruin.color.set('#dfe6f2');m.ruin.map=null;m.ruin.emissive=new C('#ffffff');m.ruin.emissiveMap=nWindows();m.ruin.emissiveIntensity=.45;m.ruin.metalness=.1;m.ruin.roughness=.35;m.ruin.flatShading=false;
   for(const k of['rock','bush','cactus','ruin'])m[k].needsUpdate=true;
   return m;
@@ -1808,7 +1817,7 @@ function buildTerrain(){
   const th=THEME(),sn=SNOW();
   // calm, bright light floor: one soft colour per world, thin grid, a few soft light pools
   const pal=sn?{b:[218,232,248],g:'110,150,210',w:[96,150,214]}:th==='alpine'?{b:[208,200,240],g:'120,96,214',w:[110,110,210]}:
-    th==='tropic'?{b:[184,232,224],g:'40,150,150',w:[64,170,196]}:{b:[178,200,238],g:'70,120,210',w:[60,130,226]};
+    th==='tropic'?{b:[184,232,224],g:'40,150,150',w:[64,170,196]}:{b:[238,230,228],g:'150,135,175',w:[70,150,220]};
   const GN=Math.max(14,Math.round(MW/6)),grid=[];for(let i=0;i<(GN+1)*(GN+1);i++)grid.push(rng());
   const vn=(x,y)=>{const fx=x/MW*GN,fy=y/MH*GN,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy;const g=(a,b)=>grid[clamp(b,0,GN)*(GN+1)+clamp(a,0,GN)];
     return(g(ix,iy)*(1-ax)+g(ix+1,iy)*ax)*(1-ay)+(g(ix,iy+1)*(1-ax)+g(ix+1,iy+1)*ax)*ay};
@@ -1816,11 +1825,13 @@ function buildTerrain(){
     c.fillStyle=`rgb(${Math.min(255,r*k)|0},${Math.min(255,g*k)|0},${Math.min(255,b*k)|0})`;c.fillRect(x*T,y*T,T,T)}
   const A=N/3072;
   for(let i=0;i<22*A;i++){const x=rng()*WW,y=rng()*WH,r=(6+rng()*10)*T,gr=c.createRadialGradient(x,y,0,x,y,r),w=rng()<.7;
-    gr.addColorStop(0,w?'rgba(255,255,255,.28)':(rng()<.5?'rgba(255,205,235,.18)':'rgba(255,236,200,.18)'));gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}
+    gr.addColorStop(0,w?'rgba(255,250,252,.3)':(rng()<.6?'rgba(255,190,215,.22)':'rgba(255,230,195,.2)'));gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}
   c.lineWidth=Math.max(1,.9*px);c.strokeStyle=`rgba(${pal.g},.2)`;c.beginPath();
   for(let x=0;x<=MW;x++){c.moveTo(x*T,0);c.lineTo(x*T,WH)}for(let y=0;y<=MH;y++){c.moveTo(0,y*T);c.lineTo(WW,y*T)}c.stroke();
   c.lineWidth=Math.max(1.6,1.4*px);c.strokeStyle=`rgba(${pal.g},.42)`;c.beginPath();
   for(let x=0;x<=MW;x+=4){c.moveTo(x*T,0);c.lineTo(x*T,WH)}for(let y=0;y<=MH;y+=4){c.moveTo(0,y*T);c.lineTo(WW,y*T)}c.stroke();
+  // drifting cherry petals: a few soft pink speckles
+  for(let i=0;i<40*A;i++){const x0=rng()*WW,y0=rng()*WH;c.fillStyle='rgba(255,150,190,.45)';for(let k=0;k<8;k++){const a=rng()*6.283,d=rng()*1.6*T;c.beginPath();c.ellipse(x0+Math.cos(a)*d,y0+Math.sin(a)*d,Math.max(2,2.2*px),Math.max(1.2,1.2*px),rng()*3,0,7);c.fill()}}
   // home plazas: soft white disc with two thin rings
   for(const[sx,sy]of STARTS){const cx=(sx+1.5)*T,cy=(sy+1.5)*T,gr=c.createRadialGradient(cx,cy,0,cx,cy,7*T);gr.addColorStop(0,'rgba(255,255,255,.45)');gr.addColorStop(.85,'rgba(255,255,255,.2)');gr.addColorStop(1,'rgba(255,255,255,0)');
     c.fillStyle=gr;c.fillRect(cx-7*T,cy-7*T,14*T,14*T);c.strokeStyle=`rgba(${pal.g},.35)`;for(const r of[6.4,5.9]){c.lineWidth=Math.max(1.5,1.3*px);c.beginPath();c.arc(cx,cy,r*T,0,7);c.stroke()}}
@@ -1852,9 +1863,9 @@ function sandbags(g,x,z,len,rot,mat,h=1){const H=.16*h,grp=new THREE.Group();grp
 // ===================== LICHTREICH: background music (original WebAudio groove, filter-house feel) + digital radio voice =====================
 const MUS={on:true,g:null,bus:null,duck:null,flt:null,dly:null,next:0,step:0,bar:0,tm:null,vol:0};
 try{MUS.on=localStorage.getItem('lrc-music')!=='off'}catch(e){}
-const BPM=112,S16=60/BPM/4;
-// Am9 - Fmaj7 - Cmaj7 - G6 (midi notes), bass roots
-const CH=[[57,60,64,67,71],[53,57,60,64,67],[48,52,55,59,64],[55,59,62,64,67]],ROOT=[33,29,36,31];
+const BPM=104,S16=60/BPM/4;
+// Japanese in-sen scale on A (A Bb D E G): koto-like colours over the groove
+const CH=[[57,58,62,64,67],[50,57,58,62,64],[55,58,62,64,69],[52,57,58,62,67]],ROOT=[33,26,31,28];
 const mf=n=>440*Math.pow(2,(n-69)/12);
 function musInit(){const c=SND.ctx;if(!c||MUS.g)return;
   MUS.g=c.createGain();MUS.g.gain.value=0;MUS.g.connect(SND.out||c.destination);
@@ -1885,9 +1896,9 @@ function musStep(st,t){const c=SND.ctx,s=st%16,bar=(st/16|0),ci=(bar>>1)%4,ch=CH
   if(sec>0&&[2,6,10,14,7].includes(s)){const n=ROOT[ci]+(s===7||s===14?12:0);synth('sawtooth',mf(n),t,S16*1.6,.09,520,MUS.g,2)}
   // chord stabs (detuned saws through the sweeping filter)
   if([0,3,6,10,13].includes(s)&&(sec!==0||s===0)){for(const n of ch.slice(0,4))for(const dt of[-7,7]){const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=dt;
-    env(g,t,.008,.022,S16*.9);o.connect(g);g.connect(MUS.flt);o.start(t);o.stop(t+S16*4)}}
+    env(g,t,.008,.016,S16*.9);o.connect(g);g.connect(MUS.flt);o.start(t);o.stop(t+S16*4)}}
   // sparkling arpeggio in full sections, into the delay
-  if(sec===2||(sec===3&&bar%2)){const n=ch[[0,2,4,1,3,2,4,3][s%8]]+12;const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=mf(n);env(g,t,.003,.016,.05);o.connect(g);g.connect(MUS.g);g.connect(MUS.dly);o.start(t);o.stop(t+.25)}
+  if(sec===2||(sec===3&&bar%2)||(sec<2&&s%4===0)){const n=ch[[0,2,4,1,3,2,4,3][s%8]]+12;const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=mf(n);env(g,t,.002,.04,.09);o.connect(g);g.connect(MUS.g);g.connect(MUS.dly);o.start(t);o.stop(t+.25)}
 }
 function tick(t,vol){const c=SND.ctx,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='triangle';o.frequency.value=2637;f.type='bandpass';f.frequency.value=2637;f.Q.value=3;env(g,t,.002,vol,.025);o.connect(f);f.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+.15)}
 function noiseHit(t,type,f,dur,vol,q=.7){const c=SND.ctx;if(!SND.noise)return;const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=SND.noise;fl.type=type;fl.frequency.value=f;fl.Q.value=q;env(g,t,.002,vol,dur/3);s.connect(fl);fl.connect(g);g.connect(MUS.g);s.start(t,Math.random()*1.5,dur*3)}
@@ -1911,7 +1922,7 @@ function clipChain(){if(CLIP.chain)return CLIP.chain;const c=SND.ctx,o=SND.out||
   CLIP.chain=hp;return hp}
 window.__lrc={SND,MUS,musStep,musInit,S16,clipChain,get CLIP(){return CLIP}};
 // intro narrator: own pre-rendered lines (Piper TTS, thorsten-high), one file with [start,len] per story card, played through the digital voice chain
-const LRN={offs:[[0,6.433],[6.833,4.914],[12.147,3.736],[16.283,4.704],[21.387,3.277]],raw:null,buf:null,bad:false,src:null};
+const LRN={offs:[[0,8.063],[8.463,2.994],[11.857,3.722],[15.979,4.264],[20.643,2.789]],raw:null,buf:null,bad:false,src:null};
 try{fetch('erzaehler.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>{LRN.raw=a;lrnDecode()}).catch(()=>{LRN.bad=true})}catch(e){LRN.bad=true}
 function lrnDecode(){if(LRN.buf||!LRN.raw||!SND.ctx||LRN.dec)return;LRN.dec=1;clipDecode(LRN.raw).then(b=>{LRN.buf=b;const p=LRN.pend;LRN.pend=null;if(p&&SND.ctx&&SND.ctx.currentTime-p.at<1.8)lrnPlay(p.ci)}).catch(()=>{LRN.bad=true})}
 // true = handled (played, or still loading: stay silent rather than switch to a different browser voice mid-story)
@@ -1975,13 +1986,14 @@ function lrPod(body,m,L,H,wd,z,y=.02,wheels=3){const k=L+'_'+H+'_'+wd,sd=Math.si
   return ws}
 // ---------------- units ----------------
 function lrSoldier(body,m,kind){
-  const S=m.bd,L=m.bl;
+  const S=kind==='commando'?m.dk:m.bd,L=m.bl;
   for(const s of[-1,1]){addM(body,box(.045,.14,.045),S,0,.07,s*.04);addM(body,box(.05,.012,.012),L,0,.08,s*.064,false)}
   addM(body,G6(.075,.05,.15),S,0,.215,0);addM(body,box(.1,.016,.13),L,0,.15,0,false);addM(body,box(.016,.12,.016),L,-.07,.22,0,false);
   addM(body,sph(.052,10),S,0,.33,0);addM(body,box(.03,.018,.08),m.wh,.04,.335,0,false);
   addM(body,geo('lrDisc',()=>{const t=new THREE.CylinderGeometry(.06,.06,.014,14);t.rotateZ(Math.PI/2);return t}),L,-.058,.23,0,false);
   for(const s of[-1,1])addM(body,box(.035,.11,.035),S,.03,.21,s*.078).rotation.z=-.55;
   const W=(g,mt,x,y,z)=>addM(body,g,mt,x,y,z,false);
+  if(['rifle','rocket','sniper','flamer'].includes(kind))W(cone(.11,.05,16),jpMats().wood,0,.39,0);
   if(kind==='rocket'){W(geo('lrLance',()=>{const c=new THREE.CylinderGeometry(.026,.026,.34,6);c.rotateZ(Math.PI/2);return c}),S,.05,.3,.07);W(octa(.04,1),L,.24,.3,.07)}
   else if(kind==='flamer'){W(sph(.05,8),lrAcc('amber'),.11,.2,.07);W(G6(.05,.05,.16,8),S,-.08,.24,0)}
   else if(kind==='engineer'){W(torus(.05,.012),lrAcc('gold'),.1,.2,.07);W(box(.09,.02,.09),lrAcc('gold'),0,.385,0)}
@@ -2009,7 +2021,9 @@ function lrTank(body,m,k,o={}){const L=o.L||.94,W=o.W||.54,H=o.H||.25,pw=o.pw||.
   mirrorSeam(body,'thl'+k,[[hl/2+.02,.22,hz/2+.02],[hl*.38,.305,hz/2+.02],[-hl*.36,.335,hz/2+.02]],m.bl,.009);
 }
 function lrDomeTurret(t,m,k,r=.2){addM(t,geo('ldt'+k,()=>{const s=new THREE.SphereGeometry(r,20,8,0,Math.PI*2,0,Math.PI/2);s.scale(1.25,.55,1);return s}),m.bd,0,0,0);
-  const rr=addM(t,lring(r*1.02,.012),m.bl,0,.01,0,false);rr.rotation.x=Math.PI/2;rr.scale.set(1.25,1,1);rr.userData.noEdge=1}
+  const rr=addM(t,lring(r*1.02,.012),m.bl,0,.01,0,false);rr.rotation.x=Math.PI/2;rr.scale.set(1.25,1,1);rr.userData.noEdge=1;
+  // kabuto crest: golden V horns like a samurai helmet
+  const J=jpMats();for(const s of[-1,1]){const h=addM(t,box(.018,r*.75,.03),J.gold,r*.55,r*.5,s*r*.16,false);h.rotation.x=s*.5;h.rotation.z=-.25}addM(t,sph(.03,8),J.gold,r*.62,r*.22,0,false)}
 function lrBarrel(t,m,len,r,x,y,z=0){const b=addM(t,geo('lrbar'+len+'_'+r,()=>{const c=new THREE.CylinderGeometry(r*.85,r,len,12);c.rotateZ(-Math.PI/2);return c}),m.dk,x+len/2,y,z);
   const mz=addM(t,lring(r*1.25,.01),m.bl,x+len,y,z,false);mz.rotation.y=Math.PI/2;mz.userData.noEdge=1;return b}
 function makeUnitLR(type,team,g,body){
@@ -2130,7 +2144,66 @@ function makeUnit0(type,team){
   const sel=new THREE.Mesh(R.selGeo,R.selMat);sel.scale.setScalar(UDEF[type].r/T+.12);sel.position.y=.03;sel.visible=false;g.add(sel);g.userData.sel=sel;
   return g;
 }
-function makeBuilding0(type,team,over,...a){const g=new THREE.Group();if(!makeBuildingLR(type,team,over,g))return makeBuildingWZ(type,team,over,...a);return g}
+// ===================== NEO-EDO: Japanese futuristic buildings (pagodas, torii, lanterns) =====================
+let JPO=null;
+function jpMats(){if(JPO)return JPO;if(LRA.jp)return LRA.jp;const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+  return LRA.jp={roof:smat('jpRoof',{color:lin('#76829e'),roughness:.5,metalness:.15,side:THREE.DoubleSide}),
+    verm:smat('jpVerm',{color:'#e04a34',emissive:'#e04a34',emissiveIntensity:.3,roughness:.45}),
+    wood:smat('jpWood',{color:lin('#8a6a58'),roughness:.7}),
+    stone:smat('jpStone',{color:lin('#c9c6c2'),roughness:.8}),
+    paper:smat('jpPaper',{color:'#fff3df',emissive:'#ffd9a0',emissiveIntensity:.9,roughness:.6}),
+    gold:smat('jpGold',{color:'#ffd27a',emissive:'#ffb43a',emissiveIntensity:.6,roughness:.3,metalness:.6})}}
+// curved roof with upturned eaves (4 or 8 sided)
+function jpRoofG(r,h,seg=4){return geo('jpRoof'+r+'_'+h+'_'+seg,()=>{const P=[[r*.62,0],[r,h*.16],[r*.9,h*.12],[r*.7,h*.2],[r*.48,h*.38],[r*.28,h*.62],[r*.12,h*.86],[.002,h]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const l=new THREE.LatheGeometry(P,seg,seg===4?Math.PI/4:Math.PI/8);l.computeVertexNormals();return l})}
+function jpRoof(g,x,y,z,side,h,sx=1,sz=1,seg=4){const J=jpMats(),r=side*(seg===4?.74:.6);const o=addM(g,jpRoofG(+r.toFixed(3),h,seg),J.roof,x,y,z);o.scale.set(sx,1,sz);return o}
+function jpTorii(g,x,z,w,h,rot=0){const J=jpMats(),t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=rot;g.add(t);
+  for(const s of[-1,1])addM(t,cyl(.04,.05,h,10),J.verm,0,h/2,s*w/2);
+  addM(t,box(.07,.05,w*1.32),J.roof,0,h+.02,0);for(const s of[-1,1]){const e=addM(t,box(.07,.05,.16),J.roof,0,h+.045,s*w*.68);e.rotation.x=s*.35}
+  addM(t,box(.05,.045,w*1.1),J.verm,0,h*.8,0);return t}
+function jpLantern(g,x,z,s=1){const J=jpMats(),l=new THREE.Group();l.position.set(x,0,z);l.scale.setScalar(s);g.add(l);
+  addM(l,cyl(.09,.11,.05,6),J.stone,0,.025,0);addM(l,cyl(.035,.04,.22,6),J.stone,0,.16,0);addM(l,box(.13,.03,.13),J.stone,0,.28,0);
+  addM(l,box(.09,.09,.09),J.paper,0,.34,0,false);addM(l,cone(.12,.08,4),J.stone,0,.42,0).rotation.y=Math.PI/4;addM(l,sph(.02,6),J.stone,0,.47,0);return l}
+function jpFinial(g,x,y,z,h=.6){const J=jpMats();addM(g,cyl(.02,.025,h,8),J.gold,x,y+h/2,z,false);for(let i=0;i<5;i++)addM(g,cyl(.05-i*.006,.05-i*.006,.012,12),J.gold,x,y+.12+i*.08,z,false);addM(g,sph(.04,8),J.gold,x,y+h,z,false)}
+// tiered pagoda: walls (pearl) and curved roofs, shrinking upwards
+function jpPagoda(g,m,cx,cz,base,tiers,y0=0,th=.4){const J=jpMats();let y=y0,w=base;
+  for(let i=0;i<tiers;i++){addM(g,box(w,th,w),m.sh,cx,y+th/2,cz);addM(g,box(w*1.01,.04,w*1.01),m.gl,cx,y+th*.82,cz,false);
+    const rh=.26+w*.06;jpRoof(g,cx,y+th,cz,w*1.45,rh);y+=th+rh*.42;w*=.74}
+  return y}
+function makeBuildingJP(type,team,over,g){JPO=over?new Proxy({},{get:()=>over}):null;try{return makeBuildingJP_(type,team,over,g)}finally{JPO=null}}
+function makeBuildingJP_(type,team,over,g){
+  const acc=n=>over||lrAcc(n);
+  const m=lrM(team,over),J=jpMats(),d=BDEF[type],W=d.w,D=d.h,cx=W/2,cz=D/2,ud=g.userData,A=(gg,mt,x,y,z,c)=>addM(g,gg,mt,x,y,z,c);
+  const plinth=(w,dd,h=.14)=>{A(box(w,h,dd),J.stone,cx,h/2,cz);lrOutline(g,m.gl,w,dd,cx,h+.005,cz,.03)};
+  if(type==='hq'){plinth(2.8,2.8,.2);const top=jpPagoda(g,m,cx,cz,1.7,3,.2,.42);jpFinial(g,cx,top-.05,cz,.7);
+    for(const[x,z]of[[.3,.3],[2.7,.3],[.3,2.7],[2.7,2.7]])jpLantern(g,x,z,1.1)}
+  else if(type==='power'){plinth(1.8,1.8);A(box(1.1,.5,1),m.sh,cx,.39,cz+.15);jpRoof(g,cx,.64,cz+.15,1.6,.5);
+    const core=A(sph(.13,12),acc('amber'),cx,.42,cz-.4,false);core.userData.noEdge=1;jpTorii(g,cx,.22,.7,.62,Math.PI/2);
+    const sp=new THREE.Group();sp.position.set(cx,1.25,cz+.15);g.add(sp);const r=addM(sp,torus(.22,.02),acc('amber'),0,0,0,false);r.rotation.x=Math.PI/2;ud.spin=sp}
+  else if(type==='refinery'){plinth(2.8,1.8);A(box(1.6,.6,1.2),m.sh,1.05,.44,cz);jpRoof(g,1.05,.74,cz,1.4,.45,1.35,1);
+    A(octa(.24,1.5),acc('magenta'),2.35,.75,.6,false);A(cyl(.3,.34,.3,8),J.stone,2.35,.29,.6);
+    const wh=new THREE.Group();wh.position.set(2.35,.5,1.4);g.add(wh);const r=addM(wh,torus(.3,.03),m.gl,0,0,0,false);for(let i=0;i<4;i++)addM(wh,box(.56,.03,.03),J.wood,0,0,0,false).rotation.z=i*.785;ud.spin=wh;ud.chimney=[2.35,1.2,.6]}
+  else if(type==='barracks'){plinth(1.9,1.9);A(box(1.5,.5,.9),m.sh,cx,.39,cz+.25);jpRoof(g,cx,.64,cz+.25,1.2,.45,1.45,.95);
+    jpTorii(g,cx,.25,.8,.66,Math.PI/2);for(const x of[.3,1.7])jpLantern(g,x,.3,.9)}
+  else if(type==='factory'){plinth(2.9,1.9);A(box(2.5,.7,1.4),m.sh,1.5,.49,1);jpRoof(g,1.5,.84,1,1.6,.5,1.8,1.1);A(box(.6,.5,.04),m.dk,1.5,.39,.29);
+    const gn=new THREE.Group();gn.position.set(1,0,1);g.add(gn);for(const z of[-.85,.85])addM(gn,box(.08,1.2,.08),J.verm,0,.6,z,false);addM(gn,box(.08,.08,1.78),J.verm,0,1.2,0,false);ud.gantry=gn}
+  else if(type==='radar'){plinth(1.5,1.5);const top=jpPagoda(g,m,cx,cz,.9,2,.14,.45);jpFinial(g,cx,top-.04,cz,.4);
+    const sp=new THREE.Group();sp.position.set(cx,top+.25,cz);g.add(sp);addM(sp,torus(.36,.02),acc('ice'),0,0,0,false).rotation.x=Math.PI/2+.4;ud.spin=sp}
+  else if(type==='tech'){plinth(1.8,1.8);A(cyl(.6,.62,.5,8),m.sh,cx,.39,cz);jpRoof(g,cx,.64,cz,1.7,.42,1,1,8);A(cyl(.34,.36,.3,8),m.sh,cx,.95,cz);jpRoof(g,cx,1.1,cz,1.1,.36,1,1,8);
+    const h=new THREE.Group();h.position.set(cx,1.75,cz);g.add(h);for(const[r,y,rx]of[[.32,0,1.2],[.25,.08,2],[.38,-.08,.4]])addM(h,torus(r,.016),acc('violet'),0,y,0,false).rotation.x=rx;addM(h,octa(.1,1.4),acc('violet'),0,0,0,false);ud.holo=h}
+  else if(type==='hospital'){plinth(1.9,1.9);const pool=A(cyl(.55,.55,.04,24),over||smat('jpOnsen',{color:'#7fe0ff',emissive:'#3ac0ff',emissiveIntensity:.5,roughness:.1,transparent:true,opacity:.85}),cx-.2,.16,cz,false);pool.userData.noEdge=1;
+    A(box(.6,.4,.6),m.sh,1.55,.34,1.45);jpRoof(g,1.55,.54,1.45,.95,.32);for(const[x,z]of[[.35,.35],[1.55,.4]])jpLantern(g,x,z,.8);
+    const h=new THREE.Group();h.position.set(cx,1.25,cz);g.add(h);addM(h,box(.3,.08,.08),acc('mint'),0,0,0,false);addM(h,box(.08,.3,.08),acc('mint'),0,0,0,false);ud.holo=h}
+  else if(type==='silo'){plinth(1.9,1.9);for(const[x,z]of[[.6,.6],[1.4,1.35]]){A(box(.6,.7,.6),m.sh,x,.49,z);jpRoof(g,x,.84,z,.9,.32)}}
+  else if(type==='tower'){A(cyl(.3,.34,.1,6),J.stone,.5,.05,.5);A(box(.12,1,.12),J.verm,.5,.6,.5);A(box(.34,.26,.34),J.paper,.5,1.18,.5,false);jpRoof(g,.5,1.31,.5,.55,.24);
+    const h=new THREE.Group();h.position.set(.5,1.5,.5);g.add(h);ud.head=h;addM(h,octa(.07,1.1),m.cr,0,.06,0,false);addM(h,box(.26,.025,.025),m.gl,.13,.06,0,false)}
+  else if(type==='laser'){jpLantern(g,.5,.5,2.2);const h=new THREE.Group();h.position.set(.5,1.05,.5);g.add(h);ud.head=h;addM(h,sph(.08,10),m.wh,0,0,0,false);addM(h,box(.3,.025,.025),m.gl,.15,0,0,false)}
+  else if(type==='turret'){A(cyl(.42,.46,.24,8),J.stone,.5,.12,.5);A(cyl(.44,.44,.03,8),m.gl,.5,.25,.5,false);const h=new THREE.Group();h.position.set(.5,.28,.5);g.add(h);ud.head=h;
+    addM(h,box(.3,.2,.3),m.sh,0,.1,0);jpRoof(h,0,.2,0,.5,.18);addM(h,box(.44,.05,.05),m.dk,.28,.1,0);addM(h,box(.06,.07,.07),m.gl,.5,.1,0,false)}
+  else return false;
+  return true;
+}
+function makeBuilding0(type,team,over,...a){const g=new THREE.Group();if(!makeBuildingJP(type,team,over,g)&&!makeBuildingLR(type,team,over,g))return makeBuildingWZ(type,team,over,...a);return g}
 
 function init3D(){
   if(R)return true;
@@ -2140,7 +2213,7 @@ function init3D(){
   if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  const scene=new THREE.Scene();const sky=new THREE.Color('#d3e3f8');scene.background=sky;scene.fog=new THREE.Fog(sky.clone(),60,150);
+  const scene=new THREE.Scene();const sky=new THREE.Color('#f4e6ec');scene.background=sky;scene.fog=new THREE.Fog(sky.clone(),60,150);
   const camera=new THREE.PerspectiveCamera(38,1,.1,320);
   const hemi=new THREE.HemisphereLight('#eef4ff','#a8b8d8',.9);scene.add(hemi);
   const sun=new THREE.DirectionalLight('#ffffff',1.2);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
@@ -2674,20 +2747,20 @@ function build3D(){
   const tex=new THREE.CanvasTexture(terrain);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=Math.min(8,R.renderer.capabilities.getMaxAnisotropy());
   const sn=SNOW(),th=THEME(),pineT=sn||th==='alpine',city=MAP.layout==='roads';const tmat=fogify(new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:'#ffffff',emissiveIntensity:.2,color:'#7d8aa2',roughness:.9,metalness:0}),false);
   R.hemi.groundColor.set('#a8b8d8');const ter=new THREE.Mesh(tg,tmat);ter.receiveShadow=true;R.world.add(ter);R.terrain=ter;terrain=null;
-  const skT=nGrid();skT.repeat.set(225,225);const sk=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshBasicMaterial({color:'#e6efff',map:skT}));sk.rotation.x=-Math.PI/2;sk.position.set(MW/2,-.2,MH/2);R.world.add(sk);
+  const skT=nGrid();skT.repeat.set(225,225);const sk=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshBasicMaterial({color:'#f6eef2',map:skT}));sk.rotation.x=-Math.PI/2;sk.position.set(MW/2,-.2,MH/2);R.world.add(sk);
   R.water=null;
   if(hasWater){R.waterN=R.waterN||waterNormalTex();R.waterN.repeat.set(MW/5,MH/5);
-    R.waterMat=fogify(new THREE.MeshStandardMaterial({color:th==='tropic'?'#25b8c8':'#2f86e6',emissive:th==='tropic'?'#0e7088':'#1a56b8',emissiveIntensity:.3,roughness:.08,metalness:.25,transparent:true,opacity:.82,normalMap:R.waterN,normalScale:new THREE.Vector2(.3,.3)}));
+    R.waterMat=fogify(new THREE.MeshStandardMaterial({color:th==='tropic'?'#25b8c8':'#3a9ad8',emissive:th==='tropic'?'#0e7088':'#1a66a8',emissiveIntensity:.3,roughness:.08,metalness:.25,transparent:true,opacity:.82,normalMap:R.waterN,normalScale:new THREE.Vector2(.3,.3)}));
     const wg=new THREE.PlaneGeometry(MW,MH);wg.rotateX(-Math.PI/2);const wm=new THREE.Mesh(wg,R.waterMat);wm.position.set(MW/2,-.16,MH/2);wm.receiveShadow=true;wm.renderOrder=2;R.world.add(wm);R.water=wm}
   // rocks and ruins
   const rocks=[],ruins=[];for(let i=0;i<N;i++)if(rock[i]){if(city||hash(i,99)<.06)ruins.push(i);else rocks.push(i)}
   const big=N>12000,per=MAP.layout==='valleys'?1:big?2:3,vS=MAP.layout==='valleys'?1.3:1;
-  const rg=new THREE.BoxGeometry(.62,1,.62);rg.translate(0,.5,0);
+  const rg=new THREE.IcosahedronGeometry(.42,1);rg.scale(1,.8,1);rg.translate(0,.28,0);rg.computeVertexNormals();
   const rim=mkCI(rg,R.mats.rock,true,true);
   const o=new THREE.Object3D(),c=new THREE.Color();let n=0;
   for(const i of rocks){const x=i%MW,z=(i/MW)|0;for(let k=0;k<per;k++){const s=(.55+hash(i,k)*.5)*(big?1.15:1)*vS;o.position.set(x+.2+hash(i,k+3)*.6,hAt(x+.5,z+.5)-.12,z+.2+hash(i,k+6)*.6);
-    o.rotation.set(0,hash(i,k+12)<.5?0:.785,0);o.scale.set(s*1.1,s*(.4+hash(i,k+18)*1.6),s*1.1);o.updateMatrix();
-    const v=.75+hash(i,k+21)*.35;if(pineT)c.setRGB(.34*v,.36*v,.4*v);else if(th==='tropic')c.setRGB(.82*v,.97*v,.95*v);else c.setRGB(.88*v,.92*v,1*v);ciAdd(rim,x,z,o.matrix,c);n++}}
+    o.rotation.set(0,hash(i,k+12)<.5?0:.785,0);o.scale.set(s*.85,s*(.35+hash(i,k+18)*.45),s*.85);o.updateMatrix();
+    const v=.75+hash(i,k+21)*.35;if(pineT)c.setRGB(.34*v,.36*v,.4*v);else if(th==='tropic')c.setRGB(.9*v,.95*v,.92*v);else c.setRGB(.95*v,.93*v,.9*v);ciAdd(rim,x,z,o.matrix,c);n++}}
   ciBuild(rim);
   const rug=new THREE.BoxGeometry(1,1,1),ruim=mkCI(rug,R.mats.ruin,true,true);let nr=0;
   if(city){// city blocks: aligned buildings of 2x2 / 3x3 tiles with their own height and colour, some collapsed to rubble
@@ -2701,19 +2774,22 @@ function build3D(){
   // scrub, cacti, dead trees
   const spots=[],cacti=[];for(let i=0;i<N;i++){if(rock[i]||water[i]||ore[i]||oil[i])continue;const x=i%MW,y=(i/MW)|0;if(G.teams.some(t=>Math.abs(t.start[0]-x)<8&&Math.abs(t.start[1]-y)<8))continue;
     let nr2=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(inB(a,b)&&(rock[b*MW+a]||water[b*MW+a]))nr2++}if((nr2&&hash(i,40)<.18)||hash(i,41)<.02)spots.push(i);else if(hash(i,42)<.012)cacti.push(i)}
-  const bg=(()=>{const a=[];for(const[x,z,h,r]of[[0,0,.34,0],[.06,.03,.22,.5],[-.05,.04,.18,-.45],[.01,-.06,.2,.35]]){const o=new THREE.OctahedronGeometry(.05,0);o.scale(1,h/.1,1);o.translate(0,h/2,0);o.rotateZ(r*.6);o.rotateX(r*.3);o.translate(x,0,z);a.push(o)}return mergeG(a)})();const bim=mkCI(bg,R.mats.bush,true,false);let nb=0;
-  for(const i of spots){const x=i%MW,z=(i/MW)|0;for(let k=0;k<2;k++){const s=.6+hash(i,k+50)*.9;o.position.set(x+hash(i,k+51),hAt(x+.5,z+.5)+.05,z+hash(i,k+52));o.rotation.set(0,hash(i,k+53)*6,0);o.scale.set(s,s*.7,s);o.updateMatrix();
-    const v=.75+hash(i,k+54)*.4,pc=[[.3,1,.85],[.65,.45,1],[1,.75,.3],[1,.35,.85],[.4,.75,1]][(hash(i,k+55)*5)|0];c.setRGB(pc[0]*v,pc[1]*v,pc[2]*v);ciAdd(bim,x,z,o.matrix,c);nb++}}
+  const bg=(()=>{const a=[];for(const[x,y,z,r]of[[0,.62,0,.2],[.13,.55,.05,.15],[-.12,.56,-.04,.15],[.02,.54,-.13,.14],[-.03,.58,.12,.14],[.04,.72,.02,.13]]){const o=new THREE.IcosahedronGeometry(r,1);o.translate(x,y,z);a.push(o)}return mergeG(a)})();const bim=mkCI(bg,R.mats.bush,true,false);let nb=0;
+  for(const i of spots){const x=i%MW,z=(i/MW)|0;for(let k=0;k<1;k++){const s=.8+hash(i,k+50)*.6;o.position.set(x+.25+hash(i,k+51)*.5,hAt(x+.5,z+.5),z+.25+hash(i,k+52)*.5);o.rotation.set(0,hash(i,k+53)*6,0);o.scale.set(s,s,s);o.updateMatrix();
+    const v=.75+hash(i,k+54)*.4,pc=[[1,.45,.66],[1,.58,.75],[.95,.38,.6],[1,.75,.85],[1,.5,.72]][(hash(i,k+55)*5)|0];c.setRGB(pc[0]*v,pc[1]*v,pc[2]*v);ciAdd(bim,x,z,o.matrix,c);nb++}}
   ciBuild(bim);
+  {const t1=new THREE.CylinderGeometry(.03,.05,.56,6);t1.translate(0,.28,0);t1.rotateZ(.1);const t2=new THREE.CylinderGeometry(.015,.025,.26,5);t2.rotateZ(-.9);t2.translate(.1,.46,0);const t3=new THREE.CylinderGeometry(.015,.022,.22,5);t3.rotateX(.9);t3.translate(0,.46,-.08);
+   const tim=mkCI(mergeG([t1,t2,t3]),fogify(new THREE.MeshStandardMaterial({color:'#6a5058',roughness:.8})),true,false);
+   for(const i of spots){const x=i%MW,z=(i/MW)|0,k=0,s=.8+hash(i,k+50)*.6;o.position.set(x+.25+hash(i,k+51)*.5,hAt(x+.5,z+.5),z+.25+hash(i,k+52)*.5);o.rotation.set(0,hash(i,k+53)*6,0);o.scale.set(s,s,s);o.updateMatrix();c.setRGB(1,1,1);ciAdd(tim,x,z,o.matrix,c)}ciBuild(tim)}
   if(th==='tropic'){// palms: curved trunk + drooping leaf fan
-    if(!R.mats.pine)R.mats.pine=fogify(new THREE.MeshStandardMaterial({color:'#bffff0',roughness:.3,metalness:.4,emissive:'#14ffc0',emissiveIntensity:.4,flatShading:true}));
+    if(!R.mats.pine)R.mats.pine=fogify(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,metalness:0,flatShading:true}));
     const tr=new THREE.CylinderGeometry(.035,.055,.7,5);tr.translate(0,.35,0);tr.rotateZ(.12);const lf=new THREE.ConeGeometry(.42,.16,7,1,true);lf.rotateX(Math.PI);lf.translate(.04,.72,0);const lf2=new THREE.ConeGeometry(.3,.12,6);lf2.translate(.04,.76,0);
     const pam=mkCI(mergeG([tr,lf,lf2]),R.mats.pine,true,false);
     for(const i of[...cacti,...spots.filter(i=>hash(i,77)<.4)]){const x=i%MW,z=(i/MW)|0,s=.8+hash(i,70)*.7;o.position.set(x+.2+hash(i,78)*.6,hAt(x+.5,z+.5),z+.2+hash(i,79)*.6);o.rotation.set(0,hash(i,71)*6,0);o.scale.set(s,s*(.9+hash(i,74)*.5),s);o.updateMatrix();
       const v=.8+hash(i,72)*.3;c.setRGB(.2*v,.42*v,.16*v);ciAdd(pam,x,z,o.matrix,c)}
     ciBuild(pam);cacti.length=0}
   if(pineT){// snow/alpine maps: fir trees instead of cacti, in clusters near rocks and scattered
-    if(!R.mats.pine)R.mats.pine=fogify(new THREE.MeshStandardMaterial({color:'#bffff0',roughness:.3,metalness:.4,emissive:'#14ffc0',emissiveIntensity:.4,flatShading:true}));
+    if(!R.mats.pine)R.mats.pine=fogify(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,metalness:0,flatShading:true}));
     const tr=new THREE.CylinderGeometry(.04,.05,.18,5);tr.translate(0,.09,0);const c1=new THREE.ConeGeometry(.24,.42,7);c1.translate(0,.36,0);const c2=new THREE.ConeGeometry(.17,.32,7);c2.translate(0,.6,0);
     const pim=mkCI(mergeG([tr,c1,c2]),R.mats.pine,true,false);
     for(const i of[...cacti,...spots.filter(i=>hash(i,77)<.5)]){const x=i%MW,z=(i/MW)|0,s=.8+hash(i,70)*.9;o.position.set(x+.2+hash(i,78)*.6,hAt(x+.5,z+.5),z+.2+hash(i,79)*.6);o.rotation.set(0,hash(i,71)*6,0);o.scale.set(s,s*(.9+hash(i,74)*.4),s);o.updateMatrix();
@@ -2803,7 +2879,7 @@ function spawnFx3D(f){
   }
 }
 // day/night + weather lighting
-const SKY_DAY=new THREE.Color('#d3e3f8'),SKY_NIGHT=new THREE.Color('#8b9fc8'),SKY_DUSK=new THREE.Color('#ecd2ea'),SKY_STORM=new THREE.Color('#b4c2da'),SKY_SNOW=new THREE.Color('#e2ecf8'),SKY_BLIZ=new THREE.Color('#f0f5fb');
+const SKY_DAY=new THREE.Color('#f4e6ec'),SKY_NIGHT=new THREE.Color('#9a90bc'),SKY_DUSK=new THREE.Color('#f6d0c8'),SKY_STORM=new THREE.Color('#c4bed4'),SKY_SNOW=new THREE.Color('#eceef6'),SKY_BLIZ=new THREE.Color('#f6f6fa');
 function updateLighting(dt){
   const ph=WX?((G.time/480)+.18)%1:.21,sunUp=Math.sin(ph*Math.PI*2),day=clamp(sunUp*1.8+.35,0,1),dusk=WX?clamp(1-Math.abs(sunUp)*3.2,0,1):0;
   const st=G.storm.until>G.time?1:0;R.stormK=(R.stormK||0)+(st-(R.stormK||0))*Math.min(1,dt*.6);const sk=R.stormK;
@@ -3783,7 +3859,7 @@ requestAnimationFrame(frame);
 window.__wzc={get G(){return G},centerOn,get cam(){return cam},genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,
   cam:(x,y,z,yaw)=>{cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw},get camNow(){return{...cam}},ts:(x,y,h)=>toScreen(x,y,h),get water(){return water},get oil(){return oil},get ore(){return ore},get MW(){return MW},get MH(){return MH},say,setTab,tap:(x,y)=>tap(x,y),get INTRO(){return INTRO},endIntro:()=>endIntro()};
 // ---------- cinematic intro: story briefing with narrator, camera flight, orbital strike, title ----------
-const OPS=['Neonsturm','Lichtschwert','Datenmond','Glitchfeuer','Kristallglut','Pixeldrache','Gitterwacht','Sternenkode'];
+const OPS=['Kirschwind','Mondklinge','Goldener Kranich','Stiller Fluss','Roter Fächer','Drachentor','Nebelpfad','Morgenrot'];
 let INTRO=null;
 function introMusic(dur){const c=SND.ctx;if(!c||!SND.on||c.state!=='running')return null;
   try{const g=c.createGain();g.gain.value=0;g.connect(SND.out||c.destination);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=160;f.Q.value=5;f.connect(g);
@@ -3804,11 +3880,11 @@ function startIntro(){
   const dx=MW*T/2-ex,dy=MH*T/2-ey,dl=Math.hypot(dx,dy)||1,sx=ex+dx/dl*7*T,sy=ey+dy/dl*7*T;
   const op=OPS[(Math.random()*OPS.length)|0],nA=G.teams.length;
   const cards=[
-    {txt:'Jahr 2187. Die Welt ist ein Raster aus Licht. Aus Code wurden Kreaturen.'},
-    {txt:'Rivalisierende Fraktionen ringen um dieses Raster. Jede hält sich für das Original.',strike:1},
-    {txt:'Wer die Energiekristalle beherrscht, schreibt die Regeln dieser Welt neu.'},
-    {txt:'Dein Auftrag: Zitadelle ausbauen, Kristalle ernten, Gegner in Pixel zerlegen.'},
-    {txt:'Und bitte: keine Lichtspuren quer über die eigenen Leute ziehen.'},
+    {txt:'Neo-Edo, im Jahr 2187. Zwischen Kirschblüten und Lichtpagoden beginnt ein neues Zeitalter.'},
+    {txt:'Sechs stolze Clans ringen um die Herrschaft über das Land.',strike:1},
+    {txt:'Wer die leuchtenden Kristalle hütet, bestimmt das Schicksal des Reiches.'},
+    {txt:'Dein Auftrag: Pagode ausbauen, Kristalle ernten, die Gegner besiegen.'},
+    {txt:'Und vergiss nie: Ein wahrer Shogun kämpft mit Ehre.'},
   ];
   let t=0;cards.forEach((c,i)=>{c.t0=t;c.dur=Math.max(4.6,c.txt.length*.068,(LRN.offs[i]?LRN.offs[i][1]:0)+.8);t+=c.dur})
   const total=t,titleT=total+3.2;
