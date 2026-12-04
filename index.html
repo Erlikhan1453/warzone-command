@@ -1526,7 +1526,7 @@ function endGame(win){
   const m=Math.floor(G.time/60),s=Math.floor(G.time%60);
   $('#endEyebrow').textContent=win?'Einsatz erfolgreich':'Einsatz gescheitert';
   $('#endTitle').textContent=win?'Sieg':'Niederlage';
-  $('#endText').textContent=win?'Alle gegnerischen Basen sind zerstört. Das Kampfgebiet gehört der Nordallianz.':'Deine Basis ist gefallen. Andere Mächte kontrollieren jetzt das Kampfgebiet.';
+  $('#endText').textContent=win?'Alle gegnerischen Basen sind zerstört. Das Kampfgebiet gehört der Nordallianz.':'Ihre Basis ist gefallen. Andere Mächte kontrollieren jetzt das Kampfgebiet.';
   const st=G.teams[ME].stats,nres=Object.keys(G.teams[ME].res).length;
   $('#endStats').innerHTML=`<span>Karte</span><span>${G.map.name}</span><span>Dauer</span><span>${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span><span>${G.mp?'Spieler':'Gegner'}</span><span>${G.mp?G.teams.filter(t=>t.human).length+' + '+G.teams.filter(t=>!t.human).length+' KI':G.teams.length-1} · ${G.diff.name}</span><span>Einnahmen</span><span>${st.ore}</span><span>Forschung</span><span>${nres} von ${RORDER.length}</span><span>Zerstört</span><span>${st.kills} Einheiten, ${st.bKills} Gebäude</span><span>Verluste</span><span>${st.lost} Einheiten, ${st.bLost} Gebäude</span>`;
   $('#watchBtn').hidden=!(G.mp&&!G.fin&&NET.mode);
@@ -2929,79 +2929,74 @@ const VPROF={rifle:[1,1.045],rocket:[0.972,1.022],flamer:[0.923,0.991],engineer:
   flametank:[0.888,1],railtank:[0.909,0.991],mechanic:[0.993,1.036],hover:[1.042,1.09],drone:[1.14,1.135],heli:[1.042,1.081],bomber:[0.867,0.973],jet:[1.028,1.126],
   boat:[1,1.054],sub:[0.86,0.955,0.85],gunship:[0.895,1],frigate:[0.881,0.982]};
 const LINES={
-  // announcer (short)
-  ready:['Einheit bereit.','Zum Dienst.','Bereit.','Frisch geliefert.'],
-  built:['Bau fertig.','Gebäude steht.','Fertig. Vorerst.'],
-  research:['Forschung fertig.','Neue Technik.'],
-  research_start:['Labor läuft.','Forschung beginnt.'],
-  lowpow:['Strom knapp.','Zu wenig Strom.'],
-  baseattack:['Basis unter Beschuss!','Alarm! Besuch.'],
-  blost:['Gebäude verloren.','Das war mal ein Gebäude.'],
-  promo:['Beförderung!','Endlich ein Stern.'],
-  capture:['Übernommen. Danke.','Gebäude gehört uns.'],
-  crate:['Kiste gesichert.','Geschenk von oben.'],
-  orbit_ready:['Orbitalschlag bereit.'],
-  orbit_fire:['Kopf einziehen.','Gruss aus dem All.'],
-  emp:['EMP raus.'],
-  incoming:['Orbitalschlag! Weg da!'],
-  storm:['Sandsturm. Wie gemütlich.'],
-  enemy:['Feind im Anmarsch.','Radar meldet Kontakt.'],
-  lost:['Einheit verloren.'],
-  elim:['Gegner ausgeschaltet.','Einer weniger.'],
-  start:['Gebiet gehört Ihnen, Kommandant.','Viel Glück. Sie brauchen es.'],
-  win:['Sieg. Wer hätte das gedacht.'],
-  lose:['Basis gefallen.'],
-  // units: selection by class
-  sel_inf:['Ja?','Bereit.','Schon wieder ich?','Hier.','Was gibt es?','Einsatzbereit. Leider.'],
-  sel_veh:['Fahrbereit.','Motor läuft.','Ziel?','Laune leer, Tank voll.','Am Steuer.'],
-  sel_air:['In der Luft.','Bereit zum Abflug.','Von oben alles klein.'],
-  sel_sea:['Brücke hört.','Auf Kurs.','Wasser ist nass.'],
-  sel_eng:['Pionier hier.','Werkzeug dabei.','Klebeband bereit.'],
-  sel_harv:['Jemand muss ja arbeiten.','Sammler hier.'],
-  sel_rocket:['Wo ist der Panzer?','Rakete geladen.'],
-  sel_flamer:['Grill an?','Heiss heute.'],
-  sel_sniper:['Ein Schuss.','Psst.'],
-  sel_medic:['Wer blutet?','Pflaster bereit.'],
-  sel_commando:['Ich mach das.','Sprengstoff? Gern.'],
-  sel_scout:['Vollgas!','Schnell rein, schnell raus.'],
-  sel_tank:['Panzer bereit.','Fünfzig Tonnen Ärger.'],
-  sel_titan:['Platz da.','Ich bin der Koloss.'],
-  sel_arty:['Koordinaten?','Weit weg ist gut.'],
-  sel_mlrs:['Feuerwerk bereit.','Ohren zu.'],
-  sel_stealth:['Bin gar nicht da.','Leise.'],
-  sel_flametank:['Wer will Toast?','Heiss.'],
-  sel_railtank:['Railgun geladen.','Nicht blinzeln.'],
-  sel_mechanic:['Werkstatt hier.','Wer hat das kaputt gemacht?'],
-  sel_hover:['Ich schwebe.','Land oder Wasser?'],
-  sel_jet:['Jäger bereit.','Schon weg.'],
-  sel_drone:['Drohne online.','Piep.'],
-  sel_heli:['Rotoren drehen.','Tüten an Bord.'],
-  sel_bomber:['Fracht bereit.'],
-  sel_sub:['Abgetaucht.','Periskop oben.'],
-  // emotion
-  sel_stress:['Nicht jetzt!','Wir werden beschossen!','Holt mich hier raus!'],
-  sel_proud:['Gesehen?','Bin in Form.','Applaus, bitte.'],
-  annoyed:['Ja, immer noch ich.','Hören Sie auf zu klicken!','Ich bin kein Knopf.','Noch einmal und ich kündige.'],
-  // orders
-  move:['Verstanden.','Unterwegs.','Jawohl.','Wenn es sein muss.','Toller Plan.','Na gut.','Geht klar.','Haben Sie eine Karte?'],
-  move_veh:['Rolle los.','Gang drin.','Fahre.'],
-  move_air:['Kurs liegt an.','Fliege hin.'],
-  move_sea:['Volle Fahrt.','Ruder hart.'],
-  move_stress:['Endlich! Rückzug!','Nichts wie weg!'],
-  attack:['Feuer frei!','Ziel erfasst.','Mit Vergnügen.','Endlich Arbeit.','Das wird laut.'],
-  atk_stress:['Dann eben so!','Mit letzter Kraft!'],
-  amove:['Vorrücken!','Wir räumen auf.'],
-  engineer:['Übernehme.','Neue Besitzer.'],
-  kill:['Erwischt.','Abgehakt.','Nächster.','Sauber.'],
-  kill_veh:['Schrott.','Ziel zerstört.'],
-  hurt:['Getroffen!','Das tat weh!'],
-  // last words
-  die_inf:['Hätte Bäcker werden sollen.','Nicht im Vertrag.','Mein Urlaub!','Ich kündige.'],
-  die_veh:['Wir brennen!','Garantie weg.','Das wird teuer.'],
-  die_air:['Mayday!','Ich geh runter!'],
-  die_sea:['Wir sinken!','Wer hat das Loch bestellt?'],
-  die_harv:['Und wer zahlt jetzt?'],
-  die_drone:['Signal weg.'],
+  ready:['Einheit bereit.','Melde mich zum Dienst.','Neu hier. Wo ist der Kaffee?','Bereit für Befehle.','Frisch aus der Fabrik. Garantie: keine.','Da bin ich. Leider pünktlich.'],
+  built:['Bau abgeschlossen.','Gebäude steht. Vorerst.','Fertig. Bitte nicht gleich sprengen lassen.','Bauarbeiten beendet. Unter Budget, über Zeitplan.','Fertig. Die Bauaufsicht hat weggeschaut.'],
+  research:['Forschung abgeschlossen. Die Wissenschaft lässt grüssen.','Neue Technologie verfügbar.','Durchbruch im Labor. Nicht durch die Wand.','Forschung fertig. Die Eierköpfe wollen mehr Geld.'],
+  research_start:['Labor arbeitet.','Die Eierköpfe sind dran.','Forschung läuft. Bitte nicht stören, die rechnen.','Die Eierköpfe haben Kaffee. Es geht los.'],
+  lowpow:['Strom knapp. Jemand hat das Licht angelassen.','Energiemangel.','Niedrige Energie. Wer lädt hier sein Handy?','Strom fehlt. Kerzen sind nicht im Budget.'],
+  baseattack:['Die Basis wird angegriffen!','Alarm! Wir haben Besuch.','Feind in der Basis! Ohne zu klingeln!','Unsere Basis brennt. Nicht metaphorisch.'],
+  blost:['Gebäude verloren.','Da stand mal ein Gebäude.','Struktur zerstört. Die Versicherung lacht.','Gebäude weg. Weniger putzen.','Gebäude verloren. Gut gemacht, Kommandant.'],
+  promo:['Beförderung? Nehme ich.','Endlich ein Stern.','Mehr Sterne, gleicher Sold. Typisch.','Befördert. Jetzt darf ich mich beschweren.'],
+  capture:['Gebäude übernommen. Danke für die Spende.','Neues Gebäude. Gebraucht, aber gepflegt.','Übernommen. Schlüssel lag unter der Matte.'],
+  crate:['Kiste gesichert.','Geschenk vom Himmel.','Kiste geöffnet. Keine Socken. Immerhin.'],
+  orbit_ready:['Orbitalschlag bereit. Zeigen Sie mir ein Ziel.','Uplink geladen. Gleich wird jemand überrascht.'],
+  orbit_fire:['Wolfram unterwegs. Kopf einziehen.','Gruss aus dem All.','Lieferung von oben. Unterschrift nicht nötig.'],
+  emp:['EMP ausgelöst. Elektronik? Welche Elektronik?','Impuls raus. Deren Toaster sind auch hin.'],
+  incoming:['Orbitalschlag im Anflug! Weg da!','Achtung! Da fällt was Grosses runter. Kein Regen.'],
+  storm:['Sandsturm. Sicht gleich null. Wie gemütlich.','Sandsturm zieht auf. Sand. Überall. Wieder.'],
+  enemy:['Feindliche Truppen im Anmarsch.','Radar meldet Kontakt.','Feind nähert sich. Tun Sie überrascht.','Gegner im Anmarsch. Die haben wohl Langeweile.'],
+  lost:['Einheit verloren.','Wir haben Verluste.','Einheit ausgefallen. Die Lücke im Dienstplan bleibt.'],
+  elim:['Gegner ausgeschaltet.','Einer weniger.','Feindliche Armee aufgelöst. Die Kündigung ging schnell.'],
+  start:['Das Gebiet gehört Ihnen. Machen Sie was draus.','Willkommen an der Front. Kaffee kalt, Feind nicht.','Einsatz beginnt. Bitte nicht alles kaputt machen.'],
+  win:['Sieg. Wer hätte das gedacht.','Gewonnen! Ich hatte nie Zweifel. Fast nie.'],
+  lose:['Basis gefallen. Rückzug.','Verloren. Ich schreibe den Bericht, Sie die Entschuldigung.'],
+  sel_inf:['Bereit.','Was gibt es, Kommandant?','Schon wieder ich?','Funkkontakt steht.','Sagen Sie nicht, wir laufen.','Einsatzbereit. Leider.','Hier. Wie immer.','Ich höre. Meistens.','Gibt es einen Plan, oder improvisieren wir?','Ja? Ich war so schön in Deckung.','Toller Plan. Wirklich.'],
+  sel_veh:['Fahrbereit.','Motor läuft, Laune nicht.','Ziel angeben.','Ketten gespannt.','Tank voll, Geduld leer.','Am Steuer.','Wohin, Chef? Nicht wieder durch den Sumpf.'],
+  sel_air:['Luftunterstützung hier.','Von oben sieht alles klein aus. Auch Ihr Plan.','Bereit zum Abheben.','In der Luft. Da ist es sicher. Theoretisch.'],
+  sel_sea:['Kapitän hört.','Auf Kurs.','Wasser ist nass, Kommandant.','Brücke hier.','Schiff bereit. Seekrank bin nur ich.'],
+  sel_eng:['Ich repariere alles. Ausser Ihre Pläne.','Werkzeug ist dabei.','Was soll ich übernehmen?','Klebeband und Hoffnung. Mehr braucht es nicht.'],
+  sel_harv:['Erzsammler hier. Jemand muss ja arbeiten.','Ladebucht leer, Laune auch.','Ich sammle. Andere schiessen. Gerecht ist anders.','Erz sammeln. Mein Lebenstraum.'],
+  sel_rocket:['Panzerfaust geladen. Wo ist der Panzer?','Ich mag grosse Ziele.','Raketen sind teuer. Ich ziele. Diesmal.'],
+  sel_flamer:['Hat jemand Grillanzünder bestellt?','Heiss heute, was?','Feuer frei? Wörtlich?','Ich bringe die Wärme. Und den Rauchmelder.'],
+  sel_sniper:['Ein Schuss. Ein Problem weniger.','Ich sehe Sie. Und alle anderen auch.','Psst. Ich bin nicht hier.','Geduld ist eine Waffe. Ich habe beide.','Psst. Ich ziele gerade auf Ihre Planung.'],
+  sel_medic:['Sanitäter hier. Bitte nicht alle gleichzeitig sterben.','Pflaster und Sarkasmus, beides vorrätig.','Wer blutet, meldet sich.','Ich flicke, ihr kämpft. Und wieder von vorn.'],
+  sel_commando:['Kommando bereit. Ich mach das schon.','Gebäude? Gleich nicht mehr.','Sprengstoff ist mein Hobby.','Einer gegen alle. Klingt fair.'],
+  sel_scout:['Vollgas!','Schnell rein, schnell raus!','Ich bremse nur für Erz.','Aufklärung? Ausser Ihre Befehle kläre ich alles.','Bremsen sind für Feiglinge!'],
+  sel_tank:['Panzer bereit.','Fünfzig Tonnen schlechte Nachrichten.','Wer braucht Strassen?','Kanone geladen. Humor auch.','Noch einmal klicken, und ich fahr über Sie.'],
+  sel_titan:['Ich. Bin. Der. Koloss.','Bitte Platz machen. Für alles.','Brücken? Ich bin die Brücke.','Parkplatz? Ich nehme drei.'],
+  sel_arty:['Koordinaten?','Ich treffe alles. Irgendwann.','Wer zu nah kommt, ist selber schuld.','Weit weg schiessen. Mein Lieblingsabstand.'],
+  sel_mlrs:['Raketenwerfer bereit. Ohrstöpsel empfohlen.','Feuerwerk auf Bestellung.','Sechs Raketen, null Diplomatie.'],
+  sel_stealth:['Sie sehen mich nicht. Gut so.','Leise ist das neue Laut.','Ich bin gar nicht da.'],
+  sel_flametank:['Flammenpanzer. Wer will Toast?','Ich bringe die Hitze.','Grillsaison eröffnet.'],
+  sel_railtank:['Railgun geladen. Physik im Sonderangebot.','Mach sieben, bitte nicht blinzeln.','Magnetfeld stabil. Meine Nerven auch.'],
+  sel_mechanic:['Werkstatt auf Rädern. Termine gibt es keine.','Wer hat schon wieder das Getriebe ruiniert?','Ich repariere. Sie zerstören. Teamwork.'],
+  sel_hover:['Luftkissen gefüllt. Land oder Wasser, egal.','Ich schwebe über den Dingen.','Reibung ist was für andere.'],
+  sel_jet:['Abfangjäger bereit. Der Himmel gehört uns.','Zu schnell für Radar. Und für Ihre Befehle.','Schallmauer? Nie gehört.'],
+  sel_drone:['Drohne online. Kein Gehalt, keine Klagen.','Piep. Sarkasmusmodul geladen.','Fernsteuerung aktiv. Hoffentlich Ihre.'],
+  sel_heli:['Rotoren drehen.','Hubschrauber bereit. Tüten liegen unter dem Sitz.','Tief fliegen, laut sein. Mein Talent.'],
+  sel_bomber:['Bomberdrohne bereit. Fracht: schlechte Nachrichten.','Abwurf auf Bestellung.'],
+  sel_sub:['Abgetaucht. Sie hören nichts von mir.','Periskop oben, Laune unten.','Tief unten ist es ruhig. Noch.'],
+  sel_stress:['Wir werden beschossen!','Nicht jetzt, ich blute!','Das ist kein guter Zeitpunkt!','Holen Sie mich hier raus!','Ich hab mehr Löcher als Ihr Plan!','Sanitäter! Oder irgendwer!'],
+  sel_proud:['Haben Sie das gesehen?','Noch einer für die Sammlung.','Bin heute in Form.','Autogramme später.','Applaus ist erlaubt.'],
+  annoyed:['Ja, ich bin es immer noch.','Hören Sie auf zu klicken!','Mein Bildschirm hat auch Gefühle.','Noch einmal und ich kündige.','Haben Sie nichts Besseres zu tun?','Klick, klick, klick. Wie ein Specht.','Ich bin kein Knopf!'],
+  move:['Verstanden.','Bin unterwegs.','Wird erledigt.','Wenn es sein muss.','Ich hoffe, Sie haben eine Karte.','Jawohl.','Schon unterwegs.','Wieder dahin? Na gut.','Ich lauf ja schon.','Toller Plan. Wirklich.','Kurs gesetzt.','Laufen. Mein Lieblingshobby.','Sicher, dass das richtig ist?','Geht klar, Chef.','Nächster Halt: Ungewissheit.'],
+  move_veh:['Gang eingelegt.','Rolle los.','Ketten drehen.','Navi sagt nein, ich sag ja.','Fahre. Langsam, aber sicher.','Vollgas. Also, so voll wie es geht.'],
+  move_air:['Kurs liegt an.','Fliege hin.','Von oben ist alles einfacher.','Abflug. Snacks gibt es keine.'],
+  move_sea:['Volle Kraft voraus.','Kurs geändert.','Ruder hart.','Kurs liegt an. Möwen auch.'],
+  move_stress:['Endlich! Rückzug!','Nichts wie weg!','Laufen kann ich noch!','Bester Befehl heute!','Taktischer Rückzug. Also Wegrennen.'],
+  attack:['Feuer frei!','Ziel erfasst.','Mit Vergnügen.','Das wird laut.','Ziel wird neutralisiert.','Endlich Arbeit.','Die haben es so gewollt.','Ich hab mich schon gelangweilt.','Zeit für Diplomatie. Mit Munition.','Grüsse von uns.'],
+  atk_stress:['Wenn schon untergehen, dann laut!','Mit letzter Kraft!','Dann eben so!','Viel Feind, viel Ehre. Wenig Verstand.'],
+  amove:['Kampfmarsch!','Alles, was sich bewegt.','Wir räumen auf.','Vorrücken und feuern.','Erst schiessen. Fragen später. Oder nie.'],
+  engineer:['Ich übernehme das Gebäude.','Die werden ihre Schlüssel vermissen.','Neue Besitzer, gleiche Tapete.'],
+  kill:['Erwischt!','Der steht nicht mehr auf.','Abgehakt.','Zu einfach.','Nächster, bitte.','Und tschüss.','Sauber.','Das war für meinen Urlaub.','Ups. Der war wohl wichtig.'],
+  kill_veh:['Ziel zerstört.','Schrott.','Das kann man nicht mehr reparieren.','Recyclinghof, bitte.'],
+  hurt:['Ich bin getroffen!','Das tat weh!','Panzerung kritisch!','Brauche Hilfe, sofort!'],
+  die_inf:['Sagen Sie meiner Mutter. Gar nichts.','Ich wusste, ich hätte Bäcker werden sollen.','Das war nicht im Vertrag.','Na super. Und mein Urlaub?','Sanitäter! Ach, zu spät.','Ich melde mich ab.','Wer hat hier die Physik erfunden?','Ich wollte doch nur Kaffee!','Kündigung eingereicht.','Aaah!','Das gibt eine schlechte Bewertung.'],
+  die_veh:['Panzerung durchbrochen! Raus hier!','Wir brennen! Das stand nicht im Prospekt!','Garantie abgelaufen.','Motorschaden. Und Fahrerschaden.','Ich sagte doch, die Bremsen!','Das wird teuer.','Totalschaden. Wieder mal.'],
+  die_air:['Mayday! Mayday!','Ich gehe runter! Grüssen Sie den Boden!','Höhe verloren. Würde auch.','Wer hat die Schwerkraft eingeschaltet?'],
+  die_sea:['Wir sinken! Wer hat das Loch bestellt?','Alle Mann von Bord! Ich zuerst!','Wasser im Maschinenraum. Und überall sonst.','Kapitän geht mit dem Schiff unter. Wörtlich.'],
+  die_harv:['Erzsammler zerstört. Wer bezahlt jetzt die Miete?','Ich wollte doch nur sammeln!'],
+  die_drone:['Signal verloren. Piiiep.','Drohne offline. Kein Schmerz, nur Papierkram.'],
 };
 const VPRIO={baseattack:3,incoming:3,lose:3,win:3,orbit_ready:2,enemy:2,storm:2,research:2,built:1,ready:1,lowpow:2,elim:2,blost:2,die:2,hurt:1};
 const UNIT_KEYS=new Set(['select','move','attack','amove','engineer','ready','promo','kill','die','hurt','capture','crate']);
@@ -3025,7 +3020,7 @@ function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis)r
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
 function clipInit(){if(CLIP.req||!SND.ctx)return;CLIP.req=1;
-  fetch(CLIP.base+'vo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;for(const v of ['nar','ann',...UV])clipLoad(v)}).catch(()=>{CLIP.failed=true})}
+  fetch(CLIP.base+'vo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;for(const v of ['nar','ann','m1','f1'])clipLoad(v)}).catch(()=>{CLIP.failed=true})}
 function clipLoad(id,front){if(!CLIP.meta||!CLIP.meta.v[id]||CLIP.buf[id]||CLIP.bad[id]||CLIP.cur===id)return;const i=CLIP.q.indexOf(id);
   if(i>=0){if(!front)return;CLIP.q.splice(i,1)}if(front)CLIP.q.unshift(id);else CLIP.q.push(id);clipPump()}
 function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx)return;const id=CLIP.cur=CLIP.q.shift();
@@ -3036,8 +3031,8 @@ function clipDecode(a){const copy=a.slice(0);
   let oc=null;try{const O=window.OfflineAudioContext;if(O)oc=new O(1,16000,16000)}catch(e){oc=null}
   return oc?dec(oc,a).catch(()=>dec(SND.ctx,copy)):dec(SND.ctx,copy)}
 function clipChain(){if(CLIP.chain)return CLIP.chain;const c=SND.ctx,hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),ws=c.createWaveShaper(),lp=c.createBiquadFilter(),g=c.createGain();
-  hp.type='highpass';hp.frequency.value=330;hp.Q.value=.7;pk.type='peaking';pk.frequency.value=1700;pk.Q.value=.9;pk.gain.value=5;lp.type='lowpass';lp.frequency.value=3500;lp.Q.value=.9;
-  const n=1024,cu=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cu[i]=Math.tanh(x*2)/Math.tanh(2)}ws.curve=cu;g.gain.value=1.35;
+  hp.type='highpass';hp.frequency.value=200;hp.Q.value=.7;pk.type='peaking';pk.frequency.value=1900;pk.Q.value=.9;pk.gain.value=2.5;lp.type='lowpass';lp.frequency.value=5500;lp.Q.value=.9;
+  const n=1024,cu=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cu[i]=Math.tanh(x*1.2)/Math.tanh(1.2)}ws.curve=cu;g.gain.value=1.2;
   hp.connect(pk);pk.connect(ws);ws.connect(lp);lp.connect(g);g.connect(SND.out||c.destination);CLIP.chain=hp;return hp}
 const clipBusy=()=>performance.now()<CLIP.until;
 function clipStop(){if(CLIP.src){try{CLIP.src.stop()}catch(e){}CLIP.src=null}CLIP.until=0}
@@ -3048,7 +3043,7 @@ function playClip(vid,k,i,rate=1,vol=1,dry=false){const c=SND.ctx;if(!c||c.state
   if(dry){const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;g.connect(hp);hp.connect(SND.out||c.destination)}else g.connect(clipChain());
   const st=Math.max(0,e[0]-.02),d=e[1]+.07;try{s.start(c.currentTime+.04,st,d)}catch(x){return 0}CLIP.src=s;s.onended=()=>{if(CLIP.src===s)CLIP.src=null};
   const real=d/rate;CLIP.until=performance.now()+real*1000+120;
-  if(!dry){const pv=PV;PV=1;try{noise('bandpass',2600,2600,real+.04,.008,.6,.04);noise('bandpass',3200,1800,.08,.05,2,real+.06)}catch(x){}PV=pv}
+  if(!dry){const pv=PV;PV=1;try{noise('bandpass',2600,2600,real+.04,.004,.6,.04);noise('bandpass',3200,1800,.08,.05,2,real+.06)}catch(x){}PV=pv}
   return real}
 const clipHas=(vid,k)=>!!(CLIP.meta&&CLIP.meta.v[vid]&&CLIP.meta.v[vid].k[k]);
 // one fixed voice per vehicle type, every soldier gets his or her own
@@ -3091,7 +3086,7 @@ function say(key,u){
   // 1) natural pre-rendered clip
   if(useClip){let vid=u?unitClipVoice(u):'ann';if(!clipHas(vid,k))vid=clipHas('ann',k)?'ann':clipHas('m1',k)?'m1':null;
     if(vid&&!CLIP.bad[vid]){if(pr<2&&busy())return;
-      const pr8=u?clamp(1+(pitch-1)*.45+(emo==='stress'?.03:0),.92,1.08):1;
+      const pr8=u?clamp(1+(pitch-1)*.2+(emo==='stress'?.01:0),.97,1.03):1;
       const d=playClip(vid,k,idx,pr8,u?vol:1);if(d){VO.last=now;VO.busyTill=now+d*1000+350;return}
       if(!CLIP.failed&&!CLIP.bad[vid])return}}  // still loading: stay quiet instead of a robot voice
   // 2) fallback: the device's speech synthesis
@@ -3295,7 +3290,7 @@ function startIntro(){
   const op=OPS[(Math.random()*OPS.length)|0],nA=G.teams.length;
   const cards=[
     {txt:'Jahr 2041. Das Öl ist knapp. Wer Erz hat, hat die Macht.'},
-    {txt:`${nA} Armeen kämpfen um ${MAP.name}. Jede von ihnen hält sich für die Guten.`,strike:1},
+    {txt:'Mehrere Armeen kämpfen um dieses Land. Jede hält sich für die Guten.',strike:1},
     {txt:'Die Nordallianz schickt Freiwillige aus aller Welt. Mutig und unterbezahlt.',flags:1},
     {txt:'Ihr Auftrag: Basis bauen, Rohstoffe sichern, Gegner ausschalten.'},
     {txt:'Und bitte: nur fremde Sachen sprengen.'},
