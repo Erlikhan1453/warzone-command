@@ -1,0 +1,3 @@
+Turbo-Kart Stimmen (kart-voices.mp3): kurze Ausrufe der acht eigenen Figuren, erzeugt mit Piper TTS (MIT).
+Stimm-Modelle: Thorsten (thorsten-high, thorsten_emotional) – CC0; Kerstin – CC0; Ramona – M-AILABS Speech Dataset (Lizenz: frei mit Namensnennung, Imdat Solak / M-AILABS).
+Tonhöhe und Tempo wurden für jede Figur verändert.
