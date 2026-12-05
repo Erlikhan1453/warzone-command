@@ -113,20 +113,20 @@ const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, r
 const HW = 7, KERB = HW + 0.9, WALL = HW + 3.4, WALLIN = WALL - 0.75, LAPS = 3;
 const sp = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p);
 const TRACKS = {
-  sakura: { name: "Sakura-Küste", tag: "Kirschblüten, Sonnenuntergang und ein See", theme: "sakura", S0: 150,
+  sakura: { name: "Sakura-Küste", tag: "Kirschblüten, Sonnenuntergang und ein See", theme: "sakura", S0: 150, loop: 746,
     C: (t) => { const r = 120 + 40 * Math.sin(2 * t) + 26 * Math.cos(3 * t + 0.6); return [Math.cos(t) * r * 1.3, Math.sin(t) * r, 4 * Math.sin(2 * t + 1) + 2.5 * Math.sin(5 * t)]; },
     ramps: [100, 580], pads: [[30, 3.2], [330, -3], [620, 0], [790, 3], [960, -2.5]], boxes: [60, 380, 520, 860], gate: 470,
     chips: [[150, -3], [158, -3], [166, -3], [440, 3.5], [448, 3.5], [456, 3.5], [600, 0], [608, 0], [616, 0], [700, -2], [708, -1], [716, 0], [930, -3], [938, -3], [946, -3], [250, 2], [258, 1]] },
-  neon: { name: "Neon-City", tag: "Nachtrennen zwischen Hochhäusern und Leuchtreklamen", theme: "neon", S0: 880,
+  neon: { name: "Neon-City", tag: "Nachtrennen zwischen Hochhäusern und Leuchtreklamen", theme: "neon", S0: 880, loop: 60,
     C: (t) => { const n1 = 46 * Math.exp(-Math.pow((t - 1.5708) / 0.32, 2)); return [200 * sp(Math.cos(t), 0.3), (130 - n1) * sp(Math.sin(t), 0.3), 3 * Math.sin(2 * t)]; },
     ramps: [640, 960], pads: [[40, -3], [340, 3], [700, 0], [1010, -3]], boxes: [140, 360, 600, 920], gate: 300,
     chips: [[200, -3], [208, -3], [216, -3], [420, 2], [428, 2], [436, 2], [680, 0], [688, 0], [696, 0], [1050, 3], [1058, 3], [1066, 3], [800, -2], [808, -2]] },
-  glacier: { name: "Gletscher-Pass", tag: "Schnee, steile Hügel und ein gefrorener See", theme: "glacier", S0: 650,
+  glacier: { name: "Gletscher-Pass", tag: "Schnee, steile Hügel und ein gefrorener See", theme: "glacier", S0: 650, loop: 318,
     C: (t) => { const r = 150 + 34 * Math.sin(3 * t + 0.4) + 10 * Math.cos(5 * t + 1); return [Math.cos(t) * r * 1.15, Math.sin(t) * r, 10 * Math.sin(t + 0.5) + 3 * Math.sin(3 * t)]; },
     ramps: [640, 830], pads: [[40, 3], [300, -3], [560, 0], [720, 3], [940, -3]], boxes: [120, 400, 700, 1000], gate: 250,
     chips: [[200, 0], [208, 0], [216, 0], [460, -3], [468, -3], [476, -3], [600, 3], [608, 3], [616, 3], [900, 0], [908, 0], [916, 0], [1080, -2], [1088, -2]] },
-  candy: { name: "Bonbon-Insel", tag: "Achterbahn-Hügel, Lollis und wackelnde Gelee-Monster", theme: "candy", S0: 260,
-    C: (t) => { const r = 138 + 30 * Math.sin(3 * t) + 16 * Math.cos(2 * t + 1); return [Math.cos(t) * r * 1.25, Math.sin(t) * r, 9 * Math.sin(2 * t + 0.3) + 4 * Math.sin(4 * t) + 2 * Math.sin(7 * t)]; },
+  candy: { name: "Bonbon-Insel", tag: "Achterbahn-Hügel, Lollis und wackelnde Gelee-Monster", theme: "candy", S0: 260, loop: 754, jump: { s: 57, to: 243, side: 1 },
+    C: (t) => { const dt0 = Math.atan2(Math.sin(t - 2.6), Math.cos(t - 2.6)), r = 138 + 30 * Math.sin(3 * t) + 16 * Math.cos(2 * t + 1) - 90 * Math.exp(-Math.pow(dt0 / 0.2, 2)); return [Math.cos(t) * r * 1.25, Math.sin(t) * r, 9 * Math.sin(2 * t + 0.3) + 4 * Math.sin(4 * t) + 2 * Math.sin(7 * t)]; },
     ramps: [210, 720], pads: [[30, 0], [300, 3], [520, -3], [860, 0], [1020, 3]], boxes: [90, 420, 640, 950], gate: 560,
     obst: [[150, 4.2, 1.3, 0], [175, 4.2, 1.3, 2.2], [470, 4.6, 1.0, 1], [600, 3.8, 1.6, 0.4], [790, 4.4, 1.2, 2.6], [815, 4.4, 1.2, 0.8], [1090, 4.0, 1.4, 1.7]],
     chips: [[120, 0], [128, 0], [136, 0], [340, -3], [348, -3], [356, -3], [540, 3], [548, 3], [700, 0], [708, 0], [900, -3], [908, -3], [916, -3], [1060, 2], [1068, 2]] }
@@ -222,6 +222,14 @@ const chipGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.08, 22).rotateX(Math.PI
 [boxTex, chipTex].forEach((t) => { t.userData.keep = true; }); [boxMat, chipMat].forEach((m) => { m.userData.keep = true; });
 const padMatS = null;
 let world = null, gantry = null, RAMPS = [], PADS = [], CHIPS = [], BOXES = [], OBST = [], obT = 0;
+/* Looping: Kart fährt eine Trochoide (vorwärts + Kreis) und wechselt dabei die Fahrbahnhälfte */
+const LOOP = { R: 6.6, Ra: 2.5, W: 7 }; LOOP.Lf = Math.PI * 2 * LOOP.Ra;
+const loopRel = (s) => TR.loop == null ? -1 : dS(s, TR.loop);
+function loopPoint(a, d, v = new THREE.Vector3()) {
+  const s = TR.loop + LOOP.Ra * a, f = frame(s), sh = LOOP.W * (a / (Math.PI * 2));
+  worldAt(s, d + sh, 0, v); v.x += Math.sin(f.th) * LOOP.R * Math.sin(a); v.z += Math.cos(f.th) * LOOP.R * Math.sin(a); v.y += LOOP.R * (1 - Math.cos(a)); return v;
+}
+const loopPitch = (a) => -Math.atan2(LOOP.R * Math.sin(a), LOOP.Ra + LOOP.R * Math.cos(a));
 function disposeWorld() {
   if (!world) return; scene.remove(world);
   world.traverse((o) => {
@@ -438,6 +446,29 @@ function buildWorld(id) {
   // Item-Boxen
   TR.boxes.forEach((s) => [-4.5, -1.5, 1.5, 4.5].forEach((d) => { const m = new THREE.Mesh(boxGeo, boxMat); m.castShadow = true; world.add(m); BOXES.push({ s, d, t: 0, m }); }));
   CHIPS.forEach((c) => { c.m = new THREE.Mesh(chipGeo, chipMat); world.add(c.m); });
+  if (TR.loop != null) {
+    const M = 120, D0 = -HW + 0.6, D1 = -0.6, pos = [], uv = [], idx = [], P = new THREE.Vector3();
+    for (let i = 0; i <= M; i++) { const a = i / M * Math.PI * 2; for (const [k, d] of [[0, D0], [1, D1]]) { loopPoint(a, d, P); const lift = 0.05 + 0.25 * Math.sin(a / 2); P.y += lift * Math.cos(a); pos.push(P.x, P.y, P.z); uv.push(k, i / M * 10); } if (i < M) { const b = i * 2; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const lm = new THREE.MeshStandardMaterial({ map: roadTex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.7 });
+    const rib = new THREE.Mesh(g, lm); rib.receiveShadow = true; world.add(rib);
+    const railC = TT === "neon" ? [0x2be3f0, 0xff2fd0] : TT === "candy" ? [0xff5fa8, 0xffffff] : TT === "glacier" ? [0x3e7cb1, 0xf4f7fa] : [0xe2483d, 0xf4f7fa];
+    [D0 - 0.15, D1 + 0.15].forEach((d, k) => { const pts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2; loopPoint(a, d, P); P.y += 0.45 * Math.cos(a); pts.push(P.clone()); }
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 140, 0.18, 8), new THREE.MeshStandardMaterial({ color: railC[k], emissive: TT === "neon" ? railC[k] : 0x000000, emissiveIntensity: TT === "neon" ? 1.6 : 0 })); tube.castShadow = true; world.add(tube); });
+    const sgn = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.4), new THREE.MeshStandardMaterial({ map: textTex(512, 100, "#1C2733", [["LOOPING!", 50, 70, "#FFD23F"]]), side: THREE.DoubleSide }));
+    sgn.position.copy(loopPoint(Math.PI, -3.5 - 0.6)); sgn.position.y += 1.6; sgn.lookAt(worldAt(TR.loop - 30, 0, 3)); world.add(sgn);
+    // Leitpfeile vor dem Looping
+    for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(strip(-5.6, -1.4, 0.05, 0.05, 4, TR.loop - 24 + k * 7, TR.loop - 20 + k * 7, 1), padMatS || new THREE.MeshStandardMaterial({ map: chevTex, emissive: 0x58c8ff, emissiveMap: chevTex, emissiveIntensity: 1 })); world.add(m); }
+  }
+  if (TR.jump) {
+    const J = TR.jump, sd = J.side, d0 = sd * (HW - 3.6), d1 = sd * (HW - 0.2), hf = (q) => 0.05 + 1.6 * clamp((q - J.s) / 6, 0, 1);
+    const rm = new THREE.Mesh(strip(Math.min(d0, d1), Math.max(d0, d1), hf, hf, 2.5, J.s, J.s + 6, 0.5), new THREE.MeshStandardMaterial({ map: rampTex, emissive: 0xff5fa8, emissiveIntensity: 0.35 })); rm.castShadow = true; world.add(rm);
+    const can = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.45, 12, 28), new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0xffa23d, emissiveIntensity: 0.6 }));
+    can.position.copy(worldAt(J.s + 6.3, (d0 + d1) / 2, 2.2)); can.lookAt(worldAt(J.to, 0, 6)); world.add(can);
+    const sg2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), new THREE.MeshStandardMaterial({ map: textTex(512, 136, "#ff4f9a", [["ABKÜRZUNG", 52, 58, "#ffffff"], ["nur mit Turbo! 🚀", 108, 34, "#FFF2A0"]]), side: THREE.DoubleSide }));
+    sg2.position.copy(worldAt(J.s - 8, sd * (WALL + 0.4), 3.2)); sg2.lookAt(worldAt(J.s - 40, 0, 3)); world.add(sg2);
+    for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(strip(Math.min(d0, d1), Math.max(d0, d1), 0.05, 0.05, 4, J.s - 16 + k * 6, J.s - 12 + k * 6, 1), padMatS || new THREE.MeshStandardMaterial({ map: chevTex, emissive: 0xff5fa8, emissiveMap: chevTex, emissiveIntensity: 1.2 })); world.add(m); }
+  }
   // Gelee-Monster (Hindernisse, wackeln quer über die Strecke)
   OBST = (TR.obst || []).map(([s, amp, spd, ph], i) => {
     const col = [0x5fd3ff, 0xff6fb5, 0x8be15c, 0xffb13d][i % 4], g = new THREE.Group();
@@ -800,7 +831,7 @@ function setupRacers() {
 }
 function resetGrid() {
   racers.forEach((r, i) => {
-    Object.assign(r, { s: -5 - Math.floor(i / 2) * 6.5, d: i % 2 ? 3.2 : -3.2, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0, lap: 1, fin: 0, place: i + 1, spinA: 0, hop: 0, lapStart: 0, bestLap: 0, startBoost: 0, splits: [], slip: 0, joy: 0, trick: 0, trickOk: false, trickDone: false, tri: 0, mag: 0, bubT: 0, bumpT: 0 });
+    Object.assign(r, { s: -5 - Math.floor(i / 2) * 6.5, d: i % 2 ? 3.2 : -3.2, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0, lap: 1, fin: 0, place: i + 1, spinA: 0, hop: 0, lapStart: 0, bestLap: 0, startBoost: 0, splits: [], slip: 0, joy: 0, trick: 0, trickOk: false, trickDone: false, tri: 0, mag: 0, bubT: 0, bumpT: 0, fly: null, inLoop: false });
     r.lane = clamp(r.d * 0.6 + (rnd() - 0.5) * 3, -4, 4);
   });
   BOXES.forEach((b) => { b.t = mode === "tt" ? 1e9 : 0; b.m.visible = mode !== "tt"; }); CHIPS.forEach((c) => { c.t = 0; c.m.visible = true; });
@@ -929,7 +960,7 @@ function rollItem(r) {
   return t < 0.25 ? "turbo" : t < 0.45 ? "tripel" : t < 0.52 ? "schild" : t < 0.65 ? "donner" : t < 0.78 ? "blase" : "magnet";
 }
 function hit(r, why) {
-  if (r.fin) return;
+  if (r.fin || r.fly || r.inLoop) return;
   if (r.supT > 0) return;
   if (r.shield > 0) { r.shield = 0; if (r.isMe) say("Schild hat geblockt!", "#7fd4ff"); return; }
   r.spin = 1.1; r.v *= 0.35; r.drift = 0; r.boost = 0; r.chips = Math.max(0, r.chips - 2);
@@ -958,6 +989,12 @@ function useSuper(r) {
   if (r.isMe) bubble(QUOTE[r.ch.id] || "", r.ch.hair);
 }
 function stepRacer(r, inp, dt) {
+  if (r.fly) { // Flug über die Abkürzung
+    const F = r.fly; F.t += dt; const u = Math.min(1, F.t / F.T); r.s = F.sa + (F.sb - F.sa) * u; r.boost -= dt; r.supT -= dt; r.shield -= dt; r.joy -= dt;
+    if (r.isMe && rnd() < 0.5) emit(r.obj.position, V1.set((rnd() - 0.5) * 2, -1, (rnd() - 0.5) * 2), [PCOL.pink, PCOL.yellow, PCOL.blue][(rnd() * 3) | 0], 0.6);
+    if (u >= 1) { r.fly = null; r.s = F.sb + 0.5; r.d = F.d1; r.psi = 0; r.h = 0; r.air = false; r.squash = 0.45; r.boost = Math.max(r.boost, 1.2); r.joy = 1.2; if (r.isMe) { sfx("boost"); shake = 0.4; say(["Gelandet! 🎯", "Abkürzung geschafft!", "Was für ein Flug!"][(rnd() * 3) | 0], "#ff8ad8"); voice(r.ch, "boost", true); } }
+    return;
+  }
   const f = frame(r.s);
   const offRoad = Math.abs(r.d) > KERB + 0.2 && !r.air;
   const S = SUP[r.ch.sup];
@@ -998,6 +1035,11 @@ function stepRacer(r, inp, dt) {
   r.psi += (w - f.k * sDot) * dt; r.psi = clamp(r.psi, -1.15, 1.15);
   r.d += r.v * Math.sin(r.psi) * dt; r.s += sDot * dt;
   r.steerVis += (steerIn - r.steerVis) * Math.min(1, dt * 10);
+  // Looping: Einfahrt links, Ausfahrt rechts
+  const lr = loopRel(r.s);
+  if (lr > -16 && lr < 0 && !r.air) { const dmax = WALLIN + (-0.9 - WALLIN) * clamp((lr + 16) / 14, 0, 1); if (r.d > dmax) { r.d += (dmax - r.d) * Math.min(1, dt * 8); r.psi *= 0.9; } }
+  if (lr >= 0 && lr < LOOP.Lf) { r.air = false; r.h = 0; r.drift = 0; r.d = clamp(r.d, -HW + 1.1, -1.1); r.v = Math.max(r.v, 17); r.psi *= 0.8; r.inLoop = true; }
+  else if (r.inLoop) { r.inLoop = false; if (lr >= LOOP.Lf && lr < LOOP.Lf + 8) { r.d += LOOP.W; r.boost = Math.max(r.boost, 0.8); r.joy = 1; if (r.isMe) { say(["Looping! 🌀", "Kopfüber! 😵‍💫", "Juhuu, Looping!"][(rnd() * 3) | 0], "#FFD23F"); voice(r.ch, "boost"); } } }
   if (Math.abs(r.d) > WALLIN) {
     const sg = Math.sign(r.d); r.d = sg * WALLIN;
     if (sg * Math.sin(r.psi) > 0) { const imp = r.v * Math.abs(Math.sin(r.psi)); r.psi *= -0.3; r.v *= 0.8; if (r.isMe && imp > 4) { shake = Math.min(0.6, imp / 15); sfx("wall"); } }
@@ -1008,6 +1050,16 @@ function stepRacer(r, inp, dt) {
     if (on && on.rel < on.rp.len) { r.h = on.rp.h * on.rel / on.rp.len; r.onRamp = on.rp; }
     else if (r.onRamp) { r.air = true; r.vh = 3.2 + Math.max(0, r.v) * 0.2; r.airT = 0; r.onRamp = null; r.trickOk = true; r.trickDone = false; if (r.isMe && !r.trickTip) { r.trickTip = 1; say("Drift-Taste in der Luft = Trick!", "#ffffff"); } }
     else r.h = 0;
+    // Abkürzungs-Kanone
+    const J = TR.jump;
+    if (J && !r.fly) { const rel = dS(r.s, J.s), inBand = J.side * r.d > HW - 3.7;
+      if (rel >= 0 && rel < 6 && inBand) {
+        if (r.boost > 0 || r.supT > 0 || r.v > BASEV * 1.12) {
+          const P0 = r.obj.position.clone(), P1 = worldAt(J.to, 0, 0), D = Math.hypot(P1.x - P0.x, P1.z - P0.z);
+          r.fly = { t: 0, T: clamp(D / Math.max(30, r.v * 1.1), 2.2, 3.2), sa: r.s, sb: r.s - rel + (J.to - J.s), d1: 0, P0, P1, H: 7 + D * 0.1, th0: frame(r.s).th - r.psi, hd: Math.atan2(P1.x - P0.x, P1.z - P0.z), th1: frame(J.to).th };
+          r.drift = 0; r.spin = 0; if (r.isMe) { sfx("super"); shake = 0.5; say("Kanone! 🚀 Abkürzung!", "#ff5fa8"); voice(r.ch, "super", true); }
+        } else if (rel < 1.5 && !r.air) { r.air = true; r.vh = 5; r.airT = 0; r.trickOk = true; r.trickDone = false; if (r.isMe) say("Zu langsam – nur mit Turbo! 🚀", "#ffffff"); }
+      } }
   }
   if (r.air) {
     const g = r.supT > 0 && (r.ch.sup === "mond" || r.ch.sup === "rakete") ? 9 : G;
@@ -1053,6 +1105,8 @@ function aiInput(r) {
   const look = Math.max(7, r.v * 0.75), fa = frame(r.s + look * 0.6);
   let target = clamp(r.lane + 2.2 * Math.sin(r.s / 41 + r.phase), -HW + 1.3, HW - 1.3);
   for (const t of traps) { const ahead = dS(t.s, r.s); if (ahead > 0 && ahead < 26 && Math.abs(t.d - target) < 1.8) target += t.d > target ? -2.6 : 2.6; }
+  if (TR.loop != null) { const ah = dS(TR.loop, r.s); if (ah > 0 && ah < 34) target = -3.6; }
+  if (TR.jump) { const ah = dS(TR.jump.s, r.s); if (ah > 0 && ah < 45 && (r.boost > 0.3 || r.supT > 0 || r.item === "turbo" || r.item === "tripel") && (r.phase * 13) % 1 < 0.6) { target = TR.jump.side * (HW - 1.9); if (ah < 9 && r.boost <= 0 && r.supT <= 0 && (r.item === "turbo" || r.item === "tripel")) useItem(r); } }
   for (const o of OBST) { const ahead = dS(o.s, r.s); if (ahead > 0 && ahead < 22 && Math.abs(o.d - target) < 2.6 && r.phase % 1 < 0.75) target += o.d > target ? -3.2 : 3.2; }
   for (const b of BOXES) { const ahead = dS(b.s, r.s); if (!r.item && b.t <= 0 && ahead > 6 && ahead < 30 && Math.abs(b.d - target) < 2.2) { target = b.d; break; } }
   const psiDes = Math.atan((target - r.d + fa.k * look * look / 2) / look);
@@ -1084,6 +1138,7 @@ function worldTick(dt) {
   // Kart-Kontakte
   for (let i = 0; i < racers.length; i++) for (let j = i + 1; j < racers.length; j++) {
     const a = racers[i], b = racers[j], ds = dS(a.s, b.s), dd = a.d - b.d;
+    if (a.fly || b.fly) continue;
     if (Math.abs(ds) < 1.8 && Math.abs(dd) < 1.25 && Math.abs(a.h - b.h) < 0.9) {
       if (a.supT > 0 && b.supT <= 0) hit(b, "Weggerempelt!"); else if (b.supT > 0 && a.supT <= 0) hit(a, "Weggerempelt!");
       const push = (1.25 - Math.abs(dd)) / 2 * (dd >= 0 ? 1 : -1); a.d += push; b.d -= push;
@@ -1100,6 +1155,13 @@ function placeKart(r, dt, now) {
   const pitch = r.air ? clamp(-r.vh * 0.03, -0.35, 0.35) : -Math.atan2(f2.y - f1.y, 2) + (r.onRamp ? -Math.atan2(r.onRamp.h, r.onRamp.len) : 0);
   if (r.spin > 0) r.spinA += dt * 13; else r.spinA *= Math.pow(0.001, dt);
   o.rotation.set(pitch, f.th - r.psi, 0, "YXZ");
+  const lr = loopRel(r.s);
+  if (r.fly) { const F = r.fly, u = Math.min(1, F.t / F.T); o.position.lerpVectors(F.P0, F.P1, u); o.position.y += 4 * F.H * u * (1 - u);
+    const D = Math.hypot(F.P1.x - F.P0.x, F.P1.z - F.P0.z), sl = (4 * F.H * (1 - 2 * u) + (F.P1.y - F.P0.y)) / D;
+    const lerpA = (x, y, k) => { let dd = y - x; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI; return x + dd * k; };
+    const yaw = u < 0.2 ? lerpA(F.th0, F.hd, u / 0.2) : u > 0.8 ? lerpA(F.hd, F.th1, (u - 0.8) / 0.2) : F.hd;
+    o.rotation.set(-Math.atan(sl) * 0.8, yaw, Math.sin(u * Math.PI) * 0.25, "YXZ"); }
+  else if (lr >= 0 && lr < LOOP.Lf && !r.air) { const a = lr / LOOP.Lf * Math.PI * 2; loopPoint(a, r.d, o.position); o.position.y += 0.03; o.rotation.set(loopPitch(a), frame(TR.loop + LOOP.Ra * a).th - r.psi * 0.3, 0, "YXZ"); }
   if (ud.anim) for (const fn of ud.anim) fn(now, Math.abs(r.v));
   ud.body.rotation.y = -r.drift * 0.38 + r.spinA + (r.trick > 0 ? (1 - r.trick / 0.45) * Math.PI * 2 : 0);
   r.squash = Math.max(0, (r.squash || 0) - dt); { const k = r.squash / 0.4, q = r.squash > 0 ? Math.sin((1 - k) * Math.PI * 2.5) * k : 0; ud.body.scale.set(1 + 0.14 * q, 1 - 0.24 * q, 1 + 0.14 * q); }
@@ -1316,6 +1378,7 @@ function updateCamera(dt) {
     let dy = yaw - camYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; camYaw += dy * (seedCam ? 1 : 1 - Math.exp(-dt * 6));
     const fw = V1.set(Math.sin(camYaw), 0, Math.cos(camYaw)), sp = Math.max(0, me.v) / BASEV;
     if (camMode === 2) { want = p.clone().addScaledVector(fw, 0.1).add(V2.set(0, 1.55, 0)); look = p.clone().addScaledVector(fw, 20).add(V2.set(0, 1.0, 0)); camera.fov += (74 + 10 * sp - camera.fov) * Math.min(1, dt * 3); }
+    else if (me.inLoop && !me.fly) { want = worldAt(TR.loop + LOOP.Lf * 0.4, 17, 5.5, V2).clone(); look = worldAt(TR.loop + LOOP.Lf * 0.5, 0, LOOP.R * 0.8, tmp).clone().lerp(p, 0.5); camera.fov += (66 - camera.fov) * Math.min(1, dt * 3); }
     else { const back = camMode === 1 ? 8.5 : 5.0, up = camMode === 1 ? 3.6 : 2.15; want = p.clone().addScaledVector(fw, -back).add(V2.set(0, up, 0)); look = p.clone().addScaledVector(fw, 3.2).add(V2.set(0, 1.0, 0)); camera.fov += (62 + 12 * sp + (me.boost > 0 || me.supT > 0 ? 8 : 0) - camera.fov) * Math.min(1, dt * 3); }
   }
   const k = seedCam || camMode === 2 ? 1 : 1 - Math.exp(-dt * 9);
