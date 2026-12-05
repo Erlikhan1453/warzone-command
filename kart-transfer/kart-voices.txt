@@ -1,5 +1,5 @@
 Turbo-Kart Stimmen (kart-voices.mp3): kurze Ausrufe der acht eigenen Figuren.
-Erzeugt mit Piper TTS (MIT) und Coqui TTS (MPL 2.0), Stimmfarbe je Figur mit WORLD-Vocoder (pyworld, MIT) angepasst.
-Stimm-Modelle: Thorsten (thorsten-high, thorsten_emotional) – CC0 / Apache 2.0, Thorsten Müller;
-CSS10 Deutsch VITS – BSD-3-Clause, Neon Gecko; Datensatz CSS10 (LibriVox, gemeinfrei);
-Eva K. – M-AILABS Speech Dataset (frei mit Namensnennung, Imdat Solak / M-AILABS).
+Erzeugt mit Chatterbox Multilingual (Resemble AI, MIT-Lizenz; enthält ein unhörbares Perth-Wasserzeichen).
+Klangvorlagen je Figur selbst erzeugt mit Piper TTS (MIT) und Coqui TTS (MPL 2.0), angepasst mit WORLD-Vocoder (pyworld, MIT).
+Vorlage-Modelle: Thorsten (thorsten-high, thorsten_emotional) – CC0 / Apache 2.0, Thorsten Müller;
+CSS10 Deutsch VITS – BSD-3-Clause, Neon Gecko; Eva K. – M-AILABS Speech Dataset (Namensnennung, Imdat Solak / M-AILABS).
