@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turbo-Kart – Fun-Racer mit Anime-Fahrern | EVCar24</title>
+<meta name="description" content="Turbo-Kart 3D von EVCar24: Anime-Fun-Racer mit acht eigenen, lustigen Figuren und drei Strecken – drifte, mach Sprung-Tricks, sammle Items und fahr in drei Runden gegen sieben Gegner um den Pokal.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://headless-hydcymamlkc-acar28-1406.wix-site-host.com/kart/index.html">
+<meta property="og:title" content="Turbo-Kart – Fun-Racer mit Anime-Fahrern | EVCar24">
+<meta property="og:description" content="Acht Anime-Fahrer, drei Runden, Items, Tricks und Super-Moves – wer holt den Gold-Pokal?">
+<meta property="og:type" content="website"><meta property="og:site_name" content="EVCar24"><meta property="og:locale" content="de_CH">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23007C91'/%3E%3Cpath d='M36 8 16 36h14l-4 20 22-30H34z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/app.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>.gm{max-width:1000px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.gm h1{margin:6px 0 4px;font-size:clamp(26px,4vw,38px)}
+.gm .lead{color:var(--muted);margin:0 0 14px;max-width:62ch}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#0b1118;box-shadow:var(--shadow)}
+#panel{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:8px;text-align:center;background:linear-gradient(rgba(8,14,20,0),rgba(8,14,20,.84) 34%);color:#fff;padding:56px 20px 16px}
+#panel[hidden]{display:none}
+#panel h2{margin:0;font-size:clamp(18px,2.6vw,28px);color:#fff}
+#panel p{margin:0 auto;max-width:62ch;color:#d7e2ea;font-size:14px}
+ol.res{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;font-size:13px;text-align:left}
+ol.res li{display:flex;gap:6px;align-items:baseline;color:#d7e2ea}ol.res li span{margin-left:auto;opacity:.75;font-variant-numeric:tabular-nums}ol.res li.me{color:#FFD23F;font-weight:700}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;font-variant-numeric:tabular-nums;font-size:clamp(9px,1.45vw,15px)}
+.stage:fullscreen .hud{font-size:1.5vw}
+.hb{background:rgba(8,14,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px}
+#h-pos{position:absolute;right:2%;bottom:4%;font-size:4.2em;font-weight:900;line-height:1;text-shadow:0 3px 12px rgba(0,0,0,.5);color:#FFD23F}#h-pos small{font-size:.38em;color:#fff}
+.h-tl{position:absolute;right:2%;top:3%;text-align:right;padding:.45em .85em}.h-tl b{display:block;font-size:1.6em;font-weight:800}.h-tl small{opacity:.85}
+.h-it{position:absolute;left:50%;top:3%;transform:translateX(-50%);display:flex;gap:.6em;align-items:center;padding:.4em .6em}
+#h-item{width:2.6em;height:2.6em;border-radius:10px;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:1.5em;background:rgba(255,255,255,.08)}#h-item.roll{animation:kr .14s infinite alternate}@keyframes kr{to{transform:scale(1.1)}}
+.h-sup{width:9em}.h-sup small{display:block;font-size:.8em;opacity:.85;margin-bottom:.25em}.h-sup div{height:.6em;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.h-sup i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF6FB5,#FFD23F)}
+#h-sup.full i{background:linear-gradient(90deg,#FFD23F,#fff,#FF6FB5);animation:kp .5s infinite alternate}@keyframes kp{to{opacity:.6}}
+#h-chips{display:block;font-size:.9em;margin-top:.3em}
+#h-map{position:absolute;left:2%;top:3%;width:9.5em;height:9.5em;background:rgba(8,14,20,.45);border-radius:12px}
+#h-rank{position:absolute;left:2%;top:calc(3% + 10.2em);list-style:none;margin:0;padding:.4em .6em;font-size:.85em;line-height:1.5}#h-rank li{display:flex;align-items:center;gap:.4em;opacity:.85}#h-rank li.me{opacity:1;font-weight:800;color:#FFD23F}#h-rank i{width:.7em;height:.7em;border-radius:50%;display:inline-block}
+#h-kmh{position:absolute;left:2%;bottom:4%;padding:.35em .7em;font-weight:700}
+.h-msg{position:absolute;left:0;right:0;top:22%;text-align:center;font-weight:900;font-size:2em;color:#FFD23F;text-shadow:0 2px 10px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}.h-msg.on{opacity:1}
+.h-count{position:absolute;inset:0;display:grid;place-items:center;font-size:7em;font-weight:900;color:#FFD23F;text-shadow:0 4px 24px rgba(0,0,0,.55);opacity:0}.h-count.on{opacity:1}
+.tools{position:absolute;right:10px;top:calc(3% + 4.6em);display:flex;flex-direction:column;gap:6px;z-index:2}
+.tools button{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(8,14,20,.55);color:#fff;font-size:17px;cursor:pointer}
+.stage:fullscreen{display:flex;align-items:center;justify-content:center;border-radius:0;background:#000}
+.r2d .hud,.r2d .tools,.r2d #res,.hud.off{display:none}
+.r2d #panel{inset:0;place-content:center;background:rgba(8,14,20,.72)}
+@media (pointer:coarse){#fs{display:none}}
+.pad .dr{background:#58c8ff;color:#04202e;border-color:#58c8ff}
+@media (max-width:520px){.tools{flex-direction:row;top:8px;right:8px;gap:4px}.tools button{width:30px;height:30px;font-size:14px;border-radius:8px}.racing .tools{top:auto;bottom:6px;right:auto;left:50%;transform:translateX(-50%)}.inmenu #panel p{display:none}#h-kmh{display:none}}
+#start{justify-self:center}
+.pad{display:none;justify-content:space-between;gap:10px;margin-top:10px}
+.pad div{display:flex;gap:10px}
+.pad button{width:72px;height:60px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad .gas{background:#2BB3C0;color:#06212a;border-color:#2BB3C0}
+@media (pointer:coarse){.pad{display:flex}}
+.help{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:16px}
+.help div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.help b{display:block;margin-bottom:4px}
+.help small{color:var(--muted)}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+#k{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none;outline:none}
+.pad .it{background:#FFD23F;color:#1a1300;border-color:#FFD23F}.pad .su{background:#FF6FB5;color:#2a0718;border-color:#FF6FB5}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0 0}
+.kc{display:grid;align-content:start;gap:3px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
+.kc canvas{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:4px}
+.kc small{color:var(--muted);font-size:12px}.kc .sp{font-size:12px;font-weight:600;color:var(--cyan)}
+.kc.on{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyanLine)}
+.ks{display:grid;gap:3px;margin-top:4px}.kb{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:6px;font-size:11px}.kb em{font-style:normal;color:var(--muted)}
+.kb i{display:block;height:6px;border-radius:3px;background:var(--line)}.kb u{display:block;height:100%;border-radius:3px;background:var(--cyan)}
+.kt{font-size:11px;color:var(--muted);margin-top:2px}
+.sect{margin:20px 0 0;font-size:18px}
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:8px 0 0}
+.tc{display:grid;align-content:start;gap:3px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
+.tc canvas{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:4px}.tc small{color:var(--muted);font-size:12px}
+.tc.on{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyanLine)}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+@media (max-width:520px){.pad,.pad div{gap:6px}.pad button{width:42px;height:54px;font-size:19px}#panel{gap:8px;padding:10px}#panel p{font-size:13px}}
+</style>
+</head>
+<body>
+<main class="gm" id="main">
+  <div class="gtop"><a class="logo" href="/"><span class="logo-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M13.5 2 4 14h6.5L9 22l11-13h-7z" fill="currentColor"/></svg></span><span class="lt">EVCar<b>24</b></span></a><a class="btn ghost sm" href="/">← Zurück zu den Elektroautos</a></div>
+  <span class="eyebrow">Spiel</span>
+  <h1>Turbo-Kart</h1>
+  <p class="lead">Anime-Welt in 3D: Acht eigene, lustige Figuren – neu dabei Panda-Knuddel Momo und Tollpatsch-Erfinder Tobi – rasen über drei Strecken: Sakura-Küste, Neon-City bei Nacht und Gletscher-Pass. Drifte für Mini-Turbos, mach Tricks über den Schanzen, sammle Items und zünde den Super-Move deiner Figur. Dazu Zeitfahren gegen deinen eigenen Geist.</p>
+  <div class="stage">
+    <canvas id="k" width="960" height="540" tabindex="0" aria-label="3D-Kart-Rennen Turbo-Kart"></canvas>
+    <div class="hud" id="hud" aria-hidden="true">
+      <canvas id="h-map" width="160" height="160"></canvas>
+      <ul id="h-rank" class="hb"></ul>
+      <div class="h-it hb"><div id="h-item"></div><div class="h-sup" id="h-sup"><small>Super-Move (E)</small><div><i id="h-supw"></i></div><span id="h-chips"></span></div></div>
+      <div class="h-tl hb"><b id="h-lap">Runde 1 / 3</b><small id="h-t">0:00.00</small></div>
+      <div id="h-kmh" class="hb">0 km/h</div>
+      <div id="h-pos">6<small>. / 6</small></div>
+      <div class="h-msg" id="h-msg"></div>
+      <div class="h-count" id="h-count"></div>
+    </div>
+    <div id="panel">
+      <h2>Wähle deinen Fahrer</h2>
+      <p>3D-Grafik wird geladen …</p>
+      <div id="res"></div>
+      <button class="btn" id="start" type="button">Rennen starten</button>
+    </div>
+    <div class="tools"><button type="button" id="cam" aria-label="Kamera wechseln" title="Kamera (C)">🎥</button><button type="button" id="mus" aria-label="Musik an oder aus" title="Musik (N)">🎵</button><button type="button" id="snd" aria-label="Ton an oder aus" title="Ton (M)">🔊</button><button type="button" id="fs" aria-label="Vollbild" title="Vollbild">⛶</button></div>
+  </div>
+  <div class="pad" aria-label="Steuerung">
+    <div><button type="button" data-t="l" aria-label="Links">◀</button><button type="button" data-t="r" aria-label="Rechts">▶</button></div>
+    <div><button type="button" class="dr" data-t="drift" aria-label="Driften">↯</button><button type="button" class="it" data-t="item" aria-label="Item einsetzen">?</button><button type="button" class="su" data-t="super" aria-label="Super-Move">★</button><button type="button" data-t="brake" aria-label="Bremsen">■</button><button type="button" class="gas" data-t="gas" aria-label="Gas">▲</button></div>
+  </div>
+  <h2 class="sect">Strecke wählen</h2>
+  <section id="tracks" class="tracks" aria-label="Streckenwahl"></section>
+  <h2 class="sect">Fahrer wählen</h2>
+  <section id="chars" class="chars" aria-label="Fahrerwahl"></section>
+  <div class="help">
+    <div><b>Steuerung</b><small>Pfeiltasten oder W A S D. Shift oder X: Driften. Leertaste: Item. E: Super-Move. C: Kamera, M: Ton, N: Musik. Auf dem Handy gibt das Kart automatisch Gas – halte das iPhone quer, dann liegen die Tasten direkt auf dem Spielbild.</small></div>
+    <div><b>Driften und Mini-Turbo</b><small>Halte Shift in der Kurve: Die Funken werden blau, orange und pink. Loslassen gibt Schub – je länger, desto stärker. Drück die Drift-Taste in der Luft über einer Schanze für einen Trick mit Extra-Boost. Gas kurz vor «LOS!» bringt einen Raketenstart.</small></div>
+    <div><b>Auf dem Kurs</b><small>Item-Boxen: Turbo, Schild, Donnerball, Glitzerfalle. Orange Turbo-Felder, zwei Sprungschanzen mit Lande-Boost und Akku-Chips für bis zu 12 % mehr Tempo – Treffer kosten zwei Chips. Fahr dicht hinter einem Gegner: Der Windschatten gibt Schub.</small></div>
+    <div><b>Mehr Tempo?</b><small>Bau dir in der <a href="/spiel/index.html" target="_self">Alpen-Rallye</a> ein Auto mit Bodykit – oder vergleiche echte <a href="/elektroautos/index.html" target="_self">Elektroautos</a>.</small></div>
+  </div>
+  <p class="note">Alle Figuren, Karts und die Strecke sind eigene Entwürfe von EVCar24. 3D-Grafik mit <a href="https://threejs.org" rel="noopener">three.js</a> (MIT-Lizenz).</p>
+</main>
+<script type="module" src="/assets/kart3d.js?v=20261205b" onerror="document.querySelector('.stage').classList.add('r2d');var s=document.createElement('script');s.src='/assets/kart.js';document.body.appendChild(s)"></script>
+</body>
+</html>
