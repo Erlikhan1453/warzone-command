@@ -580,9 +580,14 @@ const liveryTex = (num) => canvasTex(1024, 256, (g, w, h) => {
 }, false);
 function rallyKit(body, S, paint, look, uppers) {
   const hL = S.L / 2, lt = liveryTex("24"), dm = new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: 0.3, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
+  const D = carDims(S), z0 = D.zr + D.Ra + 0.04, z1 = D.zf - D.Ra - 0.04, y0 = S.c + 0.12, y1 = S.b - 0.07, ym = (S.b + S.c) / 2, hh = (S.b - S.c) / 2;
+  const sideX = (y) => { const q = (y - ym) / hh; return S.W / 2 * (q > 0 ? Math.pow(Math.max(0, 1 - Math.pow(q, 2.6)), 1 / 3) * (1 - 0.075 * q * q) : Math.pow(Math.max(0, 1 - Math.pow(-q, 7)), 1 / 7) * (1 - 0.035 * q * q)); };
   for (const s of [-1, 1]) {
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(S.L * 0.72, (S.b - S.c) * 0.82), dm);
-    pl.position.set(s * (S.W / 2 + 0.003), (S.b + S.c) / 2 + 0.02, 0.05); pl.rotation.y = s * Math.PI / 2; if (s < 0) pl.scale.x = -1; body.add(pl);
+    const pos = [], uv = [], idx = [], NZ = 20, NY = 8;
+    for (let i = 0; i <= NZ; i++) for (let j = 0; j <= NY; j++) { const z = z0 + (z1 - z0) * i / NZ, y = y0 + (y1 - y0) * j / NY; pos.push(s * (sideX(y) + 0.004), y, z); uv.push(s > 0 ? 1 - i / NZ : i / NZ, j / NY); }
+    for (let i = 0; i < NZ; i++) for (let j = 0; j < NY; j++) { const a = i * (NY + 1) + j, b = a + NY + 1; if (s > 0) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    body.add(new THREE.Mesh(g, dm));
   }
   // Motorhaube: Streifen; Dach: Startnummer
   const hood = new THREE.Mesh(new THREE.PlaneGeometry(0.34, S.hl * 0.9), new THREE.MeshStandardMaterial({ color: 0x2BB3C0, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }));
@@ -640,6 +645,83 @@ function drawDash(ck) {
   g.fillStyle = "#8fb3bd"; g.font = "600 13px system-ui"; g.fillText("kW", 132, 44); g.fillText(Math.round(P.bat) + " %", 132, 80);
   ck.tex.needsUpdate = true;
 }
+/* ---------- Karosserie als Loft: gerundete Querschnitte, Radläufe, gewölbte Scheiben ---------- */
+function loftGeo(stations, ring, closed, caps) {
+  const pos = [], idx = [], M = ring;
+  stations.forEach((pts) => pts.forEach((p) => pos.push(p[0], p[1], p[2])));
+  for (let i = 0; i < stations.length - 1; i++) for (let k = 0; k < (closed ? M : M - 1); k++) {
+    const a = i * M + k, b = i * M + (k + 1) % M, c = (i + 1) * M + k, d = (i + 1) * M + (k + 1) % M;
+    idx.push(a, c, b, b, c, d);
+  }
+  if (caps) [0, stations.length - 1].forEach((si, e) => {
+    const pts = stations[si], cx = pts.reduce((s, p) => s + p[0], 0) / M, cy = pts.reduce((s, p) => s + p[1], 0) / M, ci = pos.length / 3;
+    pos.push(cx, cy, pts[0][2]);
+    for (let k = 0; k < M; k++) { const a = si * M + k, b = si * M + (k + 1) % M; if (e) idx.push(ci, a, b); else idx.push(ci, b, a); }
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const sstep = (n, a, b) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); o.push(a + (b - a) * (0.35 * t + 0.65 * e)); } return o; };
+function carDims(S) {
+  const hL = S.L / 2, xw = hL - S.hl, xt = xw - S.ws, xb = -hL + S.r0, xrt = -hL + S.r1, y0 = S.b - 0.03;
+  return { hL, xw, xt, xb, xrt, y0, zf: hL - 0.85, zr: -hL + 0.82, Ra: S.wr + 0.075 };
+}
+function lowerLoft(S) {
+  const D = carDims(S), M = 40, st = [];
+  const zs = [...sstep(10, -D.hL, D.zr - D.Ra - 0.1).slice(0, -1), ...sstep(30, D.zr - D.Ra - 0.1, D.zf + D.Ra + 0.1).slice(0, -1), ...sstep(10, D.zf + D.Ra + 0.1, D.hL)];
+  for (const z of zs) {
+    const az = Math.abs(z), e = smooth(D.hL - 0.85, D.hL + 0.02, az), w = S.W / 2 * (1 - 0.16 * e * e - 0.05 * e * e * e * e);
+    let top = S.b; if (z > D.xw) { const t = (z - D.xw) / (D.hL - D.xw); top = S.b - 0.2 * Math.pow(t, 1.7); } else if (z < D.xb) { const t = (D.xb - z) / (D.xb + D.hL); top = S.b - 0.1 * Math.pow(t, 1.4); }
+    const bot = S.c + 0.12 * smooth(D.hL - 0.4, D.hL, az), ym = (top + bot) / 2, hh = (top - bot) / 2;
+    const dzw = Math.min(Math.abs(z - D.zf), Math.abs(z - D.zr)), archY = dzw < D.Ra ? S.wr + Math.sqrt(D.Ra * D.Ra - dzw * dzw) : -1;
+    const ring = [];
+    for (let k = 0; k < M; k++) {
+      const th = k / M * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th), nx = sn >= 0 ? 3 : 7, ny = sn >= 0 ? 2.6 : 7;
+      let x = w * Math.sign(cs) * Math.pow(Math.abs(cs), 2 / nx), y = ym + hh * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / ny);
+      const q = (y - ym) / hh; x *= q > 0 ? 1 - 0.075 * q * q : 1 - 0.035 * q * q;
+      if (archY > 0 && Math.abs(x) > w - 0.34 && y < archY) y = Math.min(archY, top - 0.08);
+      ring.push([x, y, z]);
+    }
+    st.push(ring);
+  }
+  return loftGeo(st, M, true, true);
+}
+function cabinRing(S, D, z, part) {
+  const hw = (y) => (S.W * S.roofW / 2) * (1 - 0.17 * smooth(S.b, S.H, y));
+  let T;
+  if (z >= D.xt) { const t = Math.min(1, (D.xw - z) / (D.xw - D.xt)); T = D.y0 + (S.H - D.y0) * (1 - Math.pow(1 - t, 1.35)); }
+  else if (z <= D.xrt) { const t = Math.max(0, (z - D.xb) / (D.xrt - D.xb)); T = D.y0 + (S.H - D.y0) * (1 - Math.pow(1 - t, 1.6)); }
+  else T = S.H;
+  T = Math.max(D.y0, T); const ht = T - D.y0, rc = Math.min(0.09, ht * 0.45), pts = [];
+  const side = (s, n, rev) => { const o = []; for (let i = 0; i <= n; i++) { const y = D.y0 + (ht - rc) * i / n; o.push([s * hw(y), y]); } return rev ? o.reverse() : o; };
+  const hT = hw(T) - rc, corner = (s, n, rev) => { const o = []; for (let i = 1; i < n; i++) { const a = i / n * Math.PI / 2; o.push([s * (hT + rc * Math.cos(a)), T - rc + rc * Math.sin(a)]); } return rev ? o.reverse() : o; };
+  const roofP = (n) => { const o = []; for (let i = 0; i <= n; i++) { const x = -hT + 2 * hT * i / n; o.push([x, T + 0.025 * (1 - (x / (hT + 1e-3)) ** 2) * Math.min(1, ht / 0.3)]); } return o; };
+  const all = [...side(-1, 5), ...corner(-1, 4, true), ...roofP(8), ...corner(1, 4), ...side(1, 5, true)];
+  return all.map((p) => [p[0], p[1], z]);
+}
+function cabinLoft(S, part, off) {
+  const D = carDims(S), st = []; let za = D.xb, zb = D.xw;
+  if (part === "roof") { za = D.xrt + 0.02; zb = D.xt - 0.02; }
+  const zs = sstep(30, za, zb);
+  for (const z of zs) {
+    let r = cabinRing(S, D, z);
+    if (part === "roof") r = r.slice(8, 25);
+    if (off) r = r.map(([x, y, zz]) => [x * (1 + off), y + off * 0.6, zz]);
+    st.push(r);
+  }
+  return loftGeo(st, st[0].length, false, false);
+}
+function fitEnds(body, S, skip) { // Lichter, Gitter, Stossfänger an die gerundete Front/Heck anpassen
+  const hL = S.L / 2, bb = new THREE.Box3();
+  for (const m of body.children) {
+    if (!m.isMesh || skip.includes(m) || Math.abs(m.position.z) < hL - 0.2 || m.geometry.type === "BufferGeometry") continue;
+    const sg = Math.sign(m.position.z), top = sg > 0 ? S.b - 0.2 : S.b - 0.1, bot = S.c + 0.12, ym = (top + bot) / 2, hh = (top - bot) / 2, q = (m.position.y - ym) / hh;
+    const xf = q > 0 ? Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, q), 2.6)), 1 / 3) * (1 - 0.075 * q * q) : Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, -q), 7)), 1 / 7);
+    const lim = S.W / 2 * 0.79 * xf * 0.95;
+    m.geometry.computeBoundingBox(); bb.copy(m.geometry.boundingBox); const half = (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x), dep = (bb.max.z - bb.min.z) / 2;
+    if (Math.abs(m.position.x) + half > lim) { if (Math.abs(m.position.x) < 0.05) m.scale.x *= Math.max(0.2, lim / half); else m.position.x = Math.sign(m.position.x) * Math.max(half, lim - half); }
+    if (Math.abs(m.position.z) > hL - 0.05) m.position.z = sg * (hL + Math.min(dep, 0.03) + 0.004);
+  }
+}
 function makeCar(shapeId, look, isPlayer) {
   const S0 = SHAPE[shapeId] || SHAPE.city, sd = vhash(look.vid || shapeId), vr = (i) => VR(sd, i), S = Object.assign({}, S0);
   if (look.vid) { S.H = S0.H * (0.96 + vr(1) * 0.08); S.r1 = Math.max(S0.r0 + 0.2, S0.r1 + (vr(2) - 0.5) * 0.35); S.hl = S0.hl + (vr(3) - 0.5) * 0.2; S.L = S0.L * (0.97 + vr(4) * 0.06); }
@@ -648,12 +730,13 @@ function makeCar(shapeId, look, isPlayer) {
   const paint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.paint || "#c8323a"), metalness: 0.45, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.2 });
   const low = look.low ? -0.05 : 0, wl = look.wide || 0, wide = 0.07 * wl;
   body.position.y = low;
-  const lower = new THREE.Mesh(extrudeCar(bodyShape(S, false), S.W, 0.11, S, false), paint);
-  const cabin = new THREE.Mesh(extrudeCar(bodyShape(S, true), S.W * S.roofW, 0.09, S, true), glassMat);
+  const lower = new THREE.Mesh(lowerLoft(S), paint);
+  const cabin = new THREE.Mesh(cabinLoft(S, "glass"), glassMat);
   body.add(lower, cabin); const uppers = [cabin];
   // Dachkante in Wagenfarbe
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(S.W * S.roofW * 0.83 - 0.16, 0.035, (S.r1 - S.r0) * 0 + Math.max(0.6, S.L - S.hl - S.ws - S.r1 - 0.25)), roofBlack ? glossBlack : paint);
-  roof.position.set(0, S.H + 0.005, (S.L / 2 - S.hl - S.ws + (-S.L / 2 + S.r1)) / 2); body.add(roof); uppers.push(roof);
+  const roof = new THREE.Mesh(cabinLoft(S, "roof", 0.006), roofBlack ? glossBlack : paint); body.add(roof); uppers.push(roof);
+  { const D = carDims(S), lin = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.9, side: THREE.DoubleSide });
+    for (const z of [D.zf, D.zr]) for (const s2 of [-1, 1]) { const g = new THREE.CylinderGeometry(D.Ra - 0.01, D.Ra - 0.01, 0.34, 20, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, lin); m.position.set(s2 * (S.W / 2 - 0.17), S.wr, z); body.add(m); } }
   // Säulen, Zierleisten, Türfugen, Griffe – damit es wie ein echtes Auto wirkt
   const hL = S.L / 2, xw = hL - S.hl, xt = xw - S.ws, xb = -hL + S.r0, xrt = -hL + S.r1, y0 = S.b - 0.03;
   const hwC = (y) => (S.W * S.roofW / 2) * (1 - 0.17 * smooth(S.b, S.H, y)) + 0.012;
@@ -669,7 +752,7 @@ function makeCar(shapeId, look, isPlayer) {
     strut(zB, y0 + 0.02, zB - 0.04, S.H - 0.04, 0.07, darkMat, s);
     strut(xrt + 0.06, S.H - 0.06, xt - 0.06, S.H - 0.06, 0.03, shapeId === "suv" ? chromeMat : darkMat, s);
     const bl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.025, xw - xb - 0.1), chromeMat); bl.position.set(s * (hwC(y0) + 0.004), y0 + 0.01, (xw + xb) / 2); body.add(bl);
-    const sideX = s * (S.W / 2 * 0.985 + 0.012);
+    const sideX = s * (S.W / 2 * 0.975 + 0.004);
     for (const z of [xw + 0.02, zB - 0.02, Math.max(-hL + 0.82 + S.wr + 0.12, xb + 0.15)]) { const g = new THREE.Mesh(new THREE.BoxGeometry(0.012, S.b - S.c - 0.3, 0.008), darkMat); g.position.set(sideX, (S.b + S.c) / 2 + 0.04, z); body.add(g); }
     for (const z of [zB + 0.25, zB - 0.45]) { const hd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, 0.16), chromeMat); hd.position.set(sideX + s * 0.008, S.b - 0.13, z); body.add(hd); }
     const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, (hL - 0.85 - S.wr - 0.1) - (-hL + 0.82 + S.wr + 0.1)), darkMat); skirt.position.set(s * (S.W / 2 * 0.95 + 0.02), S.c + 0.05, ((hL - 0.85) + (-hL + 0.82)) / 2); body.add(skirt);
@@ -743,6 +826,7 @@ function makeCar(shapeId, look, isPlayer) {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(S.W * 1.7, S.L * 1.3), new THREE.MeshBasicMaterial({ map: glowSprite, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); plane.rotation.x = -Math.PI / 2; plane.position.y = 0.05; root.add(plane);
   }
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = !!isPlayer; } });
+  fitEnds(body, S, [lower, cabin, roof]);
   root.userData = { wheels, steer, tail, S, r, uppers };
   if (isPlayer) buildCockpit(root, body, S, uppers);
   root.rotation.order = "YXZ";
@@ -1004,6 +1088,7 @@ function drawMap() {
   dot(S_END, "#fff", 4); AI.forEach((a) => dot(a.s, a.dir > 0 ? "#9fb0c0" : "#f2b33d", 2.2)); dot(P.s, "#2BB3C0", 4.5);
 }
 function hudTick() {
+  racingClass();
   if (!H.kmh) return;
   H.kmh.textContent = Math.round(P.v * 3.6);
   H.bar.style.width = Math.max(0, P.bat) + "%"; H.bar.style.background = P.bat > 30 ? "#3DDC84" : P.bat > 12 ? "#FFC23D" : "#FF4D4D";
@@ -1168,7 +1253,7 @@ function finish(ok) {
 $("start").addEventListener("click", start);
 
 /* ---------- Kamera ---------- */
-let seedCam = true, camYaw = 0; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3();
+let seedCam = true, camYaw = 0, camFov = 60; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3();
 const CAMN = ["Verfolger-Kamera", "Stossstangen-Kamera", "Weite Kamera", "Cockpit-Kamera"];
 function updateCamera(dt) {
   const o = playerObj, ud = o.userData, sp = P.v / car.vmax, ck = ud.cockpit, inCock = camMode === 3 && ck && (state === "run" || state === "count");
@@ -1179,22 +1264,22 @@ function updateCamera(dt) {
   let want, look, snap = false;
   if (state === "menu" || state === "end") {
     orbit += dt * 0.22; want = o.position.clone().add(new THREE.Vector3(Math.sin(orbit) * 7.2, 1.8, Math.cos(orbit) * 7.2)); look = o.position.clone().add(new THREE.Vector3(0, 0.05, 0));
-    camera.fov += (45 - camera.fov) * Math.min(1, dt * 3);
+    camFov += (45 - camFov) * Math.min(1, dt * 3);
     showLight.intensity = 26; showLight.position.copy(want).add(new THREE.Vector3(0, 1.2, 0));
   } else if ((showLight.intensity = 0) || inCock) {
     const b = o.children[0]; b.updateMatrixWorld(true);
     want = b.localToWorld(ck.eye.clone()); look = b.localToWorld(ck.eye.clone().add(new THREE.Vector3(0, -0.12, 10))); snap = true;
-    camera.fov += (64 + 6 * sp - camera.fov) * Math.min(1, dt * 3);
+    camFov += (64 + 6 * sp - camFov) * Math.min(1, dt * 3);
     ck.wheel.rotation.z = P.delta * 13;
     if (performance.now() - ck.lastDraw > 100) { ck.lastDraw = performance.now(); drawDash(ck); }
   } else if (camMode === 1) {
     const f2 = new THREE.Vector3(Math.sin(o.rotation.y), 0, Math.cos(o.rotation.y));
     want = o.position.clone().addScaledVector(f2, ud.S.L / 2 + 0.25).add(new THREE.Vector3(0, 0.62, 0)); look = o.position.clone().addScaledVector(f2, 30).add(new THREE.Vector3(0, 0.7, 0)); snap = true;
-    camera.fov += (70 + 12 * sp - camera.fov) * Math.min(1, dt * 3);
+    camFov += (70 + 12 * sp - camFov) * Math.min(1, dt * 3);
   } else {
-    const back = camMode === 2 ? 10.5 : 5.4 + sp * 0.6, up = camMode === 2 ? 3.8 : 1.6;
+    const tall = camera.aspect < 1.2, back = (camMode === 2 ? 10.5 : 5.4 + sp * 0.6) + (tall ? 1.4 : 0), up = (camMode === 2 ? 3.8 : 1.6) + (tall ? 0.9 : 0);
     want = o.position.clone().addScaledVector(fw, -back).add(new THREE.Vector3(0, up, 0)); look = o.position.clone().addScaledVector(fw, 3.2).add(new THREE.Vector3(0, 0.85, 0));
-    camera.fov += (56 + 12 * sp - camera.fov) * Math.min(1, dt * 3);
+    camFov += (56 + 12 * sp - camFov) * Math.min(1, dt * 3);
   }
   const k = seedCam || snap ? 1 : 1 - Math.exp(-dt * 9);
   camPos.lerp(want, k); camLook.lerp(look, seedCam || snap ? 1 : 1 - Math.exp(-dt * 12)); seedCam = false;
@@ -1205,23 +1290,76 @@ function updateCamera(dt) {
   if (state === "run" && P.v > 3) camera.position.y += (Math.random() - 0.5) * 0.006 * Math.min(1, sp * 2) * (P.surf < 1 ? 5 : 1);
   camera.lookAt(camLook);
   if (snap) camera.rotateZ(-P.roll * 0.6);
+  const asp = camera.aspect; camera.fov = asp < 1.2 ? Math.min(100, camFov * (1 + (1.2 - asp) * 0.75)) : camFov;
   camera.updateProjectionMatrix();
   sun.position.copy(o.position).addScaledVector(sunDir, 120); sun.target.position.copy(o.position);
 }
 
-/* ---------- Grösse, Vollbild, Leistung ---------- */
-function resize() {
-  const w = stage.clientWidth || 960, h = Math.round(w * 9 / 16);
-  const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage;
-  const W2 = fs ? Math.min(innerWidth, innerHeight * 16 / 9) : w, H2 = fs ? W2 * 9 / 16 : h;
-  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; camera.aspect = 16 / 9; camera.updateProjectionMatrix();
+/* ---------- Grösse, Vollbild (auch iPhone: Pseudo-Vollbild im Rennen, quer und hochkant), Leistung ---------- */
+const touchDev = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+(function fsCss() {
+  const st = document.createElement("style");
+  st.textContent = "@media (pointer:coarse){#fs{display:inline-flex!important;align-items:center;justify-content:center}}" +
+    ".stage.kfull.racing{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}" +
+    "html.kfull.krun,html.kfull.krun body{overscroll-behavior:none}html.kfull.krun body{min-height:calc(100vh + 80px)}" +
+    ".stage.kfull.racing .hud,.stage:fullscreen .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}" +
+    ".stage.kfull.racing .tools{position:absolute;top:calc(env(safe-area-inset-top) + 22%);right:max(8px,env(safe-area-inset-right));bottom:auto;flex-direction:column;background:none;padding:0}.stage.kfull.racing .tools button{width:36px;height:36px;font-size:16px}" +
+    ".fshelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483600;max-height:92vh;overflow:auto;width:min(92%,440px);background:#fff;color:#1c2733;border-radius:18px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.45);font-size:15px;line-height:1.4;text-align:left}" +
+    ".fshelp b{font-size:17px}.fshelp ol{margin:8px 0 12px 18px;padding:0}.fshelp li{margin:4px 0}.fshelp button{display:block;margin:0 auto;padding:8px 26px;border:0;border-radius:12px;background:#007C91;color:#fff;font-weight:800;font-size:15px}" +
+    ".padin .pad{display:flex;position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));z-index:3;pointer-events:none;align-items:flex-end}" +
+    ".padin .pad button{pointer-events:auto;opacity:.78;width:70px;height:64px;border-radius:18px;background:rgba(15,23,32,.55);color:#fff;border-color:rgba(255,255,255,.35)}.padin .pad .gas{background:rgba(43,179,192,.85);color:#06212a;height:84px}" +
+    ".padin:not(.racing) .pad{display:none}.padin.racing .h-speed{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px)}" +
+    "@media (orientation:portrait){.padin.racing #h-map{width:6.5em;height:6.5em}.padin .pad button{width:64px;height:62px}}";
+  document.head.appendChild(st);
+})();
+const padEl = document.querySelector(".pad"), padHome = padEl && padEl.parentNode, padNext = padEl && padEl.nextSibling;
+const isFull = () => document.fullscreenElement === stage || document.webkitFullscreenElement === stage || (stage.classList.contains("kfull") && stage.classList.contains("racing"));
+function padPlace() { // Handy quer oder Vollbild: Tasten liegen direkt auf dem Spielbild
+  if (!padEl || !touchDev) return; const inside = innerWidth > innerHeight || isFull();
+  if (inside && padEl.parentNode !== stage) { stage.appendChild(padEl); stage.classList.add("padin"); }
+  else if (!inside && padEl.parentNode === stage) { padHome.insertBefore(padEl, padNext); stage.classList.remove("padin"); }
 }
-if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); addEventListener("resize", resize); resize();
+function resize() {
+  padPlace();
+  const w = stage.clientWidth || 960, h = Math.round(w * 9 / 16), fs = isFull(), land = touchDev && innerWidth > innerHeight;
+  let W2 = fs ? innerWidth : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : h;
+  if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4);
+  cv.style.margin = land && !fs ? "0 auto" : "";
+  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
+}
+function racingClass() {
+  const rc = state === "run" || state === "count";
+  if (rc !== stage.classList.contains("racing")) {
+    stage.classList.toggle("racing", rc); document.documentElement.classList.toggle("krun", rc);
+    if (stage.classList.contains("kfull")) { if (rc) setTimeout(() => scrollTo(0, 60), 50); }
+    resize();
+    if (rc && touchDev && innerHeight > innerWidth && !stage.classList.contains("kfull")) setTimeout(() => { try { stage.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} }, 60);
+  }
+}
+function setKFull(on) { stage.classList.toggle("kfull", on); document.documentElement.classList.toggle("kfull", on); resize(); setTimeout(resize, 350); }
+let kfPref = null; try { kfPref = localStorage.getItem("evc24-kfull-r"); } catch (e) {}
+const standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+if (standalone || (touchDev && kfPref !== "0")) setKFull(true);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); addEventListener("resize", resize); addEventListener("orientationchange", () => setTimeout(resize, 300)); resize();
 const fsb = $("fs");
 if (fsb) {
-  if (!(stage.requestFullscreen || stage.webkitRequestFullscreen)) fsb.hidden = true;
-  fsb.addEventListener("click", () => { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); cv.focus(); });
-  document.addEventListener("fullscreenchange", resize);
+  const iPhone = /iPhone|iPod/.test(navigator.userAgent), native = !!(stage.requestFullscreen || stage.webkitRequestFullscreen) && !iPhone;
+  fsb.hidden = false;
+  const fsHelp = () => {
+    let h = document.querySelector(".fshelp"); if (h) { h.remove(); return; }
+    h = document.createElement("div"); h.className = "fshelp";
+    h.innerHTML = "<b>Vollbild auf dem iPhone</b><ol><li><b>Im Rennen</b> füllt die Alpen-Rallye automatisch den ganzen Bildschirm – hochkant oder quer.</li><li><b>Ganz ohne Leisten:</b> In Safari unten auf <b>Teilen</b> (Viereck mit Pfeil nach oben) tippen, dann <b>„Zum Home-Bildschirm“</b> und <b>Hinzufügen</b>.</li><li>Die Rallye dann über das neue Symbol auf dem Home-Bildschirm starten – wie eine App.</li></ol><button type=\"button\">Alles klar</button>";
+    h.querySelector("button").addEventListener("click", () => h.remove()); document.body.appendChild(h);
+  };
+  fsb.addEventListener("click", () => {
+    if (iPhone && !standalone) { setKFull(true); try { localStorage.setItem("evc24-kfull-r", "1"); } catch (e) {} fsHelp(); return; }
+    if (stage.classList.contains("kfull")) { setKFull(false); try { localStorage.setItem("evc24-kfull-r", "0"); } catch (e) {} }
+    else if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (native) { try { const p = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); if (p && p.catch) p.catch(() => setKFull(true)); } catch (e) { setKFull(true); } }
+    else { setKFull(true); try { localStorage.setItem("evc24-kfull-r", "1"); } catch (e) {} }
+    cv.focus();
+  });
+  document.addEventListener("fullscreenchange", resize); document.addEventListener("webkitfullscreenchange", resize);
 }
 let perfT = 0, perfN = 0, perfSum = 0, lowered = false;
 function perf(dt) {
