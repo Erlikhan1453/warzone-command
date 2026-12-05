@@ -772,7 +772,25 @@ const PMAX = 600, pPos = new Float32Array(PMAX * 3), pCol = new Float32Array(PMA
 const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
 const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.5, map: sprGlow, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, sizeAttenuation: true }));
 pts.frustumCulled = false; scene.add(pts);
-const PCOL = { blue: new THREE.Color(0x58c8ff), orange: new THREE.Color(0xffa23d), pink: new THREE.Color(0xff6fe0), white: new THREE.Color(0xffffff), yellow: new THREE.Color(0xffe14a), petal: new THREE.Color(0xffa8cc), ice: new THREE.Color(0xbdf2ff), green: new THREE.Color(0x7dffb0) };
+const PCOL = { dirt: new THREE.Color(0x7a5a32), grassC: new THREE.Color(0x5cc44f), snowC: new THREE.Color(0xeef6ff), candyC: new THREE.Color(0xff9fd0), greyC: new THREE.Color(0x8a8f9c), blue: new THREE.Color(0x58c8ff), orange: new THREE.Color(0xffa23d), pink: new THREE.Color(0xff6fe0), white: new THREE.Color(0xffffff), yellow: new THREE.Color(0xffe14a), petal: new THREE.Color(0xffa8cc), ice: new THREE.Color(0xbdf2ff), green: new THREE.Color(0x7dffb0) };
+/* Reifenspuren: Gummi auf Asphalt beim Driften, Erdspuren im Gras */
+const SKN = 1100, skPos = new Float32Array(SKN * 12), skCol = new Float32Array(SKN * 12), skIdx = [];
+for (let i = 0; i < SKN; i++) { const k = i * 4; skIdx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+const skGeo = new THREE.BufferGeometry(); skGeo.setAttribute("position", new THREE.BufferAttribute(skPos, 3)); skGeo.setAttribute("color", new THREE.BufferAttribute(skCol, 3)); skGeo.setIndex(skIdx);
+const skMesh = new THREE.Mesh(skGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); skMesh.frustumCulled = false; skMesh.renderOrder = 1; scene.add(skMesh);
+let skHead = 0;
+const SKC = { road: new THREE.Color(0x1a1a1e), dirt: new THREE.Color(0x5a4126), snow: new THREE.Color(0x8fa6bf), candy: new THREE.Color(0xc0508a) };
+function skidAt(r, sd, p, yaw, col) {
+  const L = r.skL || (r.skL = {}), q = L[sd];
+  if (q && q.distanceToSquared(p) < 6 && q.distanceToSquared(p) > 0.06) {
+    const cx = Math.cos(yaw) * 0.11, cz = -Math.sin(yaw) * 0.11, k = (skHead++ % SKN) * 12;
+    const P = [q.x - cx, q.y, q.z - cz, q.x + cx, q.y, q.z + cz, p.x - cx, p.y, p.z - cz, p.x + cx, p.y, p.z + cz];
+    for (let i = 0; i < 12; i++) { skPos[k + i] = P[i]; skCol[k + i] = i % 3 === 0 ? col.r : i % 3 === 1 ? col.g : col.b; }
+    skGeo.attributes.position.needsUpdate = skGeo.attributes.color.needsUpdate = true; q.copy(p);
+  } else if (!q || q.distanceToSquared(p) >= 6) L[sd] = p.clone(); else return;
+}
+function skidBreak(r) { if (r.skL) r.skL = {}; }
+function clearSkids() { skPos.fill(0); skGeo.attributes.position.needsUpdate = true; skHead = 0; }
 function emit(p, vel, col, life) { if (parts.length >= PMAX) parts.shift(); parts.push({ x: p.x, y: p.y, z: p.z, vx: vel.x, vy: vel.y, vz: vel.z, c: col, life, max: life }); }
 function partTick(dt) {
   let n = 0;
@@ -1066,7 +1084,8 @@ function stepRacer(r, inp, dt) {
     const dPress = inp.drift && !r.pDrift;
     if (r.trickOk && !r.trickDone && dPress && r.airT < 0.6 && r.spin <= 0) { r.trickDone = true; r.trick = 0.45; r.joy = 1; if (r.isMe) sfx("item"); }
     r.vh -= g * dt; r.h += r.vh * dt; r.airT += dt;
-    if (r.h <= 0) { r.h = 0; r.air = false; r.squash = 0.4; if (r.trickDone && r.spin <= 0) { r.boost = Math.max(r.boost, 1.15); if (r.isMe) { say(["Trick! ✨", "Super-Trick!", "Wow, Salto!"][(rnd() * 3) | 0], "#ff8ad8"); voice(r.ch, "boost"); sfx("boost"); } } else if (r.airT > 0.45 && r.spin <= 0) { r.boost = Math.max(r.boost, 0.75); if (r.isMe) { say("Lande-Boost!", "#58c8ff"); sfx("boost"); } } r.trickOk = r.trickDone = false; }
+    if (r.h <= 0) { if (r.obj && r.obj.position.distanceToSquared(camera.position) < 2500) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; emit(V2.copy(r.obj.position).add(V1.set(Math.cos(a) * 0.8, 0.15, Math.sin(a) * 0.8)), V1.set(Math.cos(a) * 3, 0.6 + rnd(), Math.sin(a) * 3), PCOL.white, 0.4); }
+      r.h = 0; r.air = false; r.squash = 0.4; if (r.trickDone && r.spin <= 0) { r.boost = Math.max(r.boost, 1.15); if (r.isMe) { say(["Trick! ✨", "Super-Trick!", "Wow, Salto!"][(rnd() * 3) | 0], "#ff8ad8"); voice(r.ch, "boost"); sfx("boost"); } } else if (r.airT > 0.45 && r.spin <= 0) { r.boost = Math.max(r.boost, 0.75); if (r.isMe) { say("Lande-Boost!", "#58c8ff"); sfx("boost"); } } r.trickOk = r.trickDone = false; }
   }
   r.boost -= dt; r.supT -= dt; r.spin -= dt; r.shield -= dt; r.freeze -= dt; r.hop = Math.max(0, r.hop - dt); r.joy -= dt; r.trick = Math.max(0, r.trick - dt); r.pDrift = !!inp.drift;
   if (state === "run" && !r.fin && mode === "gp") r.sup = Math.min(100, r.sup + dt * (r.isMe ? 2.4 : 1.7));
@@ -1190,6 +1209,17 @@ function placeKart(r, dt, now) {
     const tier = r.driftT > 2.6 ? PCOL.pink : r.driftT > 1.6 ? PCOL.orange : r.driftT > 0.8 ? PCOL.blue : PCOL.white;
     if (rnd() < 0.8) for (const sd of [-1, 1]) { V2.set(sd * 0.64, 0.05, -0.7).applyEuler(new THREE.Euler(0, o.rotation.y + ud.body.rotation.y, 0)).add(o.position); emit(V2, V1.set((rnd() - 0.5) * 2, 1.5 + rnd() * 2, (rnd() - 0.5) * 2), tier, 0.35); }
   }
+  // Spuren, Gras- und Erdbrocken, Rumpeln auf den Randsteinen
+  if (state === "run" && !r.air && !r.inLoop && !r.fly && r.v > 6 && o.position.distanceToSquared(camera.position) < 3600) {
+    const off = Math.abs(r.d) > KERB + 0.2, yaw = o.rotation.y + ud.body.rotation.y, mark = r.drift || r.slip > 0.35 || off || r.boost > 0.9;
+    for (const sd of [-1, 1]) {
+      V2.set(sd * 0.6, 0, -0.68).applyEuler(new THREE.Euler(0, yaw, 0)).add(o.position); V2.y = o.position.y - r.h + 0.035;
+      if (mark) skidAt(r, sd, V2, yaw, off ? (TT === "glacier" ? SKC.snow : TT === "candy" ? SKC.candy : SKC.dirt) : SKC.road); else skidBreak(r);
+      if (off && rnd() < 0.5) { const gc = TT === "glacier" ? PCOL.snowC : TT === "candy" ? PCOL.candyC : TT === "neon" ? PCOL.greyC : rnd() < 0.5 ? PCOL.dirt : PCOL.grassC; emit(V2, V1.set((rnd() - 0.5) * 2.5, 1.2 + rnd() * 2.4, (rnd() - 0.5) * 2.5), gc, 0.45); }
+    }
+    if (r.isMe && Math.abs(r.d) > HW - 0.1 && Math.abs(r.d) < KERB + 0.1) shake = Math.max(shake, 0.05 + r.v * 0.0015);
+  } else skidBreak(r);
+  { const y0 = ud.body.userData.y0 ?? (ud.body.userData.y0 = ud.body.position.y), kerb = !r.air && Math.abs(r.d) > HW - 0.1 && Math.abs(r.d) < KERB + 0.1 && r.v > 6; ud.body.position.y = y0 + (kerb ? Math.sin(now * 0.09) * 0.025 : 0); }
   if (r.isMe && r.slip > 0.3 && rnd() < 0.6) emit(V2.copy(o.position).add(V1.set((rnd() - 0.5) * 2.6, 0.5 + rnd() * 0.9, (rnd() - 0.5) * 2.6)), V1.set(0, 0, 0), PCOL.white, 0.22);
   if (r.supT > 0 && rnd() < 0.6) { const c = r.ch.sup === "kugel" ? PCOL.white : r.ch.sup === "rakete" ? PCOL.orange : r.ch.sup === "wirbel" ? PCOL.petal : r.ch.sup === "frost" ? PCOL.ice : r.ch.sup === "klinge" ? PCOL.green : r.ch.sup === "feuer" ? PCOL.orange : r.ch.sup === "mond" ? PCOL.pink : PCOL.yellow; emit(V2.copy(o.position).add(V1.set((rnd() - 0.5) * 1.6, 0.4 + rnd(), (rnd() - 0.5) * 1.6)), V1.set((rnd() - 0.5) * 2, 1 + rnd() * 2, (rnd() - 0.5) * 2), c, 0.7); }
 }
@@ -1273,7 +1303,7 @@ const panel = $("panel");
 function showPanel(title, text, html, again) { panel.hidden = false; panel.querySelector("h2").textContent = title; panel.querySelector("p").textContent = text; $("res").innerHTML = html || ""; $("start").textContent = again ? (mode === "tt" ? "Grand Prix fahren" : "Nochmals fahren") : "Grand Prix starten"; const tb = $("tt"); if (tb) tb.textContent = again && mode === "tt" ? "Nochmals Zeitfahren 👻" : "Zeitfahren 👻"; }
 function start() {
   initSound(); if (AC && AC.state === "suspended") AC.resume();
-  setupRacers(); panel.hidden = true; state = "count"; count = 3.5; raceT = 0; autoMe = false; lastBeep = 4; seedCam = true;
+  setupRacers(); clearSkids(); panel.hidden = true; state = "count"; count = 3.5; raceT = 0; autoMe = false; lastBeep = 4; seedCam = true;
   stage.scrollIntoView({ block: "center", behavior: "smooth" }); cv.focus();
 }
 let lastBeep = 4;
