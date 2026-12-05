@@ -769,7 +769,7 @@ function playerInput() {
 let AC = null, snd = null, soundOn = true, musicOn = true, mus = null;
 try { soundOn = localStorage.getItem("evc24-sound") !== "0"; musicOn = localStorage.getItem("evc24-music") !== "0"; } catch (e) {}
 /* Stimmen: kurze, eigene Ausrufe pro Figur (Piper-TTS, vorab erzeugt, Lizenz siehe kart-voices.txt) */
-const VO_IDX = {"kaito.go":[0.0,1.584],"kaito.boost":[1.704,0.933],"kaito.hit":[2.757,1.27],"kaito.hitOther":[4.146,0.97],"kaito.super":[5.236,1.047],"kaito.win":[6.403,0.935],"kaito.pass":[7.458,1.103],"kaito.lose":[8.681,1.261],"mira.go":[10.062,1.113],"mira.boost":[11.295,0.895],"mira.hit":[12.31,1.134],"mira.hitOther":[13.564,1.01],"mira.super":[14.694,1.097],"mira.win":[15.911,1.007],"mira.pass":[17.038,1.075],"mira.lose":[18.233,0.782],"ren.go":[19.135,1.167],"ren.boost":[20.422,0.611],"ren.hit":[21.154,0.896],"ren.hitOther":[22.17,0.504],"ren.super":[22.794,0.96],"ren.win":[23.873,1.025],"ren.pass":[25.018,0.887],"ren.lose":[26.025,1.044],"yuki.go":[27.19,0.823],"yuki.boost":[28.133,0.813],"yuki.hit":[29.066,1.595],"yuki.hitOther":[30.78,0.942],"yuki.super":[31.843,1.007],"yuki.win":[32.97,1.155],"yuki.pass":[34.245,0.514],"yuki.lose":[34.879,1.162],"taro.go":[36.161,0.991],"taro.boost":[37.272,0.765],"taro.hit":[38.157,1.17],"taro.hitOther":[39.447,0.572],"taro.super":[40.139,1.183],"taro.win":[41.442,1.103],"taro.pass":[42.665,1.126],"taro.lose":[43.911,1.335],"hana.go":[45.366,1.407],"hana.boost":[46.893,0.912],"hana.hit":[47.925,1.092],"hana.hitOther":[49.138,0.819],"hana.super":[50.076,0.863],"hana.win":[51.059,0.991],"hana.pass":[52.17,0.813],"hana.lose":[53.103,1.101],"momo.go":[54.324,0.882],"momo.boost":[55.326,1.118],"momo.hit":[56.563,0.712],"momo.hitOther":[57.395,1.113],"momo.super":[58.628,0.745],"momo.win":[59.493,1.459],"momo.pass":[61.071,0.707],"momo.lose":[61.899,0.805],"tobi.go":[62.824,1.196],"tobi.boost":[64.14,0.94],"tobi.hit":[65.2,0.887],"tobi.hitOther":[66.207,1.091],"tobi.super":[67.418,0.859],"tobi.win":[68.398,1.01],"tobi.pass":[69.528,0.857],"tobi.lose":[70.505,0.935]};
+const VO_IDX = {"kaito.go":[0.0,1.443],"kaito.boost":[1.563,1.074],"kaito.hit":[2.757,1.21],"kaito.hitOther":[4.086,1.121],"kaito.super":[5.328,0.985],"kaito.win":[6.433,0.886],"kaito.pass":[7.438,1.023],"kaito.lose":[8.582,1.14],"mira.go":[9.842,1.585],"mira.boost":[11.547,1.291],"mira.hit":[12.958,1.659],"mira.hitOther":[14.737,1.254],"mira.super":[16.111,1.26],"mira.win":[17.491,1.169],"mira.pass":[18.779,1.426],"mira.lose":[20.326,2.516],"ren.go":[22.961,1.22],"ren.boost":[24.302,0.677],"ren.hit":[25.098,0.821],"ren.hitOther":[26.039,0.462],"ren.super":[26.621,0.933],"ren.win":[27.675,1.033],"ren.pass":[28.828,0.897],"ren.lose":[29.845,0.986],"yuki.go":[30.951,1.32],"yuki.boost":[32.39,1.029],"yuki.hit":[33.539,1.684],"yuki.hitOther":[35.343,1.323],"yuki.super":[36.786,1.275],"yuki.win":[38.181,1.554],"yuki.pass":[39.855,0.955],"yuki.lose":[40.93,1.327],"taro.go":[42.377,0.908],"taro.boost":[43.405,0.772],"taro.hit":[44.296,1.22],"taro.hitOther":[45.636,0.598],"taro.super":[46.354,1.233],"taro.win":[47.707,1.095],"taro.pass":[48.922,1.115],"taro.lose":[50.157,1.255],"hana.go":[51.532,1.553],"hana.boost":[53.204,1.552],"hana.hit":[54.877,1.076],"hana.hitOther":[56.072,1.329],"hana.super":[57.521,1.222],"hana.win":[58.863,1.37],"hana.pass":[60.353,1.256],"hana.lose":[61.729,1.317],"momo.go":[63.165,1.529],"momo.boost":[64.814,1.765],"momo.hit":[66.699,0.818],"momo.hitOther":[67.637,1.436],"momo.super":[69.192,1.364],"momo.win":[70.677,1.884],"momo.pass":[72.68,1.395],"momo.lose":[74.196,1.124],"tobi.go":[75.44,1.235],"tobi.boost":[76.795,1.0],"tobi.hit":[77.915,1.21],"tobi.hitOther":[79.245,1.045],"tobi.super":[80.41,0.92],"tobi.win":[81.45,1.09],"tobi.pass":[82.661,1.105],"tobi.lose":[83.886,1.0]};
 let voBuf = null, voLoading = false, voLast = -9;
 function voLoad() {
   if (voBuf || voLoading || !AC) return; voLoading = true;
@@ -1071,9 +1071,13 @@ const hudEl = $("hud");
     ".h-bub{position:absolute;left:66%;bottom:42%;transform:translateX(-50%) scale(.6);background:#fff;color:#2a1830;font-weight:900;font-size:1.25em;padding:.35em .8em;border-radius:1.2em;border:.18em solid #FF6FB5;opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}" +
     ".h-bub:after{content:'';position:absolute;left:50%;bottom:-.55em;margin-left:-.4em;border:.4em solid transparent;border-top-color:inherit}" +
     ".h-bub.on{opacity:1;transform:translateX(-50%) scale(1)}" +
+    "@media (pointer:coarse){#fs{display:inline-flex!important}}" +
+    "@media (orientation:landscape){.stage.kfull.racing{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}" +
+    "html.kfull.krun,html.kfull.krun body{overflow:hidden;overscroll-behavior:none;height:100%}.stage.kfull.racing .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}}" +
+    ".stage:fullscreen .hud,.stage:fullscreen .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}" +
     ".padin{background:#0b1118}.padin .pad{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}" +
     ".padin .pad button{pointer-events:auto;opacity:.8;width:58px;height:54px;border-radius:16px}.padin .pad>div:first-child button{width:72px;height:64px}.padin:not(.racing) .pad{display:none}" +
-    ".padin #h-pos{bottom:auto;top:26%}.padin #h-kmh{display:none}.padin.racing .tools{top:46%;bottom:auto;left:auto;right:8px;transform:none;flex-direction:column}.padin.racing .tools button{width:32px;height:32px;font-size:15px}";
+    ".padin #h-pos{bottom:auto;top:26%;right:64px}.padin #h-kmh{display:none}.padin.racing .tools{top:24%;bottom:auto;left:auto;right:8px;transform:none;flex-direction:column}.padin.racing .tools button{width:32px;height:32px;font-size:15px}";
   document.head.appendChild(st);
 })();
 const speedCv = document.createElement("canvas"); speedCv.id = "h-speed"; if (hudEl) hudEl.insertBefore(speedCv, hudEl.firstChild);
@@ -1106,7 +1110,8 @@ let rankKey = "";
 function hudTick(now) {
   if (!H.pos) return;
   hudEl.classList.toggle("off", state === "menu" || state === "end");
-  stage.classList.toggle("racing", state === "run" || state === "count" || state === "fin"); stage.classList.toggle("inmenu", state === "menu");
+  const rc = state === "run" || state === "count" || state === "fin"; if (rc !== stage.classList.contains("racing")) { stage.classList.toggle("racing", rc); document.documentElement.classList.toggle("krun", rc); if (stage.classList.contains("kfull")) { if (rc) scrollTo(0, 0); resize(); }
+    if (rc && coarse && innerHeight > innerWidth) { const pe = padEl || stage; setTimeout(() => { try { pe.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {} }, 60); if (!window.__kqHint) { window.__kqHint = 1; setTimeout(() => say("Tipp: Handy quer halten = Vollbild 📱", "#9fe7ff"), 2600); } } } stage.classList.toggle("inmenu", state === "menu");
   H.pos.innerHTML = mode === "tt" ? "👻<small> Zeitfahren</small>" : me.place + "<small>. / " + racers.length + "</small>";
   H.lap.textContent = "Runde " + Math.min(LAPS, me.lap) + " / " + LAPS;
   H.t.textContent = fmt(raceT); if (H.kmh) H.kmh.textContent = Math.round(Math.max(0, me.v) * 3.6) + " km/h";
@@ -1258,16 +1263,25 @@ function padPlace() { // iPhone quer: Tasten liegen direkt auf dem Spielbild
 function resize() {
   padPlace();
   const w = stage.clientWidth || 960, h = Math.round(w * 9 / 16);
-  const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage, land = coarse && innerWidth > innerHeight;
-  const W2 = fs ? Math.min(innerWidth, innerHeight * 16 / 9) : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs || land ? Math.round(W2 * 9 / 16) : h;
-  cv.style.margin = land ? "0 auto" : "";
-  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; camera.aspect = 16 / 9; camera.updateProjectionMatrix();
+  const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage || (stage.classList.contains("kfull") && stage.classList.contains("racing") && innerWidth > innerHeight), land = coarse && innerWidth > innerHeight;
+  let W2 = fs ? innerWidth : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : h;
+  if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4); if (fs && H2 / W2 > 1.6) H2 = Math.round(W2 * 1.6);
+  cv.style.margin = land && !fs ? "0 auto" : "";
+  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
 }
+function setKFull(on) { stage.classList.toggle("kfull", on); document.documentElement.classList.toggle("kfull", on); if (on) scrollTo(0, 0); resize(); setTimeout(resize, 350); }
+let kfPref = null; try { kfPref = localStorage.getItem("evc24-kfull"); } catch (e) {}
+if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || (coarse && kfPref !== "0")) setKFull(true);
 if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); addEventListener("resize", resize); resize();
 const fsb = $("fs");
 if (fsb) {
-  if (!(stage.requestFullscreen || stage.webkitRequestFullscreen)) fsb.hidden = true;
-  fsb.addEventListener("click", () => { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); cv.focus(); });
+  const native = !!(stage.requestFullscreen || stage.webkitRequestFullscreen) && !/iPhone|iPod/.test(navigator.userAgent);
+  fsb.addEventListener("click", () => {
+    if (stage.classList.contains("kfull")) { setKFull(false); try { localStorage.setItem("evc24-kfull", "0"); } catch (e) {} }
+    else if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (native) { try { const p = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); if (p && p.catch) p.catch(() => setKFull(true)); } catch (e) { setKFull(true); } }
+    else { setKFull(true); try { localStorage.setItem("evc24-kfull", "1"); } catch (e) {} }
+    cv.focus(); });
   document.addEventListener("fullscreenchange", resize);
 }
 let perfT = 0, perfN = 0, perfSum = 0, lowered = false;
