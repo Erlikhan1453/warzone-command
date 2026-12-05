@@ -1209,8 +1209,10 @@ const hudEl = $("hud");
     ".h-bub.on{opacity:1;transform:translateX(-50%) scale(1)}" +
     "@media (pointer:coarse){#fs{display:inline-flex!important}}" +
     "@media (orientation:landscape){.stage.kfull.racing{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}" +
-    "html.kfull.krun,html.kfull.krun body{overflow:hidden;overscroll-behavior:none;height:100%}.stage.kfull.racing .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}}" +
+    "html.kfull.krun,html.kfull.krun body{overscroll-behavior:none}html.kfull.krun body{min-height:calc(100vh + 80px)}.stage.kfull.racing .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}}" +
     ".stage:fullscreen .hud,.stage:fullscreen .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}" +
+    ".fshelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483600;max-height:92vh;overflow:auto;width:min(92%,440px);background:#fff;color:#1c2733;border-radius:18px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.45);font-size:15px;line-height:1.4;text-align:left}" +
+    ".fshelp b{font-size:17px}.fshelp ol{margin:8px 0 12px 18px;padding:0}.fshelp li{margin:4px 0}.fshelp button{display:block;margin:0 auto;padding:8px 26px;border:0;border-radius:12px;background:#007C91;color:#fff;font-weight:800;font-size:15px}" +
     ".padin{background:#0b1118}.padin .pad{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}" +
     ".padin .pad button{pointer-events:auto;opacity:.8;width:58px;height:54px;border-radius:16px}.padin .pad>div:first-child button{width:72px;height:64px}.padin:not(.racing) .pad{display:none}" +
     ".padin #h-pos{bottom:auto;top:26%;right:64px}.padin #h-kmh{display:none}.padin.racing .tools{top:24%;bottom:auto;left:auto;right:8px;transform:none;flex-direction:column}.padin.racing .tools button{width:32px;height:32px;font-size:15px}";
@@ -1246,7 +1248,7 @@ let rankKey = "";
 function hudTick(now) {
   if (!H.pos) return;
   hudEl.classList.toggle("off", state === "menu" || state === "end");
-  const rc = state === "run" || state === "count" || state === "fin"; if (rc !== stage.classList.contains("racing")) { stage.classList.toggle("racing", rc); document.documentElement.classList.toggle("krun", rc); if (stage.classList.contains("kfull")) { if (rc) scrollTo(0, 0); resize(); }
+  const rc = state === "run" || state === "count" || state === "fin"; if (rc !== stage.classList.contains("racing")) { stage.classList.toggle("racing", rc); document.documentElement.classList.toggle("krun", rc); if (stage.classList.contains("kfull")) { if (rc && innerWidth > innerHeight) setTimeout(() => scrollTo(0, 60), 50); resize(); }
     if (rc && coarse && innerHeight > innerWidth) { const pe = padEl || stage; setTimeout(() => { try { pe.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {} }, 60); if (!window.__kqHint) { window.__kqHint = 1; setTimeout(() => say("Tipp: Handy quer halten = Vollbild 📱", "#9fe7ff"), 2600); } } } stage.classList.toggle("inmenu", state === "menu");
   H.pos.innerHTML = mode === "tt" ? "👻<small> Zeitfahren</small>" : me.place + "<small>. / " + racers.length + "</small>";
   H.lap.textContent = "Runde " + Math.min(LAPS, me.lap) + " / " + LAPS;
@@ -1406,14 +1408,22 @@ function resize() {
   cv.style.margin = land && !fs ? "0 auto" : "";
   renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
 }
-function setKFull(on) { stage.classList.toggle("kfull", on); document.documentElement.classList.toggle("kfull", on); if (on) scrollTo(0, 0); resize(); setTimeout(resize, 350); }
+function setKFull(on) { stage.classList.toggle("kfull", on); document.documentElement.classList.toggle("kfull", on); resize(); setTimeout(resize, 350); }
 let kfPref = null; try { kfPref = localStorage.getItem("evc24-kfull"); } catch (e) {}
 if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || (coarse && kfPref !== "0")) setKFull(true);
 if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); addEventListener("resize", resize); resize();
 const fsb = $("fs");
 if (fsb) {
   const native = !!(stage.requestFullscreen || stage.webkitRequestFullscreen) && !/iPhone|iPod/.test(navigator.userAgent);
+  const iPhone = /iPhone|iPod/.test(navigator.userAgent), standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  function fsHelp() {
+    let h = document.querySelector(".fshelp"); if (h) { h.remove(); return; }
+    h = document.createElement("div"); h.className = "fshelp";
+    h.innerHTML = "<b>Vollbild auf dem iPhone 📱</b><ol><li><b>Handy quer halten:</b> Im Rennen füllt das Spiel dann den ganzen Bildschirm.</li><li><b>Ganz ohne Leisten:</b> In Safari unten auf <b>Teilen</b> (Viereck mit Pfeil ⬆️) tippen, dann <b>„Zum Home-Bildschirm“</b> und <b>Hinzufügen</b>.</li><li>Turbo-Kart ab jetzt über das neue Symbol auf dem Home-Bildschirm starten – wie eine App.</li></ol><button type=\"button\">Alles klar</button>";
+    h.querySelector("button").addEventListener("click", () => h.remove()); document.body.appendChild(h);
+  }
   fsb.addEventListener("click", () => {
+    if (iPhone && !standalone) { setKFull(true); try { localStorage.setItem("evc24-kfull", "1"); } catch (e) {} fsHelp(); return; }
     if (stage.classList.contains("kfull")) { setKFull(false); try { localStorage.setItem("evc24-kfull", "0"); } catch (e) {} }
     else if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     else if (native) { try { const p = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); if (p && p.catch) p.catch(() => setKFull(true)); } catch (e) { setKFull(true); } }
