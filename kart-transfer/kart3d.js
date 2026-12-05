@@ -741,7 +741,7 @@ let voBuf = null, voLoading = false, voLast = -9;
 function voLoad() {
   if (voBuf || voLoading || !AC) return; voLoading = true;
   let url; try { url = window.__KART_VO || new URL("kart-voices.mp3", import.meta.url).href; } catch (e) { return; }
-  fetch(url).then((r) => { if (!r.ok) throw new Error("vo"); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then((buf) => { voBuf = buf; }).catch(() => {});
+  (url.startsWith("data:") ? Promise.resolve(Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0)).buffer) : fetch(url).then((r) => { if (!r.ok) throw new Error("vo"); return r.arrayBuffer(); })).then((b) => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then((buf) => { voBuf = buf; }).catch(() => {});
 }
 function voice(ch, key, force) {
   if (!voBuf || !soundOn || !snd) return; const now = AC.currentTime; if (!force && now - voLast < 1.4) return;
