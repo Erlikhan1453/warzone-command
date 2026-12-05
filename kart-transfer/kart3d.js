@@ -1208,11 +1208,12 @@ const hudEl = $("hud");
     ".h-bub:after{content:'';position:absolute;left:50%;bottom:-.55em;margin-left:-.4em;border:.4em solid transparent;border-top-color:inherit}" +
     ".h-bub.on{opacity:1;transform:translateX(-50%) scale(1)}" +
     "@media (pointer:coarse){#fs{display:inline-flex!important}}" +
-    "@media (orientation:landscape){.stage.kfull.racing{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}" +
+    "@media all{.stage.kfull.racing{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}" +
     "html.kfull.krun,html.kfull.krun body{overscroll-behavior:none}html.kfull.krun body{min-height:calc(100vh + 80px)}.stage.kfull.racing .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}}" +
     ".stage:fullscreen .hud,.stage:fullscreen .hud{top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}" +
     ".fshelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483600;max-height:92vh;overflow:auto;width:min(92%,440px);background:#fff;color:#1c2733;border-radius:18px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.45);font-size:15px;line-height:1.4;text-align:left}" +
     ".fshelp b{font-size:17px}.fshelp ol{margin:8px 0 12px 18px;padding:0}.fshelp li{margin:4px 0}.fshelp button{display:block;margin:0 auto;padding:8px 26px;border:0;border-radius:12px;background:#007C91;color:#fff;font-weight:800;font-size:15px}" +
+    "@media (orientation:portrait){.padin .pad{align-items:flex-end;padding-bottom:max(12px,env(safe-area-inset-bottom))}.padin .pad>div:last-child{flex-wrap:wrap;justify-content:flex-end;width:182px;gap:8px}.padin .pad>div:last-child button{width:54px;height:54px}.padin .pad>div:first-child button{width:66px;height:66px}.padin .pad>div:last-child button.gas{width:82px;height:62px}}" +
     ".padin{background:#0b1118}.padin .pad{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}" +
     ".padin .pad button{pointer-events:auto;opacity:.8;width:58px;height:54px;border-radius:16px}.padin .pad>div:first-child button{width:72px;height:64px}.padin:not(.racing) .pad{display:none}" +
     ".padin #h-pos{bottom:auto;top:26%;right:64px}.padin #h-kmh{display:none}.padin.racing .tools{top:24%;bottom:auto;left:auto;right:8px;transform:none;flex-direction:column}.padin.racing .tools button{width:32px;height:32px;font-size:15px}";
@@ -1248,8 +1249,8 @@ let rankKey = "";
 function hudTick(now) {
   if (!H.pos) return;
   hudEl.classList.toggle("off", state === "menu" || state === "end");
-  const rc = state === "run" || state === "count" || state === "fin"; if (rc !== stage.classList.contains("racing")) { stage.classList.toggle("racing", rc); document.documentElement.classList.toggle("krun", rc); if (stage.classList.contains("kfull")) { if (rc && innerWidth > innerHeight) setTimeout(() => scrollTo(0, 60), 50); resize(); }
-    if (rc && coarse && innerHeight > innerWidth) { const pe = padEl || stage; setTimeout(() => { try { pe.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {} }, 60); if (!window.__kqHint) { window.__kqHint = 1; setTimeout(() => say("Tipp: Handy quer halten = Vollbild 📱", "#9fe7ff"), 2600); } } } stage.classList.toggle("inmenu", state === "menu");
+  const rc = state === "run" || state === "count" || state === "fin"; if (rc !== stage.classList.contains("racing")) { stage.classList.toggle("racing", rc); document.documentElement.classList.toggle("krun", rc); if (stage.classList.contains("kfull")) { if (rc) setTimeout(() => scrollTo(0, 60), 50); resize(); }
+    if (rc && coarse && innerHeight > innerWidth && !stage.classList.contains("kfull")) { const pe = padEl || stage; setTimeout(() => { try { pe.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {} }, 60); if (!window.__kqHint) { window.__kqHint = 1; setTimeout(() => say("Tipp: Handy quer halten = Vollbild 📱", "#9fe7ff"), 2600); } } } stage.classList.toggle("inmenu", state === "menu");
   H.pos.innerHTML = mode === "tt" ? "👻<small> Zeitfahren</small>" : me.place + "<small>. / " + racers.length + "</small>";
   H.lap.textContent = "Runde " + Math.min(LAPS, me.lap) + " / " + LAPS;
   H.t.textContent = fmt(raceT); if (H.kmh) H.kmh.textContent = Math.round(Math.max(0, me.v) * 3.6) + " km/h";
@@ -1361,33 +1362,34 @@ $("start").addEventListener("click", () => { mode = "gp"; start(); });
 })();
 
 /* ---------- Kamera ---------- */
-let seedCam = true, camYaw = 0, orbR = 1; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3();
+let seedCam = true, camYaw = 0, orbR = 1, camFov = 64; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3();
 function updateCamera(dt) {
   const o = me.obj, p = o.position;
   let want, look;
   if (state === "end" && podiumOn && podium) {
     const th = podium.userData.th, a = th + Math.sin(performance.now() * 0.00035) * 0.55, c = podium.position;
     want = V2.set(c.x + Math.sin(a) * 10.5, c.y + 3.4, c.z + Math.cos(a) * 10.5).clone(); look = c.clone().add(V1.set(0, 0.2, 0));
-    camera.fov += (48 - camera.fov) * Math.min(1, dt * 3 + (seedCam ? 1 : 0)); showLight.intensity = 0;
+    camFov += (48 - camFov) * Math.min(1, dt * 3 + (seedCam ? 1 : 0)); showLight.intensity = 0;
   } else if (state === "menu" || state === "end") {
     orbit += dt * 0.25;
     want = tmp.set(p.x + Math.sin(orbit) * 4.4 * orbR, p.y + 1.5 * orbR, p.z + Math.cos(orbit) * 4.4 * orbR).clone(); look = p.clone().add(V1.set(0, 0.75, 0));
-    camera.fov += (42 - camera.fov) * Math.min(1, dt * 3 + (seedCam ? 1 : 0));
+    camFov += (42 - camFov) * Math.min(1, dt * 3 + (seedCam ? 1 : 0));
     showLight.intensity = 14; showLight.position.copy(want).add(V1.set(0, 1, 0));
   } else {
     showLight.intensity = 0;
     const yaw = o.rotation.y + (me.spin > 0 || me.trick > 0 ? -me.drift * 0.38 : o.userData.body.rotation.y) * 0.35;
     let dy = yaw - camYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; camYaw += dy * (seedCam ? 1 : 1 - Math.exp(-dt * 6));
     const fw = V1.set(Math.sin(camYaw), 0, Math.cos(camYaw)), sp = Math.max(0, me.v) / BASEV;
-    if (camMode === 2) { want = p.clone().addScaledVector(fw, 0.1).add(V2.set(0, 1.55, 0)); look = p.clone().addScaledVector(fw, 20).add(V2.set(0, 1.0, 0)); camera.fov += (74 + 10 * sp - camera.fov) * Math.min(1, dt * 3); }
-    else if (me.inLoop && !me.fly) { want = worldAt(TR.loop + LOOP.Lf * 0.4, 17, 5.5, V2).clone(); look = worldAt(TR.loop + LOOP.Lf * 0.5, 0, LOOP.R * 0.8, tmp).clone().lerp(p, 0.5); camera.fov += (66 - camera.fov) * Math.min(1, dt * 3); }
-    else { const back = camMode === 1 ? 8.5 : 5.0, up = camMode === 1 ? 3.6 : 2.15; want = p.clone().addScaledVector(fw, -back).add(V2.set(0, up, 0)); look = p.clone().addScaledVector(fw, 3.2).add(V2.set(0, 1.0, 0)); camera.fov += (62 + 12 * sp + (me.boost > 0 || me.supT > 0 ? 8 : 0) - camera.fov) * Math.min(1, dt * 3); }
+    if (camMode === 2) { want = p.clone().addScaledVector(fw, 0.1).add(V2.set(0, 1.55, 0)); look = p.clone().addScaledVector(fw, 20).add(V2.set(0, 1.0, 0)); camFov += (74 + 10 * sp - camFov) * Math.min(1, dt * 3); }
+    else if (me.inLoop && !me.fly) { want = worldAt(TR.loop + LOOP.Lf * 0.4, 17, 5.5, V2).clone(); look = worldAt(TR.loop + LOOP.Lf * 0.5, 0, LOOP.R * 0.8, tmp).clone().lerp(p, 0.5); camFov += (66 - camFov) * Math.min(1, dt * 3); }
+    else { const tall = camera.aspect < 1.2, back = (camMode === 1 ? 8.5 : 5.0) + (tall ? 1.6 : 0), up = (camMode === 1 ? 3.6 : 2.15) + (tall ? 1.1 : 0); want = p.clone().addScaledVector(fw, -back).add(V2.set(0, up, 0)); look = p.clone().addScaledVector(fw, 3.2).add(V2.set(0, 1.0, 0)); camFov += (62 + 12 * sp + (me.boost > 0 || me.supT > 0 ? 8 : 0) - camFov) * Math.min(1, dt * 3); }
   }
   const k = seedCam || camMode === 2 ? 1 : 1 - Math.exp(-dt * 9);
   camPos.lerp(want, k); camLook.lerp(look, seedCam ? 1 : 1 - Math.exp(-dt * 12)); seedCam = false;
   const gy = groundH(camPos.x, camPos.z).h + 0.5; if (camPos.y < gy) camPos.y = gy;
   camera.position.copy(camPos);
   if (shake > 0) camera.position.add(tmp.set((Math.random() - 0.5) * shake * 0.4, (Math.random() - 0.5) * shake * 0.25, 0));
+  const asp = camera.aspect; camera.fov = asp < 1.2 ? Math.min(100, camFov * (1 + (1.2 - asp) * 0.75)) : camFov;
   camera.lookAt(camLook); camera.updateProjectionMatrix();
   sun.position.copy(p).addScaledVector(sunDir, 120); sun.target.position.copy(p);
 }
@@ -1395,16 +1397,16 @@ function updateCamera(dt) {
 /* ---------- Grösse, Vollbild, Leistung ---------- */
 const padEl = document.querySelector(".pad"), padHome = padEl && padEl.parentNode, padNext = padEl && padEl.nextSibling;
 function padPlace() { // iPhone quer: Tasten liegen direkt auf dem Spielbild
-  if (!padEl || !coarse) return; const land = innerWidth > innerHeight;
+  if (!padEl || !coarse) return; const land = innerWidth > innerHeight || (stage.classList.contains("kfull") && stage.classList.contains("racing"));
   if (land && padEl.parentNode !== stage) { stage.appendChild(padEl); stage.classList.add("padin"); }
   else if (!land && padEl.parentNode === stage) { padHome.insertBefore(padEl, padNext); stage.classList.remove("padin"); }
 }
 function resize() {
   padPlace();
   const w = stage.clientWidth || 960, h = Math.round(w * 9 / 16);
-  const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage || (stage.classList.contains("kfull") && stage.classList.contains("racing") && innerWidth > innerHeight), land = coarse && innerWidth > innerHeight;
+  const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage || (stage.classList.contains("kfull") && stage.classList.contains("racing")), land = coarse && innerWidth > innerHeight;
   let W2 = fs ? innerWidth : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : h;
-  if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4); if (fs && H2 / W2 > 1.6) H2 = Math.round(W2 * 1.6);
+  if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4); 
   cv.style.margin = land && !fs ? "0 auto" : "";
   renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
 }
@@ -1419,7 +1421,7 @@ if (fsb) {
   function fsHelp() {
     let h = document.querySelector(".fshelp"); if (h) { h.remove(); return; }
     h = document.createElement("div"); h.className = "fshelp";
-    h.innerHTML = "<b>Vollbild auf dem iPhone 📱</b><ol><li><b>Handy quer halten:</b> Im Rennen füllt das Spiel dann den ganzen Bildschirm.</li><li><b>Ganz ohne Leisten:</b> In Safari unten auf <b>Teilen</b> (Viereck mit Pfeil ⬆️) tippen, dann <b>„Zum Home-Bildschirm“</b> und <b>Hinzufügen</b>.</li><li>Turbo-Kart ab jetzt über das neue Symbol auf dem Home-Bildschirm starten – wie eine App.</li></ol><button type=\"button\">Alles klar</button>";
+    h.innerHTML = "<b>Vollbild auf dem iPhone 📱</b><ol><li><b>Im Rennen</b> füllt das Spiel automatisch den ganzen Bildschirm – hochkant oder quer.</li><li><b>Ganz ohne Leisten:</b> In Safari unten auf <b>Teilen</b> (Viereck mit Pfeil ⬆️) tippen, dann <b>„Zum Home-Bildschirm“</b> und <b>Hinzufügen</b>.</li><li>Turbo-Kart ab jetzt über das neue Symbol auf dem Home-Bildschirm starten – wie eine App.</li></ol><button type=\"button\">Alles klar</button>";
     h.querySelector("button").addEventListener("click", () => h.remove()); document.body.appendChild(h);
   }
   fsb.addEventListener("click", () => {
