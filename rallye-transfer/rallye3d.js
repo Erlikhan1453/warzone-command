@@ -20,7 +20,7 @@ const CARS = [
   { id: "blade", shape: "blade", fut: 1, name: "Volta Blade", note: "Keil-Hypercar mit Leuchtlinien", price: 3500, vmax: 100, acc: 14.5, use: 0.95, grip: 1.25 },
   { id: "proto", shape: "proto", fut: 1, name: "Volta LMP-E", note: "Langstrecken-Prototyp mit Haifischflosse", price: 3000, vmax: 94, acc: 13, use: 0.85, grip: 1.35 },
   { id: "retro", shape: "retro", own: 1, name: "Volta Retro 85", note: "Kultauto im Achtziger-Stil, elektrisch, mit Neon-Look", price: 1500, vmax: 62, acc: 8.5, use: 0.7, grip: 1.02 },
-  { id: "gravel", shape: "gravel", own: 1, name: "Volta Gravel X", note: "Höhergelegter Elektro-Rallye-Raid: Dachträger, Reserverad, lange Federwege", price: 1400, vmax: 52.8, acc: 8.6, use: 0.95, grip: 1.12 },
+  { id: "gravel", shape: "gravel", own: 1, name: "Volta Gravel X", note: "Höhergelegter Elektro-Rallye-Raid: Dachträger, Reserverad, lange Federwege", price: 1400, vmax: 52.8, acc: 8.6, use: 0.84, grip: 1.12 },
   { id: "kamm", shape: "kamm", own: 1, name: "Volta Kamm GT", note: "Lange Haube, Fliessheck mit Abrisskante und Lamellen, Lichtband vorn und hinten", price: 2600, vmax: 86, acc: 12.2, use: 0.8, grip: 1.24 },
   { id: "velo", shape: "velo", own: 1, name: "Volta Velocity S", note: "Hyper-Limousine mit vier Türen und aktivem Heckspoiler", price: 3200, vmax: 97, acc: 15, use: 0.9, grip: 1.22 }
 ];
@@ -42,12 +42,16 @@ const RIMS = ["#C9D1D9", "#111111", "#F2B33D", "#2BB3C0"];
    Nur Modelle mit vollständigen Werten für Leistung, 0–100, Spitze, Batterie und Reichweite. Die Karosserie im Spiel ist neutral. */
 const REAL = [{"id":"porsche-cayenne-electric-s-electric-awd","b":"Porsche","m":"Cayenne Electric","v":"S Electric AWD","body":"SUV","drv":"AWD","kw":400,"t":3.8,"vmax":250,"bat":113,"batT":"brutto","rng":653,"cyc":"WLTP (bis zu)","cons":null,"ver":"30.10.2026","url":"/elektroautos/porsche/cayenne-electric/index.html","shape":"suv"},{"id":"gac-aion-aion-ut-premium","b":"GAC AION","m":"AION UT","v":"Premium","body":"Kompaktwagen","drv":"FWD","kw":150,"t":7.3,"vmax":160,"bat":60,"batT":"netto","rng":430,"cyc":"WLTP kombiniert","cons":16.4,"ver":"23.10.2026","url":"/elektroautos/gac-aion/index.html","shape":"city"},{"id":"gac-aion-aion-ut-luxury","b":"GAC AION","m":"AION UT","v":"Luxury","body":"Kompaktwagen","drv":"FWD","kw":150,"t":7.3,"vmax":160,"bat":60,"batT":"netto","rng":430,"cyc":"WLTP kombiniert","cons":16.4,"ver":"23.10.2026","url":"/elektroautos/gac-aion/index.html","shape":"city"},{"id":"rimac-nevera","b":"Rimac","m":"Nevera","v":"","body":"Elektrischer Hypercar","drv":"AWD","kw":1408,"t":1.81,"vmax":412,"bat":120,"batT":"brutto","rng":489,"cyc":"WLTP","cons":null,"ver":"10.10.2026","url":"/elektroautos/rimac/nevera/index.html","shape":"hyper"},{"id":"mg-cyberster-gt-awd-eu","b":"MG","m":"Cyberster","v":"GT AWD (EU)","body":"Elektro-Roadster","drv":"AWD","kw":375,"t":3.2,"vmax":200,"bat":77,"batT":"brutto","rng":443,"cyc":"WLTP (GT)","cons":null,"ver":"10.10.2026","url":"/elektroautos/mg/cyberster/gt-awd-eu/index.html","shape":"hyper"},{"id":"volvo-ex40-p8-performance-awd-electric","b":"Volvo","m":"EX40","v":"P8 Performance AWD Electric","body":"SUV","drv":"AWD","kw":325,"t":4.6,"vmax":180,"bat":82,"batT":"brutto","rng":534,"cyc":"WLTP (bis)","cons":17.7,"ver":"09.10.2026","url":"/elektroautos/volvo/ex40/p8-performance-awd-electric/index.html","shape":"suv"},{"id":"volvo-ec40-p5-long-range-electric","b":"Volvo","m":"EC40","v":"P5 Long Range Electric","body":"SUV Coupé","drv":"","kw":185,"t":7.3,"vmax":180,"bat":82,"batT":"brutto","rng":582,"cyc":"WLTP (bis)","cons":16.3,"ver":"09.10.2026","url":"/elektroautos/volvo/ec40/p5-long-range-electric/index.html","shape":"suv"},{"id":"volvo-ec40-p8-awd-electric","b":"Volvo","m":"EC40","v":"P8 AWD Electric","body":"SUV Coupé","drv":"AWD","kw":300,"t":4.7,"vmax":180,"bat":82,"batT":"brutto","rng":550,"cyc":"WLTP (bis)","cons":17.3,"ver":"09.10.2026","url":"/elektroautos/volvo/ec40/p8-awd-electric/index.html","shape":"suv"},{"id":"volvo-ec40-p8-performance-awd-electric","b":"Volvo","m":"EC40","v":"P8 Performance AWD Electric","body":"SUV Coupé","drv":"AWD","kw":325,"t":4.6,"vmax":180,"bat":82,"batT":"brutto","rng":550,"cyc":"WLTP (bis)","cons":17.4,"ver":"09.10.2026","url":"/elektroautos/volvo/ec40/p8-performance-awd-electric/index.html","shape":"suv"},{"id":"porsche-cayenne-electric-cayenne-electric","b":"Porsche","m":"Cayenne Electric","v":"Cayenne Electric","body":"SUV","drv":"AWD","kw":300,"t":4.8,"vmax":230,"bat":113,"batT":"brutto","rng":643,"cyc":"WLTP (bis)","cons":19.7,"ver":"09.10.2026","url":"/elektroautos/porsche/cayenne-electric/index.html","shape":"suv"},{"id":"zeekr-7gt-core-rwd","b":"Zeekr","m":"7GT","v":"Core RWD","body":"Shooting Brake","drv":"RWD","kw":310,"t":5.3,"vmax":210,"bat":75,"batT":"brutto","rng":519,"cyc":"WLTP (Zielwert, Homologation ausstehend)","cons":null,"ver":"23.10.2026","url":"/elektroautos/zeekr/7gt/core-rwd/index.html","shape":"sedan"},{"id":"zeekr-7gt-long-range-rwd-launch-edition","b":"Zeekr","m":"7GT","v":"Long Range RWD Launch Edition","body":"Shooting Brake","drv":"RWD","kw":310,"t":5.3,"vmax":210,"bat":100,"batT":"brutto","rng":655,"cyc":"WLTP (Zielwert, Homologation ausstehend)","cons":null,"ver":"23.10.2026","url":"/elektroautos/zeekr/7gt/long-range-rwd-launch-edition/index.html","shape":"sedan"},{"id":"zeekr-7gt-privilege-awd-launch-edition","b":"Zeekr","m":"7GT","v":"Privilege AWD Launch Edition","body":"Shooting Brake","drv":"AWD","kw":475,"t":3.3,"vmax":210,"bat":100,"batT":"brutto","rng":558,"cyc":"WLTP (Zielwert, Homologation ausstehend)","cons":null,"ver":"23.10.2026","url":"/elektroautos/zeekr/7gt/privilege-awd-launch-edition/index.html","shape":"sedan"},{"id":"xpeng-p7-rwd-standard-range","b":"XPENG","m":"P7+","v":"RWD Standard Range","body":"Fastback","drv":"RWD","kw":180,"t":6.9,"vmax":200,"bat":61.7,"batT":"brutto","rng":455,"cyc":"WLTP","cons":15.2,"ver":"09.10.2026","url":"/elektroautos/xpeng/p7/index.html","shape":"sedan"},{"id":"xpeng-p7-rwd-long-range","b":"XPENG","m":"P7+","v":"RWD Long Range","body":"Fastback","drv":"RWD","kw":230,"t":6.2,"vmax":200,"bat":74.9,"batT":"brutto","rng":530,"cyc":"WLTP","cons":16.4,"ver":"09.10.2026","url":"/elektroautos/xpeng/p7/index.html","shape":"sedan"},{"id":"xpeng-p7-awd-performance","b":"XPENG","m":"P7+","v":"AWD Performance","body":"Fastback","drv":"AWD","kw":370,"t":4.3,"vmax":200,"bat":74.9,"batT":"brutto","rng":500,"cyc":"WLTP","cons":17.4,"ver":"09.10.2026","url":"/elektroautos/xpeng/p7/index.html","shape":"sedan"},{"id":"mercedes-benz-glc-electric-glc-250-electric","b":"Mercedes-Benz","m":"GLC electric","v":"GLC 250 electric","body":"SUV","drv":"RWD","kw":260,"t":5.9,"vmax":210,"bat":85,"batT":"netto","rng":650,"cyc":"WLTP (bis)","cons":15,"ver":"09.10.2026","url":"/elektroautos/mercedes-benz/glc-electric/glc-250-electric/index.html","shape":"suv"},{"id":"mercedes-benz-glc-electric-glc-300-4matic-electric","b":"Mercedes-Benz","m":"GLC electric","v":"GLC 300 4MATIC electric","body":"SUV","drv":"AWD","kw":310,"t":4.7,"vmax":210,"bat":85,"batT":"netto","rng":616,"cyc":"WLTP (bis)","cons":15.9,"ver":"09.10.2026","url":"/elektroautos/mercedes-benz/glc-electric/glc-300-4matic-electric/index.html","shape":"suv"},{"id":"mercedes-benz-glc-electric-glc-400-4matic-electric","b":"Mercedes-Benz","m":"GLC electric","v":"GLC 400 4MATIC electric","body":"SUV","drv":"AWD","kw":360,"t":4.3,"vmax":210,"bat":94,"batT":"netto","rng":715,"cyc":"WLTP (bis)","cons":14.9,"ver":"09.10.2026","url":"/elektroautos/mercedes-benz/glc-electric/glc-400-4matic-electric/index.html","shape":"suv"},{"id":"mercedes-benz-cla-cla-200-elektrisch","b":"Mercedes-Benz","m":"CLA","v":"CLA 200 elektrisch","body":"Limousine","drv":"RWD","kw":165,"t":7.5,"vmax":210,"bat":58,"batT":"netto","rng":541,"cyc":"WLTP","cons":12.3,"ver":"09.10.2026","url":"/elektroautos/mercedes-benz/cla/cla-200-elektrisch/index.html","shape":"sedan"},{"id":"mercedes-benz-cla-cla-250-elektrisch","b":"Mercedes-Benz","m":"CLA","v":"CLA 250 elektrisch","body":"Limousine","drv":"RWD","kw":200,"t":6.7,"vmax":210,"bat":71,"batT":"netto","rng":673,"cyc":"WLTP","cons":12.4,"ver":"09.10.2026","url":"/elektroautos/mercedes-benz/cla/index.html","shape":"sedan"},{"id":"mercedes-benz-cla-cla-250-elektrisch-2","b":"Mercedes-Benz","m":"CLA","v":"CLA 250+ elektrisch","body":"Limousine","drv":"RWD","kw":200,"t":6.7,"vmax":210,"bat":85,"batT":"netto","rng":791,"cyc":"WLTP","cons":12.3,"ver":"09.10.2026","url":"/elektroautos/mercedes-benz/cla/index.html","shape":"sedan"},{"id":"mercedes-benz-cla-cla-350-4matic-elektrisch","b":"Mercedes-Benz","m":"CLA","v":"CLA 350 4MATIC elektrisch","body":"Limousine","drv":"AWD","kw":260,"t":4.9,"vmax":210,"bat":85,"batT":"netto","rng":770,"cyc":"WLTP","cons":12.7,"ver":"09.10.2026","url":"/elektroautos/mercedes-benz/cla/cla-350-4matic-elektrisch/index.html","shape":"sedan"},{"id":"volvo-ex30-p5-electric","b":"Volvo","m":"EX30","v":"P5 Electric","body":"SUV","drv":"RWD","kw":200,"t":5.7,"vmax":180,"bat":51,"batT":"brutto","rng":337,"cyc":"WLTP (bis)","cons":17.1,"ver":"09.10.2026","url":"/elektroautos/volvo/ex30/p5-electric/index.html","shape":"suv"},{"id":"volvo-ex30-p5-long-range-electric","b":"Volvo","m":"EX30","v":"P5 Long Range Electric","body":"SUV","drv":"RWD","kw":200,"t":5.3,"vmax":180,"bat":69,"batT":"brutto","rng":475,"cyc":"WLTP (bis)","cons":17,"ver":"09.10.2026","url":"/elektroautos/volvo/ex30/p5-long-range-electric/index.html","shape":"suv"},{"id":"volvo-ex30-p8-awd-electric","b":"Volvo","m":"EX30","v":"P8 AWD Electric","body":"SUV","drv":"AWD","kw":315,"t":3.6,"vmax":180,"bat":69,"batT":"brutto","rng":450,"cyc":"WLTP (bis)","cons":17.5,"ver":"09.10.2026","url":"/elektroautos/volvo/ex30/p8-awd-electric/index.html","shape":"suv"},{"id":"volvo-ex40-p5-electric","b":"Volvo","m":"EX40","v":"P5 Electric","body":"SUV","drv":"","kw":175,"t":7.3,"vmax":180,"bat":70,"batT":"brutto","rng":477,"cyc":"WLTP","cons":17.2,"ver":"09.10.2026","url":"/elektroautos/volvo/ex40/p5-electric/index.html","shape":"suv"},{"id":"volvo-ex40-p5-long-range-electric","b":"Volvo","m":"EX40","v":"P5 Long Range Electric","body":"SUV","drv":"","kw":185,"t":7.3,"vmax":180,"bat":82,"batT":"brutto","rng":575,"cyc":"WLTP","cons":16.6,"ver":"09.10.2026","url":"/elektroautos/volvo/ex40/p5-long-range-electric/index.html","shape":"suv"},{"id":"volvo-ex40-p8-awd-electric","b":"Volvo","m":"EX40","v":"P8 AWD Electric","body":"SUV","drv":"AWD","kw":300,"t":4.8,"vmax":180,"bat":82,"batT":"brutto","rng":540,"cyc":"WLTP","cons":17.5,"ver":"09.10.2026","url":"/elektroautos/volvo/ex40/p8-awd-electric/index.html","shape":"suv"},{"id":"volvo-ec40-p5-electric","b":"Volvo","m":"EC40","v":"P5 Electric","body":"SUV Coupé","drv":"","kw":175,"t":7.3,"vmax":180,"bat":70,"batT":"brutto","rng":486,"cyc":"WLTP","cons":16.7,"ver":"09.10.2026","url":"/elektroautos/volvo/ec40/p5-electric/index.html","shape":"suv"},{"id":"porsche-macan-macan-rwd","b":"Porsche","m":"Macan","v":"Macan RWD","body":"SUV","drv":"","kw":265,"t":5.7,"vmax":220,"bat":100,"batT":"brutto","rng":638,"cyc":"WLTP","cons":16.8,"ver":"09.10.2026","url":"/elektroautos/porsche/macan/macan-rwd/index.html","shape":"suv"},{"id":"porsche-macan-macan-4","b":"Porsche","m":"Macan","v":"Macan 4","body":"SUV","drv":"","kw":300,"t":5.2,"vmax":220,"bat":100,"batT":"brutto","rng":608,"cyc":"WLTP","cons":17.8,"ver":"09.10.2026","url":"/elektroautos/porsche/macan/macan-4/index.html","shape":"suv"},{"id":"porsche-macan-macan-4s","b":"Porsche","m":"Macan","v":"Macan 4S","body":"SUV","drv":"","kw":380,"t":4.1,"vmax":240,"bat":100,"batT":"brutto","rng":609,"cyc":"WLTP","cons":17.7,"ver":"09.10.2026","url":"/elektroautos/porsche/macan/macan-4s/index.html","shape":"suv"},{"id":"porsche-macan-macan-gts","b":"Porsche","m":"Macan","v":"Macan GTS","body":"SUV","drv":"","kw":420,"t":3.8,"vmax":250,"bat":100,"batT":"brutto","rng":583,"cyc":"WLTP","cons":18.6,"ver":"09.10.2026","url":"/elektroautos/porsche/macan/macan-gts/index.html","shape":"suv"},{"id":"porsche-macan-macan-turbo","b":"Porsche","m":"Macan","v":"Macan Turbo","body":"SUV","drv":"","kw":470,"t":3.3,"vmax":260,"bat":100,"batT":"brutto","rng":586,"cyc":"WLTP","cons":18.4,"ver":"09.10.2026","url":"/elektroautos/porsche/macan/macan-turbo/index.html","shape":"suv"},{"id":"audi-q6-suv-e-tron-q6-suv-e-tron","b":"Audi","m":"Q6 SUV e-tron","v":"Q6 SUV e-tron","body":"","drv":"","kw":340,"t":5.1,"vmax":210,"bat":75.8,"batT":"netto","rng":662,"cyc":"WLTP","cons":null,"ver":"15.09.2026","url":"/elektroautos/audi/q6-suv-e-tron/index.html","shape":"suv"},{"id":"audi-q6-sportback-e-tron-q6-sportback-e-tron","b":"Audi","m":"Q6 Sportback e-tron","v":"Q6 Sportback e-tron","body":"","drv":"","kw":340,"t":5.1,"vmax":210,"bat":75.8,"batT":"netto","rng":683,"cyc":"WLTP","cons":null,"ver":"15.09.2026","url":"/elektroautos/audi/q6-sportback-e-tron/index.html","shape":"suv"},{"id":"xpeng-g6-rwd-standard-range","b":"XPENG","m":"G6","v":"RWD Standard Range","body":"SUV Coupé","drv":"RWD","kw":190,"t":6.6,"vmax":200,"bat":66,"batT":"brutto","rng":435,"cyc":"WLTP","cons":17.5,"ver":"09.10.2026","url":"/elektroautos/xpeng/g6/rwd-standard-range/index.html","shape":"suv"},{"id":"xiaomi-su7-ultra","b":"Xiaomi","m":"SU7 Ultra","v":"","body":"Limousine","drv":"","kw":null,"t":1.98,"vmax":350,"bat":null,"batT":"","rng":630,"cyc":"CLTC (nicht WLTP)","cons":null,"ver":"10.10.2026","url":"/elektroautos/xiaomi/su7-ultra/index.html","shape":"sedan"}];
 const accCache = {};
+/* E-Motor: konstantes Drehmoment bis zur Eckdrehzahl, danach konstante Leistung, Abregelung bei vmax */
+const motorK = (v, vmax) => { const vb = vmax * 0.33, u = Math.max(0, v) / vmax; return (v < vb ? 1 : vb / v) * Math.max(0, 1 - Math.pow(Math.min(1, u), 14)); };
+const CDA = { gravel: 0.98, suv: 0.82, city: 0.64, erally: 0.7, rally: 0.68, sedan: 0.56, kamm: 0.55, hyper: 0.5, retro: 0.66, velo: 0.52, aurora: 0.42, blade: 0.48, proto: 0.46, torpedo: 0.6 };
+const aeroK = (shape, m) => 0.5 * 1.2 * (CDA[shape] || 0.65) / m;
 function solveAcc(t100, vmax) {
   const key = t100 + "/" + vmax; if (accCache[key]) return accCache[key];
   let lo = 1, hi = 80;
   for (let it = 0; it < 36; it++) {
     const a = (lo + hi) / 2; let v = 0, t = 0;
-    while (v < 27.78 && t < 30) { const acc = a * (1 - Math.pow(v / vmax, 3)) - 0.00045 * v * v - 0.12; if (acc <= 0) { t = 99; break; } v += acc * 0.004; t += 0.004; }
+    while (v < 27.78 && t < 30) { const acc = a * motorK(v, vmax) - 0.00028 * v * v - 0.12; if (acc <= 0) { t = 99; break; } v += acc * 0.004; t += 0.004; }
     if (t > t100) lo = a; else hi = a;
   }
   return (accCache[key] = (lo + hi) / 2);
@@ -117,6 +121,12 @@ scene.add(sky);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(20000);
 Object.keys(su).forEach((k) => { sky2.material.uniforms[k].value = su[k].value; }); envScene.add(sky2);
+{ // Umgebung für Spiegelungen: dunkler Boden, Waldgürtel und Bergsilhouetten statt nur Himmel – Lack und Glas spiegeln so einen echten Horizont
+  const ground = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a2d2a, side: THREE.BackSide, fog: false })); envScene.add(ground);
+  const ring = (r, h0, h1, col, seed, n) => { const pos = [], idx = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, hh = h0 + (h1 - h0) * (0.5 + 0.5 * Math.sin(a * 3 + seed) * Math.sin(a * 7.3 + seed * 2) + 0.25 * Math.sin(a * 23 + seed)); pos.push(Math.cos(a) * r, -40, Math.sin(a) * r, Math.cos(a) * r, Math.max(-20, hh), Math.sin(a) * r); if (i < n) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); envScene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, fog: false }))); };
+  ring(800, 60, 260, 0x8d99a8, 1.3, 160); ring(700, 20, 110, 0x4f5c52, 4.1, 200); ring(600, 0, 38, 0x1d2a20, 0.4, 260);
+}
 scene.environment = pmrem.fromScene(envScene, 0.02).texture;
 
 const sun = new THREE.DirectionalLight(0xfff1dc, 4.2);
@@ -429,8 +439,10 @@ const spruceGeo = (() => {
     k++;
   }
   A.count = k; A.castShadow = true; A.receiveShadow = true; scene.add(A);
-  const rg = new THREE.IcosahedronGeometry(1, 1); { const p = rg.attributes.position; for (let i = 0; i < p.count; i++) { const k2 = 0.75 + vnoise(p.getX(i) * 3 + 9, p.getY(i) * 3 + p.getZ(i) * 2) * 0.5; p.setXYZ(i, p.getX(i) * k2, p.getY(i) * k2 * 0.8, p.getZ(i) * k2); } rg.computeVertexNormals(); }
-  const rmat = new THREE.MeshStandardMaterial({ color: 0x8c8781, roughness: 0.95, flatShading: true, envMapIntensity: 0.35 });
+  let rg = new THREE.IcosahedronGeometry(1, 4); rg.deleteAttribute("normal"); rg.deleteAttribute("uv"); rg = mergeVertices(rg); { const p = rg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); // Findling: abgeflachte Seiten (Bruchflächen) + feine Verwitterung
+      let k2 = 0.82 + fbm(x * 1.3 + 9, y * 1.3 + z * 1.1, 4) * 0.42; for (const [a, b, c, o] of [[0.8, 0.2, 0.5, 0.78], [-0.5, 0.3, -0.8, 0.8], [0.1, -0.2, 0.95, 0.84]]) { const dp = (x * a + y * b + z * c) * k2; if (dp > o) k2 *= o / dp; }
+      p.setXYZ(i, x * k2, Math.max(-0.35, y * k2 * 0.72), z * k2); } rg.computeVertexNormals(); }
+  const rmat = new THREE.MeshStandardMaterial({ color: 0x8c8781, roughness: 0.93, envMapIntensity: 0.35 });
   rmat.onBeforeCompile = terrainMat.onBeforeCompile;
   const R = new THREE.InstancedMesh(rg, rmat, 420);
   let j = 0;
@@ -653,12 +665,12 @@ function drawDash(ck) {
   ck.tex.needsUpdate = true;
 }
 /* ---------- Karosserie als Loft: gerundete Querschnitte, Radläufe, gewölbte Scheiben ---------- */
-function loftGeo(stations, ring, closed, caps) {
+function loftGeo(stations, ring, closed, caps, flip) {
   const pos = [], idx = [], M = ring;
   stations.forEach((pts) => pts.forEach((p) => pos.push(p[0], p[1], p[2])));
   for (let i = 0; i < stations.length - 1; i++) for (let k = 0; k < (closed ? M : M - 1); k++) {
     const a = i * M + k, b = i * M + (k + 1) % M, c = (i + 1) * M + k, d = (i + 1) * M + (k + 1) % M;
-    idx.push(a, c, b, b, c, d);
+    if (flip) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
   }
   if (caps) [0, stations.length - 1].forEach((si, e) => {
     const pts = stations[si], cx = pts.reduce((s, p) => s + p[0], 0) / M, cy = pts.reduce((s, p) => s + p[1], 0) / M, ci = pos.length / 3;
@@ -674,7 +686,9 @@ function carDims(S) {
 }
 function lowerLoft(S) {
   const D = carDims(S), M = 40, st = [];
-  const zs = [...sstep(10, -D.hL, D.zr - D.Ra - 0.1).slice(0, -1), ...sstep(30, D.zr - D.Ra - 0.1, D.zf + D.Ra + 0.1).slice(0, -1), ...sstep(10, D.zf + D.Ra + 0.1, D.hL)];
+  const RR = 0.17; // gerundete Stossfänger-Kanten statt flacher Endplatten
+  const zs = [-D.hL, ...[1, 2, 3, 4, 5].map((i) => -D.hL + RR * (1 - Math.cos(i / 6 * Math.PI / 2))),
+    ...sstep(10, -D.hL + RR, D.zr - D.Ra - 0.1).slice(0, -1), ...sstep(30, D.zr - D.Ra - 0.1, D.zf + D.Ra + 0.1).slice(0, -1), ...sstep(10, D.zf + D.Ra + 0.1, D.hL - RR), ...[5, 4, 3, 2, 1, 0].map((i) => D.hL - RR * (1 - Math.cos(i / 6 * Math.PI / 2)))];
   for (const z of zs) {
     const az = Math.abs(z), e = smooth(D.hL - 0.85, D.hL + 0.02, az), w = S.W / 2 * (1 - 0.16 * e * e - 0.05 * e * e * e * e);
     let top = S.b; if (z > D.xw) { const t = (z - D.xw) / (D.hL - D.xw); top = S.b - 0.2 * Math.pow(t, 1.7); } else if (z < D.xb) { const t = (D.xb - z) / (D.xb + D.hL); top = S.b - 0.1 * Math.pow(t, 1.4); }
@@ -687,11 +701,12 @@ function lowerLoft(S) {
       const q = (y - ym) / hh; x *= q > 0 ? 1 - 0.075 * q * q : 1 - 0.035 * q * q;
       if (S.fl) x += Math.sign(x) * S.fl * Math.exp(-((dzw / 0.8) ** 2)) * (q < 0.25 ? 1 : Math.max(0, 1 - (q - 0.25) * 2.5));
       if (archY > 0 && Math.abs(x) > w - 0.34 && y < archY) y = Math.min(archY, top - 0.08);
+      const da = D.hL - az; if (da < RR) { const kq = 1 - Math.sqrt(Math.max(0, 1 - ((RR - da) / RR) ** 2)), ex = RR * 0.9 * kq; x *= Math.max(0.2, (w - ex) / w); y = ym + (y - ym) * Math.max(0.2, (hh - ex * 0.8) / hh); }
       ring.push([x, y, z]);
     }
     st.push(ring);
   }
-  return loftGeo(st, M, true, true);
+  return loftGeo(st, M, true, true, true); // Flächen nach aussen orientieren
 }
 function cabinRing(S, D, z, part) {
   const hw = (y) => (S.W * S.roofW / 2) * (1 - 0.17 * smooth(S.b, S.H, y));
@@ -723,6 +738,27 @@ function cabinLoft(S, part, off) {
   }
   return loftGeo(st, st[0].length, false, false);
 }
+/* Leuchten mit Gehäuse, klarer Abdeckung, Projektoren und Tagfahrlicht statt flacher weisser Kästen */
+const lampHouse = new THREE.MeshPhysicalMaterial({ color: 0x1a1e24, metalness: 0.9, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.02 });
+const tailHouse = new THREE.MeshPhysicalMaterial({ color: 0x3a0508, metalness: 0.2, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02 });
+const mirrorMat = new THREE.MeshStandardMaterial({ color: 0x9fb0bf, metalness: 1, roughness: 0.04, envMapIntensity: 1.6 });
+const projMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: 3 });
+function lampDetail(h) {
+  h.geometry.computeBoundingBox(); const bb = h.geometry.boundingBox, w = bb.max.x - bb.min.x, ht = bb.max.y - bb.min.y, zf = bb.max.z * Math.sign(h.position.z) + 0.002, sg = Math.sign(h.position.z), [kind, side, tailM] = h.userData.lamp;
+  const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (sg < 0) o.rotation.y = Math.PI; h.add(o); return o; };
+  if (kind === "head") {
+    const n = w > 0.3 ? 2 : 1, rr = Math.min(ht * 0.36, 0.045);
+    for (let i = 0; i < n; i++) { const x = (n === 1 ? 0 : (i - 0.5) * w * 0.42) - side * w * 0.08; const c = add(new THREE.CylinderGeometry(rr, rr, 0.012, 20), projMat, x, -ht * 0.06, zf); c.rotation.x = Math.PI / 2; const ring = add(new THREE.TorusGeometry(rr * 1.25, rr * 0.22, 6, 20), chromeMat, x, -ht * 0.06, zf); }
+    add(new THREE.BoxGeometry(w * 0.9, Math.max(0.01, ht * 0.14), 0.01), headMat, 0, ht * 0.36, zf); // Tagfahrlicht-Leiste
+    const lens = add(new THREE.BoxGeometry(w * 1.02, ht * 1.04, 0.012), lensMat, 0, 0, zf + 0.008);
+  } else {
+    const segs = Math.max(3, Math.round(w / 0.09));
+    for (let i = 0; i < segs; i++) { const x = -w / 2 + (i + 0.5) * w / segs; if (Math.abs(x) < w * 0.14) continue; add(new THREE.BoxGeometry(w / segs * 0.7, ht * 0.32, 0.01), tailM, x, ht * 0.12, zf); }
+    add(new THREE.BoxGeometry(w * 0.96, ht * 0.12, 0.01), tailM, 0, -ht * 0.3, zf);
+    add(new THREE.BoxGeometry(w * 1.02, ht * 1.04, 0.012), lensMat, 0, 0, zf + 0.008);
+  }
+}
+const lensMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.18, depthWrite: false, envMapIntensity: 2 });
 function fitEnds(body, S, skip) { // Lichter, Gitter, Stossfänger an die gerundete Front/Heck anpassen
   const hL = S.L / 2, bb = new THREE.Box3();
   for (const m of body.children) {
@@ -773,7 +809,7 @@ function makeCar(shapeId, look, isPlayer) {
   if (look.vid) { S.H = S0.H * (0.96 + vr(1) * 0.08); S.r1 = Math.max(S0.r0 + 0.2, S0.r1 + (vr(2) - 0.5) * 0.35); S.hl = S0.hl + (vr(3) - 0.5) * 0.2; S.L = S0.L * (0.97 + vr(4) * 0.06); }
   const roofBlack = !!look.vid && vr(5) < 0.4, lightStyle = look.vid ? Math.floor(vr(6) * 3) : 0, tailStyle = look.vid ? Math.floor(vr(7) * 3) : 0, rimStyle = look.vid ? Math.floor(vr(8) * 4) : 0;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const paint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.paint || "#c8323a"), metalness: 0.62, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.35 });
+  const paint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.paint || "#c8323a"), metalness: 0.45, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.025, envMapIntensity: 1.15 });
   const low = look.low ? -0.05 : 0, wl = look.wide || 0, wide = 0.07 * wl;
   body.position.y = low;
   const lower = new THREE.Mesh(lowerLoft(S), paint);
@@ -806,11 +842,11 @@ function makeCar(shapeId, look, isPlayer) {
   if (lightStyle !== 2) { const ledF = new THREE.Mesh(new THREE.BoxGeometry(S.W * (lightStyle ? 0.92 : 0.78), lightStyle ? 0.026 : 0.018, 0.04), headMat); ledF.position.set(0, S.b - (lightStyle ? 0.05 : 0.1), hL + 0.03); body.add(ledF); }
   // Lichter
   const tail = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1522, emissiveIntensity: 1.6 });
-  if (tailStyle !== 1) { const tb = new THREE.Mesh(new THREE.BoxGeometry(S.W * 0.84, 0.065, 0.05), tail); tb.position.set(0, S.b - 0.12, -S.L / 2 - 0.075); tb.scale.x = 0.94; body.add(tb); }
+  if (tailStyle !== 1) { const tb = new THREE.Mesh(new THREE.BoxGeometry(S.W * 0.84, 0.075, 0.05), tailHouse); tb.position.set(0, S.b - 0.12, -S.L / 2 - 0.075); tb.scale.x = 0.94; tb.userData.lamp = ["tail", 0, tail]; body.add(tb); }
   if (tailStyle === 1) for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.05), tail); a.position.set(s * S.W * 0.3, S.b - 0.1, -S.L / 2 - 0.075); const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.18, 0.05), tail); b.position.set(s * S.W * 0.43, S.b - 0.18, -S.L / 2 - 0.075); body.add(a, b); }
   if (tailStyle === 2) for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.05), tail); b.position.set(s * S.W * 0.41, S.b - 0.18, -S.L / 2 - 0.07); body.add(b); }
-  if (lightStyle === 0) for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.05), headMat); h.position.set(s * S.W * 0.3, S.b - 0.2, S.L / 2 + 0.06); body.add(h); }
-  if (lightStyle === 1) for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.05), headMat); h.position.set(s * S.W * 0.33, S.c + 0.3, S.L / 2 + 0.07); body.add(h); }
+  if (lightStyle === 0) for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.085, 0.05), lampHouse); h.position.set(s * S.W * 0.3, S.b - 0.2, S.L / 2 + 0.06); h.userData.lamp = ["head", s]; body.add(h); }
+  if (lightStyle === 1) for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.05), lampHouse); h.position.set(s * S.W * 0.33, S.c + 0.3, S.L / 2 + 0.07); h.userData.lamp = ["head", s]; body.add(h); }
   if (lightStyle === 2) for (const s of [-1, 1]) for (const k of [0.24, 0.38]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 20), headMat); h.rotation.x = Math.PI / 2; h.position.set(s * S.W * k, S.b - 0.18, S.L / 2 + 0.06); body.add(h); }
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.12), plateMat); plate.position.set(0, S.c + 0.3, -S.L / 2 - 0.085); plate.rotation.y = Math.PI; body.add(plate);
   if (shapeId === "retro") {
@@ -832,7 +868,11 @@ function makeCar(shapeId, look, isPlayer) {
     const ld = new THREE.Mesh(new THREE.BoxGeometry(S.W * 0.92, 0.012, 0.012), neonMat); ld.position.set(0, S.b - 0.02, -hL - 0.09); body.add(ld);
   }
   const diff = new THREE.Mesh(new THREE.BoxGeometry(S.W * 0.8, 0.14, 0.12), darkMat); diff.position.set(0, S.c + 0.08, -S.L / 2 - 0.02); body.add(diff);
-  for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.2), paint); m.position.set(s * (S.W * S.roofW / 2 + 0.08), S.b + 0.1, S.L / 2 - S.hl - 0.15); body.add(m); }
+  for (const s of [-1, 1]) { // Aussenspiegel: tropfenförmige Kappe in Wagenfarbe, Spiegelglas, Fuss
+    const mx = s * (S.W * S.roofW / 2 + 0.1), my = S.b + 0.11, mz = S.L / 2 - S.hl - 0.15;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), paint); cap.scale.set(0.1, 0.062, 0.085); cap.position.set(mx + s * 0.02, my, mz); body.add(cap);
+    const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 16), mirrorMat); gl.scale.set(0.085, 0.05, 1); gl.rotation.y = Math.PI; gl.position.set(mx + s * 0.022, my, mz - 0.07); body.add(gl);
+    const ft = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.06), glossBlack); ft.position.set(mx - s * 0.06, my - 0.03, mz + 0.01); body.add(ft); }
   if (shapeId === "erally") rallyKit(body, S, paint, look, uppers);
   if (look.split) {
     const sp = new THREE.Mesh(new THREE.BoxGeometry(S.W + 0.06, 0.03, 0.3), carbonMat); sp.position.set(0, S.c + 0.01, S.L / 2 - 0.05); body.add(sp);
@@ -871,6 +911,7 @@ function makeCar(shapeId, look, isPlayer) {
   }
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = !!isPlayer; } });
   fitEnds(body, S, [lower, cabin, roof]);
+  for (const m of [...body.children]) if (m.userData.lamp) lampDetail(m);
   root.userData = { wheels, steer, tail, S, r, uppers };
   { const D = carDims(S), iw = S.W * S.roofW * 0.86, inn = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.12, (D.xw - D.xb) * 0.86), seatMat); inn.position.set(0, D.y0 + 0.02, (D.xw + D.xb) / 2); body.add(inn); uppers.push(inn);
     for (const sx of [-1, 1]) for (const z of [D.xt - 0.35, (D.xt + D.xrt) / 2 - 0.45]) { if (z < D.xb + 0.2) continue; const sb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.12), seatMat); sb.position.set(sx * iw * 0.27, D.y0 + 0.24, z); sb.rotation.x = -0.18; body.add(sb); uppers.push(sb); } }
@@ -997,12 +1038,12 @@ const bolts = [];
     bolts.push({ s, d: i % 2 ? -LANE : LANE, g, got: false });
   }
 }
-function placeCar(o, s, d, psi, roll, pitchA) {
+function placeCar(o, s, d, psi, roll, pitchA, heave) {
   const f = frame(s), r = rightOf(f.th), f2 = frame(s + 1.5), f1 = frame(s - 1.5);
   o.position.set(f.x + r[0] * d, f.y + 0.03, f.z + r[1] * d);
   const pa = -Math.atan2(f2.y - f1.y, 3);
   o.rotation.set(Math.abs(psi) > 1.57 ? -pa : pa, f.th - psi, 0);
-  if (o.children[0]) { o.children[0].rotation.z = roll; o.children[0].rotation.x = pitchA; }
+  const bd = o.children[0]; if (bd) { bd.rotation.z = roll; bd.rotation.x = pitchA; if (bd.userData.y0 === undefined) bd.userData.y0 = bd.position.y; bd.position.y = bd.userData.y0 + (heave || 0); }
 }
 
 /* ---------- Eingabe ---------- */
@@ -1157,8 +1198,10 @@ let aidLvl = 0; try { aidLvl = +(localStorage.getItem("evc24-aids") || 0) % 3; }
 function chassis() {
   const m = MASS[car.shape] || 1600, drv = (car.real && car.real.drv) || DRV[car.shape] || "RWD";
   const a = WB * (drv === "FWD" ? 0.44 : car.shape === "proto" || car.shape === "hyper" ? 0.54 : 0.49), b = WB - a;
-  return { m, Iz: m * a * b * 1.05, a, b, h: car.look.low ? 0.42 : car.shape === "suv" ? 0.62 : car.shape === "hyper" || car.shape === "proto" || car.shape === "blade" ? 0.4 : 0.52,
-    fd: drv === "FWD" ? 1 : drv === "AWD" ? 0.42 : 0, drv };
+  const S = SHAPE[car.shape] || {}, tw = (S.W || 1.86) * 0.84 + (car.look.wide ? 0.06 : 0);
+  return { m, Iz: m * a * b * 1.05, a, b, h: (car.look.low ? 0.42 : car.shape === "suv" ? 0.62 : car.shape === "gravel" ? 0.68 : car.shape === "hyper" || car.shape === "proto" || car.shape === "blade" ? 0.4 : 0.52),
+    fd: drv === "FWD" ? 1 : drv === "AWD" ? 0.42 : 0, drv, tw, kf: drv === "FWD" ? 0.6 : drv === "AWD" ? 0.55 : 0.5, aero: aeroK(car.shape, m),
+    rollW: car.shape === "gravel" || car.shape === "suv" ? 7.2 : car.look.low || car.shape === "hyper" || car.shape === "kamm" ? 11 : 9 };
 }
 const pac = (al) => Math.sin(1.45 * Math.atan(12 * al)); // eigene vereinfachte Reifenkurve: Spitze bei ~9°, danach weicher Abfall
 const INP = { steer: null };
@@ -1180,11 +1223,13 @@ function step(dt) {
   // Radlasten mit Längs-Lastverlagerung (gefiltert)
   const m = C.m, down = car.down * sp * sp * m * G * 0.35;
   const Fzf = Math.max(0.2 * m * G, m * G * C.b / WB - m * P.axf * C.h / WB + down * 0.45), Fzr = Math.max(0.2 * m * G, m * G * C.a / WB + m * P.axf * C.h / WB + down * 0.55);
-  const lat = Math.min(1, Math.abs(P.ayf) / (G * 1.4));
-  const muF = mu * (1 - 0.09 * lat), muR = mu * 1.04 * (1 - 0.05 * lat);
+  // Quer-Lastverlagerung je Achse (Wanksteifigkeit vorn/hinten) und Reifen-Lastempfindlichkeit: das kurvenäussere Rad trägt mehr, aber mit weniger µ pro kN
+  const Fz0 = m * G / 4, dLat = m * Math.abs(P.ayf) * C.h / C.tw;
+  const axleMu = (Fz, share, bias) => { const dz = Math.min(Fz / 2, dLat * share), o = Fz / 2 + dz, i = Fz / 2 - dz, mw = (z) => Math.max(0.5, 1 - 0.11 * (z / Fz0 - 1)); return mu * bias * (o * mw(o) + i * mw(i)) / Fz; };
+  const muF = axleMu(Fzf, C.kf, 1), muR = axleMu(Fzr, 1 - C.kf, 1.03);
   // Antrieb (E-Motor: Kraft fällt mit Drehzahl), Rekuperation beim Gaswegnehmen, Bremse mit ABS
   let Fdrive = 0;
-  if (P.bat > 0 && thr) Fdrive = m * car.acc * (1 - Math.pow(Math.min(1, sp), 3));
+  if (P.bat > 0 && thr) Fdrive = m * car.acc * motorK(vx, car.vmax) * (P.bat < 4 ? 0.5 + P.bat / 8 : 1);
   if (brk && vx < 0.6) Fdrive = -m * 2.6 * (vx > -5 ? 1 : 0); // Rückwärtsgang
   const regen = !thr && !brk && vx > 3 ? m * 1.1 : 0;
   const Fbrk = brk && vx > 0.6 ? m * 11.5 : 0;
@@ -1200,12 +1245,15 @@ function step(dt) {
   if (vx < 0.6 && !thr && !brk) { Fxf = Fxr = 0; }
   // Seitenkräfte
   const avx = Math.max(Math.abs(vx), 3), sgn = vx >= 0 ? 1 : -1;
-  const af = Math.atan2(vy + C.a * r, avx) - dl * sgn, ar = Math.atan2(vy - C.b * r, avx);
+  // Reifen-Einlauflänge: Schräglauf baut sich über ~0,5 m Rollweg auf (weiches, echtes Einlenkverhalten)
+  const afK = Math.atan2(vy + C.a * r, avx) - dl * sgn, arK = Math.atan2(vy - C.b * r, avx), relax = Math.min(1, (spd + 2) * dt / 0.5);
+  P.af = (P.af || 0) + (afK - (P.af || 0)) * relax; P.ar = (P.ar || 0) + (arK - (P.ar || 0)) * relax;
+  const af = spd < 3 ? afK : P.af, ar = spd < 3 ? arK : P.ar;
   const capF = Math.sqrt(Math.max(0.06, 1 - (Fxf / limF) ** 2)) * (1 - spinF * 0.6) - lockF;
   const capR = Math.sqrt(Math.max(0.06, 1 - (Fxr / limR) ** 2)) * (1 - spinR * 0.65) - lockR;
   let Fyf = -limF * capF * pac(af), Fyr = -limR * capR * pac(ar);
   if (spd < 3) { const k = spd / 3; Fyf *= k; Fyr *= k; }
-  const drag = (0.00045 * vx * vx + 0.12) * m * sgn + (surf < 1 ? (1 - surf) * (3 + 0.012 * vx * vx) * m * sgn : 0);
+  const drag = (C.aero * vx * vx + 0.012 * G) * m * sgn + (surf < 1 ? (1 - surf) * (3 + 0.012 * vx * vx) * m * sgn : 0);
   const Fgx = -m * G * slope * Math.cos(P.psi), Fgy = -m * G * slope * Math.sin(P.psi);
   const cd = Math.cos(dl), sd = Math.sin(dl);
   const FX = Fxf * cd - Fyf * sd + Fxr - drag + Fgx, FY = Fxf * sd + Fyf * cd + Fyr + Fgy;
@@ -1235,8 +1283,12 @@ function step(dt) {
   if (P.bat > 0) P.bat -= car.use * dt * 0.56 * (0.25 + thr * (0.8 + 2.2 * sp) * Math.min(1.2, pw + 0.4) + Math.max(0, slope) * thr * 7);
   if ((brk || regen) && P.vx > 3) P.bat = Math.min(100, P.bat + dt * (brk ? 1.3 : 0.45) * sp);
   // Karosserie: Wanken/Nicken aus den echten Beschleunigungen
-  P.roll += (Math.max(-0.085, Math.min(0.085, P.ayf * 0.0105 * (car.look.low ? 0.6 : 1))) - P.roll) * Math.min(1, dt * 7);
-  P.pitch += (Math.max(-0.045, Math.min(0.045, -P.axf * 0.0042)) - P.pitch) * Math.min(1, dt * 6);
+  // Federung als gedämpftes Feder-Masse-System (Wanken ~1,4 Hz, Nicken ~1,7 Hz), Fahrbahnunebenheiten und Schotter rütteln
+  { const w = C.rollW, rT = Math.max(-0.09, Math.min(0.09, (FY / m) * 0.0105 * (car.look.low ? 0.6 : 1) * (9 / w) ** 0.8)), pT = Math.max(-0.05, Math.min(0.05, -(FX / m) * 0.0042 * (9 / w)));
+    P.rollV = (P.rollV || 0) + ((rT - P.roll) * w * w - 2 * 0.55 * w * P.rollV) * dt; P.roll += P.rollV * dt;
+    const wp = w * 1.2; P.pitchV = (P.pitchV || 0) + ((pT - P.pitch) * wp * wp - 2 * 0.6 * wp * P.pitchV) * dt; P.pitch += P.pitchV * dt;
+    const rough = (surf < 1 ? 0.035 : 0.006) * Math.min(1, spd / 15), hz = 8 + spd * 0.25; const bump = (Math.sin(P.s * 1.7) * Math.sin(P.s * 0.53 + 1) + Math.sin(P.s * 3.1 + P.d)) * rough;
+    P.heaveV = (P.heaveV || 0) + ((bump - (P.heave || 0)) * hz * hz - 2 * 0.5 * hz * P.heaveV) * dt; P.heave = (P.heave || 0) + P.heaveV * dt; }
   const slipA = Math.max(Math.abs(af), Math.abs(ar));
   P.slip = Math.min(1.5, Math.max(0, slipA - 0.07) * 6 * Math.min(1, spd / 12) + spinR * 0.8 + spinF * 0.8 + (lockF || lockR ? 0.5 : 0) + (AID.tcs && thr && (Fdrive * (1 - C.fd) > limR * 0.9 || Fdrive * C.fd > limF * 0.9) ? 0.15 : 0));
   P.beta = Math.atan2(P.vy, Math.max(1, Math.abs(P.vx)));
@@ -1281,7 +1333,7 @@ function aiStep(dt) {
 const panel = $("panel");
 function showPanel(title, text, again) { panel.hidden = false; panel.querySelector("h2").textContent = title; panel.querySelector("p").textContent = text; $("start").textContent = again ? "Nochmals fahren" : "Los geht's"; }
 function resetRace() {
-  Object.assign(P, { s: S_START, d: LANE, psi: 0, v: 0, delta: 0, bat: 100, roll: 0, pitch: 0, slip: 0, vx: 0, vy: 0, r: 0, dl: 0, axf: 0, ayf: 0, ch: null, surf: 1, load: 0, beta: 0, hit: 0, scrape: 0 });
+  Object.assign(P, { s: S_START, d: LANE, psi: 0, v: 0, delta: 0, bat: 100, roll: 0, pitch: 0, slip: 0, vx: 0, vy: 0, r: 0, dl: 0, axf: 0, ayf: 0, ch: null, surf: 1, load: 0, beta: 0, hit: 0, scrape: 0, af: 0, ar: 0, rollV: 0, pitchV: 0, heave: 0, heaveV: 0 });
   t = 0; bolted = 0; shake = 0; clearSkids(); bolts.forEach((b) => { b.got = false; b.g.visible = true; }); spawnAI(); seedCam = true;
 }
 function start() {
@@ -1519,7 +1571,7 @@ function loop(now) {
   else { aiStep(state === "count" ? 0 : dt * 0.6); soundTick(0); }
   if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
   if (msgT > 0) { msgT -= dt; if (msgT <= 0 && H.msg) H.msg.classList.remove("on"); }
-  placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch);
+  placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch, P.heave);
   const ud = playerObj.userData; ud.wheels.forEach((w) => { w.rotation.x += P.vx * dt / ud.r; }); ud.steer.forEach((p) => { p.rotation.y = -P.delta; });
   const braking = (keys.ArrowDown || keys.KeyS || touch.brake) && state === "run"; ud.tail.emissiveIntensity = braking ? 5 : 1.6;
   bolts.forEach((b) => { if (!b.got) { const p = worldAt(b.s, b.d, 1.2 + Math.sin(now / 300 + b.s) * 0.15); b.g.position.copy(p); b.g.children[0].rotation.y = now / 500; } });
@@ -1543,7 +1595,7 @@ window.__rallye = { get state() { return state; }, get P() { return P; }, get t(
   dbg: {
     sim(sec, auto = true) { paused = true; if (state === "count") { state = "run"; } const n = Math.round(sec * 240); for (let i = 0; i < n && state === "run"; i++) { if (auto && i % 2 === 0) autopilot(); step(1 / 240); t += 1 / 240; if (i % 24 === 0) aiStep(0.1); } return { s: +P.s.toFixed(1), v: +(P.v * 3.6).toFixed(1), bat: +P.bat.toFixed(1), d: +P.d.toFixed(2), psi: +P.psi.toFixed(3), beta: +P.beta.toFixed(3), slip: +P.slip.toFixed(2), t: +t.toFixed(2), state }; },
     frame(cm) { if (cm !== undefined) camMode = cm; placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch); seedCam = true; updateCamera(0.016); hudTick(); renderer.render(scene, camera); },
-    pause(v) { paused = v; }, digital(v) { AUTO_DIGITAL = v; }, sndTest() { initSound(); state = "run"; P.vx = 20; P.load = 1; P.slip = 0.8; P.surf = 0.7; P.hit = 0.5; soundTick(1); return !!snd; }, keys, look(s, d, h, s2, back) { const p = worldAt(s, d, h), t2 = worldAt(s2, 0, 1); camera.position.copy(p); camera.lookAt(t2); camera.fov = 60; camera.updateProjectionMatrix(); renderer.render(scene, camera); }, setP(s, d) { P.s = s; P.d = d; P.psi = 0; }, k() { return +frame(P.s).k.toFixed(4); }, orbit(v) { orbit = v; }, menuFrame() { placeCar(playerObj, P.s, P.d, P.psi, 0, 0); seedCam = true; updateCamera(0); hudTick(); renderer.render(scene, camera); }
+    pause(v) { paused = v; }, digital(v) { AUTO_DIGITAL = v; }, sndTest() { initSound(); state = "run"; P.vx = 20; P.load = 1; P.slip = 0.8; P.surf = 0.7; P.hit = 0.5; soundTick(1); return !!snd; }, keys, look(s, d, h, s2, back) { const p = worldAt(s, d, h), t2 = worldAt(s2, 0, 1); camera.position.copy(p); camera.lookAt(t2); camera.fov = 60; camera.updateProjectionMatrix(); renderer.render(scene, camera); }, setP(s, d) { P.s = s; P.d = d; P.psi = 0; }, k() { return +frame(P.s).k.toFixed(4); }, orbit(v) { orbit = v; }, obj() { return playerObj; }, THREE_V: THREE.Vector3, menuFrame() { placeCar(playerObj, P.s, P.d, P.psi, 0, 0); seedCam = true; updateCamera(0); hudTick(); renderer.render(scene, camera); }
   } };
 
 function fallback2d() {
