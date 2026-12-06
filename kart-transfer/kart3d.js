@@ -1951,6 +1951,31 @@ if (pgEl) pgEl.addEventListener("click", (e) => {
     store(); setupRacers(); seedCam = true; progUI(); if (state === "show") openKShow(save.sel); }
 });
 const paintCh = (ch) => save.paint && save.paint[ch.id] ? Object.assign({}, ch, { kart: save.paint[ch.id] }) : ch;
+/* ---------- Pause, Rennen abbrechen und zurück zum Menü ---------- */
+const kpBtn = document.createElement("button"); kpBtn.type = "button"; kpBtn.className = "kpz"; kpBtn.textContent = "❚❚"; kpBtn.setAttribute("aria-label", "Pause und Menü"); kpBtn.title = "Pause (Esc oder P)"; stage.appendChild(kpBtn);
+const kpEl = document.createElement("div"); kpEl.className = "kpzm"; kpEl.hidden = true;
+kpEl.innerHTML = '<div><h2>Pause</h2><button type="button" data-kp="go">▶ Weiterfahren</button><button type="button" data-kp="again">↻ Neu starten</button><button type="button" data-kp="menu">☰ Zurück zum Menü</button></div>';
+stage.appendChild(kpEl);
+(function kpCss() { const st = document.createElement("style"); st.textContent = ".kpz{position:absolute;z-index:6;top:12px;left:18%;width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:#ff5fb0;color:#fff;font-weight:900;font-size:17px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 3px 0 #d43d8c}.racing .kpz{display:flex}.kfull.racing .kpz{top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 18%)}@media (orientation:portrait){.kpz{left:auto;right:10px;top:auto;bottom:38%}}" +
+  ".kpzm{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(40,10,40,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}.kpzm[hidden]{display:none}.kpzm>div{display:grid;gap:10px;min-width:240px;text-align:center;background:#fff;border-radius:22px;padding:18px 20px;border:4px solid #ffd0ea;box-shadow:0 6px 0 #d43d8c}" +
+  ".kpzm h2{margin:0 0 4px;color:#1C2733;font-size:26px}.kpzm button{border:0;border-radius:14px;padding:11px 16px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;background:#eef3f8;color:#1C2733}.kpzm button[data-kp=go]{background:linear-gradient(#ffe066,#ffc93d);box-shadow:0 3px 0 #d9a21e}"; document.head.appendChild(st); })();
+function kPause(on) {
+  if (on && state !== "run" && state !== "count" && state !== "fin") return;
+  paused = on; kpEl.hidden = !on; for (const k in keys) keys[k] = false; for (const k in touch) touch[k] = 0;
+  try { if (AC) on ? AC.suspend() : AC.resume(); } catch (e) {}
+  if (!on) last = performance.now();
+}
+function kToMenu() {
+  paused = false; kpEl.hidden = true; try { if (AC) AC.resume(); } catch (e) {}
+  CUP = null; mode = "gp"; state = "menu"; autoMe = false; setupRacers(); seedCam = true; hudTick(performance.now()); progUI();
+  showPanel("Wähle Strecke und Fahrer", "Starte einen Grand Prix, einen Cup in der Meisterschaft oder ein Zeitfahren.", "", false);
+  openKShow(save.sel);
+}
+kpBtn.addEventListener("click", (e) => { e.stopPropagation(); kPause(!paused); });
+kpEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const a = b.dataset.kp;
+  if (a === "go") kPause(false); else if (a === "again") { kPause(false); if (CUP) CUP.done = 0; start(); } else if (a === "menu") kToMenu(); });
+addEventListener("keydown", (e) => { if ((e.code === "Escape" || e.code === "KeyP") && (state === "run" || state === "count" || state === "fin")) { e.preventDefault(); kPause(!paused); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden && state === "run" && !paused) kPause(true); });
 
 /* ---------- Hauptschleife ---------- */
 buildWorld(trackId); setupRacers(); picker(); trackPicker(); progUI();
