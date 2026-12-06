@@ -1388,7 +1388,12 @@ function step(dt) {
   const thr = keys.ArrowUp || keys.KeyW || touch.gas ? 1 : 0, brk = keys.ArrowDown || keys.KeyS || touch.brake ? 1 : 0;
   const steerIn = INP.steer !== null ? INP.steer : (keys.ArrowRight || keys.KeyD || touch.r ? 1 : 0) - (keys.ArrowLeft || keys.KeyA || touch.l ? 1 : 0);
   const f = frame(P.s), slope = (frame(P.s + 2).y - frame(P.s - 2).y) / 4, AID = AIDS[aidLvl];
-  const surf = Math.abs(P.d) > HW + 0.35 ? (Math.abs(P.d) > HW + 0.9 ? 0.62 : 0.8) : 1; P.surf = surf;
+  // Aussenräder im Kiesbankett (Auto ist ~1.7 m breit, Mitte max. RAIL-1): vorher nie erreichbar
+  const surf = Math.abs(P.d) > HW - 0.55 ? (Math.abs(P.d) > HW - 0.25 ? 0.74 : 0.86) : 1; const sPrev = P.surf || 1; P.surf = surf;
+  if (state === "run" && P.vx > 6 && surf !== sPrev) {
+    if (surf < sPrev) { P.vx *= surf < 0.7 ? 0.9 : 0.95; P.r += (Math.random() - 0.5) * (surf < 0.7 ? 0.5 : 0.25); } // Rad gräbt sich in Kies/Wiese
+    else if (surf === 1) { P.vx *= 0.97; P.r += (Math.random() - 0.5) * 0.35; } // hart über den Randstein zurück
+  }
   const vx = P.vx, vy = P.vy, r = P.r, spd = Math.hypot(vx, vy), sp = Math.max(0, vx) / car.vmax;
   // Lenkung: geschwindigkeitsabhängig, begrenzt auf den nutzbaren Schräglauf (wie mit Lenkrad-Linearität)
   const mu = (car.grip + car.down * sp * sp) * surf;
@@ -1476,17 +1481,35 @@ function step(dt) {
     const sg = Math.sign(P.d), vin = right * sg;
     P.d = sg * (RAIL - 1.0);
     if (vin > 0) {
-      const imp = vin; let al = along * Math.max(0.55, 1 - imp * 0.035), rt = -sg * vin * 0.15;
-      P.vx = al * cp + rt * spsi; P.vy = al * spsi - rt * cp; P.r *= 0.4; P.psi *= 0.6;
       const wk = inR(P.s, GAL, 0) > 0.5 || isWall(P.s, sg); P.scrK = wk ? "wall" : "rail";
-      if (imp > 2.5) { shake = Math.min(1, imp / 12); P.hit = Math.min(1, imp / 10); P.hitK = P.scrK; P.hitSide = sg; say(wk ? "Mauer!" : "Leitplanke!"); evHit(wk ? "Mauer berührt" : "Leitplanke berührt"); } else P.scrape = Math.min(1, Math.abs(along) / 25);
+      const imp = vin, ang = Math.atan2(vin, Math.abs(along) + 0.1); // 0 = streifen, ~1.5 = frontal
+      // Leitplanke: Stahl gibt nach und führt das Auto weiter (federt zurück); Mauer: starr, bremst hart, wirft zurück und dreht an
+      const loss = wk ? Math.min(0.85, imp * 0.045 + ang * 0.55) : Math.min(0.55, imp * 0.022 + ang * 0.22);
+      let al = along * (1 - loss), rt = -sg * vin * (wk ? 0.38 : 0.22);
+      P.vx = al * cp + rt * spsi; P.vy = al * spsi - rt * cp; P.r = P.r * (wk ? 0.25 : 0.45) + (wk && imp > 2.5 ? -sg * Math.min(1.2, imp * 0.07) * Math.sign(along || 1) : 0); P.psi *= wk ? 0.5 : 0.65;
+      if (imp > 2.5) { shake = Math.min(1, imp / (wk ? 9 : 13)); P.hit = Math.min(1, imp / (wk ? 7 : 10)); P.hitK = P.scrK; P.hitSide = sg; say(wk ? "Mauer!" : "Leitplanke!"); evHit(wk ? "Mauer berührt" : "Leitplanke berührt"); } else P.scrape = Math.min(1, Math.abs(along) / 25);
     }
+    if (P.vx > 3) P.vx *= 1 - (P.scrK === "wall" ? 0.9 : 0.2) * dt; // Reibung beim Entlangschrammen
   }
   for (const c of AI) {
+    if (c.ht > 0) c.ht -= dt;
     const ds = c.s - P.s, dd = c.d - P.d;
     if (Math.abs(ds) < 4.3 && Math.abs(dd) < 1.9) {
-      if (c.dir < 0) { P.vx *= 0.25; P.vy *= 0.3; P.r += (Math.random() - 0.5) * 1.5; shake = 1; P.hit = 1; P.hitK = "car"; P.hitSide = 0; say("Frontalkollision!"); evHit("Kollision mit dem Gegenverkehr"); c.s -= 14; }
-      else if (ds > 0) { P.vx = Math.min(P.vx, c.v * 0.8); shake = Math.max(shake, 0.45); P.hit = 0.6; P.hitK = "bump"; P.hitSide = Math.sign(dd || 1) * 0.5; say("Zusammenstoss!"); evHit("Auffahrunfall"); P.d -= Math.sign(dd || 1) * 0.25; }
+      const off = Math.abs(dd) > 1.15; // nur versetzt getroffen (Ecke/Seite)
+      if (c.dir < 0) {
+        const cl = Math.max(0, P.vx) + c.v; // Schliessgeschwindigkeit
+        if (off) { P.vx *= Math.max(0.3, 0.75 - cl * 0.008); P.r += -Math.sign(dd || 1) * Math.min(2.2, cl * 0.04); P.d -= Math.sign(dd || 1) * 0.5; P.hit = Math.min(1, cl / 45); say("Seitlich touchiert!"); }
+        else { P.vx = P.vx * Math.max(0, 0.32 - cl * 0.006) - Math.min(3, cl * 0.05); P.vy *= 0.3; P.r += (Math.random() - 0.5) * Math.min(2.5, cl * 0.05); P.hit = 1; say("Frontalkollision!"); }
+        shake = Math.min(1, cl / 30); P.hitK = "car"; P.hitSide = off ? Math.sign(dd || 1) * 0.6 : 0; evHit("Kollision mit dem Gegenverkehr"); c.s -= 14; c.v *= 0.3;
+      }
+      else if (ds > 0 && !(c.ht > 0) && (off || P.vx - c.v > 1.5)) {
+        const rel = Math.max(0, P.vx - c.v); c.ht = 0.5;
+        if (off) { P.vx -= rel * 0.35; P.r += -Math.sign(dd || 1) * Math.min(1.2, rel * 0.06); P.d -= Math.sign(dd || 1) * 0.45; c.d += Math.sign(dd || 1) * 0.3; P.hit = Math.min(0.8, 0.2 + rel / 25); say("Rempler!"); }
+        else if (rel < 5) { P.vx = c.v + rel * 0.15; P.hit = 0.12 + rel * 0.04; say("Angetippt"); }
+        else { P.vx = c.v * Math.max(0.6, 0.95 - rel * 0.015); P.r += (Math.random() - 0.5) * Math.min(1.2, rel * 0.05); c.v = Math.min(c.cruise + 6, c.v + rel * 0.4); P.hit = Math.min(1, 0.35 + rel / 25); say("Auffahrunfall!"); }
+        shake = Math.max(shake, Math.min(0.8, 0.15 + rel / 25)); P.hitK = "bump"; P.hitSide = Math.sign(dd || 1) * 0.5; evHit("Auffahrunfall"); P.d -= Math.sign(dd || 1) * 0.2;
+      }
+      else if (ds > 0) P.vx = Math.min(P.vx, c.v);
       else { c.v = Math.min(c.v, P.vx * 0.8); P.d -= Math.sign(dd || 1) * 0.2; }
     }
   }
@@ -2119,7 +2142,7 @@ function autopilot() {
   INP.steer = AUTO_DIGITAL ? (err > 0.03 ? 1 : err < -0.03 ? -1 : 0) : Math.max(-1, Math.min(1, err * 3.2));
   keys.ArrowUp = P.vx < vs - 0.5; keys.ArrowDown = P.vx > vs + 1;
 }
-window.__rallye = { get state() { return state; }, get P() { return P; }, get t() { return t; }, len: S_END, start, renderer, scene, roadTex,
+window.__rallye = { get state() { return state; }, get AI() { return AI; }, step, get RAIL() { return RAIL; }, get P() { return P; }, get t() { return t; }, len: S_END, start, renderer, scene, roadTex,
   dbg: {
     sim(sec, auto = true) { paused = true; if (state === "count") { state = "run"; } const n = Math.round(sec * 240); for (let i = 0; i < n && state === "run"; i++) { if (auto && i % 2 === 0) autopilot(); step(1 / 240); t += 1 / 240; if (i % 24 === 0) aiStep(0.1); } return { s: +P.s.toFixed(1), v: +(P.v * 3.6).toFixed(1), bat: +P.bat.toFixed(1), d: +P.d.toFixed(2), psi: +P.psi.toFixed(3), beta: +P.beta.toFixed(3), slip: +P.slip.toFixed(2), t: +t.toFixed(2), state }; },
     frame(cm) { if (cm !== undefined) camMode = cm; placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch); seedCam = true; updateCamera(0.016); hudTick(); renderer.render(scene, camera); },
