@@ -1174,53 +1174,81 @@ function initSound() {
   snd.vib = vib; snd.vibG = vg; snd.wh = osc("sine", 400, mlp); snd.wh.g.gain.value = 0; snd.whG = snd.wh.g; applyVoice();
   startMusic();
 }
+// Unfallgeräusche: jede Art hat einen eigenen, auch auf Handy-Lautsprechern klar erkennbaren Charakter.
+// rail = Stahl-KLONG mit langem Nachhall, wall = schwerer, trockener Stein-WUMMS mit Bröckeln,
+// car = Blech-Knautschen + Glas splittert, bump = kurzes Plastik-Tock-Tock, off = Kies-Rauschen, kerb = Rattern.
 function impact(str, kind) {
   if (!snd || str < 0.05) return; const t0 = AC.currentTime, s = Math.min(1, str), sr = AC.sampleRate;
   kind = kind === true || kind === undefined ? "rail" : kind;
-  const out = AC.createGain(); out.gain.value = 1; const pan = AC.createStereoPanner ? AC.createStereoPanner() : null; if (pan) { pan.pan.value = Math.max(-0.8, Math.min(0.8, (P.hitSide || 0) * 0.6)); out.connect(pan); pan.connect(snd.bus); } else out.connect(snd.bus);
+  const out = AC.createGain(); out.gain.value = 1.15; const pan = AC.createStereoPanner ? AC.createStereoPanner() : null; if (pan) { pan.pan.value = Math.max(-0.8, Math.min(0.8, (P.hitSide || 0) * 0.6)); out.connect(pan); pan.connect(snd.bus); } else out.connect(snd.bus);
   const burst = (dur, decay, color) => { const b = AC.createBuffer(1, Math.ceil(sr * dur), sr), d = b.getChannelData(0); let br = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; br = color ? br * color + w * (1 - color) : w; d[i] = br * Math.exp(-i / sr * decay) * (color ? 3 : 1); } const src = AC.createBufferSource(); src.buffer = b; return src; };
-  const chain = (src, type, f, q, vol, at = 0) => { const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = AC.createGain(); g.gain.value = vol; src.connect(fl); fl.connect(g); g.connect(out); src.start(t0 + at); return g; };
-  if (kind === "off" || kind === "kerb") return offSound(s, kind, out, burst, chain);
-  // 1) dumpfer Schlag: Karosserie und Fahrwerk (tiefer Sinus mit Tonhöhen-Abfall)
-  const th = AC.createOscillator(), tg = AC.createGain(); th.frequency.setValueAtTime(kind === "car" ? 95 : kind === "wall" ? 58 : kind === "bump" ? 110 : 75, t0); th.frequency.exponentialRampToValueAtTime(32, t0 + 0.25); tg.gain.setValueAtTime((kind === "wall" ? 1 : kind === "bump" ? 0.45 : 0.75) * s, t0); tg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32); th.connect(tg); tg.connect(out); th.start(t0); th.stop(t0 + 0.35);
-  // 2) Blech-Knautschen: mehrere kurze, raue Rauschstösse in Mitten-Bändern
-  const n = (kind === "bump" ? 1 : 2) + Math.round(s * (kind === "bump" ? 2 : 4));
-  for (let i = 0; i < n; i++) chain(burst(0.12, 30 + Math.random() * 20, 0), "bandpass", 500 + Math.random() * 1600, 1.4, 0.55 * s * (1 - i / (n + 1)), i * (0.012 + Math.random() * 0.025));
+  const chain = (src, type, f, q, vol, at = 0, dst = out) => { const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = AC.createGain(); g.gain.value = vol; src.connect(fl); fl.connect(g); g.connect(dst); src.start(t0 + at); return g; };
+  // Verzerrer: gibt tiefen Schlägen Obertöne, damit man sie auch auf kleinen Lautsprechern hört
+  const drive = (k) => { const w = AC.createWaveShaper(), c = new Float32Array(512); for (let i = 0; i < 512; i++) { const x = i / 255.5 - 1; c[i] = Math.tanh(x * k) / Math.tanh(k); } w.curve = c; w.connect(out); return w; };
+  const tone = (type, f0, f1, dur, vol, at = 0, dst = out) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0 + at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur * 0.7); g.gain.setValueAtTime(0.0001, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0005, t0 + at + dur); o.connect(g); g.connect(dst); o.start(t0 + at); o.stop(t0 + at + dur + 0.05); return o; };
+  const glass = (n, spread, vol) => { for (let i = 0; i < n; i++) { const at = 0.02 + Math.random() * spread, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = 2400 + Math.random() * 4800; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol * (0.4 + Math.random() * 0.6), t0 + at + 0.002); g.gain.exponentialRampToValueAtTime(0.0005, t0 + at + 0.04 + Math.random() * 0.15); o.connect(g); g.connect(out); o.start(t0 + at); o.stop(t0 + at + 0.22); } chain(burst(0.5, 7, 0), "highpass", 5000, 0.5, vol * 2.2, 0.01); };
+  if (kind === "off" || kind === "kerb") return offSound(s, kind, out, burst, chain, drive, tone);
+
+  if (kind === "rail") {
+    // LEITPLANKE: heller Stahl-Anschlag, dann ein langes, unharmonisches KLOOONG, das schwingt (Blech biegt sich),
+    // danach klappern die Pfosten nach. Kein Knautschen, kein Glas: das ist ein reiner Metallklang.
+    chain(burst(0.03, 120, 0), "highpass", 3200, 0.8, 0.6 * s, 0);
+    const base = 300 + Math.random() * 50, len = 0.9 + s * 0.9;
+    const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 5.5 + Math.random() * 2; lg.gain.value = base * 0.012; lfo.connect(lg); lfo.start(t0); lfo.stop(t0 + len + 0.2);
+    for (const [r, v, d] of [[1, 0.30, 1], [2.32, 0.22, 0.85], [4.25, 0.15, 0.65], [6.63, 0.09, 0.45], [9.38, 0.05, 0.3]]) {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = r < 3 ? "triangle" : "sine"; o.frequency.value = base * r; lg.connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(v * (0.45 + 0.55 * s), t0 + 0.003); g.gain.exponentialRampToValueAtTime(0.0006, t0 + len * d);
+      o.connect(g); g.connect(out); if (snd.wet) g.connect(snd.wet); o.start(t0); o.stop(t0 + len + 0.1);
+    }
+    tone("sine", 150, 120, 0.25, 0.35 * s, 0, drive(3)); // das Blech federt zurück: "wumm" der Planke
+    for (let i = 0; i < 3; i++) { const at = 0.12 + i * (0.09 + Math.random() * 0.05); chain(burst(0.04, 90, 0), "bandpass", 1800 + Math.random() * 900, 4, 0.3 * s, at); tone("triangle", base * 2.32 * (1.05 + Math.random() * 0.2), base * 2.3, 0.12, 0.06 * s, at); }
+    return;
+  }
   if (kind === "wall") {
-    // 3) Steinmauer / Beton: schwerer, trockener Aufprall, Steinbrocken und Mörtel bröseln, kein Metallklang
-    chain(burst(0.25, 14, 0.7), "lowpass", 380, 0.7, 0.9 * s, 0);
-    for (let i = 0; i < 4 + Math.round(s * 6); i++) chain(burst(0.04, 90, 0), "bandpass", 1200 + Math.random() * 2200, 2.5, 0.22 * s, 0.03 + Math.random() * 0.35);
-    chain(burst(0.7, 5, 0.9), "bandpass", 600, 0.6, 0.35 * s, 0.05);
-  } else if (kind === "bump") {
-    // 3) Auffahren: kurzes Plastik-Knacken, Stossfänger
-    chain(burst(0.05, 80, 0), "highpass", 1500, 0.6, 0.35 * s, 0.004);
-  } else if (kind === "rail") {
-    // 3) Leitplanke: lang nachklingendes, unharmonisches Metall (Stahlprofil), Pfosten-Klappern
-    const base = 180 + Math.random() * 60;
-    for (const [r, v, dcy] of [[1, 0.16, 0.9], [2.76, 0.1, 0.7], [5.4, 0.06, 0.5], [8.93, 0.035, 0.35]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = base * r * (1 + (Math.random() - 0.5) * 0.01); g.gain.setValueAtTime(v * s, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dcy * (0.6 + s)); o.connect(g); g.connect(out); if (snd.wet) g.connect(snd.wet); o.start(t0); o.stop(t0 + 2); }
-    for (let i = 0; i < 3; i++) chain(burst(0.05, 70, 0), "highpass", 2500, 0.7, 0.18 * s, 0.08 + i * (0.07 + Math.random() * 0.06));
-  } else {
-    // 3) Auto gegen Auto: Kunststoff-Knacken, Blech-Delle mit kurzem Resonanzton
-    chain(burst(0.06, 60, 0), "highpass", 1800, 0.6, 0.45 * s, 0.005);
-    const o = AC.createOscillator(), g = AC.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(320, t0); o.frequency.exponentialRampToValueAtTime(140, t0 + 0.18); const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900; g.gain.setValueAtTime(0.18 * s, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22); o.connect(f); f.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.25);
+    // MAUER / BETON: sehr schwerer, dumpfer, trockener WUMMS ohne Nachklingen, dann bröckeln Steine und Mörtel,
+    // Staub rieselt. Kein Metall-Klang.
+    const dr = drive(4);
+    tone("sine", 110, 38, 0.38, 0.95 * s, 0, dr);
+    tone("triangle", 70, 30, 0.3, 0.5 * s, 0.005, dr);
+    chain(burst(0.3, 16, 0.75), "lowpass", 520, 0.7, 1.2 * s, 0);
+    chain(burst(0.12, 40, 0), "bandpass", 420, 1.2, 0.8 * s, 0);
+    const n = 8 + Math.round(s * 12);
+    for (let i = 0; i < n; i++) { const at = 0.05 + Math.pow(Math.random(), 1.6) * 0.8; chain(burst(0.035, 110, 0), "bandpass", 700 + Math.random() * 2600, 3, (0.18 + Math.random() * 0.22) * s, at); }
+    chain(burst(1.1, 3.2, 0.92), "bandpass", 900, 0.5, 0.45 * s, 0.08); // Staub und Splitt
+    if (s > 0.7) glass(6 + Math.round(s * 6), 0.3, 0.05 * s);
+    return;
   }
-  // 4) Bei harten Treffern: Glas splittert (hohe, zufällige Klirr-Pings) und Teile rieseln
-  if (s > 0.55) {
-    const pings = Math.round(6 + s * 10);
-    for (let i = 0; i < pings; i++) { const at = 0.03 + Math.random() * 0.45 * s, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = 2600 + Math.random() * 4200; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(0.05 * s * Math.random() + 0.015, t0 + at + 0.003); g.gain.exponentialRampToValueAtTime(0.0005, t0 + at + 0.05 + Math.random() * 0.12); o.connect(g); g.connect(out); o.start(t0 + at); o.stop(t0 + at + 0.2); }
-    chain(burst(0.6, 6, 0), "highpass", 4500, 0.5, 0.12 * s, 0.02);
-    chain(burst(0.5, 9, 0.85), "bandpass", 900, 0.8, 0.25 * s, 0.1); // Kies und Splitter fallen
+  if (kind === "bump") {
+    // LEICHTER RUMMS beim Auffahren: kurzes, hohles Plastik-"Tock-Tock" der Stossfänger, sonst nichts.
+    for (let i = 0; i < 2; i++) { const at = i * 0.07; chain(burst(0.05, 70, 0), "bandpass", 950 - i * 200, 3.5, 0.7 * s, at); tone("sine", 260 - i * 40, 180, 0.09, 0.35 * s, at, drive(2.5)); }
+    chain(burst(0.03, 120, 0), "highpass", 2500, 0.7, 0.25 * s, 0.002);
+    return;
   }
+  // AUTO GEGEN AUTO (frontal): lautes Blech-Knautschen (viele raue Stösse), Kunststoff kracht,
+  // eine tiefe Blech-Delle "bongt", und immer Glas, das splittert und auf die Strasse rieselt.
+  const dr = drive(3.5);
+  tone("sine", 95, 34, 0.3, 0.8 * s, 0, dr);
+  const n = 5 + Math.round(s * 6);
+  for (let i = 0; i < n; i++) chain(burst(0.14, 22 + Math.random() * 18, 0.2), "bandpass", 450 + Math.random() * 1500, 1.6, 0.6 * s * (1 - i / (n + 2)), i * (0.018 + Math.random() * 0.03));
+  chain(burst(0.07, 55, 0), "highpass", 1900, 0.6, 0.55 * s, 0.004);
+  const so = tone("sawtooth", 340, 130, 0.35, 0.22 * s, 0.01); // Blech-Delle
+  glass(10 + Math.round(s * 12), 0.55, 0.07 * s + 0.02);
+  chain(burst(0.7, 6, 0.85), "bandpass", 1100, 0.8, 0.35 * s, 0.15); // Teile rieseln
 }
 
-// Abkommen von der Strasse (Kies/Wiese) und Zurück über die Kante: dumpfes Fahrwerk, Steinschlag, Gras
-function offSound(s, kind, out, burst, chain) {
-  const t0 = AC.currentTime;
-  const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(kind === "kerb" ? 140 : 60, t0); o.frequency.exponentialRampToValueAtTime(kind === "kerb" ? 70 : 30, t0 + 0.15); g.gain.setValueAtTime((kind === "kerb" ? 0.4 : 0.55) * s, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.25);
-  if (kind === "kerb") { for (let i = 0; i < 2; i++) chain(burst(0.06, 50, 0.5), "bandpass", 300, 1, 0.35 * s, i * 0.09); return; }
-  chain(burst(0.9, 3.5, 0.6), "bandpass", 1600, 0.5, 0.5 * s, 0); // Kiesgarbe
-  for (let i = 0; i < 6 + Math.round(s * 10); i++) chain(burst(0.02, 160, 0), "highpass", 3000 + Math.random() * 3000, 1, 0.12 * s, Math.random() * 0.8); // Steinchen gegen den Unterboden
-  chain(burst(0.6, 5, 0.3), "highpass", 5000, 0.4, 0.15 * s, 0.05); // Gras und Zweige streifen
+// Abkommen von der Strasse und Zurück über die Kante
+function offSound(s, kind, out, burst, chain, drive, tone) {
+  if (kind === "kerb") {
+    // RANDSTEIN: schnelles "Drrrt" (Reifen hüpfen über die Kante), dumpf und rhythmisch
+    const dr = drive(3); for (let i = 0; i < 5; i++) { const at = i * 0.042; tone("square", 120, 90, 0.05, 0.22 * s * (1 - i * 0.12), at, dr); chain(burst(0.03, 90, 0.4), "bandpass", 420, 2, 0.4 * s, at); }
+    return;
+  }
+  // AUSFAHRT INS GELÄNDE: Fahrwerk schlägt dumpf durch, dann eine lange Kies-Garbe mit prasselnden
+  // Steinchen am Unterboden und Gras/Zweigen, die an der Karosserie streifen.
+  tone("sine", 75, 32, 0.25, 0.6 * s, 0, drive(3));
+  chain(burst(1.4, 2.2, 0.55), "bandpass", 1500, 0.45, 0.55 * s, 0.02); // Kiesgarbe
+  for (let i = 0; i < 12 + Math.round(s * 16); i++) chain(burst(0.02, 170, 0), "highpass", 2800 + Math.random() * 3500, 1, 0.2 * s, Math.random() * 1.1); // Steinchen
+  chain(burst(1, 3, 0.3), "highpass", 4500, 0.4, 0.25 * s, 0.1); // Gras und Zweige
 }
 /* Musik: eigene, einfache Synth-Pop-Schleife (selbst komponiert, keine fremde Melodie) */
 let musicOn = true, mus = null;
