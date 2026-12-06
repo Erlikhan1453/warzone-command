@@ -223,6 +223,7 @@ body.cine #zoomBar{display:none!important}
   .acts button{min-height:34px;padding:4px 2px}
   .tabs button{min-height:32px}
 }
+.lobbyMus{position:absolute;top:16px;right:16px;background:none;cursor:pointer}.lobbyMus[aria-pressed=false]{opacity:.5}
 .siteBack{align-self:flex-start;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid currentColor;border-radius:999px;font:600 13px/1.2 var(--body);color:var(--fg);opacity:.85;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .siteBack:hover,.siteBack:focus-visible{opacity:1;color:var(--accent)}
 @media (pointer:coarse){.siteBack{min-height:38px}}
@@ -260,6 +261,7 @@ body.cine #zoomBar{display:none!important}
     <div class="ov" id="startOv">
       <div class="card">
         <a class="siteBack" href="https://headless-hydcymamlkc-acar28-1406.wix-site-host.com/spiele/index.html" target="_top">← EVCar24 Spiele</a>
+        <button type="button" class="siteBack lobbyMus" id="lobbyMusBtn" aria-pressed="true">♪ Musik an</button>
         <div class="eyebrow">Testversion 0.6 · 3D-Echtzeit-Strategie</div>
         <h1>Warzone <em>Command</em></h1>
         <p>Jahr 2041. Erz, Öl und seltene Erden entscheiden über Macht, und bis zu sechs Armeen kämpfen um jedes Feld. Baue deine Basis, erobere Ölquellen, erforsche neue Technologien, stelle Infanterie, Panzer, Hubschrauber und Flotte auf und zerstöre alle gegnerischen Gebäude.</p>
@@ -3296,6 +3298,31 @@ $('#startBtn').onclick=()=>{audioInit();voiceUnlock();if(netStartClick())return;
   setTimeout(()=>{newGame({map:mapI,seed:mapSeeds[mapI],foes:foeN,dk:diffKey});b.textContent='Einsatz starten';b.disabled=false},30)};
 $('#againBtn').onclick=()=>{$('#endOv').hidden=true;netAgain();mapSeeds.forEach((s,i)=>mapSeeds[i]=(Math.random()*1e9)|0);buildMapCards();$('#startOv').hidden=false};
 
+// ---------- lobby music: slow, quiet, generated live (no files); only on start/end screen ----------
+const LM={on:true,g:null,next:0,step:0,timer:null,playing:false};
+try{LM.on=localStorage.getItem('wzc-lobbymusic')!=='off'}catch(e){}
+function lmNote(c,type,f,t,dur,vol,lp){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;let n=o;
+  if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.9,dur*.35));g.gain.setTargetAtTime(0,t+dur*.6,dur*.25);n.connect(g);g.connect(LM.g);o.start(t);o.stop(t+dur*1.6)}
+// D minor: Dm - Bb - F - C, two bars each, 72 bpm
+const LMCH=[[146.83,174.61,220,293.66],[116.54,146.83,174.61,233.08],[130.81,174.61,220,261.63],[130.81,164.81,196,261.63]];
+const LMARP=[[587.33,698.46,880,698.46],[466.16,587.33,698.46,587.33],[523.25,698.46,880,698.46],[523.25,659.25,783.99,659.25]];
+function lmTick(){const c=SND.ctx;if(!c||!LM.playing)return;const beat=60/72;
+  while(LM.next<c.currentTime+.6){const t=LM.next,s=LM.step,bar=Math.floor(s/4),ch=Math.floor(bar/2)%4,b=s%4;
+    if(s%8===0){for(const f of LMCH[ch]){lmNote(c,'triangle',f,t,beat*8,.05,900);lmNote(c,'sine',f*1.003,t,beat*8,.035)}lmNote(c,'sine',LMCH[ch][0]/2,t,beat*8,.09)}
+    if(b===0||b===2)lmNote(c,'sine',LMCH[ch][0]/4,t,beat*.9,b===0?.11:.06,180);
+    if(bar%2===1||Math.floor(s/32)%2===1){const f=LMARP[ch][(s+bar)%4];lmNote(c,'sine',f,t,beat*1.5,.022);lmNote(c,'triangle',f*2,t+beat*.5,beat,.008,2500)}
+    LM.next+=beat;LM.step++}}
+function lobbyMusic(want){const c=SND.ctx;want=want&&LM.on&&!window.LR_NO_LOBBYMUSIC;if(!c||c.state!=='running'){if(!want)LM.playing=false;return}
+  if(want&&!LM.playing){if(!LM.g){LM.g=c.createGain();LM.g.connect(SND.out)}LM.g.gain.cancelScheduledValues(c.currentTime);LM.g.gain.setValueAtTime(LM.g.gain.value,c.currentTime);LM.g.gain.linearRampToValueAtTime(.9,c.currentTime+2.5);
+    LM.playing=true;LM.next=c.currentTime+.1;LM.step=0;LM.timer=setInterval(lmTick,200);lmTick()}
+  else if(!want&&LM.playing){LM.playing=false;clearInterval(LM.timer);const n=c.currentTime;LM.g.gain.cancelScheduledValues(n);LM.g.gain.setValueAtTime(LM.g.gain.value,n);LM.g.gain.linearRampToValueAtTime(0,n+1.2)}}
+const inLobby=()=>!$('#startOv').hidden||!$('#endOv').hidden;
+function lmBtn(){const b=$('#lobbyMusBtn');if(b){b.textContent=LM.on?'♪ Musik an':'♪ Musik aus';b.setAttribute('aria-pressed',LM.on)}}
+$('#lobbyMusBtn').onclick=e=>{e.stopPropagation();LM.on=!LM.on;try{localStorage.setItem('wzc-lobbymusic',LM.on?'on':'off')}catch(err){}lmBtn();if(LM.on)audioInit();lobbyMusic(inLobby())};lmBtn();
+// browsers only allow sound after a touch: the first tap on the start screen starts the music
+document.addEventListener('pointerdown',()=>{if(LM.on&&inLobby()&&!LM.playing){audioInit();setTimeout(()=>lobbyMusic(inLobby()),60)}},{passive:true});
+setInterval(()=>lobbyMusic(inLobby()&&!(G&&G.intro)),400);
 // ---------- main loop ----------
 let last=performance.now();
 function frame(now){
@@ -3321,7 +3348,7 @@ function frame(now){
 netInit();
 resize();
 requestAnimationFrame(frame);
-window.__wzc={get G(){return G},genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},
+window.__wzc={get G(){return G},genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,
   cam:(x,y,z,yaw)=>{cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw},get camNow(){return{...cam}},ts:(x,y,h)=>toScreen(x,y,h),get water(){return water},get oil(){return oil},get ore(){return ore},get MW(){return MW},get MH(){return MH},say,setTab,tap:(x,y)=>tap(x,y),get INTRO(){return INTRO},endIntro:()=>endIntro()};
 // ---------- cinematic intro: story briefing with narrator, camera flight, orbital strike, title ----------
 const OPS=['Stahlregen','Nachtfalke','Donnerkeil','Glutwind','Eisenwolke','Morgengrauen','Sandsturm','Kupferhimmel'];
