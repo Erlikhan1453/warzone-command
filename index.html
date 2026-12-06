@@ -939,8 +939,12 @@ function groupMove(us,wx,wy,mode){
   for(const nav in byNav){const grp=byNav[nav];
     let cx=tx,cy=ty;if(!passN(cx,cy,nav)){const f=nearestFree(cx,cy,20,nav);if(!f)continue;cx=f[0];cy=f[1]}
     const tiles=spiralTiles(cx,cy,grp.length,nav);if(!tiles.length)continue;
-    const sorted=[...grp].sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy));
-    sorted.forEach((u,i)=>{const t=tiles[i%tiles.length];u.target=null;u.order=mode;if(u.harv)u.harv.state='manual';setDest(u,t[0],t[1])});
+    const sorted=[...grp].sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy));const leads=[];
+    sorted.forEach((u,i)=>{const t=tiles[i%tiles.length];u.target=null;u.order=mode;if(u.harv)u.harv.state='manual';
+      if(nav!=='air'){let L=null,k=-1;for(const l of leads){if(Math.hypot(l.x-u.x,l.y-u.y)>T*7)continue;for(let j=0;j<Math.min(3,l.path.length-1);j++)if(los(u.x,u.y,l.path[j][0],l.path[j][1],nav)){L=l;k=j;break}if(L)break}
+        if(L){const P=L.path.slice(k,-1),q=P[P.length-1],e=[t[0]*T+T/2,t[1]*T+T/2];u.dest=[t[0],t[1]];u.stuckN=0;u.pi=0;if(los(q[0],q[1],e[0],e[1],nav)){u.path=[...P,e];return}
+          const tail=findPath(tf(q[0]),tf(q[1]),t[0],t[1],q[0],q[1],nav);if(tail.length){u.path=[...P,...tail];return}}}
+      setDest(u,t[0],t[1]);if(u.path&&u.path.length>1&&leads.length<12)leads.push({x:u.x,y:u.y,path:u.path})});
   }
 }
 
@@ -1033,7 +1037,7 @@ function updateUnit(u,dt){
     if(u.path&&u.pi<u.path.length&&moved<5&&!u.target){
       const last=u.path[u.path.length-1];
       if(Math.hypot(last[0]-u.x,last[1]-u.y)<T*1.7)u.pi=u.path.length;
-      else if(u.dest&&++u.stuckN<5)pathTo(u,u.dest[0],u.dest[1]);
+      else if(u.dest&&G.pathB>0&&++u.stuckN<5){G.pathB--;pathTo(u,u.dest[0],u.dest[1])}
       else u.path=null;
     }}
   if(u.hp<u.maxHp&&G.time-u.hitT>5&&(u.rank>=3||hasR(u.team,'nano')))u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.rank>=3?.02:.012)*dt);
@@ -1521,7 +1525,7 @@ function newGame(o){
 
 // ---------- update loop ----------
 function update(dt){
-  G.time+=dt;
+  G.time+=dt;G.pathB=6;
   for(const tm of G.teams){if(!tm.alive)continue;updateProduction(tm,dt);updateResearch(tm,dt);updatePowers(tm,dt)}
   for(const tm of G.teams)if(tm.ai)updateAI(tm.id,dt);
   for(const u of G.units)if(!u.dead)updateUnit(u,dt);
@@ -2274,6 +2278,27 @@ function build3D(){
   R.oreSum=-1;updateOre3D();
   if(R.ghost)R.scene.remove(R.ghost);R.ghost=null;R.ghostType=null;
 }
+const MERGEC=new Map();
+function optimizeModel(g,key){
+  const keep=new Set();const add=v=>{if(v&&v.isObject3D)keep.add(v);else if(Array.isArray(v))v.forEach(add)};for(const k in g.userData)add(g.userData[k]);
+  g.updateMatrixWorld(true);let ni=0;
+  const visit=(node,path)=>{const kids=[...node.children];const grp=new Map();
+    kids.forEach((c,i)=>{if(c.children.length)visit(c,path+'.'+i);
+      if(!c.isMesh||c.isInstancedMesh||keep.has(c)||Array.isArray(c.material)||c.material.vertexColors||!c.visible||c.morphTargetInfluences||!c.geometry.attributes.normal)return;
+      const k=c.material.uuid+(c.castShadow?'s':'')+(c.receiveShadow?'r':'')+c.renderOrder;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c)});
+    for(const[k,ms]of grp){if(ms.length<2)continue;const ck=key+path+'|'+k+'|'+ms.length;let geo=MERGEC.get(ck);
+      if(!geo){const pos=[],nor=[],uv=[];for(const m of ms){m.updateMatrix();let gg=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();gg.applyMatrix4(m.matrix);
+          const P=gg.attributes.position.array,N=gg.attributes.normal.array,U=gg.attributes.uv;for(let i=0;i<P.length;i++){pos.push(P[i]);nor.push(N[i])}
+          if(U)for(const v of U.array)uv.push(v);else for(let i=0;i<P.length/3*2;i++)uv.push(0);gg.dispose()}
+        geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+        geo.computeBoundingSphere();geo.computeBoundingBox();MERGEC.set(ck,geo)}
+      const f=ms[0],mm=new THREE.Mesh(geo,f.material);mm.castShadow=f.castShadow;mm.receiveShadow=f.receiveShadow;mm.renderOrder=f.renderOrder;
+      for(const m of ms)node.remove(m);node.add(mm);ni+=ms.length-1}};
+  visit(g,'');
+  if(key[0]==='u'){const cs=[];g.traverse(o=>{if(o.isMesh&&o.castShadow&&!keep.has(o)){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const sc=new THREE.Vector3();o.getWorldScale(sc);cs.push([o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z),o])}});
+    cs.sort((a,b)=>b[0]-a[0]);cs.slice(2).forEach(c=>c[1].castShadow=false)}
+  g.traverse(o=>{if(o.isMesh&&!keep.has(o)&&o.parent!==null){o.updateMatrix();o.matrixAutoUpdate=false}});
+  return g}
 function mergeG(gs){const pos=[],nor=[],uv=[];for(const g of gs){const n=g.index?g.toNonIndexed():g;for(const v of n.attributes.position.array)pos.push(v);for(const v of n.attributes.normal.array)nor.push(v);if(n.attributes.uv)for(const v of n.attributes.uv.array)uv.push(v)}
   const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));if(uv.length===pos.length/3*2)m.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return m}
 function updateOre3D(){
@@ -2378,7 +2403,7 @@ function render(){
   const ionC=G.teams[ME].pw.ion;R.mats.ion.emissiveIntensity=.3+ionC*3+(ionC>=1?Math.sin(now*.01)*1.2:0);
   const alive=new Set();
   for(const b of G.buildings){let o=b.o3;
-    if(!o){o=b.o3=makeBuilding(b.type,b.team);let y=-9;for(const[a,c]of[[b.tx,b.ty],[b.tx+b.w,b.ty],[b.tx,b.ty+b.h],[b.tx+b.w,b.ty+b.h]])y=Math.max(y,hAt(a,c));o.position.set(b.tx,Math.max(y,-.1),b.ty);o.userData.ent=b;R.world.add(o);R.ents.add(b)}
+    if(!o){o=b.o3=optimizeModel(makeBuilding(b.type,b.team),'b'+b.type+'|'+b.team);let y=-9;for(const[a,c]of[[b.tx,b.ty],[b.tx+b.w,b.ty],[b.tx,b.ty+b.h],[b.tx+b.w,b.ty+b.h]])y=Math.max(y,hAt(a,c));o.position.set(b.tx,Math.max(y,-.1),b.ty);o.userData.ent=b;R.world.add(o);R.ents.add(b)}
     alive.add(b);o.visible=ally(b.team,ME)||bSeen(b);if(!o.visible)continue;const ud=o.userData;
     if(!b.done){o.scale.y=.08+.92*b.bp;
       if(!ud.scaf){const eg=new THREE.EdgesGeometry(new THREE.BoxGeometry(b.w-.1,1.5,b.h-.1));ud.scaf=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:'#e8b84a',transparent:true,opacity:.75}));ud.scaf.position.set(b.w/2,.75,b.h/2);o.add(ud.scaf);
@@ -2399,7 +2424,7 @@ function render(){
     if(b.stunT>G.time&&Math.random()<dt*6)emit(R.fire,b.tx+Math.random()*b.w,o.position.y+.8,b.ty+Math.random()*b.h,rnd(-1,1),rnd(0,1),rnd(-1,1),.25,.12,.04,[.8,1.4,2.4],[.2,.5,1.6],1,0,.8);
   }
   for(const u of G.units){let o=u.o3;
-    if(!o){o=u.o3=makeUnit(u.type,u.team);o.userData.ent=u;R.world.add(o);R.ents.add(u);o.userData.px=u.x;o.userData.py=u.y}
+    if(!o){o=u.o3=optimizeModel(makeUnit(u.type,u.team),'u'+u.type+'|'+u.team);o.userData.ent=u;R.world.add(o);R.ents.add(u);o.userData.px=u.x;o.userData.py=u.y}
     alive.add(u);const vis=ally(u.team,ME)||isVis(u);o.visible=vis;if(!vis){o.userData.px=u.x;o.userData.py=u.y;continue}
     const x=u.x/T,z=u.y/T;let y=gY(x,z);const ud=o.userData,alt=airAlt(u);
     if(alt){y=Math.max(y,0)+alt+Math.sin(t*2+u.id)*.06}
@@ -3351,7 +3376,7 @@ function frame(now){
 netInit();
 resize();
 requestAnimationFrame(frame);
-window.__wzc={get G(){return G},genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,VOLVL,playClip,get CLIPX(){return CLIP},
+window.__wzc={get G(){return G},genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,optimizeModel,VOLVL,playClip,get CLIPX(){return CLIP},
   cam:(x,y,z,yaw)=>{cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw},get camNow(){return{...cam}},ts:(x,y,h)=>toScreen(x,y,h),get water(){return water},get oil(){return oil},get ore(){return ore},get MW(){return MW},get MH(){return MH},say,setTab,tap:(x,y)=>tap(x,y),get INTRO(){return INTRO},endIntro:()=>endIntro()};
 // ---------- cinematic intro: story briefing with narrator, camera flight, orbital strike, title ----------
 const OPS=['Stahlregen','Nachtfalke','Donnerkeil','Glutwind','Eisenwolke','Morgengrauen','Sandsturm','Kupferhimmel'];
