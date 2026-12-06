@@ -1606,7 +1606,7 @@ function kShowClick(e) {
 }
 function kShowTick(dt, now) {
   if (KS.ui) KS.ui.classList.toggle("small", stage.clientWidth < 640);
-  KS.idle += dt; if (KS.idle > 2.5 && !KS.ptr.size) KS.yaw += dt * 0.35;
+  KS.idle += dt; if (!KS.ptr.size) KS.yaw += dt * 0.4; // dreht sich immer, ausser während man zieht
   const asp = camera.aspect, tall = asp < 0.8, sm = stage.clientWidth < 640, d = 4.4 * KS.zoom * (tall ? 1.55 : sm ? 1.3 : 1), cp = Math.cos(KS.pitch), ly = tall ? 1.25 : sm ? 0.85 : 0.62;
   kCam.position.set(Math.sin(KS.yaw) * d * cp, ly + 0.03 + Math.sin(KS.pitch) * d, Math.cos(KS.yaw) * d * cp); kCam.lookAt(0, ly, 0);
   kCam.aspect = asp; kCam.fov = asp < 1.2 ? 36 * (1 + (1.2 - asp) * 0.9) : 36; kCam.updateProjectionMatrix();

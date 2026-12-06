@@ -1605,7 +1605,7 @@ function showClick(e) {
 function showTick(dt) {
   if (SH.ui) SH.ui.classList.toggle("small", stage.clientWidth < 640);
   if (SH.obj) { SH.pop = Math.min(1, (SH.pop || 0) + dt * 3.5); const k = 1 - Math.pow(1 - SH.pop, 3); SH.obj.scale.setScalar(0.82 + 0.18 * k); SH.obj.rotation.y = (1 - k) * -0.9; }
-  SH.idle += dt; if (SH.idle > 2.5 && !SH.ptr.size) SH.yaw += dt * 0.25;
+  SH.idle += dt; if (!SH.ptr.size) SH.yaw += dt * 0.32; // dreht sich immer, ausser während man zieht
   const d = SH.dist * SH.zoom * (camera.aspect < 0.8 ? 1.3 : 1), cp = Math.cos(SH.pitch);
   showCam.position.set(Math.sin(SH.yaw) * d * cp, SH.h + Math.sin(SH.pitch) * d, Math.cos(SH.yaw) * d * cp); showCam.lookAt(0, SH.h, 0);
   const asp = camera.aspect; showCam.aspect = asp; showCam.fov = asp < 1.2 ? 34 * (1 + (1.2 - asp) * 0.9) : 34; showCam.updateProjectionMatrix();
