@@ -1174,12 +1174,34 @@ function initSound() {
   snd.vib = vib; snd.vibG = vg; snd.wh = osc("sine", 400, mlp); snd.wh.g.gain.value = 0; snd.whG = snd.wh.g; applyVoice();
   startMusic();
 }
-function impact(str, metal) {
-  if (!snd || str < 0.05) return; const t0 = AC.currentTime;
-  const src = AC.createBufferSource(); const b = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / AC.sampleRate * (metal ? 9 : 22)); src.buffer = b;
-  const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = metal ? 3200 : 900; const g = AC.createGain(); g.gain.value = Math.min(1, str) * 0.9;
-  src.connect(lp); lp.connect(g); g.connect(snd.bus); src.start(t0);
-  const o = AC.createOscillator(), og = AC.createGain(); o.frequency.setValueAtTime(metal ? 410 : 70, t0); o.frequency.exponentialRampToValueAtTime(metal ? 380 : 40, t0 + 0.4); og.gain.setValueAtTime(Math.min(1, str) * (metal ? 0.25 : 0.6), t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + (metal ? 0.6 : 0.3)); o.connect(og); og.connect(snd.bus); o.start(t0); o.stop(t0 + 0.7);
+function impact(str, kind) {
+  if (!snd || str < 0.05) return; const t0 = AC.currentTime, s = Math.min(1, str), sr = AC.sampleRate;
+  kind = kind === true || kind === undefined ? "rail" : kind;
+  const out = AC.createGain(); out.gain.value = 1; const pan = AC.createStereoPanner ? AC.createStereoPanner() : null; if (pan) { pan.pan.value = Math.max(-0.8, Math.min(0.8, (P.hitSide || 0) * 0.6)); out.connect(pan); pan.connect(snd.bus); } else out.connect(snd.bus);
+  const burst = (dur, decay, color) => { const b = AC.createBuffer(1, Math.ceil(sr * dur), sr), d = b.getChannelData(0); let br = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; br = color ? br * color + w * (1 - color) : w; d[i] = br * Math.exp(-i / sr * decay) * (color ? 3 : 1); } const src = AC.createBufferSource(); src.buffer = b; return src; };
+  const chain = (src, type, f, q, vol, at = 0) => { const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = AC.createGain(); g.gain.value = vol; src.connect(fl); fl.connect(g); g.connect(out); src.start(t0 + at); return g; };
+  // 1) dumpfer Schlag: Karosserie und Fahrwerk (tiefer Sinus mit Tonhöhen-Abfall)
+  const th = AC.createOscillator(), tg = AC.createGain(); th.frequency.setValueAtTime(kind === "car" ? 95 : 75, t0); th.frequency.exponentialRampToValueAtTime(32, t0 + 0.25); tg.gain.setValueAtTime(0.75 * s, t0); tg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32); th.connect(tg); tg.connect(out); th.start(t0); th.stop(t0 + 0.35);
+  // 2) Blech-Knautschen: mehrere kurze, raue Rauschstösse in Mitten-Bändern
+  const n = 2 + Math.round(s * 4);
+  for (let i = 0; i < n; i++) chain(burst(0.12, 30 + Math.random() * 20, 0), "bandpass", 500 + Math.random() * 1600, 1.4, 0.55 * s * (1 - i / (n + 1)), i * (0.012 + Math.random() * 0.025));
+  if (kind === "rail") {
+    // 3) Leitplanke: lang nachklingendes, unharmonisches Metall (Stahlprofil), Pfosten-Klappern
+    const base = 180 + Math.random() * 60;
+    for (const [r, v, dcy] of [[1, 0.16, 0.9], [2.76, 0.1, 0.7], [5.4, 0.06, 0.5], [8.93, 0.035, 0.35]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = base * r * (1 + (Math.random() - 0.5) * 0.01); g.gain.setValueAtTime(v * s, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dcy * (0.6 + s)); o.connect(g); g.connect(out); if (snd.wet) g.connect(snd.wet); o.start(t0); o.stop(t0 + 2); }
+    for (let i = 0; i < 3; i++) chain(burst(0.05, 70, 0), "highpass", 2500, 0.7, 0.18 * s, 0.08 + i * (0.07 + Math.random() * 0.06));
+  } else {
+    // 3) Auto gegen Auto: Kunststoff-Knacken, Blech-Delle mit kurzem Resonanzton
+    chain(burst(0.06, 60, 0), "highpass", 1800, 0.6, 0.45 * s, 0.005);
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(320, t0); o.frequency.exponentialRampToValueAtTime(140, t0 + 0.18); const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900; g.gain.setValueAtTime(0.18 * s, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22); o.connect(f); f.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.25);
+  }
+  // 4) Bei harten Treffern: Glas splittert (hohe, zufällige Klirr-Pings) und Teile rieseln
+  if (s > 0.55) {
+    const pings = Math.round(6 + s * 10);
+    for (let i = 0; i < pings; i++) { const at = 0.03 + Math.random() * 0.45 * s, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = 2600 + Math.random() * 4200; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(0.05 * s * Math.random() + 0.015, t0 + at + 0.003); g.gain.exponentialRampToValueAtTime(0.0005, t0 + at + 0.05 + Math.random() * 0.12); o.connect(g); g.connect(out); o.start(t0 + at); o.stop(t0 + at + 0.2); }
+    chain(burst(0.6, 6, 0), "highpass", 4500, 0.5, 0.12 * s, 0.02);
+    chain(burst(0.5, 9, 0.85), "bandpass", 900, 0.8, 0.25 * s, 0.1); // Kies und Splitter fallen
+  }
 }
 /* Musik: eigene, einfache Synth-Pop-Schleife (selbst komponiert, keine fremde Melodie) */
 let musicOn = true, mus = null;
@@ -1253,7 +1275,7 @@ function soundTick(thr) {
   const sq = run && surf === 1 ? Math.max(0, Math.min(1, (P.slip - 0.22) * 0.9)) : 0;
   set(snd.sqg.gain, sq * 0.11, 0.04); set(snd.sq1.o.frequency, 820 + Math.random() * 120 + vx * 3, 0.02); set(snd.sq2.o.frequency, 870 + Math.random() * 160 + vx * 3, 0.02); set(snd.sqf.frequency, 950 + sq * 250, 0.05);
   set(snd.scrape.g.gain, run ? Math.min(0.3, (P.scrape || 0) * 0.35) : 0, 0.03); P.scrape *= 0.85;
-  if (P.hit > 0.05) { impact(P.hit, true); P.hit = 0; }
+  if (P.hit > 0.05) { impact(P.hit, P.hitK || "rail"); P.hit = 0; P.hitK = null; }
   // vorbeifahrender Verkehr
   let near = 1e9, rel = 0; for (const c of AI) { const ds = Math.abs(c.s - P.s); if (ds < near) { near = ds; rel = Math.abs(c.dir * c.v - P.vx); } }
   set(snd.pass.g.gain, run ? Math.min(0.25, rel * 0.006) * Math.max(0, 1 - near / 30) : 0, 0.06); set(snd.pass.fl.frequency, 500 + rel * 12, 0.1);
@@ -1407,14 +1429,14 @@ function step(dt) {
     if (vin > 0) {
       const imp = vin; let al = along * Math.max(0.55, 1 - imp * 0.035), rt = -sg * vin * 0.15;
       P.vx = al * cp + rt * spsi; P.vy = al * spsi - rt * cp; P.r *= 0.4; P.psi *= 0.6;
-      if (imp > 2.5) { shake = Math.min(1, imp / 12); P.hit = Math.min(1, imp / 10); say("Leitplanke!"); evHit("Leitplanke berührt"); } else P.scrape = Math.min(1, Math.abs(along) / 25);
+      if (imp > 2.5) { shake = Math.min(1, imp / 12); P.hit = Math.min(1, imp / 10); P.hitK = "rail"; P.hitSide = sg; say("Leitplanke!"); evHit("Leitplanke berührt"); } else P.scrape = Math.min(1, Math.abs(along) / 25);
     }
   }
   for (const c of AI) {
     const ds = c.s - P.s, dd = c.d - P.d;
     if (Math.abs(ds) < 4.3 && Math.abs(dd) < 1.9) {
-      if (c.dir < 0) { P.vx *= 0.25; P.vy *= 0.3; P.r += (Math.random() - 0.5) * 1.5; shake = 1; P.hit = 1; say("Frontalkollision!"); evHit("Kollision mit dem Gegenverkehr"); c.s -= 14; }
-      else if (ds > 0) { P.vx = Math.min(P.vx, c.v * 0.8); shake = Math.max(shake, 0.45); P.hit = 0.6; say("Zusammenstoss!"); evHit("Auffahrunfall"); P.d -= Math.sign(dd || 1) * 0.25; }
+      if (c.dir < 0) { P.vx *= 0.25; P.vy *= 0.3; P.r += (Math.random() - 0.5) * 1.5; shake = 1; P.hit = 1; P.hitK = "car"; P.hitSide = 0; say("Frontalkollision!"); evHit("Kollision mit dem Gegenverkehr"); c.s -= 14; }
+      else if (ds > 0) { P.vx = Math.min(P.vx, c.v * 0.8); shake = Math.max(shake, 0.45); P.hit = 0.6; P.hitK = "car"; P.hitSide = Math.sign(dd || 1) * 0.5; say("Zusammenstoss!"); evHit("Auffahrunfall"); P.d -= Math.sign(dd || 1) * 0.25; }
       else { c.v = Math.min(c.v, P.vx * 0.8); P.d -= Math.sign(dd || 1) * 0.2; }
     }
   }
