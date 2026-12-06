@@ -507,13 +507,15 @@ const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x062a30, emissive: 0x
 const geoCache = {}, kartToon = new Map();
 [tireMat, darkMat, chromeMat, seatMat].forEach((m) => { m.userData.shared = true; });
 const cg = (key, mk) => geoCache[key] || (geoCache[key] = mk());
-function makeWheel(r, w, rimMat) {
+function makeWheel(r, w, rimMat, ringMat) {
   const h = new THREE.Group(), spin = new THREE.Group(); h.add(spin);
-  const tire = new THREE.Mesh(cg("t" + r + w, () => { const rr = r * 0.62, p = [[rr, -w / 2], [r - 0.04, -w / 2], [r, -w / 2 + 0.05], [r, w / 2 - 0.05], [r - 0.04, w / 2], [rr, w / 2]].map(([a, b]) => new THREE.Vector2(a, b)); return new THREE.LatheGeometry(p, 26).rotateZ(Math.PI / 2); }), tireMat);
+  const tire = new THREE.Mesh(cg("t" + r + w, () => { const rr = r * 0.6, p = []; p.push([rr, -w / 2]); for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i / 10 * Math.PI; p.push([r - w * 0.28 + Math.cos(a) * w * 0.28, Math.sin(a) * w / 2]); } p.push([rr, w / 2]); return new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 30).rotateZ(Math.PI / 2); }), tireMat); // Ballonreifen
   tire.castShadow = true; spin.add(tire);
   const rim = new THREE.Mesh(cg("r" + r + w, () => new THREE.CylinderGeometry(r * 0.63, r * 0.63, w * 0.86, 20).rotateZ(Math.PI / 2)), rimMat); rim.userData.noOl = true; spin.add(rim);
   const hub = new THREE.Mesh(cg("h" + r + w, () => new THREE.CylinderGeometry(r * 0.2, r * 0.2, w * 0.95, 10).rotateZ(Math.PI / 2)), chromeMat); hub.userData.noOl = true; spin.add(hub);
   for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(cg("s" + r + w, () => new THREE.BoxGeometry(w * 0.9, r * 0.9, r * 0.12)), chromeMat); sp.rotation.x = i / 5 * Math.PI; sp.userData.noOl = true; spin.add(sp); }
+  if (ringMat) for (const sd of [-1, 1]) { const ring = new THREE.Mesh(cg("wr" + r + w, () => new THREE.TorusGeometry(r * 0.74, r * 0.06, 6, 28).rotateY(Math.PI / 2)), ringMat); ring.position.x = sd * w * 0.47; ring.userData.noOl = true; spin.add(ring);
+    const cap = new THREE.Mesh(cg("cap" + r, () => new THREE.SphereGeometry(r * 0.24, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-Math.PI / 2)), ringMat); cap.position.x = sd * w * 0.46; cap.scale.x = sd; cap.userData.noOl = true; spin.add(cap); }
   h.userData.spin = spin; return h;
 }
 const GIRL = { twin: 1, long: 1, bob: 1, panda: 1 };
@@ -723,7 +725,14 @@ function makeKart(ch, num) {
     const hole = new THREE.Path(); hole.moveTo(-0.28, -0.62); hole.lineTo(-0.28, 0.12); hole.quadraticCurveTo(0, 0.3, 0.28, 0.12); hole.lineTo(0.28, -0.62); hole.closePath(); s.holes.push(hole);
     return new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 10 }).rotateX(Math.PI / 2).translate(0, 0.42, 0);
   }), paint); tub.castShadow = true; body.add(tub);
-  const nose = new THREE.Mesh(cg("nose", () => new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2)), paint); nose.scale.set(0.34, 0.2, 0.42); nose.position.set(0, 0.42, 0.5); nose.castShadow = true; body.add(nose);
+  const nose = new THREE.Mesh(cg("nose", () => new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2)), paint); nose.scale.set(0.42, 0.27, 0.5); nose.position.set(0, 0.42, 0.5); nose.castShadow = true; body.add(nose);
+  // Scheinwerfer als Comic-Augen: schauen in die Lenkrichtung und blinzeln mit
+  const eyes = [];
+  for (const sd of [-1, 1]) { const eg = new THREE.Group(); eg.position.set(sd * 0.17, 0.53, 0.86); eg.rotation.set(-0.75, sd * 0.32, 0); body.add(eg);
+    const white = new THREE.Mesh(cg("eyeW", () => new THREE.SphereGeometry(0.095, 18, 12).scale(1, 1.15, 0.45)), M_(0xffffff, { emissive: 0xfff6d8, emissiveIntensity: 0.45 })); eg.add(white);
+    const pupil = new THREE.Mesh(cg("eyeP", () => new THREE.SphereGeometry(0.05, 14, 10).scale(1, 1.2, 0.4)), M_(0x1c1420)); pupil.position.set(0, -0.005, 0.034); pupil.userData.noOl = true; eg.add(pupil);
+    const glint = new THREE.Mesh(cg("eyeG", () => new THREE.SphereGeometry(0.016, 8, 6)), M_(0xffffff, { emissive: 0xffffff, emissiveIntensity: 1 })); glint.position.set(0.018, 0.025, 0.05); glint.userData.noOl = true; eg.add(glint);
+    eyes.push({ eg, pupil }); }
   const stripe = new THREE.Mesh(cg("stripe", () => new THREE.BoxGeometry(0.1, 0.02, 0.62)), accent); stripe.position.set(0, 0.6, 0.5); stripe.rotation.x = 0.28; stripe.userData.noOl = true; body.add(stripe);
   const num2 = new THREE.Mesh(cg("numg", () => new THREE.CircleGeometry(0.13, 20)), new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g) => { g.fillStyle = "#fff"; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.fillStyle = "#1C2733"; g.font = "900 78px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(num), 64, 70); }), roughness: 0.5 }));
   num2.position.set(0, 0.585, 0.73); num2.rotation.x = -1.15; num2.userData.noOl = true; body.add(num2);
@@ -744,15 +753,24 @@ function makeKart(ch, num) {
   }
   const col = new THREE.Mesh(cg("col", () => new THREE.CylinderGeometry(0.025, 0.025, 0.42)), darkMat); col.position.set(0, 0.56, 0.18); col.rotation.x = 1.0; col.userData.noOl = true; body.add(col);
   const sw = new THREE.Mesh(cg("sw", () => new THREE.TorusGeometry(0.13, 0.025, 8, 20)), darkMat); sw.position.set(0, 0.68, 0.06); sw.rotation.x = -0.55; body.add(sw);
-  const rimMat = new THREE.MeshStandardMaterial({ color: ch.hair2, metalness: 0.7, roughness: 0.25 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: ch.hair2, metalness: 0.7, roughness: 0.25 }), ringMat = new THREE.MeshStandardMaterial({ color: ch.hair, roughness: 0.4 });
   const wheels = [], steer = [];
-  [[-0.62, 0.62, 0.26, 0.26, 1], [0.62, 0.62, 0.26, 0.26, 1], [-0.68, -0.62, 0.31, 0.34, 0], [0.68, -0.62, 0.31, 0.34, 0]].forEach(([x, z, r, w, fr]) => {
-    const wh = makeWheel(r, w, rimMat);
+  [[-0.64, 0.62, 0.29, 0.3, 1], [0.64, 0.62, 0.29, 0.3, 1], [-0.72, -0.62, 0.36, 0.42, 0], [0.72, -0.62, 0.36, 0.42, 0]].forEach(([x, z, r, w, fr]) => {
+    const wh = makeWheel(r, w, rimMat, ringMat);
     if (fr) { const piv = new THREE.Group(); piv.position.set(x, r, z); piv.add(wh); body.add(piv); steer.push(piv); } else { wh.position.set(x, r, z); body.add(wh); }
     wheels.push(wh.userData.spin);
   });
   const drv = makeDriver(ch); body.add(drv);
   const anim = kartTheme(ch, body, paint, accent, wing);
+  if (ch.id !== "tobi" && ch.id !== "ren") { // federnde Antenne mit Kugel – wackelt beim Beschleunigen, Bremsen und Hüpfen
+    const ant = new THREE.Group(); ant.position.set(0.4, 0.62, -0.84); body.add(ant);
+    const rod = new THREE.Mesh(cg("arod", () => new THREE.CylinderGeometry(0.012, 0.016, 0.62).translate(0, 0.31, 0)), M_(0x2b2f38)); rod.userData.noOl = true; ant.add(rod);
+    const ball = new THREE.Mesh(cg("aball", () => new THREE.SphereGeometry(0.075, 14, 10)), M_(new THREE.Color(ch.hair2).getHex(), { emissive: new THREE.Color(ch.hair2).getHex(), emissiveIntensity: 0.25 })); ball.position.y = 0.64; ant.add(ball);
+    let a = 0, av = 0, b = 0, bv = 0, pv = 0, pt = 0;
+    anim.push((now, v) => { const dt2 = Math.min(0.05, Math.max(0.001, (now - pt) / 1000)); pt = now; const acc = (v - pv) / dt2; pv = v;
+      av += (-a * 140 - av * 5 - acc * 0.05) * dt2; a += av * dt2; bv += (-b * 120 - bv * 4 + Math.sin(now / 140) * (v > 2 ? 1.5 : 0.4)) * dt2; b += bv * dt2;
+      ant.rotation.x = Math.max(-0.7, Math.min(0.7, a)); ant.rotation.z = Math.max(-0.5, Math.min(0.5, b)); });
+  }
   const shield = new THREE.Mesh(cg("shield", () => new THREE.SphereGeometry(1.25, 24, 16)), new THREE.MeshStandardMaterial({ color: 0x7fd4ff, emissive: 0x4fb8ff, emissiveIntensity: 0.6, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
   shield.position.y = 0.7; shield.visible = false; root.add(shield);
   const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: sprGlow, color: new THREE.Color(ch.hair), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
@@ -763,7 +781,7 @@ function makeKart(ch, num) {
   if (ch.sup === "kugel") { ball = new THREE.Mesh(cg("pball", () => new THREE.SphereGeometry(1.3, 32, 20)), new THREE.MeshStandardMaterial({ map: pandaBallTex })); ball.position.y = 1.3; ball.visible = false; root.add(ball); }
   root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial) { let t = kartToon.get(o.material); if (!t) { t = toToon(o.material); if (o.material.userData.shared) kartToon.set(o.material, t); } o.material = t; } });
   addOutline(root);
-  root.userData = { body, wheels, steer, drv, boosts, shield, aura, blob, ball, anim };
+  root.userData = { body, wheels, steer, drv, boosts, shield, aura, blob, ball, anim, eyes };
   return root;
 }
 
@@ -1186,7 +1204,8 @@ function placeKart(r, dt, now) {
   r.squash = Math.max(0, (r.squash || 0) - dt); { const k = r.squash / 0.4, q = r.squash > 0 ? Math.sin((1 - k) * Math.PI * 2.5) * k : 0; ud.body.scale.set(1 + 0.14 * q, 1 - 0.24 * q, 1 + 0.14 * q); }
   ud.body.rotation.z = clamp(-r.steerVis * Math.max(0, r.v) * 0.004 - r.drift * 0.05, -0.1, 0.1);
   ud.steer.forEach((p) => { p.rotation.y = -r.steerVis * 0.45 + r.drift * 0.25; });
-  ud.wheels.forEach((w) => { w.rotation.x += r.v * dt / 0.25; });
+  if (ud.eyes) { const lx = clamp(r.steerVis * 0.03 + r.drift * 0.02, -0.035, 0.035), sq = r.spin > 0 ? 0.25 : r.boost > 0 ? 1.15 : 1; ud.eyes.forEach((e) => { e.pupil.position.x = lx; e.eg.scale.y = sq; }); }
+  ud.wheels.forEach((w) => { w.rotation.x += r.v * dt / 0.32; });
   const dh = ud.drv.userData; dh.head.rotation.y = -r.steerVis * 0.25; dh.head.rotation.z = r.steerVis * 0.08 + Math.sin(now * 0.004 + r.phase) * 0.03;
   // Mimik: blinzeln, jubeln, Aua, Kampfgeist
   const won = (state === "end" || state === "fin") && r.fin && r.place <= 3;
@@ -1219,7 +1238,7 @@ function placeKart(r, dt, now) {
     }
     if (r.isMe && Math.abs(r.d) > HW - 0.1 && Math.abs(r.d) < KERB + 0.1) shake = Math.max(shake, 0.05 + r.v * 0.0015);
   } else skidBreak(r);
-  { const y0 = ud.body.userData.y0 ?? (ud.body.userData.y0 = ud.body.position.y), kerb = !r.air && Math.abs(r.d) > HW - 0.1 && Math.abs(r.d) < KERB + 0.1 && r.v > 6; ud.body.position.y = y0 + (kerb ? Math.sin(now * 0.09) * 0.025 : 0); }
+  { const y0 = ud.body.userData.y0 ?? (ud.body.userData.y0 = ud.body.position.y), kerb = !r.air && Math.abs(r.d) > HW - 0.1 && Math.abs(r.d) < KERB + 0.1 && r.v > 6; ud.body.position.y = y0 + (kerb ? Math.sin(now * 0.09) * 0.025 : 0) + (Math.abs(r.v) < 1 && !r.air ? Math.abs(Math.sin(now * 0.016 + r.phase * 5)) * 0.022 : 0); }
   if (r.isMe && r.slip > 0.3 && rnd() < 0.6) emit(V2.copy(o.position).add(V1.set((rnd() - 0.5) * 2.6, 0.5 + rnd() * 0.9, (rnd() - 0.5) * 2.6)), V1.set(0, 0, 0), PCOL.white, 0.22);
   if (r.supT > 0 && rnd() < 0.6) { const c = r.ch.sup === "kugel" ? PCOL.white : r.ch.sup === "rakete" ? PCOL.orange : r.ch.sup === "wirbel" ? PCOL.petal : r.ch.sup === "frost" ? PCOL.ice : r.ch.sup === "klinge" ? PCOL.green : r.ch.sup === "feuer" ? PCOL.orange : r.ch.sup === "mond" ? PCOL.pink : PCOL.yellow; emit(V2.copy(o.position).add(V1.set((rnd() - 0.5) * 1.6, 0.4 + rnd(), (rnd() - 0.5) * 1.6)), V1.set((rnd() - 0.5) * 2, 1 + rnd() * 2, (rnd() - 0.5) * 2), c, 0.7); }
 }
@@ -1434,7 +1453,7 @@ function padPlace() { // iPhone quer: Tasten liegen direkt auf dem Spielbild
 function resize() {
   padPlace();
   const w = stage.clientWidth || 960, h = Math.round(w * 9 / 16);
-  const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage || (stage.classList.contains("kfull") && stage.classList.contains("racing")), land = coarse && innerWidth > innerHeight;
+  const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage || (stage.classList.contains("kfull") && stage.classList.contains("racing")) || stage.classList.contains("ksfull"), land = coarse && innerWidth > innerHeight;
   let W2 = fs ? innerWidth : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : h;
   if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4); 
   cv.style.margin = land && !fs ? "0 auto" : "";
@@ -1527,7 +1546,81 @@ function picker() {
       '<span class="kt">' + (save.best[bestKey(c.id)] ? "Bestzeit " + fmt(save.best[bestKey(c.id)]) : "Noch kein Rennen hier") + (cups[0] + cups[1] + cups[2] ? " · 🏆 " + cups[0] + "/" + cups[1] + "/" + cups[2] : "") + '</span></button>'; }).join("");
   pk.querySelectorAll("canvas[data-face]").forEach((cnv) => { const x = cnv.getContext("2d"), ch = chOf(cnv.getAttribute("data-face")), g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, ch.hair2); g.addColorStop(1, "#ffffff"); x.fillStyle = g; x.fillRect(0, 0, 160, 160); x.fillStyle = ch.kart; x.fillRect(30, 138, 100, 22); headFront(x, 80, 84, 44, ch); });
 }
-if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin") return; save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+/* ---------- Showroom: Fahrer und Kart vor dem Bestätigen begutachten ---------- */
+const kShow = new THREE.Scene(), kCam = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 200);
+kShow.background = canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#7fd0ff"); gr.addColorStop(0.55, "#c9ecff"); gr.addColorStop(1, "#ffe3f1"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+{
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.75, 0.32, 64), new THREE.MeshToonMaterial({ map: canvasTex(256, 32, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#ff6fb5"; g.fillRect(i * 16, 0, 16, h); } }, true) }));
+  plat.position.y = -0.16; kShow.add(plat);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(2.62, 64), new THREE.MeshToonMaterial({ color: 0x7ed957 })); top.rotation.x = -Math.PI / 2; top.position.y = 0.002; top.receiveShadow = true; kShow.add(top);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.05, 8, 80), new THREE.MeshToonMaterial({ color: 0xffffff })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.01; kShow.add(ring);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshToonMaterial({ color: 0xbfe9a8 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.33; kShow.add(ground);
+  const cols = [0xff6fb5, 0xffd23f, 0x58c8ff, 0x7dffb0, 0xb084ff, 0xff8a3d];
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.2, b = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12).scale(1, 1.2, 1), new THREE.MeshToonMaterial({ color: cols[i % cols.length] })); b.position.set(Math.cos(a) * (9 + (i % 3) * 2), 2.5 + (i % 4) * 1.1, Math.sin(a) * (9 + (i % 3) * 2)); b.userData.y0 = b.position.y; b.userData.ph = i; kShow.add(b); }
+  kShow.add(new THREE.HemisphereLight(0xffffff, 0xbfe9a8, 1.5));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 9, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 25 }); key.shadow.bias = -0.0005; kShow.add(key);
+}
+const KS = { obj: null, id: null, yaw: 0.6, pitch: 0.22, zoom: 1, idle: 0, prev: "menu", panelHidden: true, ptr: new Map(), pinch: 0, ui: null, t0: 0 };
+function kShowCss() {
+  if ($("kshow-css")) return; const st = document.createElement("style"); st.id = "kshow-css";
+  st.textContent = ".kshow{position:absolute;inset:0;z-index:30;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px;font:600 14px/1.35 system-ui,-apple-system,sans-serif;color:#2a1830}" +
+    ".kshow>*{pointer-events:auto}.ks-card{max-width:min(360px,60%);background:rgba(255,255,255,.88);border:3px solid #2a1830;border-radius:18px;padding:10px 14px;box-shadow:0 5px 0 #2a1830}" +
+    ".ks-card h3{margin:0;font-size:24px;font-style:italic;color:#2a1830}.ks-card p{margin:2px 0 8px;font-size:13px;font-weight:500}.ks-sp{display:inline-block;background:#ffe14a;border:2px solid #2a1830;border-radius:10px;padding:2px 8px;margin-bottom:8px;font-size:13px}" +
+    ".ks-card .kb{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}.ks-card .kb em{width:70px;font-style:normal}.ks-card .kb i{flex:1;height:8px;background:#f1e6f0;border-radius:6px;overflow:hidden;border:1px solid #2a1830}.ks-card .kb u{display:block;height:100%;background:#ff6fb5}" +
+    ".ks-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.ks-hint{font-size:12px;background:rgba(255,255,255,.75);border-radius:10px;padding:4px 9px}.ks-act{display:flex;gap:8px}" +
+    ".ks-act button{font:800 16px system-ui,sans-serif;font-style:italic;border-radius:16px;padding:11px 18px;border:3px solid #2a1830;background:#fff;color:#2a1830;cursor:pointer;box-shadow:0 4px 0 #2a1830}.ks-act .go{background:#ffd23f}.ks-act button:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1830}" +
+    ".stage.kshowing .tools,.stage.kshowing .pad{display:none!important}.stage.ksfull{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}.stage.ksfull .kshow{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}" +
+    "@media (max-width:620px){.kshow{padding:8px}.ks-card{max-width:100%}.ks-bot{flex-direction:column;align-items:stretch}.ks-act button{flex:1}.ks-hint{text-align:center}}@media (max-height:500px){.ks-card p,.ks-card .kb{display:none}.ks-card{max-width:45%}}";
+  document.head.appendChild(st);
+}
+function openKShow(id) {
+  const ch = chOf(id); if (!ch) return; kShowCss();
+  if (KS.obj) { kShow.remove(KS.obj); }
+  KS.id = id; KS.obj = makeKart(ch, CH.findIndex((c) => c.id === id) + 1); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
+  (KS.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.3; });
+  if (state !== "show") { KS.prev = state; KS.panelHidden = panel.hidden; KS.yaw = 0.6; KS.pitch = 0.22; KS.zoom = 1; }
+  state = "show"; KS.t0 = performance.now(); KS.idle = 0; stage.classList.add("kshowing"); panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
+  if (coarse && !stage.classList.contains("ksfull")) { stage.classList.add("ksfull"); resize(); }
+  if (!KS.ui) { KS.ui = document.createElement("div"); KS.ui.className = "kshow"; stage.appendChild(KS.ui); KS.ui.addEventListener("click", kShowClick); }
+  KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><p>' + ch.tag + '</p><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p>' + stb("Tempo", (ch.max - 0.9) / 0.2) + stb("Antritt", (ch.acc - 0.85) / 0.3) + stb("Handling", (ch.hand - 0.85) / 0.3) + '</div>' +
+    '<div class="ks-bot"><span class="ks-hint">' + (coarse ? "Wischen zum Drehen · zwei Finger zum Zoomen" : "Ziehen zum Drehen · Mausrad zum Zoomen") + '</span><div class="ks-act"><button type="button" data-ks="back">Zurück</button><button type="button" class="go" data-ks="go">' + (id === save.sel ? "Los mit " + ch.name + "! ✓" : "Mit " + ch.name + " fahren!") + '</button></div></div>';
+  KS.ui.hidden = false;
+  try { initSound(); if (AC && AC.state === "suspended") AC.resume(); voice(ch, "go", true); } catch (e) {}
+  stage.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function closeKShow() {
+  if (state !== "show") return; stage.classList.remove("kshowing"); if (stage.classList.contains("ksfull")) { stage.classList.remove("ksfull"); resize(); }
+  state = KS.prev === "show" ? "menu" : KS.prev; panel.hidden = KS.panelHidden; if (hudEl) hudEl.style.visibility = ""; cv.style.touchAction = ""; if (KS.ui) KS.ui.hidden = true;
+  if (KS.obj) { kShow.remove(KS.obj); KS.obj = null; } seedCam = true;
+}
+function kShowClick(e) {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ks === "back") return closeKShow();
+  if (b.dataset.ks === "go") { const id = KS.id; closeKShow(); pickChar(id); }
+}
+function kShowTick(dt, now) {
+  KS.idle += dt; if (KS.idle > 2.5 && !KS.ptr.size) KS.yaw += dt * 0.35;
+  const asp = camera.aspect, tall = asp < 0.8, d = 4.4 * KS.zoom * (tall ? 1.55 : 1), cp = Math.cos(KS.pitch), ly = tall ? 1.25 : 0.62;
+  kCam.position.set(Math.sin(KS.yaw) * d * cp, ly + 0.03 + Math.sin(KS.pitch) * d, Math.cos(KS.yaw) * d * cp); kCam.lookAt(0, ly, 0);
+  kCam.aspect = asp; kCam.fov = asp < 1.2 ? 36 * (1 + (1.2 - asp) * 0.9) : 36; kCam.updateProjectionMatrix();
+  const o = KS.obj; if (!o) return; const ud = o.userData, t = (now - KS.t0) / 1000;
+  // Begrüssung: Hopser mit Squash & Stretch, danach fröhliches Wippen
+  const hop = t < 0.6 ? Math.sin(t / 0.6 * Math.PI) * 0.45 : 0, sq = t > 0.6 && t < 1.1 ? Math.sin((t - 0.6) / 0.5 * Math.PI * 2) * (1.1 - t) * 0.5 : 0;
+  ud.body.position.y = hop + Math.abs(Math.sin(now * 0.008)) * 0.03; ud.body.scale.set(1 + sq * 0.25, 1 - sq * 0.4, 1 + sq * 0.25);
+  if (ud.anim) for (const fn of ud.anim) fn(now, 3 + Math.sin(now / 700) * 3);
+  const dh = ud.drv.userData; if (dh && dh.head) { dh.head.rotation.y = Math.sin(now / 900) * 0.35; dh.head.rotation.z = Math.sin(now / 600) * 0.08; }
+  if (ud.eyes) ud.eyes.forEach((e) => { e.pupil.position.x = Math.sin(now / 900) * 0.03; e.eg.scale.y = (now % 3200) < 120 ? 0.15 : 1; });
+  if (ud.blob) ud.blob.position.y = 0.02;
+  kShow.children.forEach((c) => { if (c.userData.y0 !== undefined) c.position.y = c.userData.y0 + Math.sin(now / 800 + c.userData.ph) * 0.3; });
+}
+cv.addEventListener("pointerdown", (e) => { if (state !== "show") return; KS.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); KS.idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (KS.ptr.size === 2) { const [a, b] = [...KS.ptr.values()]; KS.pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+cv.addEventListener("pointermove", (e) => { if (state !== "show" || !KS.ptr.has(e.pointerId)) return; const q = KS.ptr.get(e.pointerId), dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; KS.idle = 0;
+  if (KS.ptr.size === 1) { KS.yaw -= dx * 0.009; KS.pitch = clamp(KS.pitch + dy * 0.005, 0.02, 1.15); } else if (KS.ptr.size === 2) { const [a, b] = [...KS.ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (KS.pinch) KS.zoom = clamp(KS.zoom * KS.pinch / dd, 0.55, 1.7); KS.pinch = dd; } });
+const kPtrUp = (e) => { KS.ptr.delete(e.pointerId); KS.pinch = 0; }; cv.addEventListener("pointerup", kPtrUp); cv.addEventListener("pointercancel", kPtrUp);
+cv.addEventListener("wheel", (e) => { if (state !== "show") return; e.preventDefault(); KS.idle = 0; KS.zoom = clamp(KS.zoom * Math.exp(e.deltaY * 0.0012), 0.55, 1.7); }, { passive: false });
+addEventListener("keydown", (e) => { if (state !== "show") return; if (e.code === "Escape") closeKShow(); if (e.code === "Enter") { const id = KS.id; closeKShow(); pickChar(id); } });
+function pickChar(id) { save.sel = id; store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin" || state === "show") return; openKShow(b.getAttribute("data-ch")); return; save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
 
 /* ---------- Hauptschleife ---------- */
 buildWorld(trackId); setupRacers(); picker(); trackPicker();
@@ -1573,6 +1666,7 @@ function render(dt, now) {
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!paused) {
+    if (state === "show") { kShowTick(dt, now); renderer.render(kShow, kCam); requestAnimationFrame(loop); return; }
     perf(dt); simStep(dt, now);
     if (state === "menu" || state === "end") { /* Fahrer stehen in der Startaufstellung */ }
     if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
@@ -1588,6 +1682,6 @@ window.__kart3d = { get vo() { return !!voBuf; }, get state() { return state; },
   dbg: {
     sim(sec, auto = true) { paused = true; autoMe = auto; if (state === "count") { count = 0; simStep(0.001, 0); } let now = 0; const n = Math.round(sec * 60); for (let i = 0; i < n && (state === "run" || state === "fin"); i++) { simStep(1 / 60, now); now += 16.7; } return { s: me.s, lap: me.lap, place: me.place, v: me.v, t: raceT, state, d: me.d, ais: racers.map((r) => Math.round(r.s)) }; },
     frame(cm) { if (cm !== undefined) camMode = cm; seedCam = true; render(0.016, performance.now()); },
-    pause(v) { paused = v; }, keys, press, orbit(v, r) { orbit = v; if (r) orbR = r; }, setState(s) { state = s; },
+    pause(v) { paused = v; }, keys, press, orbit(v, r) { orbit = v; if (r) orbR = r; }, show(id, yaw, t) { openKShow(id); if (yaw !== undefined) { KS.yaw = yaw; KS.idle = 0; } if (t) KS.t0 = performance.now() - t; kShowTick(0.016, performance.now()); renderer.render(kShow, kCam); }, setState(s) { state = s; },
     useItem(it) { me.item = it; useItem(me); }, mode(m) { mode = m; setupRacers(); }, get ghost() { return ghost; }, superNow() { me.sup = 100; useSuper(me); }, giveSup() { me.sup = 100; }, track(id) { save.track = id; buildWorld(id); setupRacers(); trackPicker(); picker(); }
   } };
