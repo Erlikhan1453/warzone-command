@@ -75,8 +75,8 @@ function tune(id) {
   if (!prof.tune[id]) prof.tune[id] = { motor: 0, batt: 0, light: 0, wide: 0, wing: 0, split: 0, low: 0, glow: 0, paint: id.startsWith("r:") ? REAL_PAINTS[[...id.replace(/-\d+$/, "")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % REAL_PAINTS.length] : PAINTS[CARS.findIndex((c) => c.id === id)] || PAINTS[0], rim: RIMS[0] };
   return prof.tune[id];
 }
-function stats(base) {
-  const u = tune(base.id);
+function stats(base, stock) {
+  const u = stock ? Object.assign({}, tune(base.id), { motor: 0, batt: 0, light: 0, wide: 0, wing: 0, split: 0, low: 0, rims20: 0, rimw: 0 }) : tune(base.id);
   return {
     id: base.id, vid: base.vid || base.id, name: base.name, look: u, shape: base.shape || base.id, real: base.real || null, legend: base.legend || null,
     vmax: base.vmax * (1 + 0.06 * u.motor) * (1 - 0.02 * u.wing),
@@ -172,6 +172,7 @@ const TX = [], TY = [], TZ = [], TH = [], TK = [];
   TX.push(x); TY.push(y); TZ.push(z); TH.push(th); TK.push(0);
 })();
 const TLEN = TX.length - 1, S_START = 14, S_END = TLEN - 45;
+let sA = S_START, sB = S_END; // aktueller Prüfungsabschnitt (Karriere)
 const SEG0 = []; { let s0 = 0; for (const p of PLAN) { SEG0.push(s0); s0 += p[0]; } }
 const SERP = [SEG0[11] - 20, SEG0[20] + 10], GAL = [SEG0[21] + 18, SEG0[21] + 138];
 function frame(s) {
@@ -492,7 +493,7 @@ function gantry(s, label) {
   const tex = canvasTex(1024, 128, (c, w, h) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? "#111" : "#fff"; c.fillRect(i * w / 32, j * h / 4, w / 32, h / 4); } c.fillStyle = "#0b6d7a"; c.fillRect(w * 0.3, 0, w * 0.4, h); c.fillStyle = "#fff"; c.font = "bold 84px system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, w / 2, h / 2 + 4); });
   const b = new THREE.Mesh(new THREE.BoxGeometry(2 * RAIL + 1.6, 1.1, 0.2), [mat, mat, mat, mat, new THREE.MeshStandardMaterial({ map: tex }), new THREE.MeshStandardMaterial({ map: tex })]);
   b.position.y = 5.6; g.add(b);
-  g.position.set(f.x, f.y, f.z); g.rotation.y = f.th; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g);
+  g.position.set(f.x, f.y, f.z); g.rotation.y = f.th; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); return g;
 }
 gantry(S_START + 6, "START"); gantry(S_END, "ZIEL");
 
@@ -1034,7 +1035,7 @@ function disposeObj(o) { o.traverse((c) => { if (c.isMesh) { c.geometry.dispose(
 const P = { s: S_START, d: LANE, psi: 0, v: 0, delta: 0, bat: 100, roll: 0, pitch: 0, slip: 0, vx: 0, vy: 0, r: 0, dl: 0, axf: 0, ayf: 0, ch: null, surf: 1, load: 0, beta: 0, hit: 0, scrape: 0 };
 let playerObj = null, state = "menu", t = 0, count = 0, bolted = 0, shake = 0, msgT = 0, camMode = 0, orbit = 0, lastTop = 0;
 function rebuildPlayer() {
-  car = stats(selCar());
+  car = EV ? EV.st : stats(selCar()); applyVoice();
   if (playerObj) { scene.remove(playerObj); disposeObj(playerObj); }
   playerObj = car.shape === "torpedo" ? makeTorpedo() : FUT[car.shape] ? makeFuturistic(car.shape, car.look) : makeCar(car.shape, Object.assign({ vid: car.vid }, car.look), true); scene.add(playerObj); placeCar(playerObj, P.s, P.d, P.psi, 0, 0);
 }
@@ -1042,8 +1043,8 @@ const AI = [];
 const AIC = ["#E9EEF2", "#1C2733", "#7C8B99", "#3E7CB1", "#F2B33D", "#9B6BD8", "#2F7D59", "#B8423A"], AIS = ["city", "suv", "city", "rally", "suv"];
 function spawnAI() {
   AI.forEach((a) => { scene.remove(a.obj); disposeObj(a.obj); }); AI.length = 0;
-  for (let i = 0; i < 9; i++) AI.push({ s: 160 + i * 230 + rnd() * 60, d: LANE, dir: 1, cruise: 17 + rnd() * 7, v: 18 });
-  for (let i = 0; i < 7; i++) AI.push({ s: 300 + i * 290 + rnd() * 80, d: -LANE, dir: -1, cruise: 18 + rnd() * 6, v: 18 });
+  for (let i = 0; i < 9; i++) AI.push({ s: sA + 146 + i * 230 + rnd() * 60, d: LANE, dir: 1, cruise: 17 + rnd() * 7, v: 18 });
+  for (let i = 0; i < 7; i++) AI.push({ s: sA + 286 + i * 290 + rnd() * 80, d: -LANE, dir: -1, cruise: 18 + rnd() * 6, v: 18 });
   AI.forEach((a, i) => { a.obj = makeCar(AIS[i % AIS.length], { paint: AIC[i % AIC.length], rim: "#9aa3ad", vid: "verkehr-" + i }, false); scene.add(a.obj); });
 }
 const bolts = [];
@@ -1109,6 +1110,7 @@ function initSound() {
     sq1: osc("sawtooth", 900, mlp), sq2: osc("sawtooth", 950, mlp), scrape: noise("bandpass", 2400, 5), pass: noise("bandpass", 700, 0.7), last: 0 };
   const sqf = AC.createBiquadFilter(); sqf.type = "bandpass"; sqf.frequency.value = 1050; sqf.Q.value = 3; const sqg = AC.createGain(); sqg.gain.value = 0;
   snd.sq1.g.disconnect(); snd.sq2.g.disconnect(); snd.sq1.g.gain.value = snd.sq2.g.gain.value = 0.5; snd.sq1.g.connect(sqf); snd.sq2.g.connect(sqf); sqf.connect(sqg); sqg.connect(bus); snd.sqg = sqg; snd.sqf = sqf;
+  snd.vib = vib; snd.vibG = vg; snd.wh = osc("sine", 400, mlp); snd.wh.g.gain.value = 0; snd.whG = snd.wh.g; applyVoice();
   startMusic();
 }
 function impact(str, metal) {
@@ -1174,12 +1176,12 @@ function soundTick(thr) {
   if (!snd) return; const now = AC.currentTime, run = state === "run", vx = Math.abs(P.vx), sp = vx / car.vmax;
   const set = (p, v, tc) => p.setTargetAtTime(v, now, tc || 0.05);
   // Motor: Frequenzen proportional zur Drehzahl (fixe Untersetzung), Lautstärke nach Last
-  const f = 32 + vx * 31;
-  set(snd.m1.o.frequency, f); set(snd.m2.o.frequency, f * 2.02); set(snd.m3.o.frequency, f * 0.5); set(snd.m4.o.frequency, f * 0.25);
+  const V = snd.vox || VOX.city, f = V.f0 + vx * V.k;
+  set(snd.m1.o.frequency, f); set(snd.m2.o.frequency, f * V.h2); set(snd.wh.o.frequency, f * V.hw); set(snd.wh.g.gain, run ? V.wh * (0.25 + Math.min(1, sp * 1.4)) * (P.load > 0 ? 1 : 0.55) : 0, 0.08); set(snd.m3.o.frequency, f * 0.5); set(snd.m4.o.frequency, f * 0.25);
   const step = vx < 9 ? [620, 830, 1100, 1450][Math.min(3, Math.floor(vx / 2.3))] : 3900 + vx * 8; set(snd.inv.o.frequency, step, 0.01);
-  set(snd.inv.g.gain, run ? (vx < 9 ? 0.09 : 0.025) * Math.abs(P.load) : 0);
+  set(snd.inv.g.gain, run ? (vx < 9 ? 0.09 : 0.025) * Math.abs(P.load) * V.inv : 0);
   const ld = run ? (P.load > 0 ? 0.05 + P.load * 0.11 : P.load < 0 ? 0.04 : 0.018) * (0.4 + Math.min(1, sp * 1.6)) : 0.006;
-  set(snd.mg.gain, soundOn ? ld : 0, 0.08); set(snd.mlp.frequency, 900 + vx * 45 + (P.load > 0 ? 900 : 0), 0.1);
+  set(snd.mg.gain, soundOn ? ld * V.vol : 0, 0.08); set(snd.mlp.frequency, Math.max(300, 900 + V.lp) + vx * 45 + (P.load > 0 ? 900 : 0), 0.1);
   // Reifen, Fahrbahn, Wind
   const surf = P.surf || 1, inG = inR(P.s, GAL, 6);
   set(snd.tyre.g.gain, run ? Math.min(0.2, vx * 0.0045) * (surf < 1 ? 0.6 : 1) : 0, 0.1); set(snd.tyre.fl.frequency, 380 + vx * 9, 0.2);
@@ -1218,16 +1220,17 @@ function drawMap() {
   if (!mapCtx) return; const g = mapCtx; g.clearRect(0, 0, 160, 160);
   g.lineWidth = 5; g.strokeStyle = "rgba(255,255,255,.35)"; g.lineCap = g.lineJoin = "round"; g.beginPath(); mapPts.pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke();
   const dot = (s, col, r) => { const f = frame(s); g.fillStyle = col; g.beginPath(); g.arc(10 + (f.x - minX) * mapPts.sc, 10 + (f.z - minZ) * mapPts.sc, r, 0, 7); g.fill(); };
-  dot(S_END, "#fff", 4); AI.forEach((a) => dot(a.s, a.dir > 0 ? "#9fb0c0" : "#f2b33d", 2.2)); dot(P.s, "#2BB3C0", 4.5);
+  dot(sB, "#fff", 4); if (sA !== S_START) dot(sA, "#9BEAF0", 3); AI.forEach((a) => dot(a.s, a.dir > 0 ? "#9fb0c0" : "#f2b33d", 2.2)); dot(P.s, "#2BB3C0", 4.5);
 }
 function hudTick() {
+  hudGoal();
   racingClass();
   if (!H.kmh) return;
   H.kmh.textContent = Math.round(P.v * 3.6);
   H.bar.style.width = Math.max(0, P.bat) + "%"; H.bar.style.background = P.bat > 30 ? "#3DDC84" : P.bat > 12 ? "#FFC23D" : "#FF4D4D";
   H.bat.textContent = Math.round(P.bat) + " %"; if (H.aid) H.aid.textContent = ["Fahrhilfen voll", "Fahrhilfen sportlich", "Fahrhilfen aus"][aidLvl];
   H.time.textContent = fmt(t); H.best.textContent = best[car.id] ? "Bestzeit " + fmt(best[car.id]) : "Noch keine Bestzeit";
-  H.prog.style.width = (Math.max(0, Math.min(1, (P.s - S_START) / (S_END - S_START))) * 100) + "%";
+  H.prog.style.width = (Math.max(0, Math.min(1, (P.s - sA) / (sB - sA))) * 100) + "%";
   H.cnt.textContent = state === "count" ? (count > 0 ? Math.ceil(count) : "LOS!") : ""; H.cnt.classList.toggle("on", state === "count");
   drawMap();
 }
@@ -1343,14 +1346,14 @@ function step(dt) {
     if (vin > 0) {
       const imp = vin; let al = along * Math.max(0.55, 1 - imp * 0.035), rt = -sg * vin * 0.15;
       P.vx = al * cp + rt * spsi; P.vy = al * spsi - rt * cp; P.r *= 0.4; P.psi *= 0.6;
-      if (imp > 2.5) { shake = Math.min(1, imp / 12); P.hit = Math.min(1, imp / 10); say("Leitplanke!"); } else P.scrape = Math.min(1, Math.abs(along) / 25);
+      if (imp > 2.5) { shake = Math.min(1, imp / 12); P.hit = Math.min(1, imp / 10); say("Leitplanke!"); evHit("Leitplanke berührt"); } else P.scrape = Math.min(1, Math.abs(along) / 25);
     }
   }
   for (const c of AI) {
     const ds = c.s - P.s, dd = c.d - P.d;
     if (Math.abs(ds) < 4.3 && Math.abs(dd) < 1.9) {
-      if (c.dir < 0) { P.vx *= 0.25; P.vy *= 0.3; P.r += (Math.random() - 0.5) * 1.5; shake = 1; P.hit = 1; say("Frontalkollision!"); c.s -= 14; }
-      else if (ds > 0) { P.vx = Math.min(P.vx, c.v * 0.8); shake = Math.max(shake, 0.45); P.hit = 0.6; say("Zusammenstoss!"); P.d -= Math.sign(dd || 1) * 0.25; }
+      if (c.dir < 0) { P.vx *= 0.25; P.vy *= 0.3; P.r += (Math.random() - 0.5) * 1.5; shake = 1; P.hit = 1; say("Frontalkollision!"); evHit("Kollision mit dem Gegenverkehr"); c.s -= 14; }
+      else if (ds > 0) { P.vx = Math.min(P.vx, c.v * 0.8); shake = Math.max(shake, 0.45); P.hit = 0.6; say("Zusammenstoss!"); evHit("Auffahrunfall"); P.d -= Math.sign(dd || 1) * 0.25; }
       else { c.v = Math.min(c.v, P.vx * 0.8); P.d -= Math.sign(dd || 1) * 0.2; }
     }
   }
@@ -1358,7 +1361,8 @@ function step(dt) {
   if (Math.abs(P.psi) > 1.6 && P.v < 2.5) { P.stuck = (P.stuck || 0) + dt; if (P.stuck > 1.4) { P.psi = 0; P.vx = P.vy = P.r = 0; P.d = Math.max(-HW + 1, Math.min(HW - 1, P.d)); P.stuck = 0; say("Zurück auf die Strasse"); } } else P.stuck = 0;
   for (const b of bolts) if (!b.got && Math.abs(b.s - P.s) < 2.6 && Math.abs(b.d - P.d) < 1.7) { b.got = true; b.g.visible = false; bolted++; P.bat = Math.min(100, P.bat + 12); say("+12 % Schnellladung ⚡"); }
   if (P.bat <= 0 && P.v < 0.3) return finish(false);
-  if (P.s >= S_END) return finish(true);
+  if (EV && EV.lim && t > EV.lim) return finish(false);
+  if (P.s >= sB) return finish(true);
 }
 function aiStep(dt) {
   for (const c of AI) {
@@ -1376,22 +1380,25 @@ function aiStep(dt) {
 const panel = $("panel");
 function showPanel(title, text, again) { panel.hidden = false; panel.querySelector("h2").textContent = title; panel.querySelector("p").textContent = text; $("start").textContent = again ? "Nochmals fahren" : "Los geht's"; }
 function resetRace() {
-  Object.assign(P, { s: S_START, d: LANE, psi: 0, v: 0, delta: 0, bat: 100, roll: 0, pitch: 0, slip: 0, vx: 0, vy: 0, r: 0, dl: 0, axf: 0, ayf: 0, ch: null, surf: 1, load: 0, beta: 0, hit: 0, scrape: 0, af: 0, ar: 0, rollV: 0, pitchV: 0, heave: 0, heaveV: 0 });
+  Object.assign(P, { s: sA, d: LANE, psi: 0, v: 0, delta: 0, bat: EV && EV.bat0 ? EV.bat0 : 100, roll: 0, pitch: 0, slip: 0, vx: 0, vy: 0, r: 0, dl: 0, axf: 0, ayf: 0, ch: null, surf: 1, load: 0, beta: 0, hit: 0, scrape: 0, af: 0, ar: 0, rollV: 0, pitchV: 0, heave: 0, heaveV: 0 });
   t = 0; bolted = 0; shake = 0; clearSkids(); bolts.forEach((b) => { b.got = false; b.g.visible = true; }); spawnAI(); seedCam = true;
 }
 function start() {
   if (state === "show") closeShow();
+  { const w = panel.querySelector(".evb"); if (w) w.hidden = true; } if (EV) { EV = evPrep(EV.e); EV.lic0 = licLvl(); evHits = 0; if (rival) rival.k = 0; }
   initSound(); if (AC && AC.state === "suspended") AC.resume();
   rebuildPlayer(); resetRace(); panel.hidden = true; state = "count"; count = 3;
   stage.scrollIntoView({ block: "center", behavior: "smooth" }); cv.focus();
 }
 function finish(ok) {
+  if (state === "end") return;
   state = "end"; let nb = false, earned;
+  if (EV) return evFinish(ok);
   if (ok) {
     earned = Math.round(250 + Math.max(0, 150 - t) * 8 + P.bat * 3 + bolted * 20);
     if (!best[car.id] || t < best[car.id]) { best[car.id] = t; nb = true; earned += 150; try { localStorage.setItem("evc24-rallye3d", JSON.stringify(best)); } catch (e) {} }
   } else earned = Math.round((P.s - S_START) / (S_END - S_START) * 120);
-  prof.credits += earned; saveProf(); garage();
+  const rkUp = grantXp(ok ? 80 : 20); prof.credits += earned; saveProf(); garage(); career();
   showPanel(ok ? (nb ? "Neue Bestzeit!" : "Ziel erreicht!") : "Batterie leer",
     (ok ? "Zeit " + fmt(t) + " mit " + Math.round(P.bat) + " % Restakku. " : "Tipp: Gas weg vor Kurven lädt per Rekuperation nach, Blitze bringen Schnellladung. ") + "+" + earned + " Credits – investiere sie unten in der Garage.", true);
 }
@@ -1537,7 +1544,7 @@ function garage() {
   const pick = gTab === "legend"
     ? '<div class="gcars">' + LEGENDS.map((l) => '<button type="button" class="gcar' + ("l:" + l.id === base.id ? ' on' : '') + '" data-legend="' + l.id + '"><b>' + esc(l.name) + '</b><small>Erstes Auto über 100 km/h – elektrisch!</small><span>' + nf(l.vmax) + ' km/h · ' + l.kw + ' kW</span></button>').join("") + '</div>'
     : gTab === "volta" || gTab === "fut"
-    ? (gTab === "fut" ? '<p class="gtip" style="margin-top:12px">Eigene Designs von EVCar24 – Zukunft, Retro und Hyper-Limousine. Reine Fantasie, keine echten Modelle. Kaufbar mit Credits.</p>' : '') + '<div class="gcars">' + CARS.filter((c) => isOwnTab === !!(c.fut || c.own)).map((c) => { const own = !!prof.cars[c.id]; return '<button type="button" class="gcar' + (c.id === base.id ? ' on' : '') + '" data-pick="' + c.id + '"><b>' + esc(c.name) + '</b><small>' + esc(c.note) + '</small><span>' + (own ? (c.id === base.id ? 'Ausgewählt' : 'In der Garage') : c.price + ' Credits') + '</span></button>'; }).join("") + '</div>'
+    ? (gTab === "fut" ? '<p class="gtip" style="margin-top:12px">Eigene Designs von EVCar24 – Zukunft, Retro und Hyper-Limousine. Reine Fantasie, keine echten Modelle. Kaufbar mit Credits.</p>' : '') + '<div class="gcars">' + CARS.filter((c) => isOwnTab === !!(c.fut || c.own)).map((c) => { const own = !!prof.cars[c.id]; return '<button type="button" class="gcar' + (c.id === base.id ? ' on' : '') + '" data-pick="' + c.id + '"><b>' + esc(c.name) + '</b><small>' + esc(c.note) + '</small><span>' + (own ? (c.id === base.id ? 'Ausgewählt' : 'In der Garage') : carLocked(c) ? '🔒 ' + LIC[CAR_LIC[c.id] - 1] + ' · ' + c.price + ' Credits' : c.price + ' Credits') + '</span></button>'; }).join("") + '</div>'
     : '<div class="rsel"><label>Marke <select data-brand="1">' + brands.map((b) => '<option' + (b === gBrand ? ' selected' : '') + '>' + esc(b) + '</option>').join("") + '</select></label><span class="rcount">' + REAL.length + ' Varianten mit echten Fahrwerten</span></div>' +
       '<div class="gcars">' + REAL.filter((r) => r.b === gBrand).map((r) => '<button type="button" class="gcar' + ("r:" + r.id === base.id ? ' on' : '') + '" data-real="' + r.id + '"><b>' + esc(r.m) + '</b><small>' + esc(r.v || r.body) + '</small><span>' + (r.kw ? nf(r.kw) + ' kW · ' : '') + nf(r.t) + ' s · ' + nf(r.vmax) + ' km/h</span></button>').join("") + '</div>';
   gEl.innerHTML = '<div class="gh"><h2>Garage</h2><span class="cr">' + (UNL ? '∞' : prof.credits) + ' Credits</span></div>' +
@@ -1606,7 +1613,7 @@ function showInfo(base) {
     bar("Spitze " + Math.round(st.vmax * 3.6) + " km/h", st.vmax * 3.6 / 420) + bar("Beschleunigung", st.acc / 30) + bar("Grip", (st.grip + st.down) / 1.6) + bar("Effizienz", 0.45 / st.use) + '</div>' +
     '<button type="button" class="sh-arr l" data-sh="prev" aria-label="Vorheriges Auto">‹</button><button type="button" class="sh-arr r" data-sh="next" aria-label="Nächstes Auto">›</button>' +
     '<div class="sh-bot"><span class="sh-hint">' + (touchDev ? "Ziehen zum Drehen · schnell wischen oder Pfeile zum Wechseln" : "Ziehen zum Drehen · Pfeile oder ←/→ zum Wechseln · Mausrad zoomt") + '</span><div class="sh-act">' +
-    (base.id === prof.sel ? '<button type="button" class="go" data-sh="race">Los geht\'s ▶</button>' : '<button type="button" class="go" data-sh="go"' + (price && !UNL && prof.credits < price ? " disabled" : "") + '>' + (price && !UNL ? (prof.credits < price ? "Noch " + (price - prof.credits) + " Credits sammeln" : "Kaufen · " + price + " Credits") : "Dieses Auto wählen") + '</button>') + '</div></div>';
+    (CARS.includes(base) && carLocked(base) ? '<button type="button" class="go" disabled>🔒 ' + LIC[CAR_LIC[base.id] - 1] + ' nötig – Karriere fahren</button>' : base.id === prof.sel ? '<button type="button" class="go" data-sh="race">Los geht\'s ▶</button>' : '<button type="button" class="go" data-sh="go"' + (price && !UNL && prof.credits < price ? " disabled" : "") + '>' + (price && !UNL ? (prof.credits < price ? "Noch " + (price - prof.credits) + " Credits sammeln" : "Kaufen · " + price + " Credits") : "Dieses Auto wählen") + '</button>') + '</div></div>';
 }
 function showList(id) {
   if (id.startsWith("r:")) { const r = REAL.find((x) => "r:" + x.id === id); return REAL.filter((x) => x.b === (r ? r.b : gBrand)).map((x) => "r:" + x.id); }
@@ -1637,9 +1644,10 @@ function showClick(e) {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.sh === "back") { closeShow(); return; }
   if (b.dataset.sh === "prev" || b.dataset.sh === "next") { showStep(b.dataset.sh === "next" ? 1 : -1); return; }
-  if (b.dataset.sh === "race") { start(); return; }
+  if (b.dataset.sh === "race") { freeDrive(); start(); return; }
   if (b.dataset.sh === "go") {
     const id = SH.id, c = CARS.find((x) => x.id === id);
+    if (c && carLocked(c)) { say("🔒 " + LIC[CAR_LIC[c.id] - 1] + " nötig – siehe Karriere"); return; }
     if (c && !prof.cars[c.id] && c.price) { if (!UNL && prof.credits < c.price) { say("Zu wenig Credits"); return; } if (!UNL) prof.credits -= c.price; prof.cars[c.id] = 1; }
     prof.sel = id; saveProf(); rebuildPlayer(); garage(); openShow(id); say(selCar().name + " ist bereit");
   }
@@ -1700,7 +1708,244 @@ function fxTick(dt) {
 function clearSkids() { skPos.fill(0); skGeo.attributes.position.needsUpdate = true; skHead = 0; skLast.fill(null); }
 
 /* ---------- Hauptschleife ---------- */
-rebuildPlayer(); spawnAI(); garage();
+
+/* ---------- Karriere: Lizenzen, Prüfungen, Tageschallenge, Fahrer-Rang ---------- */
+const STG = {
+  tal: { n: "Talsprint", a: S_START, b: SEG0[11] - 40, km: "1,2 km" },
+  kehren: { n: "Kehrenwerk", a: SEG0[10] + 5, b: SEG0[20] + 60, km: "0,6 km, 5 Haarnadeln" },
+  gipfel: { n: "Galerie & Gipfel", a: SEG0[20] + 10, b: S_END, km: "1,3 km mit Lawinengalerie" },
+  pass: { n: "Ganzer Pass", a: S_START, b: S_END, km: "3,1 km" }
+};
+const KS = { tal: 1.2, kehren: 1.13, gipfel: 1.17, pass: 1.36 };
+const LIC = ["Lizenz B", "Lizenz A", "Profi-Lizenz", "Meister-Lizenz"];
+const LICX = ["Einsteiger", "Fortgeschritten", "Profi", "Meister"];
+const TYN = { zeit: "⏱ Zeitprüfung", clean: "🛡 Ohne Berührung", bolts: "⚡ Blitzjagd", eco: "🔋 Effizienz", duell: "👻 Duell" };
+const EVS = [
+  { id: "b1", tier: 0, n: "Erste Schritte", st: "tal", ty: "zeit", car: "city", tip: "Ruhig bleiben: vor den Kurven Gas weg, dann sauber durchziehen." },
+  { id: "b2", tier: 0, n: "Blitzjagd im Tal", st: "tal", ty: "bolts", car: "own", ref: "city", tip: "Alle Blitze einsammeln – sonst gibt es keine Medaille." },
+  { id: "b3", tier: 0, n: "Saubere Kehren", st: "kehren", ty: "clean", car: "erally", tip: "Eine Berührung mit Leitplanke oder Verkehr beendet die Prüfung." },
+  { id: "b4", tier: 0, n: "Sparfuchs", st: "tal", ty: "eco", car: "city", bat: 20, eco: [12, 8, 3], tip: "Wenig Akku: mitrollen lassen und rekuperieren, Blitze helfen." },
+  { id: "a1", tier: 1, n: "Kehren-Attacke", st: "kehren", ty: "zeit", car: "own", ref: "rally", tip: "Dein eigenes Auto: Tuning aus der Garage zahlt sich hier aus." },
+  { id: "a2", tier: 1, n: "Duell am Gipfel", st: "gipfel", ty: "duell", car: "rally", rv: "Lia Brunner", tip: "Schlag den Geisterwagen von Lia ins Ziel." },
+  { id: "a3", tier: 1, n: "Familien-Pass", st: "pass", ty: "eco", car: "suv", bat: 80, eco: [18, 11, 4], tip: "Das schwere SUV über den ganzen Pass – mit wenig Strom." },
+  { id: "a4", tier: 1, n: "Pass-Zeitfahren", st: "pass", ty: "zeit", car: "own", ref: "rally", tip: "Der ganze Pass mit deinem Auto." },
+  { id: "p1", tier: 2, n: "Hypercar ohne Kratzer", st: "kehren", ty: "clean", car: "hyper", tip: "Brutal viel Leistung in engen Kehren – keine Berührung erlaubt." },
+  { id: "p2", tier: 2, n: "Schotter-König", st: "gipfel", ty: "zeit", car: "gravel", tip: "Hoher Schwerpunkt: früh bremsen, weich lenken." },
+  { id: "p3", tier: 2, n: "Blitz-Marathon", st: "pass", ty: "bolts", car: "own", ref: "kamm", tip: "Jeder Blitz auf dem ganzen Pass zählt." },
+  { id: "p4", tier: 2, n: "Der Werksfahrer", st: "pass", ty: "duell", car: "own", ref: "kamm", rv: "Marco Steiner", tip: "Marco fährt einen Kamm GT am Limit." },
+  { id: "m1", tier: 3, n: "Prototypen-Test", st: "kehren", ty: "zeit", car: "proto", tip: "Viel Abtrieb, aber die Kehren bleiben eng." },
+  { id: "m2", tier: 3, n: "Limousine am Limit", st: "tal", ty: "clean", car: "velo", tip: "1000 PS-Gefühl, null Fehler." },
+  { id: "m3", tier: 3, n: "Effizienz-Meister", st: "pass", ty: "eco", car: "hyper", bat: 75, eco: [16, 10, 4], tip: "Ein Hypercar mit halbem Akku über den Pass bringen." },
+  { id: "m4", tier: 3, n: "Königsprüfung", st: "pass", ty: "duell", car: "own", ref: "blade", rv: "Die Bergkönigin", tip: "Das letzte Duell: die Bergkönigin im Volta Blade." }
+];
+const CAR_LIC = { rally: 1, retro: 1, gravel: 1, aurora: 2, kamm: 2, hyper: 2, proto: 3, velo: 3, blade: 3 };
+const RANKS = [[0, "Rookie"], [300, "Clubfahrer"], [800, "Regionalfahrer"], [1600, "Pass-Profi"], [2800, "Werksfahrer"], [4500, "Bergkönig"], [7000, "Alpen-Legende"]];
+const MEDAL = ["", "🥉", "🥈", "🥇"], MEDN = ["", "Bronze", "Silber", "Gold"];
+const K = () => prof.k || (prof.k = { m: {}, bt: {}, xp: 0, day: null });
+const licLvl = () => { let l = 0; for (let t = 0; t < 4; t++) { if (EVS.filter((e) => e.tier === t).every((e) => (K().m[e.id] || 0) >= 1)) l = t + 1; else break; } return l; };
+const carLocked = (c) => !UNL && (CAR_LIC[c.id] || 0) > licLvl() && !prof.cars[c.id];
+const rankOf = (xp) => { let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; return i; };
+const today = (o = 0) => { const d = new Date(Date.now() + o * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function stockStats(id) { const b = CARS.find((c) => c.id === id) || CARS[0]; return stats(b, true); }
+// Ideallinie als Geschwindigkeitsprofil: Kurvengrenze, Bremsen vorausschauend, Beschleunigen mit Motorkennlinie
+function profile(st, a, b, pace = 1) {
+  const n = Math.max(2, Math.round(b - a)), v = new Float32Array(n + 1), mu = st.grip * 0.9 * pace;
+  for (let i = 0; i <= n; i++) { const k = Math.abs(frame(a + i).k) + 1e-4; v[i] = Math.min(st.vmax * 0.985, Math.sqrt(mu * G / k)); }
+  for (let i = n - 1; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * 7.5 * pace));
+  v[0] = 0; for (let i = 1; i <= n; i++) { const p = v[i - 1], ac = Math.max(0.3, Math.min(st.acc * motorK(p, st.vmax), mu * G) - aeroK(st.shape, MASS[st.shape] || 1600) * p * p - 0.12); v[i] = Math.min(v[i], Math.sqrt(p * p + 2 * ac)); }
+  let tt = 0; const T = new Float32Array(n + 1); for (let i = 1; i <= n; i++) { tt += 2 / Math.max(0.5, v[i] + v[i - 1]); T[i] = tt; }
+  return { v, T, t: tt, a, n };
+}
+const R1 = (x) => Math.round(x * 10) / 10;
+function evPrep(e) {
+  const S = STG[e.st], own = e.car === "own", st = own ? stats(selCar()) : stockStats(e.car), ref = stockStats(own ? e.ref : e.car);
+  const pr = profile(ref, S.a, S.b), base = pr.t * (KS[e.st] || 1.2); // Faktor: gemessen mit dem Autopiloten (≈ guter Fahrer)
+  const x = { e, S, st, own, refName: CARS.find((c) => c.id === (own ? e.ref : e.car)).name };
+  if (e.ty === "zeit") x.tg = [R1(base), R1(base * 1.1), R1(base * 1.25)];
+  if (e.ty === "clean") x.tg = [R1(base * 1.08), R1(base * 1.2), R1(base * 1.38)];
+  if (e.ty === "bolts") { x.nb = bolts.filter((q) => q.s > S.a && q.s < S.b).length; x.tg = [R1(base * 1.1), R1(base * 1.22), R1(base * 1.4)]; }
+  if (e.ty === "eco") { x.bat0 = e.bat; x.eco = e.eco; x.lim = R1(base * 1.45); }
+  if (e.ty === "duell") { x.rv = pr; x.rvT = R1(base); x.tg = [x.rvT, R1(x.rvT * 1.04), R1(x.rvT * 1.1)]; }
+  return x;
+}
+function goalText(x) {
+  if (x.e.ty === "eco") return "🥇 ≥ " + x.eco[0] + " % · 🥈 ≥ " + x.eco[1] + " % · 🥉 ≥ " + x.eco[2] + " % Restakku · Limit " + fmt(x.lim);
+  if (x.e.ty === "duell") return "Rivale " + fmt(x.rvT) + " · 🥇 Sieg · 🥈 bis +" + (x.tg[1] - x.rvT).toFixed(1).replace(".", ",") + " s · 🥉 bis +" + (x.tg[2] - x.rvT).toFixed(1).replace(".", ",") + " s";
+  return "🥇 " + fmt(x.tg[0]) + " · 🥈 " + fmt(x.tg[1]) + " · 🥉 " + fmt(x.tg[2]) + (x.e.ty === "bolts" ? " · alle " + x.nb + " Blitze" : "");
+}
+// Tageschallenge: jeden Tag eine neue, für alle gleich (aus dem Datum erzeugt)
+function daily() {
+  const d = today(), h = vhash("tag" + d), pool = ["tal", "kehren", "gipfel", "pass"], tys = ["zeit", "clean", "bolts", "zeit", "duell"];
+  const cars = CARS.filter((c) => !["city", "proto", "kamm"].includes(c.id)); const c = cars[h % cars.length];
+  return { id: "d:" + d, tier: 0, daily: 1, n: "Tageschallenge", st: pool[(h >>> 4) % 4], ty: tys[(h >>> 8) % tys.length], car: c.id, rv: "Tagesrivale", tip: "Probefahrt im " + c.name + " – Bronze reicht für die Belohnung." };
+}
+let EV = null, evHits = 0, rival = null, lastEv = null;
+const evDone = () => { const k = K(); return k.day && k.day.d === today() && k.day.ok; };
+function stageGantry(S) {
+  if (!stageGantry.g) stageGantry.g = { a: gantry(S.a + 6, "START"), b: gantry(S.b, "ZIEL") };
+  const G2 = stageGantry.g, fa = frame(S.a + 6), fb = frame(S.b);
+  G2.a.position.set(fa.x, fa.y, fa.z); G2.a.rotation.y = fa.th; G2.b.position.set(fb.x, fb.y, fb.z); G2.b.rotation.y = fb.th;
+  G2.a.visible = S.a !== S_START; G2.b.visible = S.b !== S_END;
+}
+function setStage(S) { sA = S.a; sB = S.b; stageGantry(S); }
+function startEvent(e) {
+  if (state === "run" || state === "count") return;
+  EV = evPrep(e); lastEv = e; evHits = 0;
+  setStage(EV.S);
+  if (rival) { scene.remove(rival.obj); disposeObj(rival.obj); rival = null; }
+  if (e.ty === "duell") {
+    const rs = EV.own ? stockStats(e.ref) : EV.st, o = rs.shape === "torpedo" ? makeTorpedo() : FUT[rs.shape] ? makeFuturistic(rs.shape, Object.assign({}, rs.look, { paint: "#d9e6f2" })) : makeCar(rs.shape, { paint: "#d9e6f2", rim: "#9aa3ad", vid: "rivale" }, false);
+    o.traverse((m) => { if (m.isMesh) { m.material = [].concat(m.material).map((q) => { q = q.clone(); q.transparent = true; q.opacity = 0.38; q.depthWrite = false; return q; }); if (m.material.length === 1) m.material = m.material[0]; m.castShadow = false; } });
+    scene.add(o); rival = { obj: o, s: sA, k: 0 };
+  }
+  start();
+}
+function freeDrive() { EV = null; setStage(STG.pass); if (rival) { scene.remove(rival.obj); disposeObj(rival.obj); rival = null; } }
+function evTick() {
+  if (!rival || !EV) return;
+  const pr = EV.rv, tt = state === "run" ? t * (pr.t / EV.rvT) : 0; let i = rival.k; while (i < pr.n && pr.T[i + 1] < tt) i++; rival.k = i;
+  const f = i < pr.n ? (tt - pr.T[i]) / Math.max(1e-4, pr.T[i + 1] - pr.T[i]) : 0; rival.s = Math.min(sB + 30, pr.a + i + Math.max(0, Math.min(1, f)));
+  placeCar(rival.obj, rival.s, 0.4, 0, 0, 0); const ud = rival.obj.userData; if (ud.wheels) ud.wheels.forEach((w) => { w.rotation.x += pr.v[Math.min(i, pr.n)] * 0.016 / (ud.r || 0.33); });
+}
+function evHit(what) { if (!EV || state !== "run") return; evHits++; if (EV.e.ty === "clean") { EV.fail = what; finish(false); } }
+function grantXp(n) { const k = K(), r0 = rankOf(k.xp); k.xp += n; const r1 = rankOf(k.xp); return r1 > r0 ? RANKS[r1][1] : null; }
+function evFinish(ok) {
+  const x = EV, e = x.e, k = K(); let med = 0, line = "";
+  if (ok) {
+    if (e.ty === "eco") { med = P.bat >= x.eco[0] ? 3 : P.bat >= x.eco[1] ? 2 : P.bat >= x.eco[2] ? 1 : 0; line = Math.round(P.bat) + " % Restakku in " + fmt(t); }
+    else if (e.ty === "bolts" && bolted < x.nb) { line = "Nur " + bolted + " von " + x.nb + " Blitzen – Zeit " + fmt(t); }
+    else { med = t <= x.tg[0] ? 3 : t <= x.tg[1] ? 2 : t <= x.tg[2] ? 1 : 0; line = e.ty === "duell" ? (t <= x.rvT ? "Sieg! " + (x.rvT - t).toFixed(2) + " s vor " + e.rv : (t - x.rvT).toFixed(2) + " s hinter " + e.rv) + " · " + fmt(t) : "Zeit " + fmt(t) + (e.ty === "clean" ? " ohne Berührung" : ""); }
+  } else line = x.fail ? x.fail + " – Prüfung nicht bestanden." : x.lim && t > x.lim ? "Zeitlimit überschritten." : "Batterie leer.";
+  const T = [150, 300, 500, 800][e.tier], fac = [0, 1, 1.6, 2.5];
+  let cr = 40 + Math.round(T * 0.1), xp = 40 + (ok ? 30 : 0), extra = "";
+  if (e.daily) {
+    if (med >= 1 && !evDone()) { const L = k.dayLast, streak = L && L.d === today(-1) ? (L.s || 1) + 1 : 1; k.day = { d: today(), ok: 1, s: streak }; k.dayLast = k.day; const b = 300 + 60 * Math.min(streak - 1, 6); cr += b; xp += 150; extra = " · Tagesbelohnung +" + b + " Credits (Serie " + streak + " Tag" + (streak > 1 ? "e" : "") + ")"; }
+    else if (!evDone()) extra = " · Für die Tagesbelohnung brauchst du mindestens Bronze.";
+  } else {
+    const old = k.m[e.id] || 0;
+    if (med > old) { const bonus = Math.round(T * (fac[med] - fac[old])); cr += bonus; xp += 60 * (e.tier + 1) * (med - old); k.m[e.id] = med; extra = " · neue Medaille +" + bonus + " Credits"; }
+    if (ok && (!k.bt[e.id] || t < k.bt[e.id]) && e.ty !== "eco") k.bt[e.id] = R1(t);
+  }
+  const lic0 = EV.lic0, lic1 = licLvl(), rk = grantXp(xp);
+  prof.credits += cr; saveProf(); garage(); career();
+  const unl = lic1 > lic0 ? " 🎉 " + LIC[lic1 - 1] + " erworben! Neue Prüfungen und Autos freigeschaltet." : "";
+  showPanel((med ? MEDAL[med] + " " + MEDN[med] + " – " : ok ? "Keine Medaille – " : "") + e.n, line + " · +" + cr + " Credits · +" + xp + " EP" + extra + (rk ? " · Neuer Rang: " + rk + "!" : "") + unl, true);
+  $("start").textContent = "Nochmals versuchen";
+  evButtons(med);
+}
+function evButtons(med) {
+  let w = panel.querySelector(".evb"); if (!w) { w = document.createElement("div"); w.className = "evb"; panel.appendChild(w); }
+  const nx = EV && !EV.e.daily ? EVS.find((q) => q.tier <= licLvl() && (K().m[q.id] || 0) < 1 && q !== EV.e) : null;
+  w.innerHTML = (nx && med ? '<button type="button" class="btn" data-ev="' + nx.id + '">Nächste Prüfung: ' + esc(nx.n) + '</button>' : '') + '<button type="button" class="btn ghost" data-free="1">Freie Fahrt</button><button type="button" class="btn ghost" data-car="1">Karriere ansehen</button>';
+  w.hidden = false;
+}
+panel.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b || !b.closest(".evb")) return;
+  if (b.dataset.ev) { panel.querySelector(".evb").hidden = true; startEvent(EVS.find((q) => q.id === b.dataset.ev)); }
+  else if (b.dataset.free) { freeDrive(); panel.querySelector(".evb").hidden = true; rebuildPlayer(); showPanel("Freie Fahrt", "Der ganze Pass mit deinem eigenen Auto – Credits für die Garage sammeln.", false); }
+  else if (b.dataset.car && cEl) cEl.scrollIntoView({ block: "start", behavior: "smooth" });
+});
+function hudGoal() {
+  evTick();
+  if (!H.goal) { H.goal = document.createElement("div"); H.goal.className = "h-goal"; (hudEl || stage).appendChild(H.goal); }
+  if (!EV) { H.goal.hidden = true; return; }
+  H.goal.hidden = false; let live = "";
+  if (rival && state === "run") { const gap = rival.s - P.s; live = gap > 2 ? " · Rivale " + Math.round(gap) + " m vorne" : gap < -2 ? " · Du führst " + Math.round(-gap) + " m" : " · Kopf an Kopf"; }
+  if (EV.e.ty === "bolts") live = " · ⚡ " + bolted + "/" + EV.nb;
+  if (EV.e.ty === "clean") live = " · keine Berührung!";
+  H.goal.textContent = EV.e.n + " · " + goalText(EV) + live;
+}
+/* Karriere-Bereich unter dem Spiel */
+const cEl = (() => { if (!gEl) return null; const s = document.createElement("section"); s.id = "career"; s.className = "career"; s.setAttribute("aria-label", "Karriere"); gEl.parentNode.insertBefore(s, gEl); return s; })();
+(function careerCss() {
+  const st = document.createElement("style");
+  st.textContent = ".career{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}" +
+    ".career h2{margin:0}.ctop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.crank{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}" +
+    ".crank b{background:#1C2733;color:#fff;border-radius:999px;padding:4px 12px}.cxp{width:160px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.cxp i{display:block;height:100%;background:linear-gradient(90deg,#2BB3C0,#3DDC84)}" +
+    ".cstats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13px}.cstats span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg)}" +
+    ".cday{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(242,179,61,.18),rgba(43,179,192,.12));border:1px solid rgba(242,179,61,.5)}" +
+    ".cday small{display:block;color:var(--muted);font-size:12.5px}.ctier{margin-top:16px}.ctier h3{margin:0 0 2px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ctier h3 em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--muted)}" +
+    ".cevs{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;margin-top:8px}" +
+    ".cev{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer;display:grid;gap:3px;position:relative}" +
+    ".cev:hover{border-color:var(--cyan)}.cev b{font-size:14.5px;padding-right:34px}.cev small{color:var(--muted);font-size:12px;line-height:1.35}.cev .md{position:absolute;right:10px;top:8px;font-size:22px}.cev .ty{font-size:12px;font-weight:600;color:var(--cyan)}" +
+    ".cev[disabled]{opacity:.5;cursor:not-allowed}.cev .lk{font-size:12px;font-weight:600}" +
+    ".evb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.evb[hidden]{display:none}" +
+    ".h-goal{position:absolute;left:50%;transform:translateX(-50%);top:calc(4% + 1.1em);max-width:64%;text-align:center;background:rgba(8,14,20,.55);border-radius:10px;padding:.3em .8em;font-size:.92em;font-weight:600}.h-goal[hidden]{display:none}" +
+    "@media (max-width:600px){.h-goal{max-width:92%;top:calc(4% + 1em);font-size:.95em}.cxp{width:110px}}";
+  document.head.appendChild(st);
+})();
+function career() {
+  if (!cEl) return;
+  const k = K(), r = rankOf(k.xp), nx = RANKS[r + 1], ll = licLvl(), all = Object.values(k.m), d = daily(), dx = evPrep(d), done = evDone();
+  const owned = CARS.filter((c) => prof.cars[c.id]).length, golds = all.filter((m) => m === 3).length, meds = all.filter((m) => m > 0).length;
+  const card = (e, x, lock) => { const m = k.m[e.id] || 0; return '<button type="button" class="cev" data-ev="' + e.id + '"' + (lock ? " disabled" : "") + '><span class="md">' + (m ? MEDAL[m] : lock ? "🔒" : "") + '</span><b>' + esc(e.n) + '</b><span class="ty">' + TYN[e.ty] + '</span><small>' + esc(x.S.n) + ' · ' + (e.car === "own" ? "dein Auto" : "Leihwagen " + esc(x.refName)) + '</small><small>' + goalText(x) + '</small>' + (k.bt[e.id] ? '<small>Deine Bestzeit ' + fmt(k.bt[e.id]) + '</small>' : '') + '</button>'; };
+  cEl.innerHTML = '<div class="ctop"><h2>Karriere</h2><div class="crank"><b>' + RANKS[r][1] + '</b><span class="cxp"><i style="width:' + (nx ? Math.round((k.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) * 100) : 100) + '%"></i></span><span>' + k.xp + (nx ? " / " + nx[0] : "") + ' EP</span></div></div>' +
+    '<div class="cstats"><span>' + (ll ? "🎫 " + LIC[ll - 1] : "🎫 noch keine Lizenz") + '</span><span>🏅 ' + meds + '/' + EVS.length + ' Prüfungen</span><span>🥇 ' + golds + ' Gold</span><span>🚗 ' + owned + '/' + CARS.length + ' Volta-Modelle</span><span>💰 ' + (UNL ? "∞" : prof.credits) + ' Credits</span></div>' +
+    '<div class="cday"><div><b>📅 Tageschallenge: ' + TYN[d.ty].slice(2) + ' · ' + esc(dx.S.n) + '</b><small>' + esc(d.tip) + ' ' + goalText(dx) + '</small><small>' + (done ? "✅ Heute geschafft · Serie " + k.day.s + " Tag" + (k.day.s > 1 ? "e" : "") + " – morgen gibt es eine neue." : "Belohnung " + (300 + 60 * Math.min(((k.dayLast && k.dayLast.d === today(-1)) ? k.dayLast.s : 0), 6)) + " Credits + 150 EP, jeden Tag in Folge mehr.") + '</small></div><button type="button" class="btn" data-daily="1">' + (done ? "Nochmals fahren" : "Starten") + '</button></div>' +
+    [0, 1, 2, 3].map((tr) => { const lock = tr > ll; return '<div class="ctier"><h3>' + LIC[tr] + ' <em>' + LICX[tr] + (lock ? " · 🔒 alle Prüfungen von " + LIC[tr - 1] + " mit mindestens Bronze bestehen" : tr < ll ? " · ✅ bestanden" : "") + (Object.keys(CAR_LIC).some((c) => CAR_LIC[c] === tr + 1) ? " · schaltet frei: " + CARS.filter((c) => CAR_LIC[c.id] === tr + 1).map((c) => c.name).join(", ") : "") + '</em></h3><div class="cevs">' + EVS.filter((e) => e.tier === tr).map((e) => card(e, evPrep(e), lock)).join("") + '</div></div>'; }).join("");
+}
+if (cEl) cEl.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b || b.disabled || state === "run" || state === "count") return;
+  const e = b.dataset.daily ? daily() : EVS.find((q) => q.id === b.dataset.ev); if (!e) return;
+  startEvent(e);
+});
+window.__career = { EVS, STG, startEvent, daily, evPrep, freeDrive, career, get EV() { return EV; }, K, licLvl, profile, stockStats };
+
+/* ---------- Eigener Klang pro Auto: Drehzahl-Übersetzung, Obertöne, Getriebe-Heulen, Umrichter ---------- */
+const VOX = {
+  city: { f0: 40, k: 36, h2: 2.02, w2: "triangle", g: [0.5, 0.18, 0.22, 0.03], wh: 0.02, hw: 9, inv: 1.15, lp: 200, vr: 23, vd: 3, vol: 0.85 },
+  suv: { f0: 24, k: 21, h2: 1.5, w2: "triangle", g: [0.6, 0.12, 0.45, 0.1], wh: 0.04, hw: 5.5, inv: 0.8, lp: -350, vr: 17, vd: 2, vol: 1.1 },
+  erally: { f0: 34, k: 30, h2: 3.0, w2: "square", g: [0.5, 0.07, 0.25, 0.05], wh: 0.13, hw: 7.3, inv: 1, lp: 0, vr: 23, vd: 3, vol: 1 },
+  rally: { f0: 36, k: 33, h2: 2.5, w2: "square", g: [0.45, 0.08, 0.2, 0.05], wh: 0.18, hw: 9.1, inv: 1.05, lp: 150, vr: 27, vd: 3, vol: 1 },
+  gravel: { f0: 22, k: 23, h2: 2.02, w2: "sawtooth", g: [0.55, 0.06, 0.4, 0.14], wh: 0.07, hw: 5, inv: 0.85, lp: -250, vr: 14, vd: 4, vol: 1.1 },
+  kamm: { f0: 30, k: 34, h2: 1.5, w2: "triangle", g: [0.5, 0.3, 0.3, 0.03], wh: 0.05, hw: 11, inv: 0.9, lp: 100, vr: 0, vd: 0, vol: 1 },
+  hyper: { f0: 44, k: 46, h2: 2.0, w2: "sawtooth", g: [0.45, 0.12, 0.2, 0.05], wh: 0.2, hw: 6.5, inv: 1.35, lp: 500, vr: 31, vd: 2, vol: 1.15 },
+  velo: { f0: 38, k: 40, h2: 1.25, w2: "triangle", g: [0.5, 0.25, 0.22, 0.02], wh: 0.1, hw: 8, inv: 1.1, lp: 300, vr: 0, vd: 0, vol: 1.05 },
+  retro: { f0: 30, k: 32, h2: 2.0, w2: "square", g: [0.4, 0.2, 0.3, 0.04], wh: 0.03, hw: 6, inv: 0.6, lp: 0, vr: 6, vd: 9, vol: 1 },
+  aurora: { f0: 50, k: 38, h2: 1.5, w2: "sine", g: [0.45, 0.35, 0.3, 0], wh: 0.04, hw: 3.01, inv: 0.5, lp: 200, vr: 0, vd: 0, vol: 0.9 },
+  blade: { f0: 55, k: 52, h2: 3.01, w2: "sawtooth", g: [0.4, 0.15, 0.15, 0.03], wh: 0.22, hw: 4.2, inv: 1.4, lp: 700, vr: 0, vd: 0, vol: 1.15 },
+  proto: { f0: 48, k: 50, h2: 2.0, w2: "square", g: [0.42, 0.1, 0.18, 0.04], wh: 0.26, hw: 12, inv: 1.2, lp: 600, vr: 35, vd: 2, vol: 1.2 },
+  torpedo: { f0: 16, k: 13, h2: 2.0, w2: "sawtooth", g: [0.4, 0.1, 0.35, 0.32], wh: 0, hw: 4, inv: 0, lp: -500, vr: 9, vd: 7, vol: 1.1 }
+};
+const VOX_REAL = { suv: "suv", suvc: "city", hatch: "city", wagon: "kamm", sedan: "velo", hyper: "hyper" };
+function carVoice(c) {
+  let v = VOX[c.shape] || VOX[VOX_REAL[c.shape]] || VOX.city;
+  if (c.real || !VOX[c.shape]) { const h = vhash(c.vid || c.id), j = (i) => (VR(h, i) - 0.5); v = Object.assign({}, v, { f0: v.f0 * (1 + 0.3 * j(1)), k: v.k * (1 + 0.3 * j(2)), h2: [2.02, 1.5, 2.5, 3.0, 1.25][h % 5], wh: Math.max(0, v.wh + 0.1 * j(3)), hw: 5 + 7 * VR(h, 4), lp: v.lp + 500 * j(5) }); }
+  return v;
+}
+function applyVoice() {
+  if (!snd) return; const v = carVoice(car); snd.vox = v;
+  try { snd.m2.o.type = v.w2; } catch (e) {}
+  snd.m1.g.gain.value = v.g[0]; snd.m2.g.gain.value = v.g[1]; snd.m3.g.gain.value = v.g[2]; snd.m4.g.gain.value = v.g[3];
+  if (snd.vib) { snd.vib.frequency.value = v.vr || 1; snd.vibG.gain.value = v.vd; }
+}
+/* ---------- Pause und zurück zum Menü während der Fahrt ---------- */
+const pauseBtn = document.createElement("button"); pauseBtn.type = "button"; pauseBtn.className = "pz"; pauseBtn.textContent = "❚❚"; pauseBtn.setAttribute("aria-label", "Pause und Menü"); pauseBtn.title = "Pause (Esc oder P)"; stage.appendChild(pauseBtn);
+const pauseEl = document.createElement("div"); pauseEl.className = "pzm"; pauseEl.hidden = true;
+pauseEl.innerHTML = '<div><h2>Pause</h2><button type="button" class="btn" data-pz="go">▶ Weiterfahren</button><button type="button" class="btn ghost" data-pz="again">↻ Neu starten</button><button type="button" class="btn ghost" data-pz="menu">☰ Zurück zum Menü</button></div>';
+stage.appendChild(pauseEl);
+(function pzCss() { const st = document.createElement("style"); st.textContent = ".pz{position:absolute;z-index:6;top:calc(3% + 4.4em);right:2%;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(8,14,20,.6);color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1}.racing .pz{display:flex}.kfull.racing .pz{top:calc(env(safe-area-inset-top) + 10px);right:auto;left:calc(env(safe-area-inset-left) + 50% - 22px)}" +
+  ".pzm{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(6,10,14,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}.pzm[hidden]{display:none}.pzm>div{display:grid;gap:10px;min-width:230px;text-align:center}.pzm h2{margin:0 0 6px;color:#fff}.pzm .btn{justify-content:center}.pzm .btn.ghost{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.5)}" +
+  "@media (max-width:600px){.pz{top:calc(3% + 3.6em)}}"; document.head.appendChild(st); })();
+function setPause(on) {
+  if (on && state !== "run" && state !== "count") return;
+  paused = on; pauseEl.hidden = !on; for (const k in keys) keys[k] = false; for (const k in touch) touch[k] = 0;
+  try { if (AC) on ? AC.suspend() : AC.resume(); } catch (e) {}
+  if (!on) last = performance.now();
+}
+function toMenu() {
+  paused = false; pauseEl.hidden = true; try { if (AC) AC.resume(); } catch (e) {}
+  state = "menu"; racingClass(); freeDrive(); rebuildPlayer(); resetRace(); panel.hidden = false;
+  showPanel("Bereit für den Pass?", "Wähle ein Auto, starte eine Karriere-Prüfung unten oder fahr frei über den Pass.", false);
+  openShow(prof.sel);
+}
+pauseBtn.addEventListener("click", (e) => { e.stopPropagation(); setPause(!paused); });
+pauseEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const a = b.dataset.pz;
+  if (a === "go") setPause(false); else if (a === "again") { setPause(false); state = "end"; start(); } else if (a === "menu") toMenu(); });
+addEventListener("keydown", (e) => { if ((e.code === "Escape" || e.code === "KeyP") && (state === "run" || state === "count")) { e.preventDefault(); setPause(!paused); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden && state === "run" && !paused) setPause(true); });
+
+rebuildPlayer(); spawnAI(); garage(); career();
 const ab = $("aid"); if (ab) { ab.style.opacity = [1, 0.75, 0.45][aidLvl]; ab.addEventListener("click", nextAid); }
 setTimeout(() => { if (state === "menu") openShow(prof.sel); }, 0);
 panel.querySelector("p").textContent = "Wähle unten in der Garage dein Auto und tune es mit Bodykit, Heckflügel und mehr Leistung. Pfeiltasten oder WASD, C wechselt die Kamera, M schaltet den Ton, N die Musik.";
