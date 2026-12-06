@@ -1135,16 +1135,36 @@ function note(freq, t0, dur, type, vol, dest) {
   e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(vol, t0 + 0.01); e.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
   o.connect(e); e.connect(dest); o.start(t0); o.stop(t0 + dur + 0.05);
 }
+/* ruhige Lobby-Musik für Menü und Showroom: weite Akkordflächen, Glocken-Melodie mit Echo, wie Bergluft */
+const LCH = [[57, 60, 64, 71], [53, 57, 60, 67], [48, 55, 60, 64], [55, 59, 62, 69]];
+const LMEL = [76, 0, 0, 0, 79, 0, 76, 0, 74, 0, 0, 0, 72, 0, 0, 0, 72, 0, 0, 0, 74, 0, 76, 0, 71, 0, 0, 0, 0, 0, 0, 0];
+function padNote(freq, t0, dur, vol, dest) {
+  for (const dt of [-5, 5]) { const o = AC.createOscillator(), e = AC.createGain(), f = AC.createBiquadFilter(); o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = dt; f.type = "lowpass"; f.frequency.value = 900;
+    e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(vol, t0 + 1.2); e.gain.setValueAtTime(vol, t0 + dur - 1.2); e.gain.linearRampToValueAtTime(0, t0 + dur);
+    o.connect(f); f.connect(e); e.connect(dest); o.start(t0); o.stop(t0 + dur + 0.05); }
+}
+function lobbyTick() {
+  const spb = 60 / 76 / 2;
+  while (mus.next < AC.currentTime + 0.25) {
+    const st = mus.step, t0 = mus.next, ch = LCH[Math.floor(st / 16) % 4];
+    if (st % 16 === 0) { ch.forEach((n) => padNote(N(n), t0, spb * 16 + 0.6, 0.05, mus.g)); note(N(ch[0] - 12), t0, spb * 14, "sine", 0.45, mus.g); }
+    const m = LMEL[st % 32]; if (m) { note(N(m + 12), t0, spb * 5, "sine", 0.15, mus.g); note(N(m + 24), t0, spb * 2, "sine", 0.03, mus.dl); }
+    if (st % 4 === 2) note(N(ch[2] + 12), t0, spb * 3, "triangle", 0.06, mus.dl);
+    mus.step++; mus.next += spb;
+  }
+}
 function musicTick() {
   if (!mus || !musicOn) return;
+  const lobby = state !== "run" && state !== "count";
+  if (lobby !== mus.lobby) { mus.lobby = lobby; mus.step = 0; mus.next = Math.max(mus.next, AC.currentTime + 0.15); }
+  if (lobby) return lobbyTick();
   const spb = 60 / 120 / 2;
   while (mus.next < AC.currentTime + 0.2) {
     const st = mus.step, bar = Math.floor(st / 8) % 4, t0 = mus.next, ch = CHORDS[bar];
     if (st % 2 === 0) note(N(ch[0] - 12), t0, spb * 1.8, "triangle", 0.5, mus.g);
     note(N(ch[st % 3] + 12), t0, spb * 0.8, "square", 0.08, mus.g);
     if (st % 4 === 0) { const o = AC.createOscillator(), e = AC.createGain(); o.frequency.setValueAtTime(140, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.12); e.gain.setValueAtTime(0.6, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15); o.connect(e); e.connect(mus.g); o.start(t0); o.stop(t0 + 0.2); }
-    if (st % 2 === 1) note(8000, t0, 0.03, "square", 0.02, mus.g);
-    const m = MEL[st % 32]; if (st % 2 === 0 || st % 8 === 7) { note(N(m), t0, spb * 1.6, "square", 0.11, mus.g); note(N(m), t0, spb * 1.6, "sine", 0.08, mus.dl); }
+    const m = MEL[st % 32]; if (st % 2 === 0 || st % 8 === 7) { note(N(m), t0, spb * 1.6, "triangle", 0.15, mus.g); note(N(m), t0, spb * 1.4, "square", 0.035, mus.g); note(N(m), t0, spb * 1.6, "sine", 0.08, mus.dl); }
     mus.step++; mus.next += spb;
   }
 }
@@ -1177,6 +1197,9 @@ function soundTick(thr) {
   set(snd.wet.gain, inG * 0.55, 0.15);
   musicTick();
 }
+// Ton erst nach der ersten Berührung (Browser-Regel), dann spielt im Menü die Lobby-Musik
+const wakeSnd = () => { try { initSound(); if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} };
+addEventListener("pointerdown", wakeSnd, { passive: true }); addEventListener("keydown", wakeSnd);
 const sb = $("snd"); if (sb) { sb.textContent = soundOn ? "🔊" : "🔇"; sb.addEventListener("click", () => { initSound(); toggleSound(); }); }
 const mb = $("mus"); if (mb) { mb.style.opacity = musicOn ? 1 : 0.45; mb.addEventListener("click", () => { if (!AC) { initSound(); if (AC && AC.state === "suspended") AC.resume(); if (!musicOn) toggleMusic(); return; } if (AC.state === "suspended") AC.resume(); toggleMusic(); }); }
 function nextCam() { camMode = [3, 2, 0, 1][camMode]; say(CAMN[camMode]); try { localStorage.setItem("evc24-cam", camMode); } catch (e) {} }
@@ -1687,7 +1710,7 @@ function loop(now) {
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (paused) { requestAnimationFrame(loop); return; }
   perf(dt);
-  if (state === "show") { showTick(dt); renderer.render(showScene, showCam); requestAnimationFrame(loop); return; }
+  if (state === "show") { showTick(dt); if (mus) musicTick(); renderer.render(showScene, showCam); requestAnimationFrame(loop); return; }
   if (state === "count") { count -= dt; if (count <= -0.5) { state = "run"; t = 0; } }
   if (state === "run") { const n = Math.ceil(dt / (1 / 240)), h = dt / n; for (let i = 0; i < n && state === "run"; i++) step(h); t += dt; aiStep(dt); soundTick(1); }
   else { aiStep(state === "count" ? 0 : dt * 0.6); soundTick(0); }

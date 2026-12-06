@@ -1061,6 +1061,7 @@ function playerInput() {
 
 /* ---------- Ton und Musik (synthetisch, eigene Melodie) ---------- */
 let AC = null, snd = null, soundOn = true, musicOn = true, mus = null;
+const MUSV = 0.17, VOV = 0.36, DUCK = 0.3; // Musik lauter, Stimmen leiser: Stimmen liegen nur noch etwa 6–8 dB über der Musik
 try { soundOn = localStorage.getItem("evc24-sound") !== "0"; musicOn = localStorage.getItem("evc24-music") !== "0"; } catch (e) {}
 /* Stimmen: kurze, eigene Ausrufe pro Figur (Piper-TTS, vorab erzeugt, Lizenz siehe kart-voices.txt) */
 const VO_IDX = {"kaito.go":[0.0,2.668],"kaito.boost":[2.788,1.356],"kaito.hit":[4.264,1.877],"kaito.hitOther":[6.261,1.257],"kaito.super":[7.638,2.999],"kaito.win":[10.758,3.787],"kaito.pass":[14.664,1.564],"kaito.lose":[16.348,1.49],"mira.go":[17.958,2.416],"mira.boost":[20.493,2.265],"mira.hit":[22.879,2.867],"mira.hitOther":[25.865,1.723],"mira.super":[27.708,1.049],"mira.win":[28.877,1.981],"mira.pass":[30.978,1.484],"mira.lose":[32.581,2.05],"ren.go":[34.751,1.061],"ren.boost":[35.932,1.257],"ren.hit":[37.308,1.718],"ren.hitOther":[39.146,0.785],"ren.super":[40.052,1.223],"ren.win":[41.394,1.255],"ren.pass":[42.769,1.077],"ren.lose":[43.966,2.256],"yuki.go":[46.343,1.063],"yuki.boost":[47.525,1.538],"yuki.hit":[49.184,2.187],"yuki.hitOther":[51.491,2.735],"yuki.super":[54.346,2.082],"yuki.win":[56.549,1.212],"yuki.pass":[57.88,0.877],"yuki.lose":[58.877,2.449],"taro.go":[61.447,1.715],"taro.boost":[63.281,2.002],"taro.hit":[65.404,3.59],"taro.hitOther":[69.114,1.942],"taro.super":[71.176,1.767],"taro.win":[73.063,2.82],"taro.pass":[76.003,1.935],"taro.lose":[78.058,2.015],"hana.go":[80.193,1.3],"hana.boost":[81.613,1.34],"hana.hit":[83.072,1.364],"hana.hitOther":[84.556,0.891],"hana.super":[85.567,1.061],"hana.win":[86.748,2.367],"hana.pass":[89.235,2.003],"hana.lose":[91.358,1.77],"momo.go":[93.249,1.585],"momo.boost":[94.954,1.118],"momo.hit":[96.192,1.352],"momo.hitOther":[97.663,1.612],"momo.super":[99.396,2.304],"momo.win":[101.82,2.53],"momo.pass":[104.47,1.344],"momo.lose":[105.933,1.35],"tobi.go":[107.404,1.469],"tobi.boost":[108.992,1.948],"tobi.hit":[111.06,2.98],"tobi.hitOther":[114.16,2.151],"tobi.super":[116.431,2.99],"tobi.win":[119.541,1.779],"tobi.pass":[121.441,0.982],"tobi.lose":[122.543,1.72]};
@@ -1073,23 +1074,27 @@ function voLoad() {
 function voice(ch, key, force) {
   if (!voBuf || !soundOn || !snd) return; const now = AC.currentTime; if (!force && now - voLast < 1.4) return;
   const e = VO_IDX[ch.id + "." + key]; if (!e) return; voLast = now + e[1];
-  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = voBuf; g.gain.value = 0.62; src.connect(g); g.connect(AC.destination); src.start(0, e[0], e[1] + 0.02);
-  const mg = snd.master.gain, t = AC.currentTime; mg.cancelScheduledValues(t); mg.setValueAtTime(mg.value, t); mg.linearRampToValueAtTime(0.2, t + 0.08); mg.setValueAtTime(0.2, t + e[1]); mg.linearRampToValueAtTime(soundOn ? 0.5 : 0, t + e[1] + 0.35);
+  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = voBuf; g.gain.value = VOV; src.connect(g); g.connect(snd.voBus); src.start(0, e[0], e[1] + 0.02);
+  const mg = snd.master.gain, t = AC.currentTime; mg.cancelScheduledValues(t); mg.setValueAtTime(mg.value, t); mg.linearRampToValueAtTime(DUCK, t + 0.08); mg.setValueAtTime(DUCK, t + e[1]); mg.linearRampToValueAtTime(soundOn ? 0.5 : 0, t + e[1] + 0.35);
 }
 function initSound() {
   if (AC || !(window.AudioContext || window.webkitAudioContext)) return;
   AC = new (window.AudioContext || window.webkitAudioContext)();
-  const master = AC.createGain(); master.gain.value = soundOn ? 0.5 : 0; master.connect(AC.destination);
+  // Limiter am Ausgang: keine Übersteuerung, wenn Stimme, Musik und Effekte zusammenkommen
+  const lim = AC.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.15; lim.connect(AC.destination);
+  const master = AC.createGain(); master.gain.value = soundOn ? 0.5 : 0; master.connect(lim);
+  const voBus = AC.createGain(); voBus.gain.value = 1; voBus.connect(lim);
   const o1 = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), eg = AC.createGain();
   o1.type = "triangle"; o2.type = "sine"; lp.type = "lowpass"; lp.frequency.value = 900; eg.gain.value = 0;
   o1.connect(lp); o2.connect(lp); lp.connect(eg); eg.connect(master); o1.start(); o2.start();
   const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), chd = nb.getChannelData(0); for (let i = 0; i < chd.length; i++) chd[i] = Math.random() * 2 - 1;
   const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true; const nf = AC.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 1800; nf.Q.value = 3; const ng = AC.createGain(); ng.gain.value = 0; ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start();
-  snd = { master, o1, o2, lp, eg, ng, nb };
+  snd = { master, o1, o2, lp, eg, ng, nb, voBus };
   setTimeout(voLoad, 50);
-  const g = AC.createGain(); g.gain.value = musicOn ? 0.085 : 0; g.connect(master);
+  const g = AC.createGain(); g.gain.value = musicOn ? MUSV : 0; g.connect(master);
+  const mlp = AC.createBiquadFilter(); mlp.type = "lowpass"; mlp.frequency.value = 2600; mlp.Q.value = 0.5; mlp.connect(g);
   const dl = AC.createDelay(); dl.delayTime.value = 0.2; const fbk = AC.createGain(); fbk.gain.value = 0.28; dl.connect(fbk); fbk.connect(dl); dl.connect(g);
-  mus = { g, dl, next: AC.currentTime + 0.1, step: 0 };
+  mus = { g, dl, lp: mlp, next: AC.currentTime + 0.1, step: 0 };
 }
 const NT = (n) => 440 * Math.pow(2, (n - 69) / 12);
 // Eigene fröhliche Melodie (Dur, hüpfender Offbeat) – keine fremden Stücke
@@ -1114,20 +1119,42 @@ function sfx(kind) {
   else if (kind === "lap") [0, 1].forEach((i) => tone(NT(84 + i * 5), t0 + i * 0.12, 0.2, "triangle", 0.12, d));
   else if (kind === "wall") tone(140, t0, 0.18, "triangle", 0.12, d, 70);
 }
-function musicTick() {
-  if (!mus || !musicOn) return; const spb = 60 / 152 / 2;
-  while (mus.next < AC.currentTime + 0.2) {
-    const st = mus.step, bar = Math.floor(st / 8) % 4, t0 = mus.next, ch = CHORDS[bar];
-    if (st % 2 === 0) tone(NT(ch[0] - 24 + (st % 4 === 2 ? 7 : 0)), t0, spb * 1.6, "triangle", 0.55, mus.g);
-    if (st % 2 === 1) ch.forEach((n) => tone(NT(n), t0, spb * 0.55, "square", 0.035, mus.g));
-    if (st % 4 === 0) { const o = AC.createOscillator(), e = AC.createGain(); o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + 0.12); e.gain.setValueAtTime(0.7, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15); o.connect(e); e.connect(mus.g); o.start(t0); o.stop(t0 + 0.2); }
-    if (st % 4 === 2) { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), e = AC.createGain(); n.buffer = snd.nb; f.type = "highpass"; f.frequency.value = 1800; e.gain.setValueAtTime(0.32, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12); n.connect(f); f.connect(e); e.connect(mus.g); n.start(t0, Math.random() * 0.5); n.stop(t0 + 0.14); }
-    tone(9000, t0, 0.03, "square", 0.012, mus.g);
-    const m = MEL[st % 64]; if (m) { tone(NT(m), t0, spb * 1.3, "square", 0.085, mus.g); tone(NT(m + 12), t0, spb * 1.0, "triangle", 0.05, mus.dl); }
+/* ruhige Lobby-Musik für Menü und Garage: eigene Akkordfolge, weiche Flächen, Zupf-Arpeggio, kaum Schlagzeug */
+const LCH = [[65, 69, 72, 76], [64, 67, 71, 74], [62, 65, 69, 72], [60, 64, 67, 71]];
+const LMEL = [76, 0, 0, 79, 0, 77, 76, 0, 74, 0, 72, 0, 74, 0, 0, 0, 72, 0, 0, 74, 0, 76, 79, 0, 77, 0, 76, 0, 74, 0, 0, 0];
+function pad(freq, t0, dur, vol, dest) {
+  const o = AC.createOscillator(), e = AC.createGain(); o.type = "triangle"; o.frequency.value = freq; o.detune.value = (Math.random() - 0.5) * 8;
+  e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(vol, t0 + 0.6); e.gain.setValueAtTime(vol, t0 + dur - 0.8); e.gain.linearRampToValueAtTime(0, t0 + dur);
+  o.connect(e); e.connect(dest); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function lobbyTick() {
+  const spb = 60 / 96 / 2;
+  while (mus.next < AC.currentTime + 0.25) {
+    const st = mus.step, t0 = mus.next, ch = LCH[Math.floor(st / 16) % 4];
+    if (st % 16 === 0) ch.forEach((n) => pad(NT(n), t0, spb * 16 + 0.3, 0.05, mus.lp));
+    if (st % 4 === 0) tone(NT(ch[0] - 24), t0, spb * 3.6, "sine", 0.32, mus.g);
+    if (st % 2 === 1) tone(NT(ch[(st >> 1) % 4] + 12), t0, spb * 1.4, "sine", 0.05, mus.dl);
+    const m = LMEL[st % 32]; if (m) tone(NT(m), t0, spb * 2.6, "triangle", 0.08, mus.g);
     mus.step++; mus.next += spb;
   }
 }
-function toggleMusic() { musicOn = !musicOn; try { localStorage.setItem("evc24-music", musicOn ? "1" : "0"); } catch (e) {} if (mus) { mus.g.gain.value = musicOn ? 0.085 : 0; mus.next = AC.currentTime + 0.05; } const b = $("mus"); if (b) b.style.opacity = musicOn ? 1 : 0.45; }
+function musicTick() {
+  if (!mus || !musicOn) return;
+  const lobby = state !== "run" && state !== "count";
+  if (lobby !== mus.lobby) { mus.lobby = lobby; mus.step = 0; mus.next = Math.max(mus.next, AC.currentTime + 0.15); }
+  if (lobby) return lobbyTick();
+  const spb = 60 / 152 / 2;
+  while (mus.next < AC.currentTime + 0.2) {
+    const st = mus.step, bar = Math.floor(st / 8) % 4, t0 = mus.next, ch = CHORDS[bar];
+    if (st % 2 === 0) tone(NT(ch[0] - 24 + (st % 4 === 2 ? 7 : 0)), t0, spb * 1.6, "triangle", 0.55, mus.g);
+    if (st % 2 === 1) ch.forEach((n) => tone(NT(n), t0, spb * 0.55, "square", 0.035, mus.lp));
+    if (st % 4 === 0) { const o = AC.createOscillator(), e = AC.createGain(); o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + 0.12); e.gain.setValueAtTime(0.7, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15); o.connect(e); e.connect(mus.g); o.start(t0); o.stop(t0 + 0.2); }
+    if (st % 4 === 2) { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), e = AC.createGain(); n.buffer = snd.nb; f.type = "bandpass"; f.frequency.value = 6500; f.Q.value = 0.9; e.gain.setValueAtTime(0.16, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07); n.connect(f); f.connect(e); e.connect(mus.g); n.start(t0, Math.random() * 0.5); n.stop(t0 + 0.14); }
+    const m = MEL[st % 64]; if (m) { tone(NT(m), t0, spb * 1.3, "triangle", 0.13, mus.g); tone(NT(m), t0, spb * 1.1, "square", 0.03, mus.lp); tone(NT(m + 12), t0, spb * 1.0, "sine", 0.04, mus.dl); }
+    mus.step++; mus.next += spb;
+  }
+}
+function toggleMusic() { musicOn = !musicOn; try { localStorage.setItem("evc24-music", musicOn ? "1" : "0"); } catch (e) {} if (mus) { mus.g.gain.value = musicOn ? MUSV : 0; mus.next = AC.currentTime + 0.05; } const b = $("mus"); if (b) b.style.opacity = musicOn ? 1 : 0.45; }
 function toggleSound() { soundOn = !soundOn; try { localStorage.setItem("evc24-sound", soundOn ? "1" : "0"); } catch (e) {} if (snd) { snd.master.gain.cancelScheduledValues(0); snd.master.gain.value = soundOn ? 0.5 : 0; } const b = $("snd"); if (b) b.textContent = soundOn ? "🔊" : "🔇"; }
 function soundTick() {
   if (!snd) return; const now = AC.currentTime, v = Math.max(0, me.v);
@@ -1137,6 +1164,9 @@ function soundTick() {
   snd.ng.gain.setTargetAtTime(state === "run" && me.drift ? 0.05 : 0, now, 0.05);
   musicTick();
 }
+// Ton erst nach der ersten Berührung (Browser-Regel), dann spielt im Menü die Lobby-Musik
+const wake = () => { try { initSound(); if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} };
+addEventListener("pointerdown", wake, { passive: true }); addEventListener("keydown", wake);
 const sb = $("snd"); if (sb) { sb.textContent = soundOn ? "🔊" : "🔇"; sb.addEventListener("click", () => { initSound(); toggleSound(); }); }
 const mb = $("mus"); if (mb) { mb.style.opacity = musicOn ? 1 : 0.45; mb.addEventListener("click", () => { if (!AC) { initSound(); if (AC && AC.state === "suspended") AC.resume(); if (!musicOn) toggleMusic(); return; } if (AC.state === "suspended") AC.resume(); toggleMusic(); }); }
 const cb = $("cam"); if (cb) cb.addEventListener("click", () => { camMode = (camMode + 1) % 3; say(["Verfolger-Kamera", "Weite Kamera", "Fahrersicht"][camMode]); });
@@ -1836,7 +1866,7 @@ function render(dt, now) {
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!paused) {
-    if (state === "show") { kShowTick(dt, now); renderer.render(kShow, kCam); requestAnimationFrame(loop); return; }
+    if (state === "show") { kShowTick(dt, now); if (mus) musicTick(); renderer.render(kShow, kCam); requestAnimationFrame(loop); return; }
     perf(dt); simStep(dt, now);
     if (state === "menu" || state === "end") { /* Fahrer stehen in der Startaufstellung */ }
     if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
