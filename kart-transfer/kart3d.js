@@ -1005,7 +1005,7 @@ const racers = [];
 let me = null;
 function newRacer(ch, isMe, idx) {
   const vehId = isMe ? save.veh : VEH_IDS[(idx * 4 + 1) % VEH_IDS.length];
-  const r = { ch, isMe, vehId, vt: VEH[vehId], obj: makeKart(ch, idx + 1, vehId), s: 0, d: 0, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, itemNext: null, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0,
+  const r = { ch, isMe, vehId, vt: VEH[vehId], obj: makeKart(isMe ? paintCh(ch) : ch, idx + 1, vehId), s: 0, d: 0, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, itemNext: null, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0,
     lap: 1, fin: 0, place: 0, lane: 0, phase: rnd() * 6, skill: 1, aiItemT: 0, aiSupT: 0, steerVis: 0, spinA: 0, hop: 0, rb: 1, lapStart: 0, bestLap: 0, startBoost: 0, joy: 0, trick: 0, trickOk: false, trickDone: false, pDrift: false, blinkT: 2 + rnd() * 3 };
   scene.add(r.obj); return r;
 }
@@ -1015,13 +1015,13 @@ function setupRacers() {
   racers.length = 0;
   const pl = chOf(save.sel), others = mode === "tt" ? [] : CH.filter((c) => c !== pl);
   const skills = [0.99, 0.978, 0.966, 0.954, 0.942, 0.93, 0.918];
-  others.forEach((c, i) => { const r = newRacer(c, false, i); r.skill = skills[i]; racers.push(r); });
+  others.forEach((c, i) => { const r = newRacer(c, false, i); r.skill = skills[i] * clsK(); racers.push(r); });
   me = newRacer(pl, true, others.length); racers.push(me);
   resetGrid(); ghostSetup();
 }
 function resetGrid() {
   racers.forEach((r, i) => {
-    Object.assign(r, { s: -5 - Math.floor(i / 2) * 6.5, d: i % 2 ? 3.2 : -3.2, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0, lap: 1, fin: 0, place: i + 1, spinA: 0, hop: 0, lapStart: 0, bestLap: 0, startBoost: 0, splits: [], slip: 0, joy: 0, trick: 0, trickOk: false, trickDone: false, tri: 0, mag: 0, bubT: 0, bumpT: 0, fly: null, inLoop: false });
+    Object.assign(r, { s: -5 - Math.floor(i / 2) * 6.5, d: i % 2 ? 3.2 : -3.2, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0, lap: 1, fin: 0, place: i + 1, spinA: 0, hop: 0, lapStart: 0, bestLap: 0, startBoost: 0, splits: [], slip: 0, joy: 0, trick: 0, trickOk: false, trickDone: false, tri: 0, mag: 0, chipTot: 0, bubT: 0, bumpT: 0, fly: null, inLoop: false });
     r.lane = clamp(r.d * 0.6 + (rnd() - 0.5) * 3, -4, 4);
   });
   BOXES.forEach((b) => { b.t = mode === "tt" ? 1e9 : 0; b.m.visible = mode !== "tt"; }); CHIPS.forEach((c) => { c.t = 0; c.m.visible = true; });
@@ -1072,6 +1072,7 @@ function voLoad() {
   (url.startsWith("data:") ? Promise.resolve(Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0)).buffer) : fetch(url).then((r) => { if (!r.ok) throw new Error("vo"); return r.arrayBuffer(); })).then((b) => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then((buf) => { voBuf = buf; }).catch(() => {});
 }
 function voice(ch, key, force) {
+  if (key === "hitOther" && me && ch === me.ch) dayEv("hit");
   if (!voBuf || !soundOn || !snd) return; const now = AC.currentTime; if (!force && now - voLast < 1.4) return;
   const e = VO_IDX[ch.id + "." + key]; if (!e) return; voLast = now + e[1];
   const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = voBuf; g.gain.value = VOV; src.connect(g); g.connect(snd.voBus); src.start(0, e[0], e[1] + 0.02);
@@ -1243,7 +1244,7 @@ function stepRacer(r, inp, dt) {
   if (inp.drift && !r.drift && r.v > 11 && Math.abs(steerIn) > 0.3 && !r.air && r.spin <= 0) { r.drift = Math.sign(steerIn); r.driftT = 0; r.hop = 0.22; }
   if (r.drift && (!inp.drift || r.v < 8 || r.spin > 0)) {
     const tier = r.driftT > 2.6 ? 3 : r.driftT > 1.6 ? 2 : r.driftT > 0.8 ? 1 : 0;
-    if (tier && r.spin <= 0) { r.boost = Math.max(r.boost, [0, 0.55, 0.95, 1.35][tier]); if (r.isMe) { sfx("boost"); if (tier >= 2) voice(r.ch, "boost"); say(["", "Mini-Turbo!", "Super-Turbo!", "Ultra-Turbo!"][tier], ["", "#58c8ff", "#ffa23d", "#ff6fe0"][tier]); } }
+    if (tier && r.spin <= 0) { r.boost = Math.max(r.boost, [0, 0.55, 0.95, 1.35][tier]); if (r.isMe) { dayEv("drift"); sfx("boost"); if (tier >= 2) voice(r.ch, "boost"); say(["", "Mini-Turbo!", "Super-Turbo!", "Ultra-Turbo!"][tier], ["", "#58c8ff", "#ffa23d", "#ff6fe0"][tier]); } }
     r.drift = 0;
   }
   const av = Math.abs(r.v), yawMax = r.ch.hand * r.vt.hand * 2.15 * (av / (av + 3.5)) * (1 - 0.22 * Math.min(1, av / BASEV));
@@ -1259,7 +1260,7 @@ function stepRacer(r, inp, dt) {
   const lr = loopRel(r.s);
   if (lr > -16 && lr < 0 && !r.air) { const dmax = WALLIN + (-0.9 - WALLIN) * clamp((lr + 16) / 14, 0, 1); if (r.d > dmax) { r.d += (dmax - r.d) * Math.min(1, dt * 8); r.psi *= 0.9; } }
   if (lr >= 0 && lr < LOOP.Lf) { r.air = false; r.h = 0; r.drift = 0; r.d = clamp(r.d, -HW + 1.1, -1.1); r.v = Math.max(r.v, 17); r.psi *= 0.8; r.inLoop = true; }
-  else if (r.inLoop) { r.inLoop = false; if (lr >= LOOP.Lf && lr < LOOP.Lf + 8) { r.d += LOOP.W; r.boost = Math.max(r.boost, 0.8); r.joy = 1; if (r.isMe) { say(["Looping! 🌀", "Kopfüber! 😵‍💫", "Juhuu, Looping!"][(rnd() * 3) | 0], "#FFD23F"); voice(r.ch, "boost"); } } }
+  else if (r.inLoop) { r.inLoop = false; if (lr >= LOOP.Lf && lr < LOOP.Lf + 8) { r.d += LOOP.W; r.boost = Math.max(r.boost, 0.8); r.joy = 1; if (r.isMe) { dayEv("loop"); say(["Looping! 🌀", "Kopfüber! 😵‍💫", "Juhuu, Looping!"][(rnd() * 3) | 0], "#FFD23F"); voice(r.ch, "boost"); } } }
   if (Math.abs(r.d) > WALLIN) {
     const sg = Math.sign(r.d); r.d = sg * WALLIN;
     if (sg * Math.sin(r.psi) > 0) { const imp = r.v * Math.abs(Math.sin(r.psi)); r.psi *= -0.3; r.v *= 0.8; if (r.isMe && imp > 4) { shake = Math.min(0.6, imp / 15); sfx("wall"); } }
@@ -1287,7 +1288,7 @@ function stepRacer(r, inp, dt) {
     if (r.trickOk && !r.trickDone && dPress && r.airT < 0.6 && r.spin <= 0) { r.trickDone = true; r.trick = 0.45; r.joy = 1; if (r.isMe) sfx("item"); }
     r.vh -= g * dt; r.h += r.vh * dt; r.airT += dt;
     if (r.h <= 0) { if (r.obj && r.obj.position.distanceToSquared(camera.position) < 2500) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; emit(V2.copy(r.obj.position).add(V1.set(Math.cos(a) * 0.8, 0.15, Math.sin(a) * 0.8)), V1.set(Math.cos(a) * 3, 0.6 + rnd(), Math.sin(a) * 3), PCOL.white, 0.4); }
-      r.h = 0; r.air = false; r.squash = 0.4; if (r.trickDone && r.spin <= 0) { r.boost = Math.max(r.boost, 1.15); if (r.isMe) { say(["Trick! ✨", "Super-Trick!", "Wow, Salto!"][(rnd() * 3) | 0], "#ff8ad8"); voice(r.ch, "boost"); sfx("boost"); } } else if (r.airT > 0.45 && r.spin <= 0) { r.boost = Math.max(r.boost, 0.75); if (r.isMe) { say("Lande-Boost!", "#58c8ff"); sfx("boost"); } } r.trickOk = r.trickDone = false; }
+      r.h = 0; r.air = false; r.squash = 0.4; if (r.trickDone && r.spin <= 0) { r.boost = Math.max(r.boost, 1.15); if (r.isMe) { dayEv("trick"); say(["Trick! ✨", "Super-Trick!", "Wow, Salto!"][(rnd() * 3) | 0], "#ff8ad8"); voice(r.ch, "boost"); sfx("boost"); } } else if (r.airT > 0.45 && r.spin <= 0) { r.boost = Math.max(r.boost, 0.75); if (r.isMe) { say("Lande-Boost!", "#58c8ff"); sfx("boost"); } } r.trickOk = r.trickDone = false; }
   }
   r.boost -= dt; r.supT -= dt; r.spin -= dt; r.shield -= dt; r.freeze -= dt; r.hop = Math.max(0, r.hop - dt); r.joy -= dt; r.trick = Math.max(0, r.trick - dt); r.pDrift = !!inp.drift;
   if (state === "run" && !r.fin && mode === "gp") r.sup = Math.min(100, r.sup + dt * (r.isMe ? 2.4 : 1.7));
@@ -1300,7 +1301,7 @@ function stepRacer(r, inp, dt) {
     for (let i = 0; i < 10; i++) emit(b.m.position, V1.set((rnd() - 0.5) * 5, 1 + rnd() * 3, (rnd() - 0.5) * 5), [PCOL.pink, PCOL.yellow, PCOL.blue][i % 3], 0.6);
     if (!r.item && r.roul <= 0) { r.itemNext = rollItem(r); if (r.isMe) { r.roul = 1.0; r.item = null; sfx("box"); } else { r.item = r.itemNext; r.aiItemT = 1 + rnd() * 3; } }
   }
-  for (const c of CHIPS) if (c.t <= 0 && Math.abs(dS(r.s, c.s)) < 1.2 && Math.abs(r.d - c.d) < 1.3 && r.h < 1.8) { c.t = 8; c.m.visible = false; if (r.chips < 10) r.chips++; r.sup = Math.min(100, r.sup + 5); if (r.isMe) sfx("chip"); }
+  for (const c of CHIPS) if (c.t <= 0 && Math.abs(dS(r.s, c.s)) < 1.2 && Math.abs(r.d - c.d) < 1.3 && r.h < 1.8) { c.t = 8; c.m.visible = false; if (r.chips < 10) r.chips++; r.chipTot = (r.chipTot || 0) + 1; r.sup = Math.min(100, r.sup + 5); if (r.isMe) sfx("chip"); }
   for (const t of traps) if (t.life > 0 && (t.owner !== r || t.safe <= 0) && Math.abs(dS(r.s, t.s)) < 1.3 && Math.abs(r.d - t.d) < 1.2 && r.h < 1) { t.life = 0; hit(r, "Glitzerfalle!"); t.owner.joy = 1.4; if (t.owner.isMe) voice(me.ch, "hitOther"); }
   r.bumpT = (r.bumpT || 0) - dt; if (r.bubT > 0) { r.bubT -= dt; if (rnd() < 0.6) emit(r.obj.position, V1.set((rnd() - 0.5) * 2, 1 + rnd() * 2, (rnd() - 0.5) * 2), PCOL.ice, 0.6); }
   for (const o of OBST) if (r.bumpT <= 0 && Math.abs(dS(r.s, o.s)) < 1.7 && Math.abs(r.d - o.d) < 1.9 && r.h < 1.4) {
@@ -1311,7 +1312,7 @@ function stepRacer(r, inp, dt) {
     if (r.isMe) { shake = 0.5; sfx("wall"); say(["Boing! 🍮", "Gelee-Monster!", "Wabbel-Bumm!"][(rnd() * 3) | 0], "#58c8ff"); voice(r.ch, "hit"); }
   }
   // Magnet
-  if (r.mag > 0) { r.mag -= dt; for (const c of CHIPS) if (c.t <= 0 && Math.abs(dS(r.s, c.s)) < 9 && Math.abs(r.d - c.d) < 6) { c.t = 8; c.m.visible = false; if (r.chips < 10) r.chips++; r.sup = Math.min(100, r.sup + 5); if (r.isMe) sfx("chip"); } }
+  if (r.mag > 0) { r.mag -= dt; for (const c of CHIPS) if (c.t <= 0 && Math.abs(dS(r.s, c.s)) < 9 && Math.abs(r.d - c.d) < 6) { c.t = 8; c.m.visible = false; if (r.chips < 10) r.chips++; r.chipTot = (r.chipTot || 0) + 1; r.sup = Math.min(100, r.sup + 5); if (r.isMe) sfx("chip"); } }
   // Runden
   const lapNow = r.s < 0 ? 1 : Math.floor(r.s / L) + 1;
   if (lapNow > r.lap) {
@@ -1574,7 +1575,7 @@ function endRace() {
     store(); trackPicker();
     const laps = me.splits.slice(0, LAPS).map((t, i) => t - (i ? me.splits[i - 1] : 0));
     const rows = laps.map((t, i) => '<li' + (t === me.bestLap ? ' class="me"' : '') + '><b>Runde ' + (i + 1) + '</b><span>' + fmt(t) + '</span></li>').join("");
-    showPanel(nb ? "Neuer Rekord! 🏁" : "Zeitfahren beendet", "Zeit " + fmt(me.fin) + (old ? (nb ? " · " + (old.t - me.fin).toFixed(2) + " s schneller als dein alter Rekord" : " · Rekord " + fmt(old.t)) : " · dein erster Rekord – ab jetzt fährt dein Geist mit"), '<ol class="res">' + rows + '</ol>', true);
+    showPanel(nb ? "Neuer Rekord! 🏁" : "Zeitfahren beendet", "Zeit " + fmt(me.fin) + (old ? (nb ? " · " + (old.t - me.fin).toFixed(2) + " s schneller als dein alter Rekord" : " · Rekord " + fmt(old.t)) : " · dein erster Rekord – ab jetzt fährt dein Geist mit"), '<ol class="res">' + rows + '</ol>' + progAfter(), true);
     return;
   }
   const order = racers.slice().sort((a, b) => a.place - b.place), pl = me.place, id = me.ch.id;
@@ -1582,18 +1583,20 @@ function endRace() {
   const bk = bestKey(id); let nb = false; if (!save.best[bk] || me.fin < save.best[bk]) { save.best[bk] = me.fin; nb = true; }
   if (pl <= 3) { save.cups[id] = save.cups[id] || [0, 0, 0]; save.cups[id][pl - 1]++; }
   store(); picker(); trackPicker();
+  const pa = progAfter();
   const cup = ["🥇 Gold-Pokal", "🥈 Silber-Pokal", "🥉 Bronze-Pokal"][pl - 1];
   const rows = order.map((r) => '<li' + (r === me ? ' class="me"' : '') + '><b>' + r.place + '.</b> ' + r.ch.name + '<span>' + (r.fin ? fmt(r.fin) : "noch unterwegs") + '</span></li>').join("");
-  showPanel(pl === 1 ? "Sieg für " + me.ch.name + "! „" + QUOTE[id] + "“" : pl + ". Platz für " + me.ch.name, (cup ? cup + " · " : "") + "Zeit " + fmt(me.fin) + (nb ? " · neue Bestzeit" : "") + (me.bestLap ? " · schnellste Runde " + fmt(me.bestLap) : ""), '<ol class="res">' + rows + "</ol>", true);
+  showPanel(pl === 1 ? "Sieg für " + me.ch.name + "! „" + QUOTE[id] + "“" : pl + ". Platz für " + me.ch.name, (cup ? cup + " · " : "") + "Zeit " + fmt(me.fin) + (nb ? " · neue Bestzeit" : "") + (me.bestLap ? " · schnellste Runde " + fmt(me.bestLap) : ""), (CUP ? '<p class="pg-small" style="color:#fff">' + CLS[CUP.cls].n + ' – Rennen ' + (CUP.i + 1) + '/4 · Gesamtwertung</p>' + cupTable() : '<ol class="res">' + rows + "</ol>") + pa, true);
+  if (CUP) $("start").textContent = CUP.over ? "Grand Prix starten" : "Nächstes Rennen ▶";
 }
-$("start").addEventListener("click", () => { mode = "gp"; start(); });
+$("start").addEventListener("click", () => { mode = "gp"; cupNext(); start(); });
 (function modeButtons() {
   const sb = $("start"); if (!sb || $("tt")) return;
   const w = document.createElement("div"); w.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;justify-content:center";
   const tb = document.createElement("button"); tb.type = "button"; tb.id = "tt"; tb.className = "btn"; tb.textContent = "Zeitfahren 👻";
   tb.style.cssText = "background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);box-shadow:none";
   sb.parentNode.insertBefore(w, sb); w.appendChild(sb); w.appendChild(tb);
-  tb.addEventListener("click", () => { mode = "tt"; start(); });
+  tb.addEventListener("click", () => { mode = "tt"; CUP = null; start(); });
 })();
 
 /* ---------- Kamera ---------- */
@@ -1711,7 +1714,7 @@ const bestKey = (cid) => trackId === "sakura" ? cid : trackId + ":" + cid;
 function trackPicker() {
   if (!tk) return;
   tk.innerHTML = Object.keys(TRACKS).map((id) => { const t = TRACKS[id], b = save.best[id === "sakura" ? save.sel : id + ":" + save.sel];
-    return '<button type="button" class="tc tc-' + id + (id === trackId ? ' on' : '') + '" data-tr="' + id + '"><canvas width="200" height="120" data-map="' + id + '" aria-hidden="true"></canvas><b>' + t.name + '</b><small>' + t.tag + '</small><span class="kt">' + (b ? "Bestzeit " + fmt(b) : "Noch keine Zeit") + (save.tt && save.tt[id] ? " · 👻 " + fmt(save.tt[id].t) : "") + '</span></button>'; }).join("");
+    return '<button type="button" class="tc tc-' + id + (id === trackId ? ' on' : '') + (trOpen(id) ? '' : ' lk') + '" data-tr="' + id + '"><canvas width="200" height="120" data-map="' + id + '" aria-hidden="true"></canvas><b>' + t.name + '</b>' + (trOpen(id) ? '' : '<span class="lkb">🔒 ab ' + UNL_TR[id] + ' ⭐</span>') + '<small>' + t.tag + '</small><span class="kt">' + (b ? "Bestzeit " + fmt(b) : "Noch keine Zeit") + (save.tt && save.tt[id] ? " · 👻 " + fmt(save.tt[id].t) : "") + '</span></button>'; }).join("");
   tk.querySelectorAll("canvas[data-map]").forEach((cnv) => {
     const g = cnv.getContext("2d"), t = TRACKS[cnv.getAttribute("data-map")], P = [];
     for (let i = 0; i <= 200; i++) P.push(t.C(i / 200 * Math.PI * 2));
@@ -1722,12 +1725,12 @@ function trackPicker() {
     g.strokeStyle = t.theme === "neon" ? "#FF2FD0" : "#ffffff"; g.lineWidth = 2; g.stroke();
   });
 }
-if (tk) tk.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b || state === "run" || state === "count" || state === "fin") return; const id = b.getAttribute("data-tr"); if (id === trackId) return; save.track = id; store(); buildWorld(id); setupRacers(); trackPicker(); picker(); seedCam = true; showPanel("Strecke: " + TR.name, TR.tag + ". Drei Runden gegen sieben Gegner.", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+if (tk) tk.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b || state === "run" || state === "count" || state === "fin") return; const id = b.getAttribute("data-tr"); if (id === trackId) return; if (!trOpen(id)) { showPanel("🔒 " + TRACKS[id].name, "Sammle " + UNL_TR[id] + " Sterne, um diese Strecke freizuschalten – du hast " + stars() + ". Sterne gibt es oben in der Meisterschaft.", "", false); return; } CUP = null; save.track = id; store(); buildWorld(id); setupRacers(); trackPicker(); picker(); seedCam = true; showPanel("Strecke: " + TR.name, TR.tag + ". Drei Runden gegen sieben Gegner.", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
 const stb = (l, v) => { v = Math.max(0.08, Math.min(1, v)); return '<span class="kb"><em>' + l + '</em><i><u style="width:' + Math.round(v * 100) + '%"></u></i></span>'; };
 function picker() {
   if (!pk) return;
   pk.innerHTML = CH.map((c) => { const cups = save.cups[c.id] || [0, 0, 0];
-    return '<button type="button" class="kc' + (c.id === save.sel ? ' on' : '') + '" data-ch="' + c.id + '"><canvas width="160" height="160" data-face="' + c.id + '" aria-hidden="true"></canvas><b>' + c.name + '</b><small>' + c.tag + '</small><span class="sp">Super: ' + c.sp + '</span><small>' + c.spx + '</small>' +
+    return '<button type="button" class="kc' + (c.id === save.sel ? ' on' : '') + (drvOpen(c.id) ? '' : ' lk') + '" data-ch="' + c.id + '"><canvas width="160" height="160" data-face="' + c.id + '" aria-hidden="true"></canvas><b>' + c.name + '</b>' + (drvOpen(c.id) ? '' : '<span class="lkb">🔒 ab ' + UNL_DRV[c.id] + ' ⭐</span>') + '<small>' + c.tag + '</small><span class="sp">Super: ' + c.sp + '</span><small>' + c.spx + '</small>' +
       '<span class="ks">' + stb("Tempo", (c.max - 0.9) / 0.2) + stb("Antritt", (c.acc - 0.85) / 0.3) + stb("Handling", (c.hand - 0.85) / 0.3) + '</span>' +
       '<span class="kt">' + (save.best[bestKey(c.id)] ? "Bestzeit " + fmt(save.best[bestKey(c.id)]) : "Noch kein Rennen hier") + (cups[0] + cups[1] + cups[2] ? " · 🏆 " + cups[0] + "/" + cups[1] + "/" + cups[2] : "") + '</span></button>'; }).join("");
   pk.querySelectorAll("canvas[data-face]").forEach((cnv) => { const x = cnv.getContext("2d"), ch = chOf(cnv.getAttribute("data-face")), g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, ch.hair2); g.addColorStop(1, "#ffffff"); x.fillStyle = g; x.fillRect(0, 0, 160, 160); x.fillStyle = ch.kart; x.fillRect(30, 138, 100, 22); headFront(x, 80, 84, 44, ch); });
@@ -1768,16 +1771,16 @@ function openKShow(id, user) {
   const ch = chOf(id); if (!ch) return; kShowCss();
   if (KS.obj) { kShow.remove(KS.obj); }
   if (!KS.veh) KS.veh = save.veh; const vh = VEH[KS.veh];
-  KS.id = id; KS.obj = makeKart(ch, CH.findIndex((c) => c.id === id) + 1, KS.veh); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
+  KS.id = id; KS.obj = makeKart(paintCh(ch), CH.findIndex((c) => c.id === id) + 1, KS.veh); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
   (KS.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.3; });
   if (state !== "show") { KS.prev = state; KS.panelHidden = panel.hidden; KS.yaw = 0.6; KS.pitch = 0.22; KS.zoom = 1; }
   state = "show"; KS.t0 = performance.now(); KS.idle = 0; stage.classList.add("kshowing"); panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
   if (!KS.ui) { KS.ui = document.createElement("div"); KS.ui.className = "kshow"; stage.appendChild(KS.ui); KS.ui.addEventListener("click", kShowClick); }
   KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><p>' + ch.tag + '</p><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p>' + stb("Tempo", (ch.max * vh.max - 0.88) / 0.26) + stb("Antritt", (ch.acc * vh.acc - 0.78) / 0.48) + stb("Handling", (ch.hand * vh.hand - 0.8) / 0.5) + stb("Gelände", (vh.off - 0.45) / 0.4) + '</div>' +
-    '<div class="ks-veh"><b>' + vh.i + ' ' + vh.n + '</b><span class="ks-vt">' + vh.t + '</span><div class="ks-vb">' + VEH_IDS.map((v) => '<button type="button" data-veh="' + v + '" class="' + (v === KS.veh ? "on" : "") + '" title="' + VEH[v].n + '">' + VEH[v].i + '</button>').join("") + '</div></div>' +
+    '<div class="ks-veh"><b>' + vh.i + ' ' + vh.n + '</b><span class="ks-vt">' + vh.t + '</span><div class="ks-vb">' + VEH_IDS.map((v) => '<button type="button" data-veh="' + v + '" class="' + (v === KS.veh ? "on" : "") + '" title="' + VEH[v].n + '">' + VEH[v].i + (vehOpen(v) ? '' : '<small style="font-size:9px">🔒</small>') + '</button>').join("") + '</div></div>' +
     '<button type="button" class="ks-arr l" data-ks="prev" aria-label="Vorheriger Fahrer">‹</button><button type="button" class="ks-arr r" data-ks="next" aria-label="Nächster Fahrer">›</button>' +
     '<div class="ks-bot"><span class="ks-hint">' + (coarse ? "Ziehen zum Drehen · schnell wischen oder Pfeile zum Wechseln" : "Ziehen zum Drehen · Pfeile oder ←/→ zum Wechseln") + '</span><div class="ks-act">' +
-    (id === save.sel && KS.veh === save.veh ? '<button type="button" class="go" data-ks="gp">Grand Prix ▶</button><button type="button" data-ks="tt">Zeitfahren 👻</button>' : '<button type="button" class="go" data-ks="go">' + (id === save.sel ? vh.n + " nehmen!" : "Mit " + ch.name + " fahren!") + '</button>') + '</div></div>';
+    (!drvOpen(id) ? '<button type="button" class="go" disabled>🔒 ' + UNL_DRV[id] + ' Sterne nötig</button>' : !vehOpen(KS.veh) ? '<button type="button" class="go" data-ks="buy">' + VEH[KS.veh].n + ' kaufen · ' + VEH_PRICE[KS.veh] + ' 🪙</button>' : id === save.sel && KS.veh === save.veh ? '<button type="button" class="go" data-ks="gp">Grand Prix ▶</button><button type="button" data-ks="tt">Zeitfahren 👻</button>' : '<button type="button" class="go" data-ks="go">' + (id === save.sel ? vh.n + " nehmen!" : "Mit " + ch.name + " fahren!") + '</button>') + '</div></div>';
   KS.ui.hidden = false;
   if (user) try { initSound(); if (AC && AC.state === "suspended") AC.resume(); voice(ch, "go", true); } catch (e) {}
 }
@@ -1791,7 +1794,8 @@ function kShowClick(e) {
   if (b.dataset.ks === "back") return closeKShow();
   if (b.dataset.veh) { KS.veh = b.dataset.veh; const y = KS.yaw; openKShow(KS.id); KS.yaw = y; try { sfx("item"); } catch (er) {} return; }
   if (b.dataset.ks === "prev" || b.dataset.ks === "next") return kShowStep(b.dataset.ks === "next" ? 1 : -1);
-  if (b.dataset.ks === "gp" || b.dataset.ks === "tt") { mode = b.dataset.ks; start(); return; }
+  if (b.dataset.ks === "buy") { const v = KS.veh; if (save.coins < VEH_PRICE[v]) { say("Noch " + (VEH_PRICE[v] - save.coins) + " 🪙 sammeln – fahr Rennen!"); return; } save.coins -= VEH_PRICE[v]; save.own.veh[v] = 1; store(); progUI(); openKShow(KS.id); try { sfx("super"); } catch (er) {} return; }
+  if (b.dataset.ks === "gp" || b.dataset.ks === "tt") { mode = b.dataset.ks; CUP = null; start(); return; }
   if (b.dataset.ks === "go") { const id = KS.id; save.veh = KS.veh; pickChar(id); openKShow(id); }
 }
 function kShowTick(dt, now) {
@@ -1818,11 +1822,138 @@ const kPtrUp = (e) => { const was = KS.ptr.size; KS.ptr.delete(e.pointerId); KS.
 cv.addEventListener("wheel", (e) => { if (state !== "show") return; e.preventDefault(); KS.idle = 0; KS.zoom = clamp(KS.zoom * Math.exp(e.deltaY * 0.0012), 0.55, 1.7); }, { passive: false });
 addEventListener("keydown", (e) => { if (state !== "show" || e.repeat) return; if (e.code === "ArrowLeft") { e.preventDefault(); kShowStep(-1); } if (e.code === "ArrowRight") { e.preventDefault(); kShowStep(1); }
   if (e.code === "ArrowUp" || e.code === "ArrowDown") { e.preventDefault(); const i = VEH_IDS.indexOf(KS.veh); KS.veh = VEH_IDS[(i + (e.code === "ArrowDown" ? 1 : -1) + VEH_IDS.length) % VEH_IDS.length]; const y = KS.yaw; openKShow(KS.id); KS.yaw = y; } if (e.code === "Enter") { const g = KS.ui && KS.ui.querySelector(".ks-act .go"); if (g) g.click(); } });
-function pickChar(id) { save.sel = id; store(); picker(); trackPicker(); setupRacers(); seedCam = true; if (state === "show") return; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+function pickChar(id) { save.sel = id; store(); progUI(); picker(); trackPicker(); setupRacers(); seedCam = true; if (state === "show") return; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin") return; openKShow(b.getAttribute("data-ch"), true); return; save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
 
+
+/* ---------- Fortschritt: Sterne, Freischaltungen, Münzen, Werkstatt, Cups, Tagesaufgaben ---------- */
+const TR_IDS = Object.keys(TRACKS), CUP_ORDER = ["sakura", "candy", "glacier", "neon"];
+const CHIPN = 15; // Stern 2: so viele Batterie-Chips in einem Rennen einsammeln
+const TTT = { sakura: 126.5, neon: 144, glacier: 132.5, candy: 139 }; // Stern 3: Zielzeit im Zeitfahren (Testfahrer + 3 %)
+const UNL_DRV = { ren: 1, hana: 3, taro: 6, tobi: 9 }, UNL_TR = { glacier: 2, neon: 4 };
+const VEH_PRICE = { glider: 150, kanne: 200, schuh: 250, sushi: 300, wanne: 350, rakete: 450 };
+const PAINT_PRICE = 80, PAINTS = ["#FF4D6D", "#FFD23F", "#3DDC84", "#2BB3C0", "#5B8DEF", "#8E5BD9", "#FF8A3D", "#F4F7FA", "#1C2733"];
+const CLS = [{ n: "Mini-Cup", k: 0.93, i: "🌱" }, { n: "Turbo-Cup", k: 1.0, i: "🔥" }, { n: "Hyper-Cup", k: 1.045, i: "⚡" }];
+const PTS = [15, 12, 10, 8, 6, 4, 2, 1], PLACE_COIN = [40, 30, 24, 18, 14, 10, 8, 6];
+const TASKS = [
+  { id: "win", n: "Gewinne ein Rennen", g: 1 }, { id: "race", n: "Fahre 3 Rennen", g: 3 }, { id: "chips", n: "Sammle 30 Batterie-Chips", g: 30 },
+  { id: "drift", n: "Zünde 8 Drift-Turbos", g: 8 }, { id: "trick", n: "Lande 4 Sprung-Tricks", g: 4 }, { id: "hit", n: "Triff 5 Gegner mit Items", g: 5 },
+  { id: "podium", n: "Fahre 2× aufs Podest", g: 2 }, { id: "tt", n: "Fahre ein Zeitfahren", g: 1 }, { id: "loop", n: "Fahre 3 Loopings", g: 3 }
+];
+(function migrate() {
+  if (save.pv) return;
+  const had = Object.keys(save.best || {}).length || Object.keys(save.cups || {}).length || save.tt;
+  save.pv = 1; save.coins = save.coins || 0; save.st = save.st || {}; save.own = { drv: {}, tr: {}, veh: { kart: 1, bike: 1, buggy: 1 } };
+  if (had) { // wer schon gespielt hat, behält alles, was er schon benutzt hat
+    save.own.drv[save.sel] = 1; Object.keys(save.cups || {}).forEach((c) => { save.own.drv[c] = 1; });
+    Object.keys(save.best || {}).forEach((k) => { const p = k.split(":"); if (p.length > 1) { save.own.tr[p[0]] = 1; save.own.drv[p[1]] = 1; } else { save.own.tr.sakura = 1; save.own.drv[p[0]] = 1; } });
+    Object.keys(save.tt || {}).forEach((t) => { save.own.tr[t] = 1; }); if (save.track) save.own.tr[save.track] = 1; if (save.veh) save.own.veh[save.veh] = 1;
+  }
+  store();
+})();
+const stars = () => TR_IDS.reduce((n, t) => n + (save.st[t] || []).filter(Boolean).length, 0);
+const drvOpen = (id) => !UNL_DRV[id] || stars() >= UNL_DRV[id] || !!save.own.drv[id];
+const trOpen = (id) => !UNL_TR[id] || stars() >= UNL_TR[id] || !!save.own.tr[id];
+const vehOpen = (id) => !VEH_PRICE[id] || !!save.own.veh[id];
+const clsOpen = (c) => c === 0 || ((save.cupB || {})[c - 1] || 9) <= 3;
+const today = (o = 0) => { const d = new Date(Date.now() + o * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const kh = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function dayTasks() {
+  const d = today(); if (!save.day || save.day.d !== d) { const h = kh("k" + d), L = TASKS.slice(), pick = []; for (let i = 0; i < 3; i++) pick.push(L.splice((h >>> (i * 5)) % L.length, 1)[0].id); save.day = { d, ids: pick, p: {}, all: 0 }; store(); }
+  return save.day;
+}
+let progNote = []; // Meldungen für das Ergebnis-Panel
+function dayEv(id, n = 1) {
+  if (!me) return; const D = dayTasks(); if (!D.ids.includes(id)) return; const T = TASKS.find((q) => q.id === id), was = D.p[id] || 0; if (was >= T.g) return;
+  D.p[id] = Math.min(T.g, was + n);
+  if (D.p[id] >= T.g) { save.coins += 60; progNote.push("✅ Tagesaufgabe „" + T.n + "“ +60 🪙"); if (state === "run") say("Tagesaufgabe geschafft! +60 🪙", "#7dffb0");
+    if (!D.all && D.ids.every((q) => (D.p[q] || 0) >= TASKS.find((x) => x.id === q).g)) { D.all = 1; const L = save.streak, s = L && L.d === today(-1) ? L.s + 1 : L && L.d === today() ? L.s : 1; save.streak = { d: today(), s }; const b = 100 + 25 * Math.min(s - 1, 8); save.coins += b; progNote.push("🎁 Alle Tagesaufgaben: +" + b + " 🪙 (Serie " + s + " Tag" + (s > 1 ? "e" : "") + ")"); } }
+  store();
+}
+let CUP = null; // { cls, i, pts: {chId: n}, done }
+const clsK = () => CUP ? CLS[CUP.cls].k : 1;
+function unlockMsgs(s0) {
+  const s1 = stars(), m = [];
+  Object.keys(UNL_DRV).forEach((id) => { if (s0 < UNL_DRV[id] && s1 >= UNL_DRV[id] && !save.own.drv[id]) m.push("🔓 Neue Figur freigeschaltet: " + chOf(id).name + "!"); });
+  Object.keys(UNL_TR).forEach((id) => { if (s0 < UNL_TR[id] && s1 >= UNL_TR[id] && !save.own.tr[id]) m.push("🔓 Neue Strecke: " + TRACKS[id].name + "!"); });
+  return m;
+}
+function setStar(t, i) { const a = save.st[t] || (save.st[t] = [0, 0, 0]); if (a[i]) return false; a[i] = 1; return true; }
+// Nach jedem Rennen: Münzen, Sterne, Aufgaben, Cup-Punkte. Gibt HTML für das Panel zurück.
+function progAfter() {
+  const s0 = stars(), notes = progNote.splice(0); let coins = 0;
+  if (mode === "tt") {
+    coins = 15; dayEv("tt"); if (TTT[trackId] && me.fin <= TTT[trackId] && setStar(trackId, 2)) notes.push("⭐ Stern für die Zielzeit " + fmt(TTT[trackId]) + "!");
+  } else {
+    const pl = me.place; coins = (me.chipTot || 0) * 2 + PLACE_COIN[pl - 1];
+    dayEv("race"); if (pl === 1) dayEv("win"); if (pl <= 3) dayEv("podium");
+    if (pl <= 3 && setStar(trackId, 0)) notes.push("⭐ Stern fürs Podest!");
+    if ((me.chipTot || 0) >= CHIPN && setStar(trackId, 1)) notes.push("⭐ Stern für " + CHIPN + " Batterie-Chips!");
+    if (CUP) {
+      racers.forEach((r) => { CUP.pts[r.ch.id] = (CUP.pts[r.ch.id] || 0) + PTS[r.place - 1]; }); CUP.done = 1;
+      if (CUP.i === CUP_ORDER.length - 1) {
+        const tab = Object.entries(CUP.pts).sort((a, b) => b[1] - a[1]), rk = tab.findIndex((e) => e[0] === me.ch.id) + 1;
+        save.cupB = save.cupB || {}; const old = save.cupB[CUP.cls] || 9; if (rk < old) save.cupB[CUP.cls] = rk;
+        if (rk <= 3) { const b = [200, 120, 80][rk - 1] * (CUP.cls + 1); coins += b; notes.push(["🏆 Cup-Sieg!", "🥈 Cup-Zweiter!", "🥉 Cup-Dritter!"][rk - 1] + " " + CLS[CUP.cls].n + " +" + b + " 🪙"); if (rk <= 3 && old > 3 && CUP.cls < 2) notes.push("🔓 " + CLS[CUP.cls + 1].n + " freigeschaltet!"); }
+        else notes.push("Cup beendet auf Platz " + rk + " – fürs Podest brauchst du Platz 1 bis 3.");
+        CUP.over = 1;
+      }
+    }
+  }
+  if (me.chipTot) dayEv("chips", me.chipTot);
+  notes.push(...unlockMsgs(s0)); notes.push(...progNote.splice(0));
+  save.coins += coins; store(); progUI();
+  return '<div class="pg-res"><b>+' + coins + ' 🪙</b> · ⭐ ' + stars() + '/' + TR_IDS.length * 3 + (notes.length ? '<ul>' + notes.map((n) => '<li>' + n + '</li>').join("") + '</ul>' : '') + '</div>';
+}
+function cupTable() {
+  const tab = Object.entries(CUP.pts).sort((a, b) => b[1] - a[1]);
+  return '<ol class="res cupt">' + tab.map(([id, p], i) => '<li' + (id === me.ch.id ? ' class="me"' : '') + '><b>' + (i + 1) + '.</b> ' + chOf(id).name + '<span>' + p + ' Pkt</span></li>').join("") + '</ol>';
+}
+function cupStart(cls) {
+  if (!clsOpen(cls) || state === "run" || state === "count" || state === "fin") return;
+  CUP = { cls, i: 0, pts: {}, done: 0 }; mode = "gp"; save.track = CUP_ORDER[0]; buildWorld(CUP_ORDER[0]); trackPicker(); start();
+}
+function cupNext() {
+  if (!CUP) return; if (CUP.over) { CUP = null; return; }
+  if (CUP.done) { CUP.i++; CUP.done = 0; const t = CUP_ORDER[CUP.i]; save.track = t; buildWorld(t); trackPicker(); }
+}
+/* Bereich unter dem Spiel */
+const pgEl = (() => { const anchor = tk && tk.previousElementSibling && tk.previousElementSibling.tagName === "H2" ? tk.previousElementSibling : tk; if (!anchor) return null; const s = document.createElement("section"); s.id = "prog"; s.className = "prog"; anchor.parentNode.insertBefore(s, anchor); return s; })();
+(function progCss() {
+  const st = document.createElement("style");
+  st.textContent = ".prog{margin:18px 0 6px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#fff4fb,#eefaff);border:2px solid #ffd0ea;color:#1C2733}" +
+    ".pg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pg-top h2{margin:0;font-size:22px}.pg-pills{display:flex;gap:8px;flex-wrap:wrap}.pg-pills span{background:#fff;border:2px solid #ffe08a;border-radius:999px;padding:4px 12px;font-weight:800}" +
+    ".pg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}.pg-box{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 0 #ffd0ea}.pg-box h3{margin:0 0 8px;font-size:15px}.pg-wide{grid-column:1/-1}" +
+    ".pg-cls{display:flex;gap:8px;flex-wrap:wrap}.pg-cls button{flex:1;min-width:90px;border:0;border-radius:12px;padding:10px 8px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(#ff8ad8,#ff5fb0);color:#fff;box-shadow:0 3px 0 #d43d8c}.pg-cls button small{display:block;font-weight:600;font-size:11px;opacity:.9}.pg-cls button[disabled]{background:#d8dde3;color:#6b7785;box-shadow:none;cursor:not-allowed}" +
+    ".pg-task{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13.5px;margin:6px 0}.pg-task i{grid-column:1/3;height:7px;border-radius:4px;background:#eef1f4;overflow:hidden}.pg-task i u{display:block;height:100%;background:linear-gradient(90deg,#3DDC84,#2BB3C0)}" +
+    ".pg-tr{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:3px 0;border-bottom:1px dashed #f0d5e6}.pg-tr:last-child{border:0}.pg-tr em{font-style:normal;letter-spacing:1px}.pg-small{font-size:12px;color:#6b7785;margin:6px 0 0}" +
+    ".pg-veh{display:flex;flex-wrap:wrap;gap:6px}.pg-veh button,.pg-pt button{border:2px solid #e6eaef;background:#fff;border-radius:12px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer}.pg-veh button.on{border-color:#ff5fb0}.pg-veh button b{font-size:18px;margin-right:4px}" +
+    ".pg-pt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pg-pt button{width:30px;height:30px;border-radius:50%;padding:0}.pg-pt button.on{outline:3px solid #ff5fb0;outline-offset:1px}" +
+    ".pg-res{margin:6px auto 0;font-size:13.5px;max-width:60ch}.pg-res ul{margin:4px 0 0;padding:0;list-style:none}.pg-res li{margin:2px 0}@media (max-width:600px){.pg-cls button{font-size:13px;min-width:0;padding:8px 4px}.pg-top h2{font-size:19px}}.kc.lk,.tc.lk{opacity:.55;filter:grayscale(.6)}.lkb{display:block;font-weight:800;color:#d43d8c}";
+  document.head.appendChild(st);
+})();
+function progUI() {
+  if (!pgEl) return; const D = dayTasks(), s = stars(), ch = chOf(save.sel), cur = (save.paint || {})[ch.id] || ch.kart;
+  const nextU = [...Object.entries(UNL_DRV).map(([id, n]) => [n, chOf(id).name]), ...Object.entries(UNL_TR).map(([id, n]) => [n, TRACKS[id].name])].filter(([n, nm]) => n > s).sort((a, b) => a[0] - b[0])[0];
+  pgEl.innerHTML = '<div class="pg-top"><h2>🏁 Meisterschaft</h2><div class="pg-pills"><span>⭐ ' + s + ' / ' + TR_IDS.length * 3 + '</span><span>🪙 ' + save.coins + '</span><span>🏆 ' + CLS.map((c, i) => (save.cupB || {})[i] <= 3 ? ["🥇", "🥈", "🥉"][(save.cupB[i]) - 1] : "–").join(" ") + '</span></div></div>' +
+    '<div class="pg-grid"><div class="pg-box"><h3>🏆 Grand-Prix-Cup: alle 4 Strecken, Punkte sammeln</h3><div class="pg-cls">' + CLS.map((c, i) => '<button type="button" data-cup="' + i + '"' + (clsOpen(i) ? "" : " disabled") + '>' + c.i + ' ' + c.n + '<small>' + (clsOpen(i) ? ((save.cupB || {})[i] ? "Bestes: Platz " + save.cupB[i] : i === 0 ? "Gemütliche Gegner" : i === 1 ? "Schnelle Gegner" : "Die Besten") : "🔒 Podest im " + CLS[i - 1].n) + '</small></button>').join("") + '</div><p class="pg-small">Punkte pro Rennen: 15, 12, 10, 8, 6, 4, 2, 1. Ein Podest im Cup schaltet die nächste Klasse frei.' + (CUP && !CUP.over ? " · Läuft gerade: " + CLS[CUP.cls].n + ", Rennen " + (CUP.i + 1) + "/4" : "") + '</p></div>' +
+    '<div class="pg-box"><h3>📅 Tagesaufgaben</h3>' + D.ids.map((id) => { const T = TASKS.find((q) => q.id === id), p = D.p[id] || 0; return '<div class="pg-task"><span>' + (p >= T.g ? "✅ " : "") + T.n + '</span><span>' + p + '/' + T.g + '</span><i><u style="width:' + Math.round(p / T.g * 100) + '%"></u></i></div>'; }).join("") + '<p class="pg-small">Je 60 🪙, alle drei: +100 🪙 und Serien-Bonus' + (save.streak && (save.streak.d === today() || save.streak.d === today(-1)) ? " (Serie " + save.streak.s + ")" : "") + '. Morgen gibt es neue.</p></div>' +
+    '<div class="pg-box"><h3>⭐ Sterne pro Strecke</h3>' + TR_IDS.map((t) => { const a = save.st[t] || []; return '<div class="pg-tr"><span>' + (trOpen(t) ? "" : "🔒 ") + TRACKS[t].name + '</span><em>' + [0, 1, 2].map((i) => a[i] ? "⭐" : "☆").join("") + '</em></div>'; }).join("") + '<p class="pg-small">⭐ Podest im Grand Prix · ⭐ ' + CHIPN + ' Batterie-Chips in einem Rennen · ⭐ Zeitfahren unter der Zielzeit' + (nextU ? '<br>Nächste Freischaltung: <b>' + nextU[1] + '</b> bei ' + nextU[0] + ' ⭐' : '') + '</p></div>' +
+    '<div class="pg-box pg-wide"><h3>🔧 Werkstatt</h3><div class="pg-veh">' + VEH_IDS.map((v) => '<button type="button" data-veh="' + v + '" class="' + (v === save.veh ? "on" : "") + '" title="' + VEH[v].t + '"><b>' + VEH[v].i + '</b>' + VEH[v].n + (vehOpen(v) ? "" : " · " + VEH_PRICE[v] + " 🪙") + '</button>').join("") + '</div>' +
+    '<div class="pg-pt">' + PAINTS.map((p) => { const own = (save.pown || {})[p]; return '<button type="button" data-paint="' + p + '" class="' + (cur === p ? "on" : "") + '" style="background:' + p + '" title="' + (own ? "Lack wählen" : "Lack kaufen: " + PAINT_PRICE + " 🪙") + '" aria-label="Lack ' + p + '"></button>'; }).join("") + '<button type="button" data-paint="std" title="Original-Farbe" style="background:' + ch.kart + '">↺</button></div><p class="pg-small">Lack für ' + ch.name + ': ' + PAINT_PRICE + ' 🪙 pro neue Farbe, danach für alle Fahrer frei. Münzen gibt es für Chips, Plätze, Cups und Aufgaben.</p></div></div>';
+}
+if (pgEl) pgEl.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || b.disabled || state === "run" || state === "count" || state === "fin") return;
+  if (b.dataset.cup) return cupStart(+b.dataset.cup);
+  if (b.dataset.veh) { const v = b.dataset.veh; if (!vehOpen(v)) { if (save.coins < VEH_PRICE[v]) { say("Noch " + (VEH_PRICE[v] - save.coins) + " 🪙 sammeln"); return; } save.coins -= VEH_PRICE[v]; save.own.veh[v] = 1; } save.veh = v; store(); setupRacers(); seedCam = true; progUI(); if (state === "show") openKShow(save.sel); return; }
+  if (b.dataset.paint) { const p = b.dataset.paint; save.paint = save.paint || {}; save.pown = save.pown || {};
+    if (p === "std") delete save.paint[save.sel]; else { if (!save.pown[p]) { if (save.coins < PAINT_PRICE) { say("Noch " + (PAINT_PRICE - save.coins) + " 🪙 sammeln"); return; } save.coins -= PAINT_PRICE; save.pown[p] = 1; } save.paint[save.sel] = p; }
+    store(); setupRacers(); seedCam = true; progUI(); if (state === "show") openKShow(save.sel); }
+});
+const paintCh = (ch) => save.paint && save.paint[ch.id] ? Object.assign({}, ch, { kart: save.paint[ch.id] }) : ch;
+
 /* ---------- Hauptschleife ---------- */
-buildWorld(trackId); setupRacers(); picker(); trackPicker();
+buildWorld(trackId); setupRacers(); picker(); trackPicker(); progUI();
 showPanel("Wähle Strecke und Fahrer", "Unten wählst du eine von vier Strecken und eine von acht Anime-Figuren mit eigenen Super-Moves. Grand Prix: drei Runden gegen sieben Gegner. Zeitfahren: allein gegen deinen eigenen Geist.", "", false);
 setTimeout(() => { if (state === "menu") openKShow(save.sel); }, 0);
 stage.classList.add("r3d");
@@ -1878,6 +2009,7 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 /* ---------- Test-Schnittstelle ---------- */
+window.__kprog = { get save() { return save; }, progUI, cupStart, stars, dayTasks, get CUP() { return CUP; }, TTT, setT(o) { Object.assign(TTT, o); } };
 window.__kart3d = { get vo() { return !!voBuf; }, get state() { return state; }, get me() { return me; }, get L() { return L; }, get track() { return trackId; }, racers, start, renderer, scene,
   dbg: {
     sim(sec, auto = true) { paused = true; autoMe = auto; if (state === "count") { count = 0; simStep(0.001, 0); } let now = 0; const n = Math.round(sec * 60); for (let i = 0; i < n && (state === "run" || state === "fin"); i++) { simStep(1 / 60, now); now += 16.7; } return { s: me.s, lap: me.lap, place: me.place, v: me.v, t: raceT, state, d: me.d, ais: racers.map((r) => Math.round(r.s)) }; },
