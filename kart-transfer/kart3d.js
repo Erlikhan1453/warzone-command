@@ -1319,8 +1319,9 @@ function hudTick(now) {
 
 /* ---------- Ablauf ---------- */
 const panel = $("panel");
-function showPanel(title, text, html, again) { panel.hidden = false; panel.querySelector("h2").textContent = title; panel.querySelector("p").textContent = text; $("res").innerHTML = html || ""; $("start").textContent = again ? (mode === "tt" ? "Grand Prix fahren" : "Nochmals fahren") : "Grand Prix starten"; const tb = $("tt"); if (tb) tb.textContent = again && mode === "tt" ? "Nochmals Zeitfahren 👻" : "Zeitfahren 👻"; }
+function showPanel(title, text, html, again) { if (state === "show") KS.panelHidden = false; else panel.hidden = false; panel.querySelector("h2").textContent = title; panel.querySelector("p").textContent = text; $("res").innerHTML = html || ""; $("start").textContent = again ? (mode === "tt" ? "Grand Prix fahren" : "Nochmals fahren") : "Grand Prix starten"; const tb = $("tt"); if (tb) tb.textContent = again && mode === "tt" ? "Nochmals Zeitfahren 👻" : "Zeitfahren 👻"; }
 function start() {
+  if (state === "show") closeKShow();
   initSound(); if (AC && AC.state === "suspended") AC.resume();
   setupRacers(); clearSkids(); panel.hidden = true; state = "count"; count = 3.5; raceT = 0; autoMe = false; lastBeep = 4; seedCam = true;
   stage.scrollIntoView({ block: "center", behavior: "smooth" }); cv.focus();
@@ -1567,26 +1568,29 @@ function kShowCss() {
     ".kshow>*{pointer-events:auto}.ks-card{max-width:min(360px,60%);background:rgba(255,255,255,.88);border:3px solid #2a1830;border-radius:18px;padding:10px 14px;box-shadow:0 5px 0 #2a1830}" +
     ".ks-card h3{margin:0;font-size:24px;font-style:italic;color:#2a1830}.ks-card p{margin:2px 0 8px;font-size:13px;font-weight:500}.ks-sp{display:inline-block;background:#ffe14a;border:2px solid #2a1830;border-radius:10px;padding:2px 8px;margin-bottom:8px;font-size:13px}" +
     ".ks-card .kb{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}.ks-card .kb em{width:70px;font-style:normal}.ks-card .kb i{flex:1;height:8px;background:#f1e6f0;border-radius:6px;overflow:hidden;border:1px solid #2a1830}.ks-card .kb u{display:block;height:100%;background:#ff6fb5}" +
+    ".ks-arr{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:3px solid #2a1830;background:#fff;color:#2a1830;font:900 26px/1 system-ui;cursor:pointer;box-shadow:0 4px 0 #2a1830;display:flex;align-items:center;justify-content:center}.ks-arr.l{left:10px}.ks-arr.r{right:10px}.ks-arr:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 #2a1830}" +
+    ".kshow.small{padding:6px}.kshow.small .ks-card{max-width:60%;padding:4px 9px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #2a1830}.kshow.small .ks-card h3{font-size:16px}.kshow.small .ks-card p,.kshow.small .ks-card .kb,.kshow.small .ks-hint{display:none}.kshow.small .ks-sp{font-size:10px;padding:0 6px;margin:2px 0 0}.kshow.small .ks-arr{width:36px;height:36px;font-size:19px;border-width:2px}.kshow.small .ks-act button{padding:6px 11px;font-size:13px;border-width:2px;border-radius:12px}.kshow.small .ks-bot{justify-content:center}" +
     ".ks-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.ks-hint{font-size:12px;background:rgba(255,255,255,.75);border-radius:10px;padding:4px 9px}.ks-act{display:flex;gap:8px}" +
     ".ks-act button{font:800 16px system-ui,sans-serif;font-style:italic;border-radius:16px;padding:11px 18px;border:3px solid #2a1830;background:#fff;color:#2a1830;cursor:pointer;box-shadow:0 4px 0 #2a1830}.ks-act .go{background:#ffd23f}.ks-act button:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1830}" +
     ".stage.kshowing .tools,.stage.kshowing .pad{display:none!important}.stage.ksfull{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}.stage.ksfull .kshow{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}" +
-    "@media (max-width:620px){.kshow{padding:8px}.ks-card{max-width:100%}.ks-bot{flex-direction:column;align-items:stretch}.ks-act button{flex:1}.ks-hint{text-align:center}}@media (max-height:500px){.ks-card p,.ks-card .kb{display:none}.ks-card{max-width:45%}}";
+    "";
   document.head.appendChild(st);
 }
-function openKShow(id) {
+function kShowStep(k) { const i = CH.findIndex((c) => c.id === KS.id); openKShow(CH[(i + k + CH.length) % CH.length].id, true); }
+function openKShow(id, user) {
   const ch = chOf(id); if (!ch) return; kShowCss();
   if (KS.obj) { kShow.remove(KS.obj); }
   KS.id = id; KS.obj = makeKart(ch, CH.findIndex((c) => c.id === id) + 1); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
   (KS.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.3; });
   if (state !== "show") { KS.prev = state; KS.panelHidden = panel.hidden; KS.yaw = 0.6; KS.pitch = 0.22; KS.zoom = 1; }
   state = "show"; KS.t0 = performance.now(); KS.idle = 0; stage.classList.add("kshowing"); panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
-  if (coarse && !stage.classList.contains("ksfull")) { stage.classList.add("ksfull"); resize(); }
   if (!KS.ui) { KS.ui = document.createElement("div"); KS.ui.className = "kshow"; stage.appendChild(KS.ui); KS.ui.addEventListener("click", kShowClick); }
   KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><p>' + ch.tag + '</p><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p>' + stb("Tempo", (ch.max - 0.9) / 0.2) + stb("Antritt", (ch.acc - 0.85) / 0.3) + stb("Handling", (ch.hand - 0.85) / 0.3) + '</div>' +
-    '<div class="ks-bot"><span class="ks-hint">' + (coarse ? "Wischen zum Drehen · zwei Finger zum Zoomen" : "Ziehen zum Drehen · Mausrad zum Zoomen") + '</span><div class="ks-act"><button type="button" data-ks="back">Zurück</button><button type="button" class="go" data-ks="go">' + (id === save.sel ? "Los mit " + ch.name + "! ✓" : "Mit " + ch.name + " fahren!") + '</button></div></div>';
+    '<button type="button" class="ks-arr l" data-ks="prev" aria-label="Vorheriger Fahrer">‹</button><button type="button" class="ks-arr r" data-ks="next" aria-label="Nächster Fahrer">›</button>' +
+    '<div class="ks-bot"><span class="ks-hint">' + (coarse ? "Ziehen zum Drehen · schnell wischen oder Pfeile zum Wechseln" : "Ziehen zum Drehen · Pfeile oder ←/→ zum Wechseln") + '</span><div class="ks-act">' +
+    (id === save.sel ? '<button type="button" class="go" data-ks="gp">Grand Prix ▶</button><button type="button" data-ks="tt">Zeitfahren 👻</button>' : '<button type="button" class="go" data-ks="go">Mit ' + ch.name + ' fahren!</button>') + '</div></div>';
   KS.ui.hidden = false;
-  try { initSound(); if (AC && AC.state === "suspended") AC.resume(); voice(ch, "go", true); } catch (e) {}
-  stage.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (user) try { initSound(); if (AC && AC.state === "suspended") AC.resume(); voice(ch, "go", true); } catch (e) {}
 }
 function closeKShow() {
   if (state !== "show") return; stage.classList.remove("kshowing"); if (stage.classList.contains("ksfull")) { stage.classList.remove("ksfull"); resize(); }
@@ -1596,11 +1600,14 @@ function closeKShow() {
 function kShowClick(e) {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.ks === "back") return closeKShow();
-  if (b.dataset.ks === "go") { const id = KS.id; closeKShow(); pickChar(id); }
+  if (b.dataset.ks === "prev" || b.dataset.ks === "next") return kShowStep(b.dataset.ks === "next" ? 1 : -1);
+  if (b.dataset.ks === "gp" || b.dataset.ks === "tt") { mode = b.dataset.ks; start(); return; }
+  if (b.dataset.ks === "go") { const id = KS.id; pickChar(id); openKShow(id); }
 }
 function kShowTick(dt, now) {
+  if (KS.ui) KS.ui.classList.toggle("small", stage.clientWidth < 640);
   KS.idle += dt; if (KS.idle > 2.5 && !KS.ptr.size) KS.yaw += dt * 0.35;
-  const asp = camera.aspect, tall = asp < 0.8, d = 4.4 * KS.zoom * (tall ? 1.55 : 1), cp = Math.cos(KS.pitch), ly = tall ? 1.25 : 0.62;
+  const asp = camera.aspect, tall = asp < 0.8, sm = stage.clientWidth < 640, d = 4.4 * KS.zoom * (tall ? 1.55 : sm ? 1.3 : 1), cp = Math.cos(KS.pitch), ly = tall ? 1.25 : sm ? 0.85 : 0.62;
   kCam.position.set(Math.sin(KS.yaw) * d * cp, ly + 0.03 + Math.sin(KS.pitch) * d, Math.cos(KS.yaw) * d * cp); kCam.lookAt(0, ly, 0);
   kCam.aspect = asp; kCam.fov = asp < 1.2 ? 36 * (1 + (1.2 - asp) * 0.9) : 36; kCam.updateProjectionMatrix();
   const o = KS.obj; if (!o) return; const ud = o.userData, t = (now - KS.t0) / 1000;
@@ -1613,18 +1620,20 @@ function kShowTick(dt, now) {
   if (ud.blob) ud.blob.position.y = 0.02;
   kShow.children.forEach((c) => { if (c.userData.y0 !== undefined) c.position.y = c.userData.y0 + Math.sin(now / 800 + c.userData.ph) * 0.3; });
 }
-cv.addEventListener("pointerdown", (e) => { if (state !== "show") return; KS.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); KS.idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (KS.ptr.size === 2) { const [a, b] = [...KS.ptr.values()]; KS.pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+cv.addEventListener("pointerdown", (e) => { if (state !== "show") return; KS.down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: KS.yaw }; KS.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); KS.idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (KS.ptr.size === 2) { const [a, b] = [...KS.ptr.values()]; KS.pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
 cv.addEventListener("pointermove", (e) => { if (state !== "show" || !KS.ptr.has(e.pointerId)) return; const q = KS.ptr.get(e.pointerId), dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; KS.idle = 0;
   if (KS.ptr.size === 1) { KS.yaw -= dx * 0.009; KS.pitch = clamp(KS.pitch + dy * 0.005, 0.02, 1.15); } else if (KS.ptr.size === 2) { const [a, b] = [...KS.ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (KS.pinch) KS.zoom = clamp(KS.zoom * KS.pinch / dd, 0.55, 1.7); KS.pinch = dd; } });
-const kPtrUp = (e) => { KS.ptr.delete(e.pointerId); KS.pinch = 0; }; cv.addEventListener("pointerup", kPtrUp); cv.addEventListener("pointercancel", kPtrUp);
+const kPtrUp = (e) => { const was = KS.ptr.size; KS.ptr.delete(e.pointerId); KS.pinch = 0;
+  if (state === "show" && was === 1 && KS.down) { const dx = e.clientX - KS.down.x, dy = e.clientY - KS.down.y; if (performance.now() - KS.down.t < 300 && Math.abs(dx) > 55 && Math.abs(dy) < 45) { KS.yaw = KS.down.yaw; kShowStep(dx < 0 ? 1 : -1); } } KS.down = null; }; cv.addEventListener("pointerup", kPtrUp); cv.addEventListener("pointercancel", kPtrUp);
 cv.addEventListener("wheel", (e) => { if (state !== "show") return; e.preventDefault(); KS.idle = 0; KS.zoom = clamp(KS.zoom * Math.exp(e.deltaY * 0.0012), 0.55, 1.7); }, { passive: false });
-addEventListener("keydown", (e) => { if (state !== "show") return; if (e.code === "Escape") closeKShow(); if (e.code === "Enter") { const id = KS.id; closeKShow(); pickChar(id); } });
-function pickChar(id) { save.sel = id; store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
-if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin" || state === "show") return; openKShow(b.getAttribute("data-ch")); return; save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+addEventListener("keydown", (e) => { if (state !== "show" || e.repeat) return; if (e.code === "ArrowLeft") { e.preventDefault(); kShowStep(-1); } if (e.code === "ArrowRight") { e.preventDefault(); kShowStep(1); } if (e.code === "Enter") { const g = KS.ui && KS.ui.querySelector(".ks-act .go"); if (g) g.click(); } });
+function pickChar(id) { save.sel = id; store(); picker(); trackPicker(); setupRacers(); seedCam = true; if (state === "show") return; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin") return; openKShow(b.getAttribute("data-ch"), true); return; save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
 
 /* ---------- Hauptschleife ---------- */
 buildWorld(trackId); setupRacers(); picker(); trackPicker();
 showPanel("Wähle Strecke und Fahrer", "Unten wählst du eine von vier Strecken und eine von acht Anime-Figuren mit eigenen Super-Moves. Grand Prix: drei Runden gegen sieben Gegner. Zeitfahren: allein gegen deinen eigenen Geist.", "", false);
+setTimeout(() => { if (state === "menu") openKShow(save.sel); }, 0);
 stage.classList.add("r3d");
 let last = performance.now();
 function simStep(dt, now) {

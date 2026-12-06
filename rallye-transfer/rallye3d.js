@@ -1338,6 +1338,7 @@ function resetRace() {
   t = 0; bolted = 0; shake = 0; clearSkids(); bolts.forEach((b) => { b.got = false; b.g.visible = true; }); spawnAI(); seedCam = true;
 }
 function start() {
+  if (state === "show") closeShow();
   initSound(); if (AC && AC.state === "suspended") AC.resume();
   rebuildPlayer(); resetRace(); panel.hidden = true; state = "count"; count = 3;
   stage.scrollIntoView({ block: "center", behavior: "smooth" }); cv.focus();
@@ -1520,7 +1521,7 @@ if (gEl) gEl.addEventListener("click", (e) => {
   else if (b.dataset.buy) { const p = PARTS.find((x) => x.id === b.dataset.buy), lv = u[p.id] || 0; if (lv < p.max && prof.credits >= p.price[lv]) { prof.credits -= p.price[lv]; u[p.id] = lv + 1; } }
   else if (b.dataset.reset) { PARTS.forEach((p) => { const lv = u[p.id] || 0; for (let i = 0; i < lv; i++) prof.credits += Math.round(p.price[i] * 0.8); u[p.id] = 0; }); }
   saveProf(); rebuildPlayer(); garage();
-  if (state === "menu" || state === "end") stage.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (state === "show" && SH.id === prof.sel) openShow(prof.sel); else if (state === "menu" || state === "end") openShow(prof.sel);
 });
 
 /* ---------- Showroom: Auto vor dem Wählen in Ruhe begutachten ---------- */
@@ -1545,9 +1546,11 @@ function showCss() {
     ".showui>*{pointer-events:auto}.sh-card{max-width:min(380px,62%);background:rgba(12,16,21,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}" +
     ".sh-card h3{margin:0 0 2px;font-size:20px;letter-spacing:.01em;color:#fff}.stage.showing .tools,.stage.showing .pad{display:none!important}.stage.shfull{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}.stage.shfull .showui{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}@media (max-height:500px){.sh-card p,.sh-card .gb{display:none}.sh-card{max-width:46%}}.sh-card p{margin:0 0 8px;opacity:.8;font-size:13px}.sh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.sh-chips span{background:rgba(255,255,255,.09);border-radius:8px;padding:3px 8px;font-size:12px}" +
     ".sh-card .gb{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}.sh-card .gb span{width:130px}.sh-card .gb i{flex:1;height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}.sh-card .gb em{display:block;height:100%;background:#2bb3c0}" +
+    ".sh-arr{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(12,16,21,.6);color:#fff;font:700 24px/1 system-ui;cursor:pointer;display:flex;align-items:center;justify-content:center}.sh-arr.l{left:10px}.sh-arr.r{right:10px}.sh-cnt{font-size:12px;opacity:.7;margin-left:6px;font-weight:500}" +
+    ".showui.small{padding:6px}.showui.small .sh-card{max-width:62%;padding:5px 9px;border-radius:10px}.showui.small .sh-card h3{font-size:14px}.showui.small .sh-card p,.showui.small .sh-card .gb,.showui.small .sh-hint{display:none}.showui.small .sh-chips{margin:2px 0 0;gap:4px}.showui.small .sh-chips span{font-size:10px;padding:1px 5px}.showui.small .sh-chips span:nth-child(n+3){display:none}.showui.small .sh-arr{width:34px;height:34px;font-size:18px}.showui.small .sh-act button{padding:7px 12px;font-size:13px}.showui.small .sh-bot{flex-direction:row;justify-content:center}" +
     ".sh-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.sh-hint{opacity:.7;font-size:12px;background:rgba(12,16,21,.55);border-radius:8px;padding:4px 8px}.sh-act{display:flex;gap:8px}" +
     ".sh-act button{font:600 15px system-ui,sans-serif;border-radius:12px;padding:11px 18px;border:1px solid rgba(255,255,255,.25);background:rgba(12,16,21,.7);color:#fff;cursor:pointer}.sh-act .go{background:#2bb3c0;border-color:#2bb3c0;color:#06222a}.sh-act .go[disabled]{opacity:.45;cursor:not-allowed}" +
-    "@media (max-width:620px){.showui{padding:8px}.sh-card{max-width:100%;padding:9px 11px}.sh-card h3{font-size:17px}.sh-card .gb span{width:105px}.sh-bot{flex-direction:column;align-items:stretch}.sh-act button{flex:1}.sh-hint{text-align:center}}";
+    "";
   document.head.appendChild(st);
 }
 function t100Of(st) { const k = aeroK(st.shape, MASS[st.shape] || 1600); let v = 0, tt = 0; while (v < 27.78 && tt < 30) { v += Math.max(0.01, st.acc * motorK(v, st.vmax) - k * v * v - 0.12) * 0.005; tt += 0.005; } return tt; }
@@ -1559,10 +1562,17 @@ function showInfo(base) {
   const note = base.real ? (base.real.body || "Elektroauto") + " · Herstellerwerte aus der EVCar24-Datenbank, Karosserie im Spiel neutral" : base.legend ? "Historisches Elektroauto von 1899" : base.note || "";
   return '<div class="sh-card"><h3>' + esc(base.name) + '</h3><p>' + esc(note) + '</p><div class="sh-chips">' + chips.filter(Boolean).map((c) => '<span>' + esc(c) + '</span>').join("") + '</div>' +
     bar("Spitze " + Math.round(st.vmax * 3.6) + " km/h", st.vmax * 3.6 / 420) + bar("Beschleunigung", st.acc / 30) + bar("Grip", (st.grip + st.down) / 1.6) + bar("Effizienz", 0.45 / st.use) + '</div>' +
-    '<div class="sh-bot"><span class="sh-hint">' + (touchDev ? "Wischen zum Drehen · zwei Finger zum Zoomen" : "Ziehen zum Drehen · Mausrad zum Zoomen") + '</span><div class="sh-act"><button type="button" data-sh="back">Zurück</button><button type="button" class="go" data-sh="go"' + (price && !UNL && prof.credits < price ? " disabled" : "") + '>' +
-    (base.id === prof.sel ? "Ist dein Auto ✓" : price && !UNL ? (prof.credits < price ? "Noch " + (price - prof.credits) + " Credits sammeln" : "Kaufen · " + price + " Credits") : "Dieses Auto wählen") + '</button></div></div>';
+    '<button type="button" class="sh-arr l" data-sh="prev" aria-label="Vorheriges Auto">‹</button><button type="button" class="sh-arr r" data-sh="next" aria-label="Nächstes Auto">›</button>' +
+    '<div class="sh-bot"><span class="sh-hint">' + (touchDev ? "Ziehen zum Drehen · schnell wischen oder Pfeile zum Wechseln" : "Ziehen zum Drehen · Pfeile oder ←/→ zum Wechseln · Mausrad zoomt") + '</span><div class="sh-act">' +
+    (base.id === prof.sel ? '<button type="button" class="go" data-sh="race">Los geht\'s ▶</button>' : '<button type="button" class="go" data-sh="go"' + (price && !UNL && prof.credits < price ? " disabled" : "") + '>' + (price && !UNL ? (prof.credits < price ? "Noch " + (price - prof.credits) + " Credits sammeln" : "Kaufen · " + price + " Credits") : "Dieses Auto wählen") + '</button>') + '</div></div>';
 }
-function openShow(id) {
+function showList(id) {
+  if (id.startsWith("r:")) { const r = REAL.find((x) => "r:" + x.id === id); return REAL.filter((x) => x.b === (r ? r.b : gBrand)).map((x) => "r:" + x.id); }
+  if (id.startsWith("l:")) return LEGENDS.map((l) => "l:" + l.id);
+  const c = CARS.find((x) => x.id === id), own = !!(c && (c.fut || c.own)); return CARS.filter((x) => !!(x.fut || x.own) === own).map((x) => x.id);
+}
+function showStep(k) { const L = showList(SH.id), i = L.indexOf(SH.id); openShow(L[(i + k + L.length) % L.length], true); }
+function openShow(id, user) {
   const base = baseById(id); if (!base) return;
   showCss(); if (!showEnvMade) { showScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; showEnvMade = true; }
   if (SH.obj) { showScene.remove(SH.obj); disposeObj(SH.obj); }
@@ -1572,10 +1582,9 @@ function openShow(id) {
   (SH.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.32; });
   const bb = new THREE.Box3().setFromObject(SH.obj), sz = bb.getSize(new THREE.Vector3()); SH.dist = Math.max(sz.x, sz.z) * 1.55 + 2.2; SH.h = sz.y * 0.42;
   if (state !== "show") { SH.prev = state; SH.panelHidden = panel.hidden; SH.yaw = 0.75; SH.pitch = 0.18; SH.zoom = 1; }
-  state = "show"; stage.classList.add("showing"); if (touchDev && !stage.classList.contains("shfull")) { stage.classList.add("shfull"); resize(); } panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
+  state = "show"; stage.classList.add("showing"); SH.pop = 0; panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
   if (!SH.ui) { SH.ui = document.createElement("div"); SH.ui.className = "showui"; stage.appendChild(SH.ui); SH.ui.addEventListener("click", showClick); }
   SH.ui.innerHTML = showInfo(base); SH.ui.hidden = false; SH.idle = 0;
-  stage.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function closeShow() {
   if (state !== "show") return;
@@ -1585,28 +1594,34 @@ function closeShow() {
 function showClick(e) {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.sh === "back") { closeShow(); return; }
+  if (b.dataset.sh === "prev" || b.dataset.sh === "next") { showStep(b.dataset.sh === "next" ? 1 : -1); return; }
+  if (b.dataset.sh === "race") { start(); return; }
   if (b.dataset.sh === "go") {
     const id = SH.id, c = CARS.find((x) => x.id === id);
     if (c && !prof.cars[c.id] && c.price) { if (!UNL && prof.credits < c.price) { say("Zu wenig Credits"); return; } if (!UNL) prof.credits -= c.price; prof.cars[c.id] = 1; }
-    prof.sel = id; saveProf(); closeShow(); rebuildPlayer(); garage(); say(selCar().name + " ist bereit");
+    prof.sel = id; saveProf(); rebuildPlayer(); garage(); openShow(id); say(selCar().name + " ist bereit");
   }
 }
 function showTick(dt) {
+  if (SH.ui) SH.ui.classList.toggle("small", stage.clientWidth < 640);
+  if (SH.obj) { SH.pop = Math.min(1, (SH.pop || 0) + dt * 3.5); const k = 1 - Math.pow(1 - SH.pop, 3); SH.obj.scale.setScalar(0.82 + 0.18 * k); SH.obj.rotation.y = (1 - k) * -0.9; }
   SH.idle += dt; if (SH.idle > 2.5 && !SH.ptr.size) SH.yaw += dt * 0.25;
   const d = SH.dist * SH.zoom * (camera.aspect < 0.8 ? 1.3 : 1), cp = Math.cos(SH.pitch);
   showCam.position.set(Math.sin(SH.yaw) * d * cp, SH.h + Math.sin(SH.pitch) * d, Math.cos(SH.yaw) * d * cp); showCam.lookAt(0, SH.h, 0);
   const asp = camera.aspect; showCam.aspect = asp; showCam.fov = asp < 1.2 ? 34 * (1 + (1.2 - asp) * 0.9) : 34; showCam.updateProjectionMatrix();
   if (SH.obj && SH.obj.userData.wheels) SH.obj.userData.wheels.forEach((w) => { w.rotation.x = 0; });
 }
-cv.addEventListener("pointerdown", (e) => { if (state !== "show") return; SH.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); SH.idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (SH.ptr.size === 2) { const [a, b] = [...SH.ptr.values()]; SH.pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+cv.addEventListener("pointerdown", (e) => { if (state !== "show") return; SH.down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: SH.yaw }; SH.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); SH.idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (SH.ptr.size === 2) { const [a, b] = [...SH.ptr.values()]; SH.pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
 cv.addEventListener("pointermove", (e) => {
   if (state !== "show" || !SH.ptr.has(e.pointerId)) return; const q = SH.ptr.get(e.pointerId), dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; SH.idle = 0;
   if (SH.ptr.size === 1) { SH.yaw -= dx * 0.008; SH.pitch = Math.max(0.02, Math.min(1.1, SH.pitch + dy * 0.005)); }
   else if (SH.ptr.size === 2) { const [a, b] = [...SH.ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (SH.pinch) SH.zoom = Math.max(0.5, Math.min(1.7, SH.zoom * SH.pinch / dd)); SH.pinch = dd; }
 });
-const ptrUp = (e) => { SH.ptr.delete(e.pointerId); SH.pinch = 0; }; cv.addEventListener("pointerup", ptrUp); cv.addEventListener("pointercancel", ptrUp);
+const ptrUp = (e) => { const was = SH.ptr.size; SH.ptr.delete(e.pointerId); SH.pinch = 0;
+  if (state === "show" && was === 1 && SH.down) { const dx = e.clientX - SH.down.x, dy = e.clientY - SH.down.y, dtm = performance.now() - SH.down.t; if (dtm < 300 && Math.abs(dx) > 55 && Math.abs(dy) < 45) { SH.yaw = SH.down.yaw; showStep(dx < 0 ? 1 : -1); } } SH.down = null; }; cv.addEventListener("pointerup", ptrUp); cv.addEventListener("pointercancel", ptrUp);
 cv.addEventListener("wheel", (e) => { if (state !== "show") return; e.preventDefault(); SH.idle = 0; SH.zoom = Math.max(0.5, Math.min(1.7, SH.zoom * Math.exp(e.deltaY * 0.0012))); }, { passive: false });
-addEventListener("keydown", (e) => { if (state !== "show") return; if (e.code === "Escape") closeShow(); if (e.code === "ArrowLeft") SH.yaw += 0.15; if (e.code === "ArrowRight") SH.yaw -= 0.15; SH.idle = 0; });
+addEventListener("keydown", (e) => { if (state !== "show" || e.repeat) return; if (e.code === "ArrowLeft") { e.preventDefault(); showStep(-1); } if (e.code === "ArrowRight") { e.preventDefault(); showStep(1); }
+  if (e.code === "Enter") { const g = SH.ui && SH.ui.querySelector(".sh-act .go:not([disabled])"); if (g) g.click(); } SH.idle = 0; });
 
 /* ---------- Reifenspuren, Staub und Reifenrauch ---------- */
 const SKN = 1400, skPos = new Float32Array(SKN * 4 * 3), skCol = new Float32Array(SKN * 4 * 3), skIdx = [];
@@ -1645,6 +1660,7 @@ function clearSkids() { skPos.fill(0); skGeo.attributes.position.needsUpdate = t
 /* ---------- Hauptschleife ---------- */
 rebuildPlayer(); spawnAI(); garage();
 const ab = $("aid"); if (ab) { ab.style.opacity = [1, 0.75, 0.45][aidLvl]; ab.addEventListener("click", nextAid); }
+setTimeout(() => { if (state === "menu") openShow(prof.sel); }, 0);
 panel.querySelector("p").textContent = "Wähle unten in der Garage dein Auto und tune es mit Bodykit, Heckflügel und mehr Leistung. Pfeiltasten oder WASD, C wechselt die Kamera, M schaltet den Ton, N die Musik.";
 stage.classList.add("r3d");
 let last = performance.now();
