@@ -397,7 +397,7 @@ const BDEF={
   silo:{name:'Erzsilo',w:2,h:2,hp:700,cost:600,time:9,power:-10,sight:4,req:['refinery']},
   ion:{name:'Orbital-Uplink',w:3,h:3,hp:1400,cost:3500,time:30,power:-150,sight:6,req:['tech'],tech:'orbit'},
 };
-const BORDER=['power','refinery','derrick','drill','silo','barracks','factory','hq','radar','repair','hospital','airfield','shipyard','tech','wall','tower','bunker','turret','flak','missile','howitzer','laser','railgun','shield','ion'];
+const BORDER=['power','refinery','derrick','drill','silo','barracks','factory','radar','repair','hospital','airfield','shipyard','tech','wall','tower','bunker','turret','flak','missile','howitzer','laser','railgun','shield','ion'];
 const UDEF={
   rifle:{name:'Schützentrupp',from:'barracks',cost:100,time:4,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:9,type:'bullet',range:4,rof:.8,aa:true}},
   rocket:{name:'Panzerabwehr',from:'barracks',cost:250,time:6,hp:55,speed:36,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:34,type:'rocket',range:5.5,rof:2.4,aa:true}},
@@ -423,7 +423,7 @@ const UDEF={
   arty:{name:'Panzerhaubitze',from:'factory',cost:950,time:13,hp:220,speed:38,armor:'light',r:13,sight:7,nav:'land',req:[],weapon:{dmg:85,type:'shell',range:10,rof:3.4,splash:1.4}},
   mlrs:{name:'Raketenwerfer',from:'factory',cost:1400,time:15,hp:300,speed:42,armor:'light',r:14,sight:7,nav:'land',req:['tech'],weapon:{dmg:40,type:'rocket',range:11,rof:5,salvo:6,aa:true}},
   titan:{name:'Überschwerer Panzer',from:'factory',cost:3000,time:28,hp:3200,speed:24,armor:'heavy',r:20,sight:8,nav:'land',req:['tech'],tech:'titan',weapon:{dmg:110,type:'cannon',range:7,rof:2,salvo:2}},
-  mcv:{name:'Mobile Zentrale',from:'factory',cost:2500,time:20,hp:1000,speed:34,armor:'heavy',r:16,sight:8,nav:'land',req:[],mcv:true},
+  mcv:{name:'Mobile Zentrale',from:'factory',cost:5000,time:20,hp:1000,speed:34,armor:'heavy',r:16,sight:8,nav:'land',req:[],mcv:true},
   harvester:{name:'Erzsammler',from:'factory',cost:1200,time:12,hp:650,speed:42,armor:'heavy',r:14,sight:4,nav:'land',req:[],harvester:true},
   drone:{name:'Kampfdrohne',from:'airfield',cost:450,time:6,hp:120,speed:120,armor:'light',r:9,sight:9,nav:'air',req:[],weapon:{dmg:10,type:'bullet',range:4,rof:.3,aa:true}},
   heli:{name:'Kampfhubschrauber',from:'airfield',cost:1100,time:12,hp:440,speed:82,armor:'light',r:15,sight:8,nav:'air',req:[],weapon:{dmg:36,type:'rocket',range:5.5,rof:1.6,salvo:2,aa:true}},
@@ -474,6 +474,9 @@ DIFF.mix=Object.assign({},DIFF.normal,{name:'Gemischt'});
 // strength per AI opponent: 'mix' gives every opponent a different level
 function mkDl(dk,n){if(dk!=='mix')return Array(n).fill(dk);const sh=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
   if(n===1)return[Math.random()<.5?'normal':'hard'];const l=sh(['easy','normal','hard','brutal']);while(l.length<n)l.push(Math.random()<.5?'normal':'hard');return sh(l.slice(0,n))}
+// growth of an AI over the match: 1 at start, rises every 5 minutes (faster on harder levels), at most 6
+const GROW={easy:.5,normal:1,hard:1.3,brutal:1.7};
+const aiG=t=>{const tm=G.teams[t];return Math.min(6,1+G.time/300*(GROW[tm&&tm.dk]||1))};
 const AD=t=>{const tm=G.teams[t];return tm&&tm.dk&&DIFF[tm.dk]||G.diff};
 const TC=[
   {main:'#3d8bea',dark:'#1d4a86',light:'#a6cdff',rgb:[70,150,240],name:'Nordallianz'},
@@ -1491,7 +1494,8 @@ function startPlacing(type){G.placing=true;G.placeType=type;G.ghost=null;$('#pla
 function stopPlacing(){if(!G)return;G.placing=false;G.placeType=null;G.ghost=null;$('#placebar').hidden=true}
 // ---------- AI ----------
 const AIPLAN=['power','refinery','barracks','factory','power','turret','refinery','bunker','derrick','hq','tech','radar','drill','railgun','tower','turret','power','derrick','silo','airfield','flak','shipyard','repair','hospital','missile','power',
-  'howitzer','laser','hq','bunker','derrick','barracks','factory','turret','railgun','flak','missile','power','laser','derrick','drill','hq','ion','power','shield','turret','flak','derrick','power','missile','laser'];
+  'howitzer','laser','hq','bunker','derrick','barracks','factory','turret','railgun','flak','missile','power','laser','derrick','drill','hq','ion','power','shield','turret','flak','derrick','power','missile','laser',
+  'barracks','factory','power','refinery','airfield','factory','barracks','power','factory','derrick','barracks','power','factory','airfield','power','barracks','factory'];
 const AIRES=['panzer','erz','bau','uran','plasma','fusion','nano','laser','sat','schild','tarn','titan','orbit','emp','schwarm'];
 // growth styles: every AI opponent expands differently
 const AISTYLE={
@@ -1540,16 +1544,17 @@ function aiAlert(team,src){
 }
 function updateAI(team,dt){
   const tm=G.teams[team],A=tm.ai;if(!tm.alive)return;
-  tm.credits+=AD(team).aiIncome*dt;
+  const gm=aiG(team);tm.credits+=AD(team).aiIncome*gm*dt;
   if(AD(team).disc){if(A.discT===undefined)A.discT=AD(team).disc*(.7+Math.random()*.5);if(G.time>=A.discT){A.discT=G.time+AD(team).disc;discover(team)}}
   // construction (on-site, like the player)
   A.buildT-=dt;
   if(A.buildT<=0){A.buildT=2;
-    if(hasB(team,'hq')&&sitesOf(team).length<AD(team).sites+extraHQ(team)){
+    if(hasB(team,'hq')&&sitesOf(team).length<AD(team).sites+extraHQ(team)+Math.floor((gm-1)/2)){
       let next=null;
       if(tm.pprod<tm.puse+25&&!sitesOf(team).some(b=>b.type==='power'))next='power';
       else{const cnt={};for(const t of A.plan){if(t==='shipyard'&&!A.navalOK)continue;if(t==='ion'&&!AD(team).orbit)continue;if(t==='hq'&&(cnt.hq||0)>=AD(team).hqMax)continue;cnt[t]=(cnt[t]||0)+1;
         if(allOf(team,t).length<cnt[t]){if(reqMet(team,BDEF[t])&&!(A.skip&&A.skip[t]>G.time)){next=t;break}}}}
+      A.wantB=next&&tm.credits<BDEF[next].cost+150?BDEF[next].cost:0;
       if(next&&tm.credits>=BDEF[next].cost+(next==='power'?0:150)){const s=aiSpot(team,next);
         if(s)placeSite(team,next,s[0],s[1]);else{(A.skip=A.skip||{})[next]=G.time+60;if(next==='shipyard')A.navalOK=false}}
     }
@@ -1568,23 +1573,23 @@ function updateAI(team,dt){
   }
   // units
   A.prodT-=dt;
-  if(A.prodT<=0){A.prodT=2.5;
+  if(A.prodT<=0){A.prodT=2.5/Math.ceil(gm);
     let harvs=0,army=0,fleet=0,air=0;for(const u of G.units){if(u.team!==team||u.dead)continue;if(u.d.harvester)harvs++;else if(u.d.nav==='sea')fleet++;else if(u.d.nav==='air')air++;else army++}
-    const refs=bOf(team,'refinery').length,cap=AD(team).cap+A.waveN*2;
+    const refs=bOf(team,'refinery').length,cap=Math.min(160,Math.round(AD(team).cap*gm)+A.waveN*3);
     // enemy air near? build AA
     const foeAir=G.units.some(u=>u.team!==team&&!u.dead&&u.d.nav==='air');
     if(refs&&harvs<Math.min(A.S.harvMax,refs*A.S.harvPer)&&hasB(team,'factory')&&!tm.uq.factory.some(i=>i.type==='harvester')){if(tm.credits>=1200)queueUnit(team,'harvester')}
     else if(army<cap&&tm.credits>=(A.S.reserve||0)){
-      if(tm.uq.barracks.length<A.S.barQ){const t=pickW(team,[['rifle',.32],['rocket',.32],['flamer',.14],['sniper',.12],['commando',.1],['exo',.14],['elite',.06]]);if(t&&tm.credits>=UDEF[t].cost+150)queueUnit(team,t)}
-      if(tm.uq.factory.length<1){const t=pickW(team,[['tank',.26],['ifv',.12],['scout',.06],['hover',.07],['flametank',.1],['railtank',.1],['arty',.12],['mlrs',.1],['aa',foeAir?.25:.04],['stealth',.1],['titan',.07],['buggy',.08],['lasertank',.12]]);if(t&&tm.credits>=UDEF[t].cost+250)queueUnit(team,t)}
+      if(tm.uq.barracks.length<A.S.barQ*Math.ceil(gm)){const t=pickW(team,[['rifle',.32],['rocket',.32],['flamer',.14],['sniper',.12],['commando',.1],['exo',.14],['elite',.06]]);if(t&&tm.credits>=UDEF[t].cost+150+(A.wantB||0))queueUnit(team,t)}
+      if(tm.uq.factory.length<Math.ceil(gm)){const t=pickW(team,[['tank',.26],['ifv',.12],['scout',.06],['hover',.07],['flametank',.1],['railtank',.1],['arty',.12],['mlrs',.1],['aa',foeAir?.25:.04],['stealth',.1],['titan',.07],['buggy',.08],['lasertank',.12]]);if(t&&tm.credits>=UDEF[t].cost+250+(A.wantB||0))queueUnit(team,t)}
     }
-    if(air<Math.max(2,Math.round(cap/3*A.S.airMul))&&tm.uq.airfield.length<1){const t=pickW(team,[['drone',.35],['heli',.35],['jet',foeAir?.3:.08],['bomber',.2],['gunheli',.18]]);if(t&&tm.credits>=UDEF[t].cost+300)queueUnit(team,t)}
-    if(fleet<Math.max(2,Math.round(cap/3))&&tm.uq.shipyard.length<1){const t=pickW(team,[['boat',.3],['sub',.2],['gunship',.3],['frigate',.2]]);if(t&&tm.credits>=UDEF[t].cost+200)queueUnit(team,t)}
+    if(air<Math.max(2,Math.round(cap/3*A.S.airMul))&&tm.uq.airfield.length<Math.ceil(gm/2)){const t=pickW(team,[['drone',.35],['heli',.35],['jet',foeAir?.3:.08],['bomber',.2],['gunheli',.18]]);if(t&&tm.credits>=UDEF[t].cost+300+(A.wantB||0))queueUnit(team,t)}
+    if(fleet<Math.max(2,Math.round(cap/3))&&tm.uq.shipyard.length<Math.ceil(gm/2)){const t=pickW(team,[['boat',.3],['sub',.2],['gunship',.3],['frigate',.2]]);if(t&&tm.credits>=UDEF[t].cost+200+(A.wantB||0))queueUnit(team,t)}
   }
   // land attack waves
   if(G.time>=A.nextWave){
     const army=G.units.filter(u=>u.team===team&&!u.dead&&u.d.weapon&&u.d.nav!=='sea'&&u.d.nav!=='air'&&u.role!=='attack');
-    const need=Math.max(3,AD(team).waveBase+A.waveN*2+A.S.needAdd);
+    const need=Math.max(3,Math.round((AD(team).waveBase+A.waveN*2+A.S.needAdd)*Math.sqrt(gm)));
     if(army.length>=need||(A.waited>=3&&army.length>=3)){
       const tgt=aiPickTarget(team);
       if(tgt){army.sort((a,b)=>b.maxHp-a.maxHp);const wave=army.slice(0,Math.max(3,Math.min(army.length-2,need+2)));wave.forEach(u=>{u.role='attack'});groupMove(wave,tgt.x,tgt.y,'amove');
