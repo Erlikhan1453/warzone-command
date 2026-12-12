@@ -643,11 +643,25 @@ function audioInit(){
     const wg=c.createGain();wg.gain.value=0;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=220;lfo.connect(lg);lg.connect(wf.frequency);
     w.connect(wf);wf.connect(wg);wg.connect(SND.out);w.start();lfo.start();SND.amb=wg;SND.ambF=wf;
     if(c.state!=='running')c.resume();
+    c.onstatechange=()=>{if(c.state==='running')SND.stuckN=0;else if(c.state!=='closed')setTimeout(()=>sndWake(false),400)};
   }catch(e){SND.ctx=null}
 }
 let ambLevel=.05;
 function setAmb(on){if(SND.amb&&SND.ctx)SND.amb.gain.setTargetAtTime(0,SND.ctx.currentTime,.8)}
-document.addEventListener('pointerdown',()=>{if(SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume()},{passive:true});
+function sndWake(gest){const c=SND.ctx;if(!c||c.state==='running'||c.state==='closed')return;
+  try{const p=c.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  if(gest){try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}
+    // iOS sometimes leaves the context stuck after a phone call: build a fresh one on the next taps
+    clearTimeout(SND.stuckT);SND.stuckT=setTimeout(()=>{if(SND.ctx===c&&c.state!=='running'&&!document.hidden){SND.stuckN=(SND.stuckN||0)+1;if(SND.stuckN>=2)sndRebuild()}},900)}}
+function sndRebuild(){const old=SND.ctx;SND.stuckN=0;try{old&&old.close()}catch(e){}SND.ctx=null;SND.out=SND.rev=SND.amb=SND.ambF=null;
+  try{CLIP.chain=null;CLIP.src=null;CLIP.cur=null;CLIP.q=[];CLIP.until=0}catch(e){}
+  try{if(LM.timer)clearInterval(LM.timer);LM.timer=null;LM.g=null;LM.nb=null;LM.playing=false}catch(e){}
+  audioInit();try{if(window.onSndRebuild)window.onSndRebuild()}catch(e){}
+  try{if(G&&!G.over)setAmb(true);else lobbyMusic(true)}catch(e){}}
+for(const ev of['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(ev,()=>sndWake(true),{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sndWake(false);setTimeout(()=>sndWake(false),600)}});
+window.addEventListener('focus',()=>sndWake(false));window.addEventListener('pageshow',()=>sndWake(false));
+setInterval(()=>{if(!document.hidden)sndWake(false)},2000);
 function tone(type,f0,f1,dur,vol,delay=0){const c=SND.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;f0*=PV;f1*=PV;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(SDST||SND.out);o.start(t);o.stop(t+dur+.02)}
 function noise(filt,f0,f1,dur,vol,q=1,delay=0){const c=SND.ctx,t=c.currentTime+delay,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=SND.noise;fl.type=filt;fl.Q.value=q;f0*=PV;f1*=PV;fl.frequency.setValueAtTime(f0,t);if(f1!==f0)fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
@@ -1028,7 +1042,9 @@ const altOf=e=>e.kind==='u'?airAlt(e):0;
 
 // ---------- pathfinding ----------
 const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-function findPath(sx,sy,gx,gy,px,py,nav='land'){
+function findPath(sx,sy,gx,gy,px,py,nav,capN){const t0=performance.now(),r=findPath0(sx,sy,gx,gy,px,py,nav,capN);if(G)G.pathMs=(G.pathMs||0)+performance.now()-t0;return r}
+const pathOK=()=>G.pathB>0&&(G.pathMs||0)<4;
+function findPath0(sx,sy,gx,gy,px,py,nav='land',capN=90000){
   if(nav==='air')return[[clamp(gx,0,MW-1)*T+T/2,clamp(gy,0,MH-1)*T+T/2]];
   if(!passN(gx,gy,nav)){const f=nearestFree(gx,gy,14,nav);if(!f)return[];gx=f[0];gy=f[1]}
   sx=clamp(sx,0,MW-1);sy=clamp(sy,0,MH-1);
@@ -1040,7 +1056,7 @@ function findPath(sx,sy,gx,gy,px,py,nav='land'){
   const pop=()=>{const r=hi[0];const lf=hf.pop(),li=hi.pop();if(hf.length){hf[0]=lf;hi[0]=li;let k=0;for(;;){const l=2*k+1,r2=l+1;let m=k;if(l<hf.length&&hf[l]<hf[m])m=l;if(r2<hf.length&&hf[r2]<hf[m])m=r2;if(m===k)break;[hf[m],hf[k]]=[hf[k],hf[m]];[hi[m],hi[k]]=[hi[k],hi[m]];k=m}}return r};
   const touch=i=>{if(stamp[i]!==curStamp){stamp[i]=curStamp;gS[i]=1e9;came[i]=-1;closed[i]=0}};
   touch(start);gS[start]=0;push(H(sx,sy)*1.08,start);
-  let best=start,bestH=H(sx,sy),iter=0;const cap=Math.min(90000,N);
+  let best=start,bestH=H(sx,sy),iter=0;const cap=Math.min(capN,N);
   while(hf.length&&iter++<cap){
     const cur=pop();if(closed[cur])continue;closed[cur]=1;
     if(cur===goal){best=cur;break}
@@ -1054,14 +1070,46 @@ function findPath(sx,sy,gx,gy,px,py,nav='land'){
   }
   const nodes=[];let c=best;while(c!==-1&&c!==start){nodes.push(c);c=came[c]}nodes.reverse();
   const pts=nodes.map(i=>[(i%MW)*T+T/2,((i/MW)|0)*T+T/2]);
-  if(pts.length<3)return pts;
+  return smoothPts(pts,px,py,nav);
+}
+function smoothPts(pts,px,py,nav){if(pts.length<3)return pts;
   const out=[];let ax=px,ay=py,i=0;
   while(i<pts.length){let j=Math.min(pts.length-1,i+40);while(j>i&&!los(ax,ay,pts[j][0],pts[j][1],nav))j--;out.push(pts[j]);ax=pts[j][0];ay=pts[j][1];i=j+1}
-  return out;
-}
+  return out}
+// one reverse search from the goal serves a whole group (instead of one long A* per unit)
+let fD=null,fP=null,fSt=null,fStamp=0;
+function flowField(gx,gy,nav,starts){
+  if(!fD||fD.length!==N){fD=new Float64Array(N);fP=new Int32Array(N);fSt=new Uint32Array(N);fStamp=0}
+  fStamp++;const S=fStamp,hf=[],hi=[];
+  const push=(f,i)=>{hf.push(f);hi.push(i);let k=hf.length-1;while(k>0){const p=(k-1)>>1;if(hf[p]<=hf[k])break;[hf[p],hf[k]]=[hf[k],hf[p]];[hi[p],hi[k]]=[hi[k],hi[p]];k=p}};
+  const pop=()=>{const r=hi[0];const lf=hf.pop(),li=hi.pop();if(hf.length){hf[0]=lf;hi[0]=li;let k=0;for(;;){const l=2*k+1,r2=l+1;let m=k;if(l<hf.length&&hf[l]<hf[m])m=l;if(r2<hf.length&&hf[r2]<hf[m])m=r2;if(m===k)break;[hf[m],hf[k]]=[hf[k],hf[m]];[hi[m],hi[k]]=[hi[k],hi[m]];k=m}}return r};
+  const goal=gy*MW+gx;fSt[goal]=S;fD[goal]=0;fP[goal]=-1;push(0,goal);
+  const need=new Set(starts);need.delete(goal);let iter=0;
+  while(hf.length&&need.size&&iter++<N){const f=hf[0],cur=pop();if(f>fD[cur])continue;need.delete(cur);
+    const cx=cur%MW,cy=(cur/MW)|0;
+    for(const[dx,dy,cost]of DIRS){const nx=cx+dx,ny=cy+dy;if(!passN(nx,ny,nav))continue;
+      if(dx&&dy&&(!passN(cx+dx,cy,nav)||!passN(cx,cy+dy,nav)))continue;
+      const ni=ny*MW+nx,nd=f+cost;if(fSt[ni]!==S||nd<fD[ni]){fSt[ni]=S;fD[ni]=nd;fP[ni]=cur;push(nd,ni)}}}
+  return S}
+function smoothIdx(pts,px,py,nav){const out=[];let ax=px,ay=py,i=0;
+  while(i<pts.length){let j=Math.min(pts.length-1,i+40);while(j>i&&!los(ax,ay,pts[j][0],pts[j][1],nav))j--;out.push(j);ax=pts[j][0];ay=pts[j][1];i=j+1}return out}
+// paths for a whole group from one field; later units join the corridor of earlier ones (no repeated smoothing)
+function fieldPaths(us,S,nav){const res=new Map(),memo=new Map(),tp=i=>[(i%MW)*T+T/2,((i/MW)|0)*T+T/2];
+  const ord=[...us].sort((a,b)=>{const q=a2=>{const si=clamp(tf(a2.y),0,MH-1)*MW+clamp(tf(a2.x),0,MW-1);return fSt[si]===S?fD[si]:-1};return q(b)-q(a)});
+  for(const u of ord){let si=clamp(tf(u.y),0,MH-1)*MW+clamp(tf(u.x),0,MW-1);
+    if(fSt[si]!==S){let f=-1;const sx=si%MW,sy=(si/MW)|0;for(const[dx,dy]of DIRS){const nx=sx+dx,ny=sy+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;if(fSt[ny*MW+nx]===S){f=ny*MW+nx;break}}if(f<0)continue;si=f}
+    const P=[];let c=fP[si],hit=null,n=0;while(c!==-1&&n++<N){const m=memo.get(c);if(m){hit=m;break}P.push(c);c=fP[c]}
+    let raw,wp;
+    if(!hit){raw=P;wp=P.length?smoothIdx(P.map(tp),u.x,u.y,nav):[]}
+    else{const A=hit.r,k=hit.k,pre=P.concat([A.raw[k]]);wp=smoothIdx(pre.map(tp),u.x,u.y,nav);const off=P.length-k;
+      let wi=0;while(wi<A.wp.length&&A.wp[wi]<=k)wi++;const nw=wi<A.wp.length?A.wp[wi]:A.raw.length-1;
+      for(let i=k+1;i<=nw;i++)wp.push(i+off);for(let i=wi+1;i<A.wp.length;i++)wp.push(A.wp[i]+off);raw=P.concat(A.raw.slice(k))}
+    const rec={raw,wp};for(let i=0;i<P.length;i++)memo.set(P[i],{r:rec,k:i});
+    res.set(u,wp.map(i=>tp(raw[i])))}
+  return res}
 function los(ax,ay,bx,by,nav){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),n=Math.ceil(d/8);
   for(let i=1;i<n;i++){const x=ax+dx*i/n,y=ay+dy*i/n;if(!passableP(x+7,y+7,nav)||!passableP(x-7,y-7,nav)||!passableP(x+7,y-7,nav)||!passableP(x-7,y+7,nav))return false}return true}
-function pathTo(u,tx,ty){u.path=findPath(tf(u.x),tf(u.y),tx,ty,u.x,u.y,u.d.nav);u.pi=0}
+function pathTo(u,tx,ty){u.fpend=0;u.path=findPath(tf(u.x),tf(u.y),tx,ty,u.x,u.y,u.d.nav,G.units.length>300?30000:90000);u.pi=0}
 function setDest(u,tx,ty){u.dest=[tx,ty];u.stuckN=0;pathTo(u,tx,ty)}
 function spiralTiles(tx,ty,n,nav){const list=[];for(let r=0;r<=14&&list.length<n;r++){
   for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=tx+dx,y=ty+dy;if(passN(x,y,nav)&&!ore[y*MW+x]||(r===0&&passN(tx,ty,nav)))list.push([x,y,dx*dx+dy*dy])}}
@@ -1073,6 +1121,13 @@ function groupMove(us,wx,wy,mode){
     let cx=tx,cy=ty;if(!passN(cx,cy,nav)){const f=nearestFree(cx,cy,20,nav);if(!f)continue;cx=f[0];cy=f[1]}
     const tiles=spiralTiles(cx,cy,grp.length,nav);if(!tiles.length)continue;
     const sorted=[...grp].sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy));const leads=[];
+    if(nav!=='air'&&grp.length>=6){const S=flowField(cx,cy,nav,grp.map(u=>clamp(tf(u.y),0,MH-1)*MW+clamp(tf(u.x),0,MW-1))),FP=fieldPaths(grp,S,nav);
+      sorted.forEach((u,i)=>{const t=tiles[i%tiles.length];u.target=null;u.order=mode;if(u.harv)u.harv.state='manual';u.dest=[t[0],t[1]];u.stuckN=0;u.pi=0;
+        let P=FP.get(u);if(!P){u.path=null;u.repT=Math.random()*1.5;u.fpend=1;return}
+        const e=[t[0]*T+T/2,t[1]*T+T/2],q=P.length?P[P.length-1]:[u.x,u.y];
+        if(!P.length||los(q[0],q[1],e[0],e[1],nav))P.push(e);else{const tail=findPath(tf(q[0]),tf(q[1]),t[0],t[1],q[0],q[1],nav,3000);P=P.concat(tail)}
+        u.path=P});
+      continue}
     sorted.forEach((u,i)=>{const t=tiles[i%tiles.length];u.target=null;u.order=mode;if(u.harv)u.harv.state='manual';
       if(nav!=='air'){let L=null,k=-1;for(const l of leads){if(Math.hypot(l.x-u.x,l.y-u.y)>T*7)continue;for(let j=0;j<Math.min(3,l.path.length-1);j++)if(los(u.x,u.y,l.path[j][0],l.path[j][1],nav)){L=l;k=j;break}if(L)break}
         if(L){const P=L.path.slice(k,-1),q=P[P.length-1],e=[t[0]*T+T/2,t[1]*T+T/2];u.dest=[t[0],t[1]];u.stuckN=0;u.pi=0;if(los(q[0],q[1],e[0],e[1],nav)){u.path=[...P,e];return}
@@ -1089,9 +1144,14 @@ function canHit(w,t){if(!w||!t)return false;
   if(t.kind==='u'){const nv=t.d.nav;if(nv==='air')return!!w.aa;if(w.seaOnly)return nv==='sea';return w.ground!==false}
   if(w.seaOnly)return!!t.d.naval;return w.ground!==false}
 const stealthed=e=>e.kind==='u'&&e.d.stealth&&G.time-e.fireT>2.5&&!(e.stunT>G.time);
+const UGC=128;
+function buildUG(){const m=new Map();for(const u of G.units){if(u.dead)continue;const k=((u.x/UGC)|0)+((u.y/UGC)|0)*8192;let a=m.get(k);if(!a){a=[];m.set(k,a)}a.push(u)}G.ug=m}
 function findEnemy(src,range,w){
   let best=null,bs=1e9;const tm=src.team;
-  for(const u of G.units){if(ally(u.team,tm)||u.dead||!canHit(w,u))continue;const d=edist(src,u);if(d>range)continue;if(stealthed(u)&&d>3*T)continue;if(d<bs){bs=d;best=u}}
+  const chk=u=>{if(ally(u.team,tm)||u.dead||!canHit(w,u))return;const d=edist(src,u);if(d>range)return;if(stealthed(u)&&d>3*T)return;if(d<bs){bs=d;best=u}};
+  if(G.ug&&G.units.length>60){const r=range+96,x0=Math.max(0,((src.x-r)/UGC)|0),x1=((src.x+r)/UGC)|0,y0=Math.max(0,((src.y-r)/UGC)|0),y1=((src.y+r)/UGC)|0;
+    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const a=G.ug.get(cx+cy*8192);if(a)for(let i=0;i<a.length;i++)chk(a[i])}}
+  else for(const u of G.units)chk(u);
   for(const b of G.buildings){if(ally(b.team,tm)||b.dead||!canHit(w,b))continue;const pen=b.d.wall?T*4:T*1.5,d=edist(src,b)+pen;if(d-pen<=range&&d<bs){bs=d;best=b}}
   return best;
 }
@@ -1170,7 +1230,7 @@ function updateUnit(u,dt){
     if(u.path&&u.pi<u.path.length&&moved<5&&!u.target){
       const last=u.path[u.path.length-1];
       if(Math.hypot(last[0]-u.x,last[1]-u.y)<T*1.7)u.pi=u.path.length;
-      else if(u.dest&&G.pathB>0&&++u.stuckN<5){G.pathB--;pathTo(u,u.dest[0],u.dest[1])}
+      else if(u.dest&&u.stuckN<5){if(pathOK()){u.stuckN++;G.pathB--;pathTo(u,u.dest[0],u.dest[1])}}
       else u.path=null;
     }}
   if(u.hp<u.maxHp&&G.time-u.hitT>5&&(u.rank>=3||hasR(u.team,'nano')))u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.rank>=3?.02:.012)*dt);
@@ -1184,7 +1244,7 @@ function updateUnit(u,dt){
     if(u.order!=='idle'&&moveAlong(u,dt)){u.order='idle';u.gx=u.x;u.gy=u.y;u.path=null}return}
   if(u.target&&u.target.dead){u.target=null;u.chaseT=0;
     if(u.order==='attack'){u.order='idle';u.path=null;u.gx=u.x;u.gy=u.y}
-    else if(u.order==='amove'&&u.dest)pathTo(u,u.dest[0],u.dest[1]);
+    else if(u.order==='amove'&&u.dest){u.path=null;u.fpend=1;u.repT=Math.random()*.4}
     else if(u.order==='idle'&&Math.hypot(u.x-u.gx,u.y-u.gy)>T){u.order='move';setDest(u,tf(u.gx),tf(u.gy))}
   }
   u.scanT-=dt;
@@ -1202,13 +1262,14 @@ function updateUnit(u,dt){
       if(u.cool<=0&&Math.abs(angDiff(u.tAngle,want))<.25)fire(u,t,d.weapon);
     }else{
       if(u.order==='idle'&&u.autoT&&Math.hypot(u.x-u.gx,u.y-u.gy)>8*T){u.target=null;u.order='move';setDest(u,tf(u.gx),tf(u.gy));return}
-      u.chaseT+=dt;if(u.chaseT>9&&u.autoT){u.target=null;u.chaseT=0;if(u.order==='amove'&&u.dest)pathTo(u,u.dest[0],u.dest[1]);return}
-      u.repT-=dt;if(!u.path||u.pi>=u.path.length||u.repT<=0){u.repT=1;pathTo(u,tf(t.x),tf(t.y))}
+      u.chaseT+=dt;if(u.chaseT>9&&u.autoT){u.target=null;u.chaseT=0;if(u.order==='amove'&&u.dest){u.path=null;u.fpend=1;u.repT=Math.random()*.4}return}
+      u.repT-=dt;if(!u.path||u.pi>=u.path.length||u.repT<=0){if(d.nav==='air'||(dd<12*T&&los(u.x,u.y,t.x,t.y,d.nav))){u.repT=.6;u.path=[[t.x,t.y]];u.pi=0}else if(pathOK()){G.pathB--;u.repT=1+Math.random()*.5;u.path=findPath(tf(u.x),tf(u.y),tf(t.x),tf(t.y),u.x,u.y,d.nav,8000);u.pi=0}else u.repT=.1+Math.random()*.3}
       moveAlong(u,dt);u.tAngle=d.armor==='inf'||d.nav==='air'?u.angle:rotT(u.tAngle,want,3*dt);
     }
     return;
   }
   if(u.order==='move'||u.order==='amove'){
+    if(u.fpend&&!u.path){u.repT-=dt;if(u.repT<=0&&u.dest&&pathOK()){G.pathB--;u.fpend=0;pathTo(u,u.dest[0],u.dest[1])}return}
     if(moveAlong(u,dt)){u.order='idle';u.gx=u.x;u.gy=u.y;u.path=null}
   }
   u.tAngle=d.armor==='inf'||d.nav==='air'?u.angle:rotT(u.tAngle,u.angle,2*dt);
@@ -1692,7 +1753,7 @@ function newGame(o){
 
 // ---------- update loop ----------
 function update(dt){
-  G.time+=dt;G.pathB=6;
+  G.time+=dt;G.pathB=6;G.pathMs=0;buildUG();
   for(const tm of G.teams){if(!tm.alive)continue;updateProduction(tm,dt);updateResearch(tm,dt);updatePowers(tm,dt)}
   for(const tm of G.teams)if(tm.ai)updateAI(tm.id,dt);
   for(const u of G.units)if(!u.dead)updateUnit(u,dt);
