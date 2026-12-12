@@ -1434,7 +1434,7 @@ function openCrate(c,u){const tm=G.teams[u.team];let r=Math.random(),txt;
 // a team finds a blueprint: a new unit or building appears in its build menu (glows for a while, no text)
 function discover(team,x,y){const tm=G.teams[team];if(!tm)return null;
   const left=DISC.filter(k=>!tm.disc[k]);if(!left.length)return null;const k=left[(Math.random()*left.length)|0];tm.disc[k]=Math.max(1,Math.round(G.time));
-  if(isHuman(team)){tT(team,'disc',k);tT(team,'sfx','disc');tT(team,'say','disc');if(x!==undefined)tT(team,'fx','ping',x,y,{life:1,r:44,col:'#5fd8ff'})}
+  if(isHuman(team)){tT(team,'disc',k);tT(team,'sfx','disc');tT(team,'say','crate');if(x!==undefined)tT(team,'fx','ping',x,y,{life:1,r:44,col:'#5fd8ff'})}
   return k}
 // wrecks of old prototypes lie in the open field: the first unit to reach one finds a blueprint
 function spawnRelics(){const n=clamp(Math.round(N/2600),3,9),st=G.teams.map(t=>t.start);G.relics=[];
@@ -1700,7 +1700,7 @@ function endGame(win){
   const m=Math.floor(G.time/60),s=Math.floor(G.time%60);
   $('#endEyebrow').textContent=win?'Einsatz erfolgreich':'Einsatz gescheitert';
   $('#endTitle').textContent=win?'Sieg':'Niederlage';
-  $('#endText').textContent=win?'Alle gegnerischen Basen sind zerstört. Das Kampfgebiet gehört der Nordallianz.':'Ihre Basis ist gefallen. Andere Mächte kontrollieren jetzt das Kampfgebiet.';
+  $('#endText').textContent=win?'Alle gegnerischen Basen sind zerstört. Das Kampfgebiet gehört der Nordallianz.':'Deine Basis ist gefallen. Andere Mächte kontrollieren jetzt das Kampfgebiet.';
   const st=G.teams[ME].stats,nres=Object.keys(G.teams[ME].res).length;
   $('#endStats').innerHTML=`<span>Karte</span><span>${G.map.name}</span><span>Dauer</span><span>${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span><span>${G.mp?'Spieler':'Gegner'}</span><span>${G.mp?G.teams.filter(t=>t.human).length+' + '+G.teams.filter(t=>!t.human).length+' KI':G.teams.length-1} · ${G.diff.name}</span><span>Einnahmen</span><span>${st.ore}</span><span>Forschung</span><span>${nres} von ${RORDER.length}</span><span>Entdeckt</span><span>${Object.keys(G.teams[ME].disc||{}).length} von ${DISC.length}</span><span>Zerstört</span><span>${st.kills} Einheiten, ${st.bKills} Gebäude</span><span>Verluste</span><span>${st.lost} Einheiten, ${st.bLost} Gebäude</span>`;
   $('#watchBtn').hidden=!(G.mp&&!G.fin&&NET.mode);
@@ -3219,95 +3219,96 @@ const VPROF={rifle:[1,1.045],rocket:[0.972,1.022],flamer:[0.923,0.991],engineer:
   flametank:[0.888,1],railtank:[0.909,0.991],mechanic:[0.993,1.036],hover:[1.042,1.09],drone:[1.14,1.135],heli:[1.042,1.081],bomber:[0.867,0.973],jet:[1.028,1.126],
   boat:[1,1.054],sub:[0.86,0.955,0.85],gunship:[0.895,1],frigate:[0.881,0.982]};
 const LINES={
-  ready:['Einheit bereit.','Melde mich zum Dienst.','Neu hier. Wo ist der Kaffee?','Bereit für Befehle.','Frisch aus der Fabrik. Garantie: keine.','Da bin ich. Leider pünktlich.','Ausgeliefert. Umtausch ausgeschlossen.','Neu im Team. Wo ist hier die Kantine?'],
-  built:['Bau abgeschlossen.','Gebäude steht. Vorerst.','Fertig. Bitte nicht gleich sprengen lassen.','Bauarbeiten beendet. Unter Budget, über Zeitplan.','Fertig. Die Bauaufsicht hat weggeschaut.','Gebäude fertig. Architekturkritik bitte schriftlich.'],
-  research:['Forschung abgeschlossen. Die Wissenschaft lässt grüssen.','Neue Technologie verfügbar.','Durchbruch im Labor. Nicht durch die Wand.','Forschung fertig. Die Eierköpfe wollen mehr Geld.'],
-  research_start:['Labor arbeitet.','Die Eierköpfe sind dran.','Forschung läuft. Bitte nicht stören, die rechnen.','Die Eierköpfe haben Kaffee. Es geht los.'],
-  lowpow:['Strom knapp. Jemand hat das Licht angelassen.','Energiemangel.','Niedrige Energie. Wer lädt hier sein Handy?','Strom fehlt. Kerzen sind nicht im Budget.'],
-  baseattack:['Die Basis wird angegriffen!','Alarm! Wir haben Besuch.','Feind in der Basis! Ohne zu klingeln!','Unsere Basis brennt. Nicht metaphorisch.'],
-  blost:['Gebäude verloren.','Da stand mal ein Gebäude.','Struktur zerstört. Die Versicherung lacht.','Gebäude weg. Weniger putzen.','Gebäude verloren. Gut gemacht, Kommandant.'],
-  promo:['Beförderung? Nehme ich.','Endlich ein Stern.','Mehr Sterne, gleicher Sold. Typisch.','Befördert. Jetzt darf ich mich beschweren.'],
-  capture:['Gebäude übernommen. Danke für die Spende.','Neues Gebäude. Gebraucht, aber gepflegt.','Übernommen. Schlüssel lag unter der Matte.'],
-  crate:['Kiste gesichert.','Geschenk vom Himmel.','Kiste geöffnet. Keine Socken. Immerhin.'],
-  orbit_ready:['Orbitalschlag bereit. Zeigen Sie mir ein Ziel.','Uplink geladen. Gleich wird jemand überrascht.'],
-  orbit_fire:['Wolfram unterwegs. Kopf einziehen.','Gruss aus dem All.','Lieferung von oben. Unterschrift nicht nötig.'],
-  emp:['EMP ausgelöst. Elektronik? Welche Elektronik?','Impuls raus. Deren Toaster sind auch hin.'],
-  incoming:['Orbitalschlag im Anflug! Weg da!','Achtung! Da fällt was Grosses runter. Kein Regen.'],
-  storm:['Sandsturm. Sicht gleich null. Wie gemütlich.','Sandsturm zieht auf. Sand. Überall. Wieder.'],
-  enemy:['Feindliche Truppen im Anmarsch.','Radar meldet Kontakt.','Feind nähert sich. Tun Sie überrascht.','Gegner im Anmarsch. Die haben wohl Langeweile.'],
-  lost:['Einheit verloren.','Wir haben Verluste.','Einheit ausgefallen. Die Lücke im Dienstplan bleibt.'],
-  elim:['Gegner ausgeschaltet.','Einer weniger.','Feindliche Armee aufgelöst. Die Kündigung ging schnell.'],
-  start:['Das Gebiet gehört Ihnen. Machen Sie was draus.','Willkommen an der Front. Kaffee kalt, Feind nicht.','Einsatz beginnt. Bitte nicht alles kaputt machen.'],
-  win:['Sieg. Wer hätte das gedacht.','Gewonnen! Ich hatte nie Zweifel. Fast nie.'],
-  lose:['Basis gefallen. Rückzug.','Verloren. Ich schreibe den Bericht, Sie die Entschuldigung.'],
-  sel_inf:['Bereit.','Was gibt es, Kommandant?','Schon wieder ich?','Funkkontakt steht.','Sagen Sie nicht, wir laufen.','Einsatzbereit. Leider.','Hier. Wie immer.','Ich höre. Meistens.','Gibt es einen Plan, oder improvisieren wir?','Ja? Ich war so schön in Deckung.','Toller Plan. Wirklich.'],
-  sel_veh:['Fahrbereit.','Motor läuft, Laune nicht.','Ziel angeben.','Ketten gespannt.','Tank voll, Geduld leer.','Am Steuer.','Wohin, Chef? Nicht wieder durch den Sumpf.'],
-  sel_air:['Luftunterstützung hier.','Von oben sieht alles klein aus. Auch Ihr Plan.','Bereit zum Abheben.','In der Luft. Da ist es sicher. Theoretisch.'],
-  sel_sea:['Kapitän hört.','Auf Kurs.','Wasser ist nass, Kommandant.','Brücke hier.','Schiff bereit. Seekrank bin nur ich.'],
-  sel_eng:['Ich repariere alles. Ausser Ihre Pläne.','Werkzeug ist dabei.','Was soll ich übernehmen?','Klebeband und Hoffnung. Mehr braucht es nicht.'],
-  sel_harv:['Erzsammler hier. Jemand muss ja arbeiten.','Ladebucht leer, Laune auch.','Ich sammle. Andere schiessen. Gerecht ist anders.','Erz sammeln. Mein Lebenstraum.'],
-  sel_rocket:['Panzerfaust geladen. Wo ist der Panzer?','Ich mag grosse Ziele.','Raketen sind teuer. Ich ziele. Diesmal.'],
-  sel_flamer:['Hat jemand Grillanzünder bestellt?','Heiss heute, was?','Feuer frei? Wörtlich?','Ich bringe die Wärme. Und den Rauchmelder.'],
-  sel_sniper:['Ein Schuss. Ein Problem weniger.','Ich sehe Sie. Und alle anderen auch.','Psst. Ich bin nicht hier.','Geduld ist eine Waffe. Ich habe beide.','Psst. Ich ziele gerade auf Ihre Planung.'],
-  sel_medic:['Sanitäter hier. Bitte nicht alle gleichzeitig sterben.','Pflaster und Sarkasmus, beides vorrätig.','Wer blutet, meldet sich.','Ich flicke, ihr kämpft. Und wieder von vorn.'],
-  sel_commando:['Kommando bereit. Ich mach das schon.','Gebäude? Gleich nicht mehr.','Sprengstoff ist mein Hobby.','Einer gegen alle. Klingt fair.'],
-  sel_scout:['Vollgas!','Schnell rein, schnell raus!','Ich bremse nur für Erz.','Aufklärung? Ausser Ihre Befehle kläre ich alles.','Bremsen sind für Feiglinge!'],
-  sel_tank:['Panzer bereit.','Fünfzig Tonnen schlechte Nachrichten.','Wer braucht Strassen?','Kanone geladen. Humor auch.','Noch einmal klicken, und ich fahr über Sie.'],
-  sel_titan:['Ich. Bin. Der. Koloss.','Bitte Platz machen. Für alles.','Brücken? Ich bin die Brücke.','Parkplatz? Ich nehme drei.'],
-  sel_arty:['Koordinaten?','Ich treffe alles. Irgendwann.','Wer zu nah kommt, ist selber schuld.','Weit weg schiessen. Mein Lieblingsabstand.'],
-  sel_mlrs:['Raketenwerfer bereit. Ohrstöpsel empfohlen.','Feuerwerk auf Bestellung.','Sechs Raketen, null Diplomatie.'],
-  sel_stealth:['Sie sehen mich nicht. Gut so.','Leise ist das neue Laut.','Ich bin gar nicht da.'],
-  sel_flametank:['Flammenpanzer. Wer will Toast?','Ich bringe die Hitze.','Grillsaison eröffnet.'],
-  sel_railtank:['Railgun geladen. Physik im Sonderangebot.','Mach sieben, bitte nicht blinzeln.','Magnetfeld stabil. Meine Nerven auch.'],
-  sel_mechanic:['Werkstatt auf Rädern. Termine gibt es keine.','Wer hat schon wieder das Getriebe ruiniert?','Ich repariere. Sie zerstören. Teamwork.'],
-  sel_hover:['Luftkissen gefüllt. Land oder Wasser, egal.','Ich schwebe über den Dingen.','Reibung ist was für andere.'],
-  sel_jet:['Abfangjäger bereit. Der Himmel gehört uns.','Zu schnell für Radar. Und für Ihre Befehle.','Schallmauer? Nie gehört.'],
-  sel_drone:['Drohne online. Kein Gehalt, keine Klagen.','Piep. Sarkasmusmodul geladen.','Fernsteuerung aktiv. Hoffentlich Ihre.'],
-  sel_heli:['Rotoren drehen.','Hubschrauber bereit. Tüten liegen unter dem Sitz.','Tief fliegen, laut sein. Mein Talent.'],
-  sel_bomber:['Bomberdrohne bereit. Fracht: schlechte Nachrichten.','Abwurf auf Bestellung.'],
-  sel_sub:['Abgetaucht. Sie hören nichts von mir.','Periskop oben, Laune unten.','Tief unten ist es ruhig. Noch.'],
-  sel_stress:['Wir werden beschossen!','Nicht jetzt, ich blute!','Das ist kein guter Zeitpunkt!','Holen Sie mich hier raus!','Ich hab mehr Löcher als Ihr Plan!','Sanitäter! Oder irgendwer!'],
-  sel_proud:['Haben Sie das gesehen?','Noch einer für die Sammlung.','Bin heute in Form.','Autogramme später.','Applaus ist erlaubt.'],
-  annoyed:['Ja, ich bin es immer noch.','Hören Sie auf zu klicken!','Mein Bildschirm hat auch Gefühle.','Noch einmal und ich kündige.','Haben Sie nichts Besseres zu tun?','Klick, klick, klick. Wie ein Specht.','Ich bin kein Knopf!','Ich habe einen Betriebsrat, wissen Sie.','Das war Klick Nummer zwölf. Ich zähle mit.'],
-  move:['Verstanden.','Bin unterwegs.','Wird erledigt.','Wenn es sein muss.','Ich hoffe, Sie haben eine Karte.','Jawohl.','Schon unterwegs.','Wieder dahin? Na gut.','Ich lauf ja schon.','Toller Plan. Wirklich.','Kurs gesetzt.','Laufen. Mein Lieblingshobby.','Sicher, dass das richtig ist?','Geht klar, Chef.','Nächster Halt: Ungewissheit.','Bin weg, bevor Sie es sich anders überlegen.','Noch ein Spaziergang. Wie erholsam.'],
-  move_veh:['Gang eingelegt.','Rolle los.','Ketten drehen.','Navi sagt nein, ich sag ja.','Fahre. Langsam, aber sicher.','Vollgas. Also, so voll wie es geht.'],
-  move_air:['Kurs liegt an.','Fliege hin.','Von oben ist alles einfacher.','Abflug. Snacks gibt es keine.'],
-  move_sea:['Volle Kraft voraus.','Kurs geändert.','Ruder hart.','Kurs liegt an. Möwen auch.'],
-  move_stress:['Endlich! Rückzug!','Nichts wie weg!','Laufen kann ich noch!','Bester Befehl heute!','Taktischer Rückzug. Also Wegrennen.'],
-  attack:['Feuer frei!','Ziel erfasst.','Mit Vergnügen.','Das wird laut.','Ziel wird neutralisiert.','Endlich Arbeit.','Die haben es so gewollt.','Ich hab mich schon gelangweilt.','Zeit für Diplomatie. Mit Munition.','Grüsse von uns.','Ich klopfe an. Mit Granaten.','Höflich bleiben. Bis zum Einschlag.'],
-  atk_stress:['Wenn schon untergehen, dann laut!','Mit letzter Kraft!','Dann eben so!','Viel Feind, viel Ehre. Wenig Verstand.'],
-  amove:['Kampfmarsch!','Alles, was sich bewegt.','Wir räumen auf.','Vorrücken und feuern.','Erst schiessen. Fragen später. Oder nie.'],
-  engineer:['Ich übernehme das Gebäude.','Die werden ihre Schlüssel vermissen.','Neue Besitzer, gleiche Tapete.'],
-  kill:['Erwischt!','Der steht nicht mehr auf.','Abgehakt.','Zu einfach.','Nächster, bitte.','Und tschüss.','Sauber.','Das war für meinen Urlaub.','Ups. Der war wohl wichtig.','Nichts Persönliches. Gut, ein bisschen.'],
-  kill_veh:['Ziel zerstört.','Schrott.','Das kann man nicht mehr reparieren.','Recyclinghof, bitte.'],
-  hurt:['Ich bin getroffen!','Das tat weh!','Panzerung kritisch!','Brauche Hilfe, sofort!'],
-  die_inf:['Sagen Sie meiner Mutter. Gar nichts.','Ich wusste, ich hätte Bäcker werden sollen.','Das war nicht im Vertrag.','Na super. Und mein Urlaub?','Sanitäter! Ach, zu spät.','Ich melde mich ab.','Wer hat hier die Physik erfunden?','Ich wollte doch nur Kaffee!','Kündigung eingereicht.','Aaah!','Das gibt eine schlechte Bewertung.','Grüssen Sie die Kantine.','Ich hätte im Büro bleiben sollen.'],
-  die_veh:['Panzerung durchbrochen! Raus hier!','Wir brennen! Das stand nicht im Prospekt!','Garantie abgelaufen.','Motorschaden. Und Fahrerschaden.','Ich sagte doch, die Bremsen!','Das wird teuer.','Totalschaden. Wieder mal.'],
-  die_air:['Mayday! Mayday!','Ich gehe runter! Grüssen Sie den Boden!','Höhe verloren. Würde auch.','Wer hat die Schwerkraft eingeschaltet?'],
-  die_sea:['Wir sinken! Wer hat das Loch bestellt?','Alle Mann von Bord! Ich zuerst!','Wasser im Maschinenraum. Und überall sonst.','Kapitän geht mit dem Schiff unter. Wörtlich.'],
-  die_harv:['Erzsammler zerstört. Wer bezahlt jetzt die Miete?','Ich wollte doch nur sammeln!'],
-  die_drone:['Signal verloren. Piiiep.','Drohne offline. Kein Schmerz, nur Papierkram.'],
-  disc:['Bauplan gefunden. Die Anleitung ist leider auf Schwedisch.','Neuer Prototyp im Baumenü. Bitte nicht gleich verschrotten.','Alte Pläne geborgen. Der Vorbesitzer braucht sie nicht mehr.','Bauplan gesichert. Die Ingenieure tun so, als hätten sie ihn verstanden.'],
-  sel_exo:['Exo-Anzug sitzt. Zwickt aber am Knie.','Zweihundert Kilo Stahl, und trotzdem kalte Füsse.','Mehr Mensch als Maschine. Knapp.','Treppen sind kein Problem mehr. Türen schon.'],
-  sel_buggy:['Raketen auf Rädern. Was soll schon schiefgehen?','Ich fahre schneller, als ich denke.','Kein Dach, keine Angst, kein Plan.','Anschnallen? Die Raketen sind angeschnallt.'],
-  sel_lasertank:['Laser vorgeheizt. Bitte nicht reinschauen.','Riecht nach Ozon? Das bin ich.','Licht ist schnell. Ich bin schneller beleidigt.','Prototyp hier. Die Bedienungsanleitung fehlt.'],
-  sel_gunheli:['Sturmhubschrauber. Leise kann ich nicht.','Drei Raketen pro Salve. Höflichkeit inklusive.','Von oben ist die Lage klar. Für die da unten weniger.','Rotoren laufen. Die Frisur ist hin.'],
-  sel_mcv:['Mobile Zentrale. Ein Wohnmobil mit Ambitionen.','Wohin? Bitte mit Parkplatz.','Teuer und unbewaffnet. Fahren Sie vorsichtig.','Ich baue Ihnen eine Basis. Mit Aussicht, wenn es geht.'],
-  sel_ifv:['Schützenpanzer. Schwimmen kann ich auch. Gern tu ich es nicht.','Halb Taxi, halb Festung.','Platz für Truppen, keiner für Beschwerden.'],
-  sel_aa:['Flugabwehr. Alles, was fliegt, ist verdächtig.','Ich schaue nach oben. Mein Nacken hasst mich.','Vögel bitte rechtzeitig ausweichen.'],
-  sel_boat:['Patrouillenboot. Klein, aber laut.','Schnell bin ich. Seefest eher nicht.'],
-  sel_gunship:['Zerstörer klar. Der Name ist Programm.','Kanonen ausgerichtet. Die Küste zittert schon.'],
-  sel_frigate:['Raketenfregatte. Diplomatie per Luftpost.','Ich treffe hinter dem Horizont. Manchmal auch Möwen.'],
-  sel_elite:['Elite. Sie dürfen jetzt beeindruckt sein.','Ich war schon hier, bevor es cool war.','Ruhig, Kommandant. Ich bin ja da.','Drei von uns gibt es. Die anderen zwei sind meine Schüler.','Sprechen Sie. Aber bitte kurz.','Goldener Helm. Steht mir, nicht wahr?'],
-  ready_elite:['Elite-Soldat eingetroffen. Die Party kann beginnen.','Die Verstärkung ist da. Es ist nur einer. Reicht.'],
-  move_elite:['Ich gehe. Nicht weil Sie es sagen. Weil es klug ist.','Bewegung bestätigt. Mit Stil.','Ich kenne den Weg. Ich kenne jeden Weg.','Unterwegs. Halten Sie mir den Kaffee warm.'],
-  atk_elite:['Das wird kurz.','Die tun mir fast leid. Fast.','Erledige ich. Sie dürfen zuschauen.','Keine Sorge. Ich räume danach auf.'],
-  kill_elite:['Wie erwartet.','Lehrstunde beendet.','Der stand schon vor dem Frühstück auf meiner Liste.'],
-  hurt_elite:['Ein Kratzer. Der Helm ist zum Glück heil.','Mutig von denen. Dumm, aber mutig.'],
-  die_elite:['Unmöglich. Ich hatte doch noch Urlaub.','Sagen Sie den anderen, ich habe gewonnen. Irgendwie.','Das. Kommt. In die Akte.'],
-  annoyed_elite:['Einen Elite-Soldaten stupst man nicht an.','Klicken Sie ruhig weiter. Ich habe Zeit. Sie nicht.'],
+  // announcer (short)
+  ready:['Einheit bereit.','Zum Dienst.','Bereit.','Frisch geliefert.'],
+  built:['Bau fertig.','Gebäude steht.','Fertig. Vorerst.'],
+  research:['Forschung fertig.','Neue Technik.'],
+  research_start:['Labor läuft.','Forschung beginnt.'],
+  lowpow:['Strom knapp.','Zu wenig Strom.'],
+  baseattack:['Basis unter Beschuss!','Alarm! Besuch.'],
+  blost:['Gebäude verloren.','Das war mal ein Gebäude.'],
+  promo:['Beförderung!','Endlich ein Stern.'],
+  capture:['Übernommen. Danke.','Gebäude gehört uns.'],
+  crate:['Kiste gesichert.','Geschenk von oben.'],
+  orbit_ready:['Orbitalschlag bereit.'],
+  orbit_fire:['Kopf einziehen.','Gruss aus dem All.'],
+  emp:['EMP raus.'],
+  incoming:['Orbitalschlag! Weg da!'],
+  storm:['Sandsturm. Wie gemütlich.'],
+  enemy:['Feind im Anmarsch.','Radar meldet Kontakt.'],
+  lost:['Einheit verloren.'],
+  elim:['Gegner ausgeschaltet.','Einer weniger.'],
+  start:['Gebiet gehört Ihnen, Kommandant.','Viel Glück. Sie brauchen es.'],
+  win:['Sieg. Wer hätte das gedacht.'],
+  lose:['Basis gefallen.'],
+  // units: selection by class
+  sel_inf:['Ja?','Bereit.','Schon wieder ich?','Hier.','Was gibt es?','Einsatzbereit. Leider.'],
+  sel_veh:['Fahrbereit.','Motor läuft.','Ziel?','Laune leer, Tank voll.','Am Steuer.'],
+  sel_air:['In der Luft.','Bereit zum Abflug.','Von oben alles klein.'],
+  sel_sea:['Brücke hört.','Auf Kurs.','Wasser ist nass.'],
+  sel_eng:['Pionier hier.','Werkzeug dabei.','Klebeband bereit.'],
+  sel_harv:['Jemand muss ja arbeiten.','Sammler hier.'],
+  sel_rocket:['Wo ist der Panzer?','Rakete geladen.'],
+  sel_flamer:['Grill an?','Heiss heute.'],
+  sel_sniper:['Ein Schuss.','Psst.'],
+  sel_medic:['Wer blutet?','Pflaster bereit.'],
+  sel_commando:['Ich mach das.','Sprengstoff? Gern.'],
+  sel_scout:['Vollgas!','Schnell rein, schnell raus.'],
+  sel_tank:['Panzer bereit.','Fünfzig Tonnen Ärger.'],
+  sel_titan:['Platz da.','Ich bin der Koloss.'],
+  sel_arty:['Koordinaten?','Weit weg ist gut.'],
+  sel_mlrs:['Feuerwerk bereit.','Ohren zu.'],
+  sel_stealth:['Bin gar nicht da.','Leise.'],
+  sel_flametank:['Wer will Toast?','Heiss.'],
+  sel_railtank:['Railgun geladen.','Nicht blinzeln.'],
+  sel_mechanic:['Werkstatt hier.','Wer hat das kaputt gemacht?'],
+  sel_hover:['Ich schwebe.','Land oder Wasser?'],
+  sel_jet:['Jäger bereit.','Schon weg.'],
+  sel_drone:['Drohne online.','Piep.'],
+  sel_heli:['Rotoren drehen.','Tüten an Bord.'],
+  sel_bomber:['Fracht bereit.'],
+  sel_sub:['Abgetaucht.','Periskop oben.'],
+  // emotion
+  sel_stress:['Nicht jetzt!','Wir werden beschossen!','Holt mich hier raus!'],
+  sel_proud:['Gesehen?','Bin in Form.','Applaus, bitte.'],
+  annoyed:['Ja, immer noch ich.','Hören Sie auf zu klicken!','Ich bin kein Knopf.','Noch einmal und ich kündige.'],
+  // orders
+  move:['Verstanden.','Unterwegs.','Jawohl.','Wenn es sein muss.','Toller Plan.','Na gut.','Geht klar.','Haben Sie eine Karte?'],
+  move_veh:['Rolle los.','Gang drin.','Fahre.'],
+  move_air:['Kurs liegt an.','Fliege hin.'],
+  move_sea:['Volle Fahrt.','Ruder hart.'],
+  move_stress:['Endlich! Rückzug!','Nichts wie weg!'],
+  attack:['Feuer frei!','Ziel erfasst.','Mit Vergnügen.','Endlich Arbeit.','Das wird laut.'],
+  atk_stress:['Dann eben so!','Mit letzter Kraft!'],
+  amove:['Vorrücken!','Wir räumen auf.'],
+  engineer:['Übernehme.','Neue Besitzer.'],
+  kill:['Erwischt.','Abgehakt.','Nächster.','Sauber.'],
+  kill_veh:['Schrott.','Ziel zerstört.'],
+  hurt:['Getroffen!','Das tat weh!'],
+  // last words
+  die_inf:['Hätte Bäcker werden sollen.','Nicht im Vertrag.','Mein Urlaub!','Ich kündige.'],
+  die_veh:['Wir brennen!','Garantie weg.','Das wird teuer.'],
+  die_air:['Mayday!','Ich geh runter!'],
+  die_sea:['Wir sinken!','Wer hat das Loch bestellt?'],
+  die_harv:['Und wer zahlt jetzt?'],
+  die_drone:['Signal weg.'],
+  // elite soldier and mobile HQ: own voices (e1, z1)
+  sel_elite:['Elite. Staunen erlaubt.','Ich war zuerst da.','Ruhig. Ich bin ja da.','Sprechen Sie. Kurz.','Goldhelm. Steht mir.'],
+  ready_elite:['Elite eingetroffen.','Verstärkung. Einer reicht.'],
+  move_elite:['Mit Stil.','Ich kenne jeden Weg.','Weil es klug ist.'],
+  atk_elite:['Das wird kurz.','Die tun mir fast leid.','Zuschauen erlaubt.'],
+  kill_elite:['Wie erwartet.','Lehrstunde beendet.'],
+  hurt_elite:['Ein Kratzer.','Mutig. Und dumm.'],
+  die_elite:['Unmöglich.','Das. Kommt. In die Akte.'],
+  annoyed_elite:['Elite stupst man nicht.','Ich hab Zeit. Sie nicht.'],
+  sel_mcv:['Zentrale online.','Bordcomputer hört.','Parkplatz gesucht.','Unbewaffnet. Vorsicht.'],
+  move_mcv:['Route berechnet.','Bitte anschnallen.','Fahre los. Langsam.'],
+  ready_mcv:['Mobile Zentrale bereit.','Basis to go.'],
+  hurt_mcv:['Hülle beschädigt!','Nicht die Zentrale!'],
+  die_mcv:['Systeme aus.','Zentrale verloren.'],
+  annoyed_mcv:['Fehler. Zu viele Klicks.','Bordcomputer beleidigt.'],
 };
-const VPRIO={disc:2,baseattack:3,incoming:3,lose:3,win:3,orbit_ready:2,enemy:2,storm:2,research:2,built:1,ready:1,lowpow:2,elim:2,blost:2,die:2,hurt:1};
+const VPRIO={baseattack:3,incoming:3,lose:3,win:3,orbit_ready:2,enemy:2,storm:2,research:2,built:1,ready:1,lowpow:2,elim:2,blost:2,die:2,hurt:1};
 const UNIT_KEYS=new Set(['select','move','attack','amove','engineer','ready','promo','kill','die','hurt','capture','crate']);
 function scanVoices(){VO.voices={};if(!window.speechSynthesis)return;for(const v of speechSynthesis.getVoices()){const l=(v.lang||'').replace('_','-');(VO.voices[l]=VO.voices[l]||[]).push(v);const p=l.slice(0,2);(VO.voices[p]=VO.voices[p]||[]).push(v)}}
 // German only. Rank the device's German voices: natural (Premium/Enhanced/Google/Neural) first, novelty voices (Eddy, Grandma, Rocko ...) never.
@@ -3329,7 +3330,7 @@ function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis)r
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
 function clipInit(){if(CLIP.req||!SND.ctx)return;CLIP.req=1;
-  fetch(CLIP.base+'vo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;for(const v of ['nar','ann','m1','f1','e1'])clipLoad(v)}).catch(()=>{CLIP.failed=true})}
+  fetch(CLIP.base+'vo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;for(const v of ['nar','ann',...UV,'e1','z1'])clipLoad(v)}).catch(()=>{CLIP.failed=true})}
 function clipLoad(id,front){if(!CLIP.meta||!CLIP.meta.v[id]||CLIP.buf[id]||CLIP.bad[id]||CLIP.cur===id)return;const i=CLIP.q.indexOf(id);
   if(i>=0){if(!front)return;CLIP.q.splice(i,1)}if(front)CLIP.q.unshift(id);else CLIP.q.push(id);clipPump()}
 function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx)return;const id=CLIP.cur=CLIP.q.shift();
@@ -3340,8 +3341,8 @@ function clipDecode(a){const copy=a.slice(0);
   let oc=null;try{const O=window.OfflineAudioContext;if(O)oc=new O(1,16000,16000)}catch(e){oc=null}
   return oc?dec(oc,a).catch(()=>dec(SND.ctx,copy)):dec(SND.ctx,copy)}
 function clipChain(){if(CLIP.chain)return CLIP.chain;const c=SND.ctx,hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),ws=c.createWaveShaper(),lp=c.createBiquadFilter(),g=c.createGain();
-  hp.type='highpass';hp.frequency.value=200;hp.Q.value=.7;pk.type='peaking';pk.frequency.value=1900;pk.Q.value=.9;pk.gain.value=2.5;lp.type='lowpass';lp.frequency.value=5500;lp.Q.value=.9;
-  const n=1024,cu=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cu[i]=Math.tanh(x*1.2)/Math.tanh(1.2)}ws.curve=cu;g.gain.value=1.2;
+  hp.type='highpass';hp.frequency.value=330;hp.Q.value=.7;pk.type='peaking';pk.frequency.value=1700;pk.Q.value=.9;pk.gain.value=5;lp.type='lowpass';lp.frequency.value=3500;lp.Q.value=.9;
+  const n=1024,cu=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cu[i]=Math.tanh(x*2)/Math.tanh(2)}ws.curve=cu;g.gain.value=1.35;
   hp.connect(pk);pk.connect(ws);ws.connect(lp);lp.connect(g);g.connect(SND.out||c.destination);CLIP.chain=hp;return hp}
 const clipBusy=()=>performance.now()<CLIP.until;
 // level match: the radio chain (band-limited + drive) and the clean narrator end up equally loud
@@ -3355,19 +3356,19 @@ function playClip(vid,k,i,rate=1,vol=1,dry=false){const c=SND.ctx;if(!c||c.state
   if(dry){const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;g.connect(hp);hp.connect(SND.out||c.destination)}else g.connect(clipChain());
   const st=Math.max(0,e[0]-.02),d=e[1]+.07;try{s.start(c.currentTime+.04,st,d)}catch(x){return 0}CLIP.src=s;s.onended=()=>{if(CLIP.src===s)CLIP.src=null};
   const real=d/rate;CLIP.until=performance.now()+real*1000+120;
-  if(!dry){const pv=PV;PV=1;try{noise('bandpass',2600,2600,real+.04,.004,.6,.04);noise('bandpass',3200,1800,.08,.05,2,real+.06)}catch(x){}PV=pv}
+  if(!dry){const pv=PV;PV=1;try{noise('bandpass',2600,2600,real+.04,.008,.6,.04);noise('bandpass',3200,1800,.08,.05,2,real+.06)}catch(x){}PV=pv}
   return real}
 const clipHas=(vid,k)=>!!(CLIP.meta&&CLIP.meta.v[vid]&&CLIP.meta.v[vid].k[k]);
 // one fixed voice per vehicle type, every soldier gets his or her own
-const HEAVYV={titan:'m4',tank:'m2',railtank:'m3',flametank:'m4',bomber:'m3',sub:'m2',frigate:'m4',drone:'f4',scout:'f2',exo:'m2',buggy:'f3',lasertank:'m3',gunheli:'m1',mcv:'m4'};
-function unitClipVoice(u){if(u.cv)return u.cv;if(u.type==='elite')return u.cv='e1';let h=0;if(u.d.armor==='inf')h=(u.vseed||0)*7+3;else if(HEAVYV[u.type])return u.cv=HEAVYV[u.type];else for(const ch of u.type)h=(h*31+ch.charCodeAt(0))>>>0;return u.cv=UV[h%UV.length]}
+const HEAVYV={titan:'m4',tank:'m2',railtank:'m3',flametank:'m4',bomber:'m3',sub:'m2',frigate:'m4',drone:'f4',scout:'f2'};
+function unitClipVoice(u){if(u.cv)return u.cv;if(OWNV[u.type])return u.cv=OWNV[u.type];let h=0;if(u.d.armor==='inf')h=(u.vseed||0)*7+3;else if(HEAVYV[u.type])return u.cv=HEAVYV[u.type];else for(const ch of u.type)h=(h*31+ch.charCodeAt(0))>>>0;return u.cv=UV[h%UV.length]}
 const pickL=L=>{let line=L[(Math.random()*L.length)|0];if(line===VO.lastKey&&L.length>1)line=L[(L.indexOf(line)+1)%L.length];VO.lastKey=line;return line};
 const uCls=u=>u.d.harvester?'harv':u.d.nav==='air'?'air':u.d.nav==='sea'?'sea':u.d.armor==='inf'?'inf':'veh';
 function emotionOf(u){if(!u||!G)return'calm';if(u.hp<u.maxHp*.35||G.time-u.hitT<2.5)return'stress';if(G.time-(u.killT||-99)<8||u.rank>=2&&Math.random()<.3)return'proud';return'calm'}
-// the elite soldier has his own voice and lines and never panics
-const ELK={select:'sel_elite',ready:'ready_elite',move:'move_elite',attack:'atk_elite',amove:'atk_elite',kill:'kill_elite',hurt:'hurt_elite',die:'die_elite'};
+// elite soldier and mobile HQ have their own voice and lines (key_type); the elite never panics
+const OWNV={elite:'e1',mcv:'z1'},OWNK={select:'sel',ready:'ready',move:'move',attack:'atk',amove:'atk',kill:'kill',hurt:'hurt',die:'die'};
 function resolveKey(key,u,emo){const c=uCls(u);
-  if(u.type==='elite'&&ELK[key]){if(key==='select'){const now=performance.now();if(VO.clickU===u&&now-VO.clickT<1600)VO.clickN++;else VO.clickN=1;VO.clickU=u;VO.clickT=now;if(VO.clickN>=4)return'annoyed_elite'}return ELK[key]}
+  if(OWNV[u.type]&&OWNK[key]){const ok=OWNK[key]+'_'+u.type;if(key==='select'){const now=performance.now();if(VO.clickU===u&&now-VO.clickT<1600)VO.clickN++;else VO.clickN=1;VO.clickU=u;VO.clickT=now;if(VO.clickN>=4&&LINES['annoyed_'+u.type])return'annoyed_'+u.type}if(LINES[ok])return ok}
   if(key==='select'){
     const now=performance.now();if(VO.clickU===u&&now-VO.clickT<1600)VO.clickN++;else VO.clickN=1;VO.clickU=u;VO.clickT=now;
     if(VO.clickN>=4)return'annoyed';if(emo==='stress')return'sel_stress';if(emo==='proud'&&Math.random()<.5)return'sel_proud';
@@ -3391,7 +3392,7 @@ function say(key,u){
   if(key==='die'){if(now-VO.dieT<9000||Math.random()<.45)return;VO.dieT=now}
   if(key==='kill'||key==='hurt'){if(now-VO.killT<15000||busy()||Math.random()<.5)return;VO.killT=now}
   if(key==='blost'){if(now-VO.bT<15000)return;VO.bT=now}
-  const CH={select:.55,move:.4,attack:.5,amove:.5,ready:.35,built:.6,crate:.6};if(CH[key]&&k!=='annoyed'&&k!=='annoyed_elite'&&Math.random()>CH[key])return;
+  const CH={select:.55,move:.4,attack:.5,amove:.5,ready:.35,built:.6,crate:.6};if(CH[key]&&!/^annoyed/.test(k)&&Math.random()>CH[key])return;
   if(now<VO.busyTill&&pr<2)return;if(pr<2&&now-VO.last<(u?2600:1500))return;
   let pitch=1,rate=1.02,vol=.95;
   if(u){const p=VPROF[u.type]||[1,1.08];pitch=p[0]+(u.vp||0);rate=p[1];vol=p[2]||.95;
@@ -3401,7 +3402,7 @@ function say(key,u){
   // 1) natural pre-rendered clip
   if(useClip){let vid=u?unitClipVoice(u):'ann';if(!clipHas(vid,k))vid=clipHas('ann',k)?'ann':clipHas('m1',k)?'m1':null;
     if(vid&&!CLIP.bad[vid]){if(pr<2&&busy())return;
-      const pr8=u?clamp(1+(pitch-1)*.2+(emo==='stress'?.01:0),.97,1.03):1;
+      const pr8=u?clamp(1+(pitch-1)*.45+(emo==='stress'?.03:0),.92,1.08):1;
       const d=playClip(vid,k,idx,pr8,1);if(d){VO.last=now;VO.busyTill=now+d*1000+350;return}
       if(!CLIP.failed&&!CLIP.bad[vid])return}}  // still loading: stay quiet instead of a robot voice
   // 2) fallback: the device's speech synthesis
@@ -3561,45 +3562,82 @@ $('#startBtn').onclick=()=>{audioInit();voiceUnlock();if(netStartClick())return;
   setTimeout(()=>{newGame({map:mapI,seed:mapSeeds[mapI],foes:foeN,dk:diffKey});b.textContent='Einsatz starten';b.disabled=false},30)};
 $('#againBtn').onclick=()=>{$('#endOv').hidden=true;netAgain();mapSeeds.forEach((s,i)=>mapSeeds[i]=(Math.random()*1e9)|0);buildMapCards();$('#startOv').hidden=false};
 
-// ---------- lobby music: martial, generated live (no files); only on start/end screen ----------
+// ---------- lobby music: epic war march, generated live (no files); only on start/end screen ----------
 const LM={on:true,g:null,next:0,step:0,timer:null,playing:false,nb:null};
 try{LM.on=localStorage.getItem('wzc-lobbymusic')!=='off'}catch(e){}
+// music bus: dry plus a generated hall (no files)
+function lmBus(c){const g=c.createGain(),cv=c.createConvolver(),w=c.createGain(),n=(c.sampleRate*2.4)|0,ir=c.createBuffer(2,n,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++){const x=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-x,3.2)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}
+  cv.buffer=ir;w.gain.value=.32;g.connect(SND.out);g.connect(cv);cv.connect(w);w.connect(SND.out);LM.g=g;return g}
 function lmNote(c,type,f,t,dur,vol,lp){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;let n=o;
   if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.9,dur*.35));g.gain.setTargetAtTime(0,t+dur*.6,dur*.25);n.connect(g);g.connect(LM.g);o.start(t);o.stop(t+dur*1.6)}
 // brass: two detuned saws, the filter opens on the attack
-function lmBrass(c,f,t,dur,vol,lp,att){const fl=c.createBiquadFilter(),g=c.createGain();fl.type='lowpass';fl.Q.value=1.2;
-  fl.frequency.setValueAtTime(lp*.35,t);fl.frequency.linearRampToValueAtTime(lp,t+(att||.05));fl.frequency.setTargetAtTime(lp*.6,t+(att||.05),dur*.5);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||.03));g.gain.setTargetAtTime(vol*.7,t+(att||.03),dur*.4);g.gain.setTargetAtTime(0,t+dur*.85,.06);
+function lmBrass(c,f,t,dur,vol,lp,att){const fl=c.createBiquadFilter(),g=c.createGain();fl.type='lowpass';fl.Q.value=1.2;att=att||.05;
+  fl.frequency.setValueAtTime(lp*.35,t);fl.frequency.linearRampToValueAtTime(lp,t+att);fl.frequency.setTargetAtTime(lp*.6,t+att,dur*.5);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(att,.6));g.gain.setTargetAtTime(vol*.7,t+att,dur*.4);g.gain.setTargetAtTime(0,t+dur*.85,.06);
   for(const d of [-4,5]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(fl);o.start(t);o.stop(t+dur+.4)}
   fl.connect(g);g.connect(LM.g)}
-function lmNoise(c){if(!LM.nb){const n=(c.sampleRate*.5)|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;LM.nb=b}return LM.nb}
+// short string stroke (spiccato)
+function lmStr(c,f,t,vol){const o=c.createOscillator(),fl=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=2200;fl.Q.value=.6;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(fl);fl.connect(g);g.connect(LM.g);o.start(t);o.stop(t+.18)}
+// choir "ah": detuned saws through two vowel formants, slow swell with vibrato
+function lmChoir(c,f,t,dur,vol){const g=c.createGain(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),lfo=c.createOscillator(),lg=c.createGain();
+  f1.type='bandpass';f1.frequency.value=750;f1.Q.value=4;f2.type='bandpass';f2.frequency.value=1150;f2.Q.value=5;lfo.frequency.value=5.2;lg.gain.value=f*.006;lfo.connect(lg);
+  for(const d of [-9,0,8]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;lg.connect(o.frequency);o.connect(f1);o.connect(f2);o.start(t);o.stop(t+dur+1)}
+  lfo.start(t);lfo.stop(t+dur+1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.3);g.gain.setTargetAtTime(0,t+dur*.92,.18);f1.connect(g);f2.connect(g);g.connect(LM.g)}
+function lmNoise(c){if(!LM.nb){const n=(c.sampleRate*2)|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;LM.nb=b}return LM.nb}
 // field snare: noise crack plus a short shell tone
 function lmSnare(c,t,vol){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=lmNoise(c);f.type='bandpass';f.frequency.value=2400;f.Q.value=.7;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);s.connect(f);f.connect(g);g.connect(LM.g);s.start(t,Math.random()*.3,.17);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);s.connect(f);f.connect(g);g.connect(LM.g);s.start(t,Math.random()*1.5,.17);
   const o=c.createOscillator(),og=c.createGain();o.type='triangle';o.frequency.setValueAtTime(230,t);o.frequency.exponentialRampToValueAtTime(150,t+.05);
   og.gain.setValueAtTime(vol*.5,t);og.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(og);og.connect(LM.g);o.start(t);o.stop(t+.1)}
 // war drum: deep pitch drop
 function lmDrum(c,t,vol){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.28);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);o.connect(g);g.connect(LM.g);o.start(t);o.stop(t+.85)}
-// D minor march, 96 bpm, eighth-note grid: Dm - Bb - C - A, two bars each; horn theme every second round
-const LMB=96,LMROOT=[73.42,58.27,65.41,55];
-const LMCH=[[146.83,174.61,220,293.66],[116.54,146.83,174.61,233.08],[130.81,164.81,196,261.63],[138.59,164.81,220,277.18]];
-const LMMEL=[[[0,293.66,3],[3,440,1],[4,587.33,4],[8,523.25,2],[10,440,2],[12,349.23,4]],[[0,349.23,3],[3,466.16,1],[4,587.33,6],[10,523.25,2],[12,466.16,4]],
-  [[0,329.63,3],[3,392,1],[4,523.25,4],[8,587.33,2],[10,659.25,2],[12,523.25,4]],[[0,554.37,4],[4,659.25,4],[8,440,8]]];
-const LMOST=[1,0,1,1,1,0,1,1];
+// timpani tuned to the chord root
+function lmTimp(c,f,t,vol){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type='sine';o2.type='sine';o.frequency.setValueAtTime(f*1.06,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);o2.frequency.value=f*1.5;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g);const g2=c.createGain();g2.gain.value=.25;o2.connect(g2);g2.connect(g);g.connect(LM.g);o.start(t);o2.start(t);o.stop(t+1.2);o2.stop(t+1.2)}
+// cymbal crash for a new section
+function lmCrash(c,t,vol){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=lmNoise(c);f.type='highpass';f.frequency.value=4500;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+2.2);s.connect(f);f.connect(g);g.connect(LM.g);s.start(t,0,2.3)}
+// D minor, 96 bpm, eighth-note grid, two bars per chord.
+// Form: intro (drums, low brass) - A (march) - A' (horn theme) - B (choir, strings, new theme) - A'' (tutti) - break; then back to A
+const LMB=96;
+const LMP={A:{root:[73.42,58.27,65.41,55],ch:[[146.83,174.61,220,293.66],[116.54,146.83,174.61,233.08],[130.81,164.81,196,261.63],[138.59,164.81,220,277.18]],
+    mel:[[[0,293.66,3],[3,440,1],[4,587.33,4],[8,523.25,2],[10,440,2],[12,349.23,4]],[[0,349.23,3],[3,466.16,1],[4,587.33,6],[10,523.25,2],[12,466.16,4]],
+      [[0,329.63,3],[3,392,1],[4,523.25,4],[8,587.33,2],[10,659.25,2],[12,523.25,4]],[[0,554.37,4],[4,659.25,4],[8,440,8]]]},
+  B:{root:[49,73.42,58.27,55],ch:[[146.83,196,233.08,293.66],[146.83,174.61,220,293.66],[146.83,174.61,233.08,293.66],[138.59,164.81,220,277.18]],
+    mel:[[[0,587.33,3],[3,523.25,1],[4,466.16,4],[8,440,2],[10,392,2],[12,587.33,4]],[[0,698.46,6],[6,659.25,2],[8,587.33,4],[12,440,4]],
+      [[0,587.33,3],[3,698.46,1],[4,698.46,6],[10,587.33,2],[12,466.16,4]],[[0,554.37,6],[6,587.33,2],[8,659.25,8]]]}};
+// section plan: [name, progression, ostinato, snare, melody, strings, choir, timpani]
+const LMSEC=[['A','A',1,1,0,0,0,0],['A2','A',1,1,1,0,0,1],['B','B',1,1,1,1,1,1],['A3','A',1,1,2,1,1,1],['BR','A',0,0,0,0,1,1]];
+const LMLEN=[64,64,64,64,32],LMLOOP=288;
+const LMOST=[1,0,1,1,1,0,1,1],LMSTR=[0,2,1,2,3,2,1,2];
 function lmTick(){const c=SND.ctx;if(!c||!LM.playing)return;const e=30/LMB;
-  while(LM.next<c.currentTime+.6){const t=LM.next,s=LM.step,bar=s>>3,b=s&7,ch=(s>>4)&3,cyc=s>>6,p=s&15,intro=s<32;
-    if(p===0){for(const f of LMCH[ch])lmBrass(c,f,t,e*17.5,intro?.012:.016,700,.6);lmNote(c,"sine",LMROOT[ch],t,e*18,.08)}
-    if(!intro&&LMOST[b]){const f=LMROOT[ch]*2;lmBrass(c,f,t,e*.7,b===0||b===4?.05:.035,650)}
-    if(b===0||b===4)lmDrum(c,t,b===0?.32:.2);
-    if(bar%4===3&&b===7)lmDrum(c,t+e*.5,.16);
-    if(b===2||b===6)lmSnare(c,t,.09);else if(!intro)lmSnare(c,t,.025);
-    if(p>=14&&!intro){lmSnare(c,t+e*.5,.045);lmSnare(c,t+e*.25,.03);lmSnare(c,t+e*.75,.035)}
-    if(cyc%2===1)for(const[o,f,l]of LMMEL[ch])if(o===p){lmBrass(c,f,t,e*l,.032,1500,.04);lmNote(c,'triangle',f/2,t,e*l,.012,900)}
+  while(LM.next<c.currentTime+.6){const t=LM.next,s=LM.step,b=s&7,p=s&15;
+    if(s<32){// intro: low brass swell, war drums, distant snare
+      const ch=(s>>4)&1?3:0,P=LMP.A;if(p===0){for(const f of P.ch[ch])lmBrass(c,f/2,t,e*17.5,.016,500,1.2);lmNote(c,'sine',P.root[ch],t,e*18,.09)}
+      if(b===0||b===4)lmDrum(c,t,b===0?.34:.2);if(s>=24&&b===6)lmSnare(c,t,.05);if(s>=28)for(let k=0;k<2;k++)lmTimp(c,P.root[ch]*2,t+k*e/2,.06+(s-28)*.025+k*.01);
+    }else{let q=(s-32)%LMLOOP,si=0;while(q>=LMLEN[si]){q-=LMLEN[si];si++}
+      const S=LMSEC[si],P=LMP[S[1]],ch=(q>>4)&3,root=P.root[ch],end=LMLEN[si]-q;
+      if(q===0&&s>32||q===0&&si===0)lmCrash(c,t,si===4?.05:.09);
+      if(p===0){for(const f of P.ch[ch])lmBrass(c,f,t,e*17.5,si>=2?.02:.016,si>=2?900:700,.6);lmNote(c,'sine',root,t,e*18,.085);
+        if(S[6])for(const f of P.ch[ch].slice(1))lmChoir(c,f*(si===4?1:2),t,e*16,si===3?.03:.024)}
+      if(S[2]&&LMOST[b])lmBrass(c,root*2,t,e*.7,b===0||b===4?.05:.035,si>=3?800:650);
+      if(b===0||b===4)lmDrum(c,t,b===0?.34:.2);
+      if(lmBar(s)%4===3&&b===7)lmDrum(c,t+e*.5,.16);
+      if(S[3]){if(b===2||b===6)lmSnare(c,t,.09);else lmSnare(c,t,.025);if(p>=14){lmSnare(c,t+e*.5,.045);lmSnare(c,t+e*.25,.03);lmSnare(c,t+e*.75,.035)}}
+      else if(b===2||b===6)lmSnare(c,t,.04);
+      if(S[7]&&(b===0)&&p===0)lmTimp(c,root*2,t,.12);
+      if(S[7]&&end<=4)for(let k=0;k<2;k++)lmTimp(c,root*2,t+k*e/2,.05+(4-end)*.03+k*.012);
+      if(S[5]){const f=P.ch[ch][LMSTR[b]]*2;lmStr(c,f,t,.018);lmStr(c,f,t+e/2,.012)}
+      if(S[4])for(const[o,f,l]of P.mel[ch])if(o===p){lmBrass(c,f,t,e*l,.032,1500,.04);lmNote(c,'triangle',f/2,t,e*l,.012,900);
+        if(S[4]===2){lmBrass(c,f/2,t,e*l,.026,900,.05);lmNote(c,'sine',f*2,t,e*l,.007)}}}
     LM.next+=e;LM.step++}}
+const lmBar=s=>s>>3;
 function lobbyMusic(want){const c=SND.ctx;want=want&&LM.on&&!window.LR_NO_LOBBYMUSIC;if(!c||c.state!=='running'){if(!want)LM.playing=false;return}
-  if(want&&!LM.playing){if(!LM.g){LM.g=c.createGain();LM.g.connect(SND.out)}LM.g.gain.cancelScheduledValues(c.currentTime);LM.g.gain.setValueAtTime(LM.g.gain.value,c.currentTime);LM.g.gain.linearRampToValueAtTime(.9,c.currentTime+2.5);
+  if(want&&!LM.playing){if(!LM.g)lmBus(c);LM.g.gain.cancelScheduledValues(c.currentTime);LM.g.gain.setValueAtTime(LM.g.gain.value,c.currentTime);LM.g.gain.linearRampToValueAtTime(.9,c.currentTime+2.5);
     LM.playing=true;LM.next=c.currentTime+.1;LM.step=0;LM.timer=setInterval(lmTick,200);lmTick()}
   else if(!want&&LM.playing){LM.playing=false;clearInterval(LM.timer);const n=c.currentTime;LM.g.gain.cancelScheduledValues(n);LM.g.gain.setValueAtTime(LM.g.gain.value,n);LM.g.gain.linearRampToValueAtTime(0,n+1.2)}}
 const inLobby=()=>!$('#startOv').hidden||!$('#endOv').hidden;
@@ -3658,7 +3696,7 @@ function startIntro(){
   const op=OPS[(Math.random()*OPS.length)|0],nA=G.teams.length;
   const cards=[
     {txt:'Jahr 2041. Das Öl ist knapp. Wer Erz hat, hat die Macht.'},
-    {txt:'Mehrere Armeen kämpfen um dieses Land. Jede hält sich für die Guten.',strike:1},
+    {txt:`${nA} Armeen kämpfen um ${MAP.name}. Jede von ihnen hält sich für die Guten.`,strike:1},
     {txt:'Die Nordallianz schickt Freiwillige aus aller Welt. Mutig und unterbezahlt.',flags:1},
     {txt:'Ihr Auftrag: Basis bauen, Rohstoffe sichern, Gegner ausschalten.'},
     {txt:'Und bitte: nur fremde Sachen sprengen.'},
