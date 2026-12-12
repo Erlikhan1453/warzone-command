@@ -212,6 +212,8 @@ body.cine #panel,body.cine #hud,body.cine #selinfo,body.cine #toast,body.cine #p
 #zoomBar{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}
 #zoomBar button{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;font:700 19px var(--display);line-height:1}
 #zoomBar #menuBtn{font-size:17px}
+#zoomBar #vpFixBtn{border-color:var(--accent);color:var(--accent);font-size:20px}#zoomBar #vpFixBtn[hidden]{display:none}
+body.vpfit{transform-origin:0 0;will-change:transform}
 body.menuMin #menuBtn{border-color:var(--accent);color:var(--accent)}
 body.menuMin #app{grid-template-columns:100%!important;grid-template-rows:100%!important}
 body.menuMin #panel{display:none!important}
@@ -362,7 +364,7 @@ body.cine #zoomBar{display:none!important}
       <div id="inTitle"><b>LICHTREICH</b><span>Das Raster erwacht</span></div>
       <div id="inBot"><div id="inTxt"></div><button type="button" id="introSkip">Überspringen ›</button></div>
     </div>
-    <div id="zoomBar"><button class="chip" id="zoomInBtn" type="button" aria-label="Karte vergrössern">+</button><button class="chip" id="zoomOutBtn" type="button" aria-label="Karte verkleinern">−</button><button class="chip" id="menuBtn" type="button" aria-label="Menü ein- oder ausblenden" aria-pressed="false">☰</button></div>
+    <div id="zoomBar"><button class="chip" id="zoomInBtn" type="button" aria-label="Karte vergrössern">+</button><button class="chip" id="zoomOutBtn" type="button" aria-label="Karte verkleinern">−</button><button class="chip" id="menuBtn" type="button" aria-label="Menü ein- oder ausblenden" aria-pressed="false">☰</button><button class="chip" id="vpFixBtn" type="button" aria-label="Normale Grösse" hidden>⤢</button></div>
     <div id="toast" hidden></div>
     <div id="placebar" hidden><span id="placeTxt">Tippe auf ein freies Feld nahe deiner Basis.</span><button id="placeOk" type="button" hidden>✓ Bauen</button><button id="placeCancel" type="button">Abbrechen</button></div>
     <div id="selinfo" hidden></div>
@@ -3368,7 +3370,7 @@ let zAnim=null;function zoomTo(nz,sx,sy){zAnim={z:clamp(nz,7,zMax()),sx:sx===und
 function springZoom(sx,sy){const z=clamp(cam.z,7,zMax());if(Math.abs(z-cam.z)>.01)zoomTo(z,sx,sy)}
 function centerOn(x,y){cam.x=x;cam.y=y;clampCam()}
 function zoomAt(sx,sy,nz,soft){const g=groundAt(sx,sy);const oz=cam.z;cam.z=soft?nz:clamp(nz,7,zMax());if(g){const f=1-cam.z/oz;cam.x+=(g.x-cam.x)*f;cam.y+=(g.y-cam.y)*f}clampCam(soft)}
-function resize(){const r=view.getBoundingClientRect();vw=Math.max(1,r.width);vh=Math.max(1,r.height);view.width=Math.round(vw*DPR);view.height=Math.round(vh*DPR);
+function resize(){const r={width:view.offsetWidth||view.getBoundingClientRect().width,height:view.offsetHeight||view.getBoundingClientRect().height};vw=Math.max(1,r.width);vh=Math.max(1,r.height);view.width=Math.round(vw*DPR);view.height=Math.round(vh*DPR);
   if(R){R.renderer.setSize(vw,vh,false);R.camera.aspect=vw/vh;R.camera.updateProjectionMatrix();if(R.composer){R.composer.setPixelRatio(R.renderer.getPixelRatio());R.composer.setSize(vw,vh);if(R.bloom)R.bloom.setSize(vw*R.renderer.getPixelRatio()/2,vh*R.renderer.getPixelRatio()/2)}}
   if(G)clampCam()}
 window.addEventListener('resize',()=>{resize();refreshUI(true)});
@@ -3376,7 +3378,7 @@ window.addEventListener('resize',()=>{resize();refreshUI(true)});
 // ---------- input ----------
 let gesture=null;const pts=new Map();let lastTap={t:0,id:-1},lastGround={t:0};let boxMode=false;let camVel=null;const LONGP=450;
 const toWorld=(sx,sy)=>groundAt(sx,sy)||{x:cam.x,y:cam.y};
-const local=e=>{const r=view.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const local=e=>{const r=view.getBoundingClientRect(),k=r.width?(view.offsetWidth||r.width)/r.width:1;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k}};
 function grabPan(g,p,soft){updateCamera();const now=groundAt(p.x,p.y);if(!now||!g)return;const dx=now.x-g.x,dy=now.y-g.y;cam.x-=dx;cam.y-=dy;clampCam(soft);updateCamera();
   if(gesture&&gesture.type==='pan'){const t=performance.now(),el=Math.max(8,t-(gesture.lt||t-16));gesture.lt=t;const k=.35;gesture.vx=(gesture.vx||0)*(1-k)+(-dx/el*1000)*k;gesture.vy=(gesture.vy||0)*(1-k)+(-dy/el*1000)*k}}
 view.addEventListener('pointerdown',e=>{
@@ -3428,7 +3430,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.
 let zoomFixT=0,zoomFixN=0;const VPC='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
 function pageOff(){const vv=window.visualViewport;return !!vv&&(vv.scale>1.01||Math.abs(vv.offsetTop)>1||Math.abs(vv.offsetLeft)>1)||window.scrollX||window.scrollY||document.documentElement.scrollTop||document.body.scrollTop}
 function fixPageZoom(){const ae=document.activeElement;if(ae&&ae.tagName==='INPUT')return;
-  if(!pageOff()){zoomFixN=0;if(Math.abs(view.getBoundingClientRect().width-vw)>1||Math.abs(view.getBoundingClientRect().height-vh)>1)resize();return}
+  if(!pageOff()){zoomFixN=0;if(Math.abs(view.offsetWidth-vw)>1||Math.abs(view.offsetHeight-vh)>1)resize();return}
   const m=document.querySelector('meta[name=viewport]');window.scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0;
   if(m){zoomFixN++;m.content=VPC+(zoomFixN%2?',shrink-to-fit=no':',height=device-height');setTimeout(()=>{m.content=VPC;window.scrollTo(0,0);resize();refreshUI(true)},60)}else resize()}
 function zoomCheck(){clearTimeout(zoomFixT);zoomFixT=setTimeout(fixPageZoom,250)}
@@ -3436,7 +3438,17 @@ if(window.visualViewport){visualViewport.addEventListener('resize',zoomCheck);vi
 window.addEventListener('orientationchange',()=>{setTimeout(fixPageZoom,350);setTimeout(fixPageZoom,900)});
 document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='INPUT')setTimeout(fixPageZoom,300)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fixPageZoom,300)});
-setInterval(()=>{if(pageOff())fixPageZoom()},1500);
+setInterval(()=>{vpFit();if(pageOff())fixPageZoom()},1000);
+// safety net: if iOS keeps the page zoomed, shrink the whole game back onto the visible area so every button stays reachable
+let vpS=1,vpX=0,vpY=0;
+function vpFit(){const vv=window.visualViewport,bd=document.body;if(!vv||!bd)return;const s=vv.scale||1,x=vv.pageLeft||0,y=vv.pageTop||0;
+  const on=s>1.01||Math.abs(x)>1||Math.abs(y)>1;
+  if(!on){if(vpS!==1||bd.classList.contains('vpfit')){bd.classList.remove('vpfit');bd.style.transform='';vpS=1;vpX=vpY=0;const b=$('#vpFixBtn');if(b)b.hidden=true}return}
+  if(Math.abs(s-vpS)<.002&&Math.abs(x-vpX)<.5&&Math.abs(y-vpY)<.5)return;vpS=s;vpX=x;vpY=y;
+  bd.classList.add('vpfit');bd.style.transform='translate('+x+'px,'+y+'px) scale('+(1/s)+')';const b=$('#vpFixBtn');if(b)b.hidden=false}
+if(window.visualViewport){visualViewport.addEventListener('resize',vpFit);visualViewport.addEventListener('scroll',vpFit)}
+document.addEventListener('dblclick',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+$('#vpFixBtn').onclick=e=>{e.stopPropagation();fixPageZoom();setTimeout(vpFit,150);setTimeout(vpFit,600)};
 window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 $('#zoomInBtn').onclick=e=>{e.stopPropagation();if(G){camVel=null;zoomTo((zAnim?zAnim.z:cam.z)*.72)}};
 $('#zoomOutBtn').onclick=e=>{e.stopPropagation();if(G){camVel=null;zoomTo((zAnim?zAnim.z:cam.z)/.72)}};
@@ -4229,7 +4241,7 @@ function frame(now){
 netInit();
 resize();
 requestAnimationFrame(frame);
-window.__wzc={get G(){return G},centerOn,get cam(){return cam},SND,MUS,musInit,musStep,bell,get BAT(){return BAT},get quality(){return quality},deployMcv,packHQ,mcvSpot,discover,centerOn,DIFF,BDEF,UDEF,maxSites,buildCheck,refreshUI,setTab,renderFoes,mkDl,genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,optimizeModel,VOLVL,playClip,get CLIPX(){return CLIP},
+window.__wzc={get G(){return G},vpFit,centerOn,get cam(){return cam},SND,MUS,musInit,musStep,bell,get BAT(){return BAT},get quality(){return quality},deployMcv,packHQ,mcvSpot,discover,centerOn,DIFF,BDEF,UDEF,maxSites,buildCheck,refreshUI,setTab,renderFoes,mkDl,genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,optimizeModel,VOLVL,playClip,get CLIPX(){return CLIP},
   cam:(x,y,z,yaw)=>{cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw},get camNow(){return{...cam}},ts:(x,y,h)=>toScreen(x,y,h),get water(){return water},get oil(){return oil},get ore(){return ore},get MW(){return MW},get MH(){return MH},say,setTab,tap:(x,y)=>tap(x,y),get INTRO(){return INTRO},endIntro:()=>endIntro()};
 // ---------- cinematic intro: story briefing with narrator, camera flight, orbital strike, title ----------
 const OPS=['Neonsturm','Lichtschwert','Datenmond','Glitchfeuer','Kristallglut','Pixeldrache','Gitterwacht','Sternenkode'];
