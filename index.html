@@ -405,6 +405,7 @@ const UDEF={
   sniper:{name:'Scharfschütze',from:'barracks',cost:450,time:8,hp:50,speed:38,armor:'inf',r:6,sight:9,nav:'land',req:['tech'],weapon:{dmg:70,type:'snipe',range:8,rof:2.6}},
   medic:{name:'Sanitäter',from:'barracks',cost:300,time:5,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],heal:'inf'},
   commando:{name:'Kommandosoldat',from:'barracks',cost:1000,time:11,hp:140,speed:46,armor:'inf',r:6,sight:8,nav:'land',req:['tech'],weapon:{dmg:26,type:'demo',snd:'bullet',range:4.5,rof:.4,aa:true}},
+  elite:{name:'Elite-Soldat',from:'barracks',cost:2000,time:16,hp:480,speed:52,armor:'inf',r:7,sight:10,nav:'land',req:['tech'],elite:true,limit:3,model:'commando',ms:1.3,gold:true,weapon:{dmg:42,type:'demo',snd:'bullet',range:6.5,rof:.45,salvo:2,aa:true}},
   exo:{name:'Exo-Soldat',from:'barracks',cost:900,time:9,hp:260,speed:44,armor:'inf',r:7,sight:7,nav:'land',req:[],disc:true,model:'commando',ms:1.15,weapon:{dmg:20,type:'bullet',range:5,rof:.3,aa:true}},
   buggy:{name:'Raketenbuggy',from:'factory',cost:750,time:7,hp:210,speed:104,armor:'light',r:10,sight:9,nav:'land',req:[],disc:true,model:'scout',ms:1.08,weapon:{dmg:30,type:'rocket',range:6,rof:1.5,aa:true}},
   lasertank:{name:'Laserpanzer',from:'factory',cost:1500,time:14,hp:560,speed:52,armor:'heavy',r:13,sight:7,nav:'land',req:[],disc:true,model:'tank',ms:1.06,weapon:{dmg:58,type:'laser',range:6,rof:1.5,chain:2}},
@@ -432,7 +433,7 @@ const UDEF={
   gunship:{name:'Zerstörer',from:'shipyard',cost:1000,time:13,hp:650,speed:56,armor:'heavy',r:17,sight:8,nav:'sea',req:[],weapon:{dmg:70,type:'shell',range:8.5,rof:2.6,splash:1.1}},
   frigate:{name:'Raketenfregatte',from:'shipyard',cost:1400,time:16,hp:900,speed:44,armor:'heavy',r:20,sight:9,nav:'sea',req:['tech'],weapon:{dmg:52,type:'rocket',range:10,rof:2.8,salvo:2,aa:true}},
 };
-const UORDER_A=['rifle','rocket','flamer','medic','engineer','sniper','commando','exo','scout','buggy','ifv','hover','aa','tank','flametank','mechanic','stealth','railtank','lasertank','arty','mlrs','titan','mcv','harvester'];
+const UORDER_A=['rifle','rocket','flamer','medic','engineer','sniper','commando','elite','exo','scout','buggy','ifv','hover','aa','tank','flametank','mechanic','stealth','railtank','lasertank','arty','mlrs','titan','mcv','harvester'];
 const UORDER_L=['drone','heli','gunheli','jet','bomber'];
 // discoveries: hidden until found in a crate or a wreck (or, for the AI, over time)
 const DISC=['exo','buggy','lasertank','gunheli','railgun','drill'];
@@ -895,6 +896,7 @@ function spawnUnit(team,type,x,y){
     cool:0,scanT:Math.random()*.3,gx:x,gy:y,repT:0,stT:0,lx:x,ly:y,stuckN:0,dest:null,hitT:-99,dead:false,role:null,kills:0,rank:0,chaseT:0,salvo:0,
     spd:d.speed*(type==='drone'&&hasR(team,'schwarm')?1.25:1),fireT:-99,stunT:0,
     harv:d.harvester?{state:'seek',load:0,val:0,tile:-1,timer:0,ref:null}:null,killT:-99,healT:0};
+  if(d.elite){u.rank=3;u.kills=10}
   if(team===ME)assignChar(u);
   G.units.push(u);return u;
 }
@@ -1256,7 +1258,8 @@ function cancelSite(b){if(!b||b.dead||b.done)return;const tm=G.teams[b.team];tm.
   tT(b.team,'toast','Bau abgebrochen: '+b.d.name+'. '+b.d.cost+' Credits erstattet.');tT(b.team,'sfx','cancel');refreshUI(true)}
 function queueUnit(team,type){
   const tm=G.teams[team],d=UDEF[type];
-  if(!unitReady(team,d))return false;const q=tm.uq[d.from];if(q.length>=9+5*(Math.min(MAXPAR,bOf(team,d.from).length)-1))return false;
+  if(!unitReady(team,d))return false;const q=tm.uq[d.from];
+  if(d.limit&&G.units.filter(u=>u.team===team&&!u.dead&&u.type===type).length+q.filter(i=>i.type===type).length>=d.limit){tT(team,'sfx','error');return false}if(q.length>=9+5*(Math.min(MAXPAR,bOf(team,d.from).length)-1))return false;
   if(tm.credits<d.cost){tT(team,'toast','Nicht genug Credits.',true);return false}
   tm.credits-=d.cost;q.push({type,prog:0});return true;
 }
@@ -1491,7 +1494,7 @@ function updateAI(team,dt){
     const foeAir=G.units.some(u=>u.team!==team&&!u.dead&&u.d.nav==='air');
     if(refs&&harvs<Math.min(A.S.harvMax,refs*A.S.harvPer)&&hasB(team,'factory')&&!tm.uq.factory.some(i=>i.type==='harvester')){if(tm.credits>=1200)queueUnit(team,'harvester')}
     else if(army<cap&&tm.credits>=(A.S.reserve||0)){
-      if(tm.uq.barracks.length<A.S.barQ){const t=pickW(team,[['rifle',.32],['rocket',.32],['flamer',.14],['sniper',.12],['commando',.1],['exo',.14]]);if(t&&tm.credits>=UDEF[t].cost+150)queueUnit(team,t)}
+      if(tm.uq.barracks.length<A.S.barQ){const t=pickW(team,[['rifle',.32],['rocket',.32],['flamer',.14],['sniper',.12],['commando',.1],['exo',.14],['elite',.06]]);if(t&&tm.credits>=UDEF[t].cost+150)queueUnit(team,t)}
       if(tm.uq.factory.length<1){const t=pickW(team,[['tank',.26],['ifv',.12],['scout',.06],['hover',.07],['flametank',.1],['railtank',.1],['arty',.12],['mlrs',.1],['aa',foeAir?.25:.04],['stealth',.1],['titan',.07],['buggy',.08],['lasertank',.12]]);if(t&&tm.credits>=UDEF[t].cost+250)queueUnit(team,t)}
     }
     if(air<Math.max(2,Math.round(cap/3*A.S.airMul))&&tm.uq.airfield.length<1){const t=pickW(team,[['drone',.35],['heli',.35],['jet',foeAir?.3:.08],['bomber',.2],['gunheli',.18]]);if(t&&tm.credits>=UDEF[t].cost+300)queueUnit(team,t)}
@@ -2078,7 +2081,7 @@ function protoLook(g){const pm=smat('proto',{map:camoTex(['#3c4149','#272b31','#
 function protoGlow(par,x,y,z,s=1){const gl=smat('protoGlow',{color:'#aef0ff',emissive:'#29c4ff',emissiveIntensity:2,roughness:.3});addM(par,box(.05*s,.05*s,.05*s),gl,x,y,z,false)}
 function makeUnit(type,team){
   {const D=UDEF[type];if(D&&D.model){const g=makeUnit(D.model,team),b=g.userData.body;protoLook(g);b.scale.multiplyScalar(D.ms||1);g.userData.sel.scale.setScalar(D.r/T+.12);
-    const tgt=g.userData.turret||b;protoGlow(tgt,0,.22,0,1.4);return g}}
+    const tgt=g.userData.turret||b;if(D.gold){const gm=smat('eliteGold',{color:'#e8b030',emissive:'#ff9a00',emissiveIntensity:.55,roughness:.3,metalness:.6});addM(b,box(.1,.02,.1),gm,0,.37,0,false);for(const z of[-.06,.06])addM(b,box(.03,.012,.03),gm,0,.255,z,false)}else protoGlow(tgt,0,.22,0,1.4);return g}}
   const g=new THREE.Group(),body=new THREE.Group(),Mt=R.mats,tm=teamMat(team),td=teamDark(team),tg=teamGlow(team);g.add(body);g.userData.body=body;
   let turret=null;
   if(['rifle','rocket','flamer','engineer','sniper','medic','commando'].includes(type)){body.userData.team=team;soldier(body,tm,tg,type);body.scale.setScalar(type==='commando'?1.28:1.2)}
