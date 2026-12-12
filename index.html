@@ -115,6 +115,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:980px){.maps{grid-template-columns:repeat(3,1fr)}}
 .map b em{font-style:normal;font-size:9px;background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:1px 4px;vertical-align:2px}
 .map.big{background:#241d10}
+.map i.endl{font-style:normal;font-size:9.5px;font-weight:600;color:#ffd9c2;background:#7a2f18;border:1px solid #c0583a;border-radius:3px;padding:1px 5px;align-self:flex-start}
 .map{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px;text-align:left;display:flex;flex-direction:column;gap:5px;min-width:0}
 .map canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:5px;background:#000;image-rendering:pixelated}
 .map b{font-family:var(--display);font-size:13px;letter-spacing:.03em}
@@ -397,7 +398,7 @@ const BDEF={
   silo:{name:'Erzsilo',w:2,h:2,hp:700,cost:600,time:9,power:-10,sight:4,req:['refinery']},
   ion:{name:'Orbital-Uplink',w:3,h:3,hp:1400,cost:3500,time:30,power:-150,sight:6,req:['tech'],tech:'orbit'},
 };
-const BORDER=['power','refinery','derrick','drill','silo','barracks','factory','hq','radar','repair','hospital','airfield','shipyard','tech','wall','tower','bunker','turret','flak','missile','howitzer','laser','railgun','shield','ion'];
+const BORDER=['power','refinery','derrick','drill','silo','barracks','factory','radar','repair','hospital','airfield','shipyard','tech','wall','tower','bunker','turret','flak','missile','howitzer','laser','railgun','shield','ion'];
 const UDEF={
   rifle:{name:'Schützentrupp',from:'barracks',cost:100,time:4,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:9,type:'bullet',range:4,rof:.8,aa:true}},
   rocket:{name:'Panzerabwehr',from:'barracks',cost:250,time:6,hp:55,speed:36,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:34,type:'rocket',range:5.5,rof:2.4,aa:true}},
@@ -423,7 +424,7 @@ const UDEF={
   arty:{name:'Panzerhaubitze',from:'factory',cost:950,time:13,hp:220,speed:38,armor:'light',r:13,sight:7,nav:'land',req:[],weapon:{dmg:85,type:'shell',range:10,rof:3.4,splash:1.4}},
   mlrs:{name:'Raketenwerfer',from:'factory',cost:1400,time:15,hp:300,speed:42,armor:'light',r:14,sight:7,nav:'land',req:['tech'],weapon:{dmg:40,type:'rocket',range:11,rof:5,salvo:6,aa:true}},
   titan:{name:'Überschwerer Panzer',from:'factory',cost:3000,time:28,hp:3200,speed:24,armor:'heavy',r:20,sight:8,nav:'land',req:['tech'],tech:'titan',weapon:{dmg:110,type:'cannon',range:7,rof:2,salvo:2}},
-  mcv:{name:'Mobile Zentrale',from:'factory',cost:2500,time:20,hp:1000,speed:34,armor:'heavy',r:16,sight:8,nav:'land',req:[],mcv:true},
+  mcv:{name:'Mobile Zentrale',from:'factory',cost:5000,time:20,hp:1000,speed:34,armor:'heavy',r:16,sight:8,nav:'land',req:[],mcv:true},
   harvester:{name:'Erzsammler',from:'factory',cost:1200,time:12,hp:650,speed:42,armor:'heavy',r:14,sight:4,nav:'land',req:[],harvester:true},
   drone:{name:'Kampfdrohne',from:'airfield',cost:450,time:6,hp:120,speed:120,armor:'light',r:9,sight:9,nav:'air',req:[],weapon:{dmg:10,type:'bullet',range:4,rof:.3,aa:true}},
   heli:{name:'Kampfhubschrauber',from:'airfield',cost:1100,time:12,hp:440,speed:82,armor:'light',r:15,sight:8,nav:'air',req:[],weapon:{dmg:36,type:'rocket',range:5.5,rof:1.6,salvo:2,aa:true}},
@@ -474,6 +475,9 @@ DIFF.mix=Object.assign({},DIFF.normal,{name:'Gemischt'});
 // strength per AI opponent: 'mix' gives every opponent a different level
 function mkDl(dk,n){if(dk!=='mix')return Array(n).fill(dk);const sh=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
   if(n===1)return[Math.random()<.5?'normal':'hard'];const l=sh(['easy','normal','hard','brutal']);while(l.length<n)l.push(Math.random()<.5?'normal':'hard');return sh(l.slice(0,n))}
+// growth of an AI over the match: 1 at start, rises every 5 minutes (faster on harder levels), at most 6
+const GROW={easy:.5,normal:1,hard:1.3,brutal:1.7};
+const aiG=t=>{const tm=G.teams[t];return Math.min(6,1+G.time/300*(GROW[tm&&tm.dk]||1))};
 const AD=t=>{const tm=G.teams[t];return tm&&tm.dk&&DIFF[tm.dk]||G.diff};
 const TC=[
   {main:'#3d8bea',dark:'#1d4a86',light:'#a6cdff',rgb:[70,150,240],name:'Nordallianz'},
@@ -484,35 +488,41 @@ const TC=[
   {main:'#ec6fb0',dark:'#7c2556',light:'#ffc3e2',rgb:[236,111,176],name:'Sturmbund'},
 ];
 const MAPS=[
-  {id:'becken',name:'Wüstenbecken',desc:'Klassische Wüste mit Felspässen',w:80,h:64,water:'none',rocks:24},
+  {id:'becken',noRegrow:true,name:'Wüstenbecken',desc:'Klassische Wüste mit Felspässen',w:80,h:64,water:'none',rocks:24},
   {id:'see',name:'Glimmersee',desc:'Grosser See, gut für Flotten',w:96,h:80,water:'lake',rocks:20},
   {id:'fluesse',name:'Zwei Flüsse',desc:'Flüsse mit Furten',w:112,h:80,water:'rivers',rocks:24},
-  {id:'ebene',name:'Weite Ebene',desc:'Schluchten, viel Erz',w:128,h:96,water:'none',rocks:46},
-  {id:'front',name:'Grosse Front',desc:'See, Flüsse, Bergketten, Ölfelder',w:192,h:160,water:'mixed',rocks:120,ridges:8,big:true},
+  {id:'ebene',noRegrow:true,name:'Weite Ebene',desc:'Schluchten, viel Erz',w:128,h:96,water:'none',rocks:46},
+  {id:'front',noRegrow:true,name:'Grosse Front',desc:'See, Flüsse, Bergketten, Ölfelder',w:192,h:160,water:'mixed',rocks:120,ridges:8,big:true},
   {id:'kontinent',name:'Kontinent',desc:'Riesig: 10× die Startkarte, Meer, Flüsse, Gebirge',w:256,h:208,water:'mixed',rocks:210,ridges:13,big:true,huge:true},
-  {id:'gletscher',name:'Gletscherpass',desc:'Schnee, Bergwälle mit engen Pässen, Eisseen',w:112,h:100,water:'lakes',layout:'walls',theme:'snow',rocks:22},
+  {id:'gletscher',noRegrow:true,name:'Gletscherpass',desc:'Schnee, Bergwälle mit engen Pässen, Eisseen',w:112,h:100,water:'lakes',layout:'walls',theme:'snow',rocks:22},
   {id:'fjord',name:'Fjordland',desc:'Schnee, Fjorde zwingen auf Umwege, schmale Furten',w:128,h:116,water:'fjords',layout:'fjords',theme:'snow',rocks:26},
-  {id:'inseln',name:'Inselbrücken',desc:'Inseln, nur schmale Dämme verbinden sie',w:112,h:112,water:'islands',layout:'islands',rocks:18},
+  {id:'inseln',noRegrow:true,name:'Inselbrücken',desc:'Inseln, nur schmale Dämme verbinden sie',w:112,h:112,water:'islands',layout:'islands',rocks:18},
   {id:'erzland',name:'Erzreich',desc:'Sehr viel Erz und Ölfelder, Tafelberge, viele Wege und Ausbauplätze',w:144,h:120,water:'ponds',layout:'mesas',rocks:14,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2},
   {id:'gebirge',name:'Hochgebirge',desc:'Gebirge überall, Kämpfe in den Tälern',w:144,h:128,water:'valleys',layout:'valleys',theme:'alpine',rocks:6},
-  {id:'stadt',name:'Ruinenstadt',desc:'Strassennetz zwischen zerstörten Häuserblocks',w:128,h:112,water:'none',layout:'roads',rocks:0},
+  {id:'stadt',name:'Ruinenstadt',desc:'Riesige zerbombte Stadt: eingestürzte Blöcke, Trümmer auf den Strassen, Krater, schiefe Allee',w:176,h:152,water:'none',layout:'roads',rocks:0,chaos:true,big:true,neu:true},
   {id:'tropen',name:'Tropeninseln',desc:'Grüne Inseln, Palmen, Sandbänke als Übergänge',w:128,h:112,water:'tropic',layout:'tropic',theme:'tropic',rocks:10},
   {id:'erzweiten',name:'Erzweiten',desc:'Riesig, Wüste voller Erz, Tafelberge, viele Wege',w:256,h:224,water:'ponds',layout:'mesas',rocks:40,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2,big:true,neu:true},
   {id:'erzgebirge',name:'Erzgebirge',desc:'Riesig, Gebirge mit erzreichen Tälern',w:240,h:224,water:'valleys',layout:'valleys',theme:'alpine',rocks:10,oreMul:4,oreRich:1.8,gemP:.5,oilMul:1.5,homeOre:2,big:true,neu:true},
   {id:'erzinseln',name:'Erz-Archipel',desc:'Riesig, tropische Erzinseln und Sandbänke',w:256,h:224,water:'tropic',layout:'tropic',theme:'tropic',rocks:16,oreMul:3,oreRich:1.7,gemP:.5,oilMul:1.6,homeOre:2,big:true,neu:true},
   {id:'frosterz',name:'Frosterz',desc:'Riesig, Schnee, Eisseen und Erz überall',w:256,h:224,water:'ponds',layout:'mesas',theme:'snow',rocks:40,oreMul:3,oreRich:1.6,gemP:.55,oilMul:1.6,homeOre:2,big:true,neu:true},
   {id:'orhan',name:'Imperium Orhan',desc:'Gigantisch: Gletscher, Hochgebirge, Wälder, Ruinen der Hauptstadt, Wüste und Tropenmeer auf einer Karte',w:320,h:256,water:'imperium',layout:'imperium',theme:'mixed',rocks:70,ridges:4,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
+  {id:'chehan',name:'Che-Han World',desc:'Gigantisch, 3× Imperium Orhan: Vulkan mit Lavaströmen, rote Canyons, Gletscher, Gebirge, Oasen-Meer mit Inselhauptstadt, Wüste, Dschungel und Tropenmeer',w:554,h:443,water:'chehan',layout:'chehan',theme:'mixed',rocks:150,ridges:6,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
 ];
 // weather (storms) and day/night: off by default, they made the game hard to read
 let WX=false;try{WX=localStorage.getItem('wzc-wx')==='on'}catch(e){}
 const SNOW=()=>MAP&&MAP.theme==='snow';
 const THEME=()=>MAP&&MAP.theme||'desert';
 // mixed maps (Imperium Orhan): every tile has its own biome; BIO is null on single-theme maps
-let BIO=null;const BION=['desert','snow','alpine','tropic','city'];
+let BIO=null,LAVA=null;const BION=['desert','snow','alpine','tropic','city','volcano','canyon'];
 const bioXY=(x,y)=>BIO?BION[BIO[Math.min(MH-1,Math.max(0,y|0))*MW+Math.min(MW-1,Math.max(0,x|0))]]:THEME();
 function mkNoise(r,gn){const g=[];for(let i=0;i<(gn+1)*(gn+1);i++)g.push(r());const s=t=>t*t*(3-2*t);
   return(u,v)=>{const fx=Math.min(.9999,Math.max(0,u))*gn,fy=Math.min(.9999,Math.max(0,v))*gn,ix=fx|0,iy=fy|0,ax=s(fx-ix),ay=s(fy-iy),q=(a,b)=>g[b*(gn+1)+a];
     return(q(ix,iy)*(1-ax)+q(ix+1,iy)*ax)*(1-ay)+(q(ix,iy+1)*(1-ax)+q(ix+1,iy+1)*ax)*ay}}
+// Che-Han World regions: glacier NW, mountains N, volcano NE, forest W, red canyons E, oasis sea with island capital in the centre, desert SW, jungle + tropical sea S/SE
+function genBioCH(seed){const n1=mkNoise(mulberry(seed^0x5bd1e995),11),n2=mkNoise(mulberry(seed^0x27d4eb2f),23);BIO=new Uint8Array(N);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const u=(x+.5)/MW,v=(y+.5)/MH,n=(n1(u,v)-.5)*.12+(n2(u,v)-.5)*.05,dc=Math.hypot(x+.5-MW/2,y+.5-MH/2)/MH;let b;
+    if(dc<.085)b=4;else if(v<.24+n)b=u<.34+n?1:u<.64+n?2:5;else if(v>.72+n)b=u<.36+n?0:3;else if(dc<.27+n*.6)b=3;else if(u<.24+n)b=2;else if(u>.72+n)b=6;else b=0;
+    BIO[y*MW+x]=b}}
 function genBio(seed){const n1=mkNoise(mulberry(seed^0x5bd1e995),8),n2=mkNoise(mulberry(seed^0x27d4eb2f),19);BIO=new Uint8Array(N);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const u=(x+.5)/MW,v=(y+.5)/MH,n=(n1(u,v)-.5)*.13+(n2(u,v)-.5)*.05;let b;
     if(u>.4&&u<.6&&v>.4&&v<.6)b=4;                       // ruined capital in the centre
@@ -656,7 +666,7 @@ function startPositions(def){
 }
 const FOE_ORDER={1:[1],2:[2,3],3:[1,2,3],4:[1,2,3,4],5:[1,2,3,4,5]};
 function genMap(def,seed){
-  setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;if(def.theme==='mixed')genBio(seed);
+  setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;LAVA=null;if(def.theme==='mixed')(def.layout==='chehan'?genBioCH:genBio)(seed);
   for(let att=0;att<30;att++){
     rng=mulberry(seed+att*7919);
     rock=new Uint8Array(N);ore=new Uint16Array(N);gem=new Uint8Array(N);oil=new Uint8Array(N);water=new Uint8Array(N);
@@ -744,6 +754,17 @@ function genMap(def,seed){
       for(let x=ox;x<MW;x+=sp)ROADS.push([x+sw/2,0,x+sw/2,MH,1]);for(let y=oy;y<MH;y+=sp)ROADS.push([0,y+sw/2,MW,y+sw/2,1]);
       const bx=Math.floor((MW-ox)/sp),by=Math.floor((MH-oy)/sp),open=(i,j)=>{const x0=ox+i*sp+sw,y0=oy+j*sp+sw;for(let y=y0;y<y0+sp-sw;y++)for(let x=x0;x<x0+sp-sw;x++)if(inB(x,y))wall[y*MW+x]=0};
       open(bx>>1,by>>1);open((bx>>1)-1,(by>>1)-1);open(Math.round(bx*.25),Math.round(by*.7));open(Math.round(bx*.75),Math.round(by*.3));
+      if(def.chaos){
+        // collapsed blocks become rubble fields, some lots are empty, others half standing
+        for(let j=0;j<by;j++)for(let i=0;i<bx;i++){const r=rng(),x0=ox+i*sp+sw,y0=oy+j*sp+sw;if(r>.42)continue;
+          for(let y=y0;y<y0+sp-sw;y++)for(let x=x0;x<x0+sp-sw;x++){if(!inB(x,y))continue;const k=y*MW+x;if(r<.16)wall[k]=rng()<.3?1:0;else if(r<.26)wall[k]=0;else if((x-x0)+(y-y0)*(r<.34?1:-1)>(sp-sw)*(r<.34?1:0)-1)wall[k]=0}}
+        // a skewed boulevard cuts diagonally through the city
+        const d0=[MW*.04,MH*.2],d1=[MW*.96,MH*.86];ROADS.push([d0[0],d0[1],d1[0],d1[1],1]);line(d0[0],d0[1],d1[0],d1[1],1.8,i=>{wall[i]=0;keep[i]=1});
+        // bomb craters
+        for(let k=0;k<9;k++){const x=10+rng()*(MW-20),y=10+rng()*(MH-20);if(STARTS.some(([a,b])=>Math.hypot(a-x,b-y)<16))continue;disc(x,y,3.5+rng()*3.5,i=>{wall[i]=0;keep[i]=1})}
+        // rubble spilled onto the streets
+        for(let k=0;k<N/240;k++){const x=4+rng()*(MW-8),y=4+rng()*(MH-8);if(STARTS.some(([a,b])=>Math.hypot(a-x,b-y)<14))continue;const i0=(y|0)*MW+(x|0);if(!keep[i0])continue;disc(x,y,.8+rng()*1.3,i=>{if(rng()<.8){wall[i]=1;keep[i]=0}})}
+      }
       // a canal along one street row, crossed by bridges at every avenue
       const ry=oy+Math.round(by/2)*sp+sw;for(let x=0;x<MW;x++){if(((x-ox)%sp+sp)%sp<sw)continue;for(let y=ry;y<ry+2;y++)if(inB(x,y)){water[y*MW+x]=1;wall[y*MW+x]=0;keep[y*MW+x]=0}}
     }else if(def.layout==='imperium'){
@@ -790,6 +811,68 @@ function genMap(def,seed){
       for(let k=0,m=0;k<80&&m<9;k++){const x=U(.04+rng()*.36),y=V(.7+rng()*.26);if(nearS(x,y,22))continue;m++;const r=4+rng()*3.5,e=.6+rng()*.6,a0=rng()*6;
         for(let yy=Math.floor(y-r*1.6);yy<=y+r*1.6;yy++)for(let xx=Math.floor(x-r*1.6);xx<=x+r*1.6;xx++){if(!inB(xx,yy))continue;const dx=xx+.5-x,dy=yy+.5-y,an=Math.atan2(dy,dx);
           const rr2=r*(1+.25*Math.sin(3*an+a0))*(Math.abs(Math.cos(an))*(1-e)+e);if(Math.hypot(dx,dy)<rr2&&!keep[yy*MW+xx])wall[yy*MW+xx]=1}}
+    }else if(def.layout==='chehan'){
+      const U=u=>MW*u,V=v=>MH*v,C=[MW/2,MH/2],all=STARTS.map(p=>[p[0],p[1]]),nearS=(x,y,r)=>all.some(([a,b])=>Math.hypot(a-x,b-y)<r);LAVA=new Uint8Array(N);
+      const lavaT=i=>{if(!keep[i]){wall[i]=1;LAVA[i]=1;water[i]=0}};
+      // stream along a wiggly polyline (water or lava); crossings get a track (CAUSE)
+      const stream=(pts,wd,fords,lava)=>{const seg=[];let L=0;for(let k=1;k<pts.length;k++){const l=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);seg.push(l);L+=l}
+        const at=t=>{let d=t*L;for(let k=0;k<seg.length;k++){if(d<=seg[k]||k===seg.length-1){const f=Math.min(1,d/seg[k]),a=pts[k],b=pts[k+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,(b[0]-a[0])/seg[k],(b[1]-a[1])/seg[k]]}d-=seg[k]}};
+        const pp=rng()*6,st=Math.ceil(L*2),off=k=>Math.sin(k*.03+pp)*4+Math.sin(k*.1+pp*2)*1.5;
+        for(let k=0;k<=st;k++){const[x,y,dx,dy]=at(k/st),w=off(k);disc(x-dy*w,y+dx*w,wd+Math.sin(k*.05+pp)*.5,i=>{if(lava)lavaT(i);else if(!keep[i])water[i]=1})}
+        for(const f of fords){const k=Math.round(f*st),[x,y,dx,dy]=at(k/st),w=off(k),cx=x-dy*w,cy=y+dx*w;
+          disc(cx,cy,wd+1.2,i=>{water[i]=0;wall[i]=0;LAVA[i]=0;keep[i]=1});CAUSE.push([cx-dy*(wd+4)-.5,cy+dx*(wd+4)-.5,cx+dy*(wd+4)-.5,cy-dx*(wd+4)-.5])}};
+      const isl=(cx,cy,r)=>{const a0=rng()*6,a1=rng()*6;disc(cx,cy,r*1.35,i=>{const x=i%MW,y=(i/MW)|0,an=Math.atan2(y-cy,x-cx);if(Math.hypot(x+.5-cx,y+.5-cy)<r*(1+.18*Math.sin(3*an+a0)+.1*Math.sin(5*an+a1)))water[i]=0})};
+      const bar=(a,b)=>{BARS.push([a[0],a[1],b[0],b[1]]);line(a[0],a[1],b[0],b[1],1.7,i=>{water[i]=0;keep[i]=1})};
+      const valley=(a,b,r)=>{let px=a[0],py=a[1];const n=8,d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(let k=1;k<=n;k++){const t=k/n,j=k<n?(rng()-.5)*12:0;const qx=a[0]+(b[0]-a[0])*t+j*(b[1]-a[1])/d,qy=a[1]+(b[1]-a[1])*t-j*(b[0]-a[0])/d;
+        line(px,py,qx,qy,r+rng()*1.2,i=>{wall[i]=0;keep[i]=1});px=qx;py=qy}};
+      const mesa=(x,y,r)=>{const e=.6+rng()*.6,a0=rng()*6;for(let yy=Math.floor(y-r*1.6);yy<=y+r*1.6;yy++)for(let xx=Math.floor(x-r*1.6);xx<=x+r*1.6;xx++){if(!inB(xx,yy))continue;const dx=xx+.5-x,dy=yy+.5-y,an=Math.atan2(dy,dx);
+        const rr2=r*(1+.25*Math.sin(3*an+a0))*(Math.abs(Math.cos(an))*(1-e)+e);if(Math.hypot(dx,dy)<rr2&&!keep[yy*MW+xx]&&!water[yy*MW+xx])wall[yy*MW+xx]=1}};
+      // horizontal rock wall with passes (glacier wall, canyon ridges)
+      const ridge=(fy,xa,xb,gaps,th0,bio)=>{const pp=rng()*6;for(let x=Math.floor(xa);x<xb;x++){const yc=V(fy)+Math.sin(x*.06+pp)*4+Math.sin(x*.17+pp)*1.5,th=th0+Math.sin(x*.23+pp)*.7,gap=gaps.some(g=>Math.abs(x-U(g))<3.6);
+        for(let y=Math.floor(yc-th-1);y<=yc+th+1;y++){if(!inB(x,y))continue;const i=y*MW+x;if(Math.abs(y+.5-yc)<th){if(gap)keep[i]=1;else if(!keep[i])wall[i]=1}}
+        if(bio!==undefined)for(let y=Math.floor(yc-12);y<=yc+th+3;y++)if(inB(x,y)&&BIO[y*MW+x]!==4)BIO[y*MW+x]=bio}
+        for(const g of gaps)disc(U(g),V(fy),5,i=>{keep[i]=1;wall[i]=0})};
+      // centre: the oasis sea of Che-Han with the ruined capital on its island, four causeways to the shores
+      {const a0=rng()*6,a1=rng()*6,R0=MH*.2;for(let y=Math.floor(C[1]-R0*1.3);y<C[1]+R0*1.3;y++)for(let x=Math.floor(C[0]-R0*1.3);x<C[0]+R0*1.3;x++){if(!inB(x,y))continue;const an=Math.atan2(y-C[1],x-C[0]);
+          if(Math.hypot(x+.5-C[0],y+.5-C[1])<R0*(1+.12*Math.sin(3*an+a0)+.07*Math.sin(7*an+a1)))water[y*MW+x]=1}
+        disc(C[0],C[1],MH*.092,i=>water[i]=0);
+        for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=[C[0]+dx*MH*.09,C[1]+dy*MH*.09],b=[C[0]+dx*MH*.27,C[1]+dy*MH*.27];CAUSE.push([a[0]-.5,a[1]-.5,b[0]-.5,b[1]-.5]);line(a[0],a[1],b[0],b[1],2,i=>{water[i]=0;keep[i]=1})}
+        const sp=10,sw=3,x0=Math.round(C[0])-31,y0=Math.round(C[1])-31,x1=x0+63,y1=y0+63;
+        for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if(water[i]||Math.hypot(x+.5-C[0],y+.5-C[1])>MH*.085)continue;const gx=(x-x0)%sp,gy=(y-y0)%sp;if(gx>=sw&&gy>=sw)wall[i]=1;else keep[i]=1}
+        for(let x=x0;x<x1;x+=sp){const h=Math.sqrt(Math.max(0,(MH*.083)**2-(x+1.5-C[0])**2));if(h>3)ROADS.push([x+sw/2,C[1]-h,x+sw/2,C[1]+h,1])}
+        for(let y=y0;y<y1;y+=sp){const h=Math.sqrt(Math.max(0,(MH*.083)**2-(y+1.5-C[1])**2));if(h>3)ROADS.push([C[0]-h,y+sw/2,C[0]+h,y+sw/2,1])}
+        disc(C[0],C[1],8,i=>{wall[i]=0;keep[i]=1})}
+      // south-east: tropical ocean, the south-east army starts on an island
+      for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const u=x/MW,v=y/MH;if(u<.64||v<.62)continue;const s=(u-.68)/.32+(v-.7)/.3+.05*Math.sin(x*.06+p1)+.04*Math.sin(y*.09+p2);if(s>.5)water[y*MW+x]=1}
+      const se=all[1],iA=[U(.84),V(.78)],iB=[U(.7),V(.94)],iC=[U(.96),V(.64)];
+      isl(se[0]-4,se[1]-4,22);isl(iA[0],iA[1],14);isl(iB[0],iB[1],10);isl(iC[0],iC[1],9);isl(U(.92),V(.9),8);
+      bar(se,iA);bar(iA,[U(.7),V(.7)]);bar(se,iB);bar(iB,[U(.6),V(.93)]);bar(se,iC);bar(iC,[U(.95),V(.55)]);
+      for(let k=0;k<14;k++){const x=U(.68+rng()*.3),y=V(.66+rng()*.32);if(nearS(x,y,30))continue;isl(x,y,3+rng()*3.5)}
+      // north-west: glacier wall with three passes, ice lakes
+      ridge(.24,0,U(.345),[.07,.18,.29],3,1);
+      for(const[u,v,r]of[[.12,.12,8],[.24,.08,6],[.2,.18,5],[.06,.2,4]])disc(U(u),V(v),r+rng()*2,i=>{if(!keep[i])water[i]=1});
+      // north: high mountains with carved valleys
+      {for(let y=0;y<V(.27);y++)for(let x=Math.floor(U(.345));x<U(.655);x++){const i=y*MW+x;if(!keep[i]&&(y<V(.235)||BIO[i]===2))wall[i]=1}
+        const nm=all[4],A=[U(.5),V(.13)];disc(nm[0],nm[1]+2,12,i=>{wall[i]=0;keep[i]=1});disc(A[0],A[1],8,i=>{wall[i]=0;keep[i]=1});
+        valley(nm,A,3.4);valley(A,[U(.33),V(.1)],3);valley(A,[U(.67),V(.12)],3);valley(A,[U(.42),V(.29)],3);valley(A,[U(.58),V(.29)],3);
+        for(let k=0;k<7;k++){const a=rng()*6.28,dd=16+rng()*12,b=[clamp(A[0]+Math.cos(a)*dd,U(.37),U(.63)),clamp(A[1]+Math.sin(a)*dd,10,V(.22))];valley(A,b,2.3);disc(b[0],b[1],5.5,i=>{wall[i]=0})}}
+      // north-east: the volcano, a crater of lava, lava streams with basalt crossings, smaller vents
+      {const vc=[U(.82),V(.14)],a0=rng()*6;for(let y=Math.floor(vc[1]-30);y<vc[1]+30;y++)for(let x=Math.floor(vc[0]-30);x<vc[0]+30;x++){if(!inB(x,y))continue;const an=Math.atan2(y-vc[1],x-vc[0]),d=Math.hypot(x+.5-vc[0],y+.5-vc[1]),r=1+.1*Math.sin(5*an+a0);
+          if(d<11*r)lavaT(y*MW+x);else if(d<24*r)wall[y*MW+x]=1}
+        stream([[vc[0]-18,vc[1]+14],[U(.76),V(.24)],[U(.7),V(.33)],[U(.66),V(.38)]],1.8,[.3,.7],true);
+        stream([[vc[0]+6,vc[1]+22],[U(.86),V(.27)],[U(.84),V(.36)]],1.6,[.55],true);
+        stream([[vc[0]-23,vc[1]-4],[U(.72),V(.06)],[U(.68),V(.03)]],1.5,[.5],true);
+        for(let k=0,m=0;k<40&&m<7;k++){const x=U(.67+rng()*.3),y=V(.03+rng()*.22);if(nearS(x,y,20)||Math.hypot(x-vc[0],y-vc[1])<32)continue;m++;disc(x,y,1.6+rng()*1.6,lavaT);disc(x,y,4,i=>{if(!LAVA[i]&&!keep[i]&&rng()<.5)wall[i]=1})}}
+      // east: red canyon land, long ridges with staggered passes
+      ridge(.36,U(.7),MW,[.76,.9],2.6);ridge(.46,U(.72),MW,[.82,.96],2.6);ridge(.56,U(.72),MW,[.75,.88],2.6);ridge(.65,U(.7),U(.95),[.8,.92],2.4);
+      // rivers into the oasis sea and from it to the ocean
+      stream([[U(.5),V(.27)],[U(.49),V(.3)]],2.2,[.5]);
+      stream([[U(.01),V(.44)],[U(.12),V(.5)],[U(.22),V(.46)],[U(.3),V(.52)],[U(.36),V(.5)]],2.6,[.18,.45,.75]);
+      stream([[U(.52),V(.7)],[U(.5),V(.78)],[U(.58),V(.85)],[U(.66),V(.84)],[U(.74),V(.88)]],2.7,[.22,.5,.78]);
+      // west forest lakes, south-west desert mesas, a few jungle ponds
+      for(const[u,v,r]of[[.08,.34,7],[.16,.6,6],[.06,.66,5],[.2,.36,4.5]])disc(U(u),V(v),r+rng()*2,i=>{if(!keep[i])water[i]=1});
+      for(let k=0,m=0;k<140&&m<16;k++){const x=U(.03+rng()*.32),y=V(.72+rng()*.25);if(nearS(x,y,26))continue;m++;mesa(x,y,4+rng()*4.5)}
+      for(let k=0,m=0;k<60&&m<6;k++){const x=U(.74+rng()*.2),y=V(.38+rng()*.26);if(nearS(x,y,26))continue;m++;mesa(x,y,3+rng()*3)}
     }else if(def.layout==='tropic'){
       // archipelago: noisy islands around the bases and in between, linked by sandbars
       water.fill(1);const C=[MW/2,MH/2],all=STARTS.map(p=>[p[0],p[1]]);
@@ -847,12 +930,12 @@ function placeOil(seen){
 }
 function drawMapPreview(cv){
   const c=cv.getContext('2d');cv.width=MW;cv.height=MH;const im=c.createImageData(MW,MH),a=im.data;
-  const SN=SNOW(),TH=THEME();for(let i=0;i<N;i++){const tb=BIO?BIO[i]:-1,sn=SN||tb===1,th=tb<0?TH:BION[tb];let r=150,g=124,b=86;if(sn){r=222;g=228;b=236}else if(th==='alpine'){r=96;g=130;b=70}else if(th==='tropic'){r=90;g=160;b=70}else if(th==='city'){r=132;g=126;b=116}if(water[i]){r=th==='tropic'?30:24;g=th==='tropic'?150:96;b=th==='tropic'?170:150}else if(rock[i]){r=sn?92:th==='city'?70:82;g=sn?98:th==='city'?68:66;b=sn?108:th==='city'?64:50}else if(ore[i]){if(gem[i]){r=180;g=90;b=230}else{r=40;g=200;b=170}}else if(oil[i]){r=10;g=10;b=10}a[i*4]=r;a[i*4+1]=g;a[i*4+2]=b;a[i*4+3]=255}
+  const SN=SNOW(),TH=THEME();for(let i=0;i<N;i++){const tb=BIO?BIO[i]:-1,sn=SN||tb===1,th=tb<0?TH:BION[tb];let r=150,g=124,b=86;if(sn){r=222;g=228;b=236}else if(th==='alpine'){r=96;g=130;b=70}else if(th==='tropic'){r=90;g=160;b=70}else if(th==='city'){r=132;g=126;b=116}else if(th==='volcano'){r=74;g=68;b=66}else if(th==='canyon'){r=176;g=96;b=62}if(water[i]){r=th==='tropic'?30:24;g=th==='tropic'?150:96;b=th==='tropic'?170:150}else if(LAVA&&LAVA[i]&&rock[i]){r=255;g=96;b=24}else if(rock[i]){r=sn?92:th==='city'?70:th==='volcano'?36:th==='canyon'?122:82;g=sn?98:th==='city'?68:th==='volcano'?33:th==='canyon'?52:66;b=sn?108:th==='city'?64:th==='volcano'?33:th==='canyon'?34:50}else if(ore[i]){if(gem[i]){r=180;g=90;b=230}else{r=40;g=200;b=170}}else if(oil[i]){r=10;g=10;b=10}a[i*4]=r;a[i*4+1]=g;a[i*4+2]=b;a[i*4+3]=255}
   c.putImageData(im,0,0);
   STARTS.forEach(([x,y],k)=>{c.fillStyle=k?'#fff':TC[0].main;const s=MW>150?5:3;c.fillRect(x-s/2,y-s/2,s,s)});
 }
 function buildTerrain(){
-  PX=Math.max(8,Math.min(24,Math.floor(4096/Math.max(MW,MH)),Math.floor(Math.sqrt(6.5e6/N))));
+  PX=Math.max(N>150000?6:8,Math.min(24,Math.floor(4096/Math.max(MW,MH)),Math.floor(Math.sqrt(6.5e6/N))));
   terrain=document.createElement('canvas');terrain.width=MW*PX;terrain.height=MH*PX;
   const c=terrain.getContext('2d');c.scale(PX/T,PX/T);
   const GN=Math.max(14,Math.round(MW/6)),grid=[];for(let i=0;i<(GN+1)*(GN+1);i++)grid.push(rng());
@@ -930,12 +1013,14 @@ function buildTerrain(){
 function paintBiomes(c){const W=terrain.width,H=terrain.height,tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const t=tmp.getContext('2d');
   const mk=document.createElement('canvas');mk.width=MW;mk.height=MH;const mc=mk.getContext('2d'),im=mc.createImageData(MW,MH);let al=new Float32Array(N),bl=new Float32Array(N);
   const sr=mulberry(MW*7+MH*13+(BIO[0]|0)),A2=N/3072;
-  for(const id of[2,3,4,1]){for(let i=0;i<N;i++)al[i]=BIO[i]===id?1:0;
+  for(const id of[2,3,4,5,6,1]){let any=0;for(let i=0;i<N;i++)if(BIO[i]===id){any=1;break}if(!any)continue;for(let i=0;i<N;i++)al[i]=BIO[i]===id?1:0;
     for(let p=0;p<2;p++){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let s=0,k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<MW&&b<MH){s+=al[b*MW+a];k++}}bl[y*MW+x]=s/k}const z=al;al=bl;bl=z}
     for(let i=0;i<N;i++){im.data[i*4+3]=al[i]*255|0}mc.putImageData(im,0,0);
     t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='copy';t.drawImage(terrain,0,0);t.globalCompositeOperation='source-over';
     if(id===2||id===3){const tp=id===3;t.globalCompositeOperation='hue';t.fillStyle=tp?'rgb(70,160,40)':'rgb(90,140,60)';t.fillRect(0,0,W,H);
       t.globalCompositeOperation='saturation';t.fillStyle=tp?'rgb(110,150,80)':'rgb(105,125,90)';t.fillRect(0,0,W,H)}
+    else if(id===5){t.globalCompositeOperation='saturation';t.fillStyle='rgb(128,128,128)';t.fillRect(0,0,W,H);t.globalCompositeOperation='multiply';t.fillStyle='rgb(96,90,90)';t.fillRect(0,0,W,H)}
+    else if(id===6){t.globalCompositeOperation='hue';t.fillStyle='rgb(200,70,30)';t.fillRect(0,0,W,H);t.globalCompositeOperation='multiply';t.fillStyle='rgb(235,190,170)';t.fillRect(0,0,W,H)}
     else if(id===4){t.globalCompositeOperation='saturation';t.fillStyle='rgb(150,150,150)';t.fillRect(0,0,W,H);t.globalCompositeOperation='multiply';t.fillStyle='rgb(200,198,194)';t.fillRect(0,0,W,H)}
     else{t.globalCompositeOperation='saturation';t.fillStyle='rgb(128,128,128)';t.fillRect(0,0,W,H);t.globalCompositeOperation='screen';t.fillStyle='rgb(84,90,106)';t.fillRect(0,0,W,H);
       t.setTransform(PX/T,0,0,PX/T,0,0);t.globalCompositeOperation='multiply';
@@ -946,7 +1031,11 @@ function paintBiomes(c){const W=terrain.width,H=terrain.height,tmp=document.crea
       t.setTransform(1,0,0,1,0,0)}
     t.globalCompositeOperation='destination-in';t.imageSmoothingEnabled=true;t.drawImage(mk,0,0,W,H);
     c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(tmp,0,0);c.restore()}
-  tmp.width=tmp.height=1}
+  tmp.width=tmp.height=1;
+  if(LAVA){const lr=mulberry(MW*31+MH);for(let i=0;i<N;i++){if(!LAVA[i]||!rock[i])continue;const x=(i%MW)*T,y=((i/MW)|0)*T;
+    const gr=c.createRadialGradient(x+T/2,y+T/2,0,x+T/2,y+T/2,T*1.3);gr.addColorStop(0,'rgba(255,150,40,.55)');gr.addColorStop(1,'rgba(255,60,0,0)');c.fillStyle=gr;c.fillRect(x-T*.8,y-T*.8,T*2.6,T*2.6)}
+    for(let i=0;i<N;i++){if(!LAVA[i]||!rock[i])continue;const x=(i%MW)*T,y=((i/MW)|0)*T,v=lr();c.fillStyle=`rgb(255,${70+v*90|0},${10+v*20|0})`;c.fillRect(x,y,T,T);
+      c.strokeStyle='rgba(60,20,10,.55)';c.lineWidth=2;c.beginPath();c.moveTo(x+lr()*T,y);c.lineTo(x+lr()*T,y+T*.5);c.lineTo(x+lr()*T,y+T);c.stroke()}}}
 // ---------- entities ----------
 let nextId=1;
 function mkTeam(id){return{id,credits:0,pprod:0,puse:0,uq:{barracks:[],factory:[],shipyard:[],airfield:[]},rot:{barracks:0,factory:0,shipyard:0,airfield:0},alive:true,ai:null,human:false,side:id,stats:{kills:0,lost:0,bKills:0,bLost:0,ore:0},lowPow:false,res:{},rq:null,pw:{ion:0,emp:0},ionWarned:false,disc:{}}}
@@ -1491,7 +1580,8 @@ function startPlacing(type){G.placing=true;G.placeType=type;G.ghost=null;$('#pla
 function stopPlacing(){if(!G)return;G.placing=false;G.placeType=null;G.ghost=null;$('#placebar').hidden=true}
 // ---------- AI ----------
 const AIPLAN=['power','refinery','barracks','factory','power','turret','refinery','bunker','derrick','hq','tech','radar','drill','railgun','tower','turret','power','derrick','silo','airfield','flak','shipyard','repair','hospital','missile','power',
-  'howitzer','laser','hq','bunker','derrick','barracks','factory','turret','railgun','flak','missile','power','laser','derrick','drill','hq','ion','power','shield','turret','flak','derrick','power','missile','laser'];
+  'howitzer','laser','hq','bunker','derrick','barracks','factory','turret','railgun','flak','missile','power','laser','derrick','drill','hq','ion','power','shield','turret','flak','derrick','power','missile','laser',
+  'barracks','factory','power','refinery','airfield','factory','barracks','power','factory','derrick','barracks','power','factory','airfield','power','barracks','factory'];
 const AIRES=['panzer','erz','bau','uran','plasma','fusion','nano','laser','sat','schild','tarn','titan','orbit','emp','schwarm'];
 // growth styles: every AI opponent expands differently
 const AISTYLE={
@@ -1540,16 +1630,17 @@ function aiAlert(team,src){
 }
 function updateAI(team,dt){
   const tm=G.teams[team],A=tm.ai;if(!tm.alive)return;
-  tm.credits+=AD(team).aiIncome*dt;
+  const gm=aiG(team);tm.credits+=AD(team).aiIncome*gm*dt;
   if(AD(team).disc){if(A.discT===undefined)A.discT=AD(team).disc*(.7+Math.random()*.5);if(G.time>=A.discT){A.discT=G.time+AD(team).disc;discover(team)}}
   // construction (on-site, like the player)
   A.buildT-=dt;
   if(A.buildT<=0){A.buildT=2;
-    if(hasB(team,'hq')&&sitesOf(team).length<AD(team).sites+extraHQ(team)){
+    if(hasB(team,'hq')&&sitesOf(team).length<AD(team).sites+extraHQ(team)+Math.floor((gm-1)/2)){
       let next=null;
       if(tm.pprod<tm.puse+25&&!sitesOf(team).some(b=>b.type==='power'))next='power';
       else{const cnt={};for(const t of A.plan){if(t==='shipyard'&&!A.navalOK)continue;if(t==='ion'&&!AD(team).orbit)continue;if(t==='hq'&&(cnt.hq||0)>=AD(team).hqMax)continue;cnt[t]=(cnt[t]||0)+1;
         if(allOf(team,t).length<cnt[t]){if(reqMet(team,BDEF[t])&&!(A.skip&&A.skip[t]>G.time)){next=t;break}}}}
+      A.wantB=next&&tm.credits<BDEF[next].cost+150?BDEF[next].cost:0;
       if(next&&tm.credits>=BDEF[next].cost+(next==='power'?0:150)){const s=aiSpot(team,next);
         if(s)placeSite(team,next,s[0],s[1]);else{(A.skip=A.skip||{})[next]=G.time+60;if(next==='shipyard')A.navalOK=false}}
     }
@@ -1568,23 +1659,23 @@ function updateAI(team,dt){
   }
   // units
   A.prodT-=dt;
-  if(A.prodT<=0){A.prodT=2.5;
+  if(A.prodT<=0){A.prodT=2.5/Math.ceil(gm);
     let harvs=0,army=0,fleet=0,air=0;for(const u of G.units){if(u.team!==team||u.dead)continue;if(u.d.harvester)harvs++;else if(u.d.nav==='sea')fleet++;else if(u.d.nav==='air')air++;else army++}
-    const refs=bOf(team,'refinery').length,cap=AD(team).cap+A.waveN*2;
+    const refs=bOf(team,'refinery').length,cap=Math.min(160,Math.round(AD(team).cap*gm)+A.waveN*3);
     // enemy air near? build AA
     const foeAir=G.units.some(u=>u.team!==team&&!u.dead&&u.d.nav==='air');
     if(refs&&harvs<Math.min(A.S.harvMax,refs*A.S.harvPer)&&hasB(team,'factory')&&!tm.uq.factory.some(i=>i.type==='harvester')){if(tm.credits>=1200)queueUnit(team,'harvester')}
     else if(army<cap&&tm.credits>=(A.S.reserve||0)){
-      if(tm.uq.barracks.length<A.S.barQ){const t=pickW(team,[['rifle',.32],['rocket',.32],['flamer',.14],['sniper',.12],['commando',.1],['exo',.14],['elite',.06]]);if(t&&tm.credits>=UDEF[t].cost+150)queueUnit(team,t)}
-      if(tm.uq.factory.length<1){const t=pickW(team,[['tank',.26],['ifv',.12],['scout',.06],['hover',.07],['flametank',.1],['railtank',.1],['arty',.12],['mlrs',.1],['aa',foeAir?.25:.04],['stealth',.1],['titan',.07],['buggy',.08],['lasertank',.12]]);if(t&&tm.credits>=UDEF[t].cost+250)queueUnit(team,t)}
+      if(tm.uq.barracks.length<A.S.barQ*Math.ceil(gm)){const t=pickW(team,[['rifle',.32],['rocket',.32],['flamer',.14],['sniper',.12],['commando',.1],['exo',.14],['elite',.06]]);if(t&&tm.credits>=UDEF[t].cost+150+(A.wantB||0))queueUnit(team,t)}
+      if(tm.uq.factory.length<Math.ceil(gm)){const t=pickW(team,[['tank',.26],['ifv',.12],['scout',.06],['hover',.07],['flametank',.1],['railtank',.1],['arty',.12],['mlrs',.1],['aa',foeAir?.25:.04],['stealth',.1],['titan',.07],['buggy',.08],['lasertank',.12]]);if(t&&tm.credits>=UDEF[t].cost+250+(A.wantB||0))queueUnit(team,t)}
     }
-    if(air<Math.max(2,Math.round(cap/3*A.S.airMul))&&tm.uq.airfield.length<1){const t=pickW(team,[['drone',.35],['heli',.35],['jet',foeAir?.3:.08],['bomber',.2],['gunheli',.18]]);if(t&&tm.credits>=UDEF[t].cost+300)queueUnit(team,t)}
-    if(fleet<Math.max(2,Math.round(cap/3))&&tm.uq.shipyard.length<1){const t=pickW(team,[['boat',.3],['sub',.2],['gunship',.3],['frigate',.2]]);if(t&&tm.credits>=UDEF[t].cost+200)queueUnit(team,t)}
+    if(air<Math.max(2,Math.round(cap/3*A.S.airMul))&&tm.uq.airfield.length<Math.ceil(gm/2)){const t=pickW(team,[['drone',.35],['heli',.35],['jet',foeAir?.3:.08],['bomber',.2],['gunheli',.18]]);if(t&&tm.credits>=UDEF[t].cost+300+(A.wantB||0))queueUnit(team,t)}
+    if(fleet<Math.max(2,Math.round(cap/3))&&tm.uq.shipyard.length<Math.ceil(gm/2)){const t=pickW(team,[['boat',.3],['sub',.2],['gunship',.3],['frigate',.2]]);if(t&&tm.credits>=UDEF[t].cost+200+(A.wantB||0))queueUnit(team,t)}
   }
   // land attack waves
   if(G.time>=A.nextWave){
     const army=G.units.filter(u=>u.team===team&&!u.dead&&u.d.weapon&&u.d.nav!=='sea'&&u.d.nav!=='air'&&u.role!=='attack');
-    const need=Math.max(3,AD(team).waveBase+A.waveN*2+A.S.needAdd);
+    const need=Math.max(3,Math.round((AD(team).waveBase+A.waveN*2+A.S.needAdd)*Math.sqrt(gm)));
     if(army.length>=need||(A.waited>=3&&army.length>=3)){
       const tgt=aiPickTarget(team);
       if(tgt){army.sort((a,b)=>b.maxHp-a.maxHp);const wave=army.slice(0,Math.max(3,Math.min(army.length-2,need+2)));wave.forEach(u=>{u.role='attack'});groupMove(wave,tgt.x,tgt.y,'amove');
@@ -1685,7 +1776,7 @@ function update(dt){
   if(G.time<S.until)S.calm=0;
   G.fogT-=dt;if(G.fogT<=0){G.fogT=.2;updateFog()}
   // ore regrows: fields slowly refill to their original size, emptied tiles sprout again next to remaining ore
-  G.regT-=dt;if(G.regT<=0){G.regT=4;if(!G.ore0||G.ore0.length!==N)G.ore0=Uint16Array.from(ore,v=>v?Math.max(v,300):0);const O=G.ore0;
+  G.regT-=dt;if(G.regT<=0&&!MAP.noRegrow){G.regT=4;if(!G.ore0||G.ore0.length!==N)G.ore0=Uint16Array.from(ore,v=>v?Math.max(v,300):0);const O=G.ore0;
     for(let i=0;i<N;i++){const m=O[i];if(!m)continue;const a=ore[i];
       if(a){if(a<m)ore[i]=Math.min(m,a+8)}
       else if(!occ[i]&&Math.random()<.12){const x=i%MW;if((x>0&&ore[i-1])||(x<MW-1&&ore[i+1])||(i>=MW&&ore[i-MW])||(i+MW<N&&ore[i+MW])||Math.random()<.15)ore[i]=24}}}
@@ -1928,7 +2019,7 @@ function beam(x0,y0,z0,x1,y1,z1,color,w,life){
   m.scale.set(len,w,w);m.material.color.set(color);m.material.opacity=1;m.visible=true;b.t=0;b.life=life;b.w=w;
 }
 function ring(x,z,r,color,life,grow,y){const g=R.rings.find(g=>g.t>=g.life)||R.rings[0];g.m.position.set(x,(y!==undefined?y:gY(x,z))+.06,z);g.m.material.color.set(color);g.r=r;g.t=0;g.life=life;g.grow=!!grow;g.m.visible=true}
-const DUST=(x,z)=>{if(BIO&&x!==undefined){const b=bioXY(x,z);if(b==='city')return[[.5,.49,.47],[.62,.61,.58]];if(b!=='desert')return b==='snow'?[[.86,.89,.94],[.95,.97,1]]:b==='tropic'?[[.62,.55,.42],[.75,.7,.58]]:[[.48,.44,.34],[.6,.56,.46]]}return DUST0()};
+const DUST=(x,z)=>{if(BIO&&x!==undefined){const b=bioXY(x,z);if(b==='city')return[[.5,.49,.47],[.62,.61,.58]];if(b==='volcano')return[[.24,.23,.23],[.36,.35,.34]];if(b==='canyon')return[[.6,.36,.24],[.72,.46,.32]];if(b!=='desert')return b==='snow'?[[.86,.89,.94],[.95,.97,1]]:b==='tropic'?[[.62,.55,.42],[.75,.7,.58]]:[[.48,.44,.34],[.6,.56,.46]]}return DUST0()};
 const DUST0=()=>SNOW()?[[.86,.89,.94],[.95,.97,1]]:THEME()==='tropic'?[[.62,.55,.42],[.75,.7,.58]]:THEME()==='alpine'?[[.48,.44,.34],[.6,.56,.46]]:[[.6,.5,.36],[.72,.62,.48]];
 const TRKLIFE=30;
 function trackMark(x,z,ang,w,len){const T3=R.trk;if(!T3||hAt(x,z)<-.1)return;const i=T3.i;T3.i=(i+1)%T3.t.length;const o=T3.o;
@@ -2370,33 +2461,39 @@ function build3D(){
   const zoneD=(x,z)=>{let m=99;for(const t of G.teams){const[sx,sy]=t.start;m=Math.min(m,Math.max(Math.abs(x-sx),Math.abs(z-sy))-7)}return Math.max(0,m)};
   for(let j=0;j<=MH;j++)for(let i=0;i<=MW;i++){
     let h=(Math.sin(i*.23+ph)*Math.cos(j*.19+ph2)+.6*Math.sin(i*.11+j*.13+ph2))*.22+(MAP.big?Math.sin(i*.04+ph2)*Math.cos(j*.035+ph)*.25:0);
-    let rk=0,wc=0;for(const[a,b]of[[i,j],[i-1,j],[i,j-1],[i-1,j-1]]){if(inB(a,b)){if(rock[b*MW+a])rk++;if(water[b*MW+a])wc++}}
+    let rk=0,wc=0;for(const[a,b]of[[i,j],[i-1,j],[i,j-1],[i-1,j-1]]){if(inB(a,b)){if(rock[b*MW+a]&&!(LAVA&&LAVA[b*MW+a]))rk++;if(water[b*MW+a])wc++}}
     const hb=BIO?BIO[Math.min(j,MH-1)*MW+Math.min(i,MW-1)]:-1;
-    h+=rk*(MAP.layout==='roads'||hb===4?0:MAP.layout==='valleys'||hb===2&&j<MH*.36?.3:hb===1?.2:.14);h*=clamp((zoneD(i,j)-.5)/3,0,1);if(wc)h=h*(1-wc/4)-.75*wc/4;else h=Math.max(h,-.08);HGT[j*(MW+1)+i]=h;
+    h+=rk*(MAP.layout==='roads'||hb===4?0:MAP.layout==='valleys'||hb===2&&j<MH*.36||hb===5?.3:hb===1||hb===6?.2:.14);h*=clamp((zoneD(i,j)-.5)/3,0,1);if(wc)h=h*(1-wc/4)-.75*wc/4;else h=Math.max(h,-.08);HGT[j*(MW+1)+i]=h;
   }
   const tg=new THREE.PlaneGeometry(MW,MH,MW,MH);tg.rotateX(-Math.PI/2);tg.translate(MW/2,0,MH/2);
   const p=tg.attributes.position;for(let k=0;k<p.count;k++){p.setY(k,hAt(p.getX(k),p.getZ(k)))}tg.computeVertexNormals();
   const tex=new THREE.CanvasTexture(terrain);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=Math.min(8,R.renderer.capabilities.getMaxAnisotropy());
   const sn=SNOW(),th=THEME(),pineT=sn||th==='alpine',city=MAP.layout==='roads';const tmat=fogify(new THREE.MeshStandardMaterial({map:tex,color:sn?'#c4ccd6':BIO?'#d8d4cc':'#ddd3c4',roughness:sn?.9:.96,metalness:0}),true);
-  R.hemi.groundColor.set(sn?'#8a95a3':BIO?'#4a4634':th==='desert'?'#4a3524':'#3f5a30');const ter=new THREE.Mesh(tg,tmat);ter.receiveShadow=true;R.world.add(ter);R.terrain=ter;terrain=null;
+  R.hemi.groundColor.set(sn?'#8a95a3':BIO?'#4a4634':th==='desert'?'#4a3524':'#3f5a30');let ter;if(N>70000){const CS=128,pn=tg.attributes.normal;
+    for(let z0=0;z0<MH;z0+=CS)for(let x0=0;x0<MW;x0+=CS){const cw=Math.min(CS,MW-x0),ch=Math.min(CS,MH-z0),g=new THREE.PlaneGeometry(cw,ch,cw,ch);g.rotateX(-Math.PI/2);g.translate(x0+cw/2,0,z0+ch/2);
+      const ps=g.attributes.position,uv=g.attributes.uv,nm=g.attributes.normal;for(let k=0;k<ps.count;k++){const x=Math.round(ps.getX(k)),z=Math.round(ps.getZ(k)),f=z*(MW+1)+x;ps.setY(k,hAt(x,z));uv.setXY(k,x/MW,1-z/MH);nm.setXYZ(k,pn.getX(f),pn.getY(f),pn.getZ(f))}
+      g.computeBoundingSphere();const m=new THREE.Mesh(g,tmat);m.receiveShadow=true;R.world.add(m);if(!ter)ter=m}tg.dispose()}
+  else{ter=new THREE.Mesh(tg,tmat);ter.receiveShadow=true;R.world.add(ter)}R.terrain=ter;terrain=null;
   const sk=new THREE.Mesh(new THREE.PlaneGeometry(900,900),fogify(new THREE.MeshStandardMaterial({color:sn?'#b9c3ce':BIO?'#2c6f94':th==='desert'?'#7a6446':'#4d6a3c',roughness:1})));sk.rotation.x=-Math.PI/2;sk.position.set(MW/2,-.2,MH/2);R.world.add(sk);
   R.water=null;
   if(hasWater){R.waterN=R.waterN||waterNormalTex();R.waterN.repeat.set(MW/5,MH/5);
     R.waterMat=fogify(new THREE.MeshStandardMaterial({color:th==='tropic'?'#1fb0bf':sn?'#2a7fb0':'#1f78a8',roughness:.28,metalness:.15,transparent:true,opacity:.62,normalMap:R.waterN,normalScale:new THREE.Vector2(.3,.3)}));
     const wg=new THREE.PlaneGeometry(MW,MH);wg.rotateX(-Math.PI/2);const wm=new THREE.Mesh(wg,R.waterMat);wm.position.set(MW/2,-.16,MH/2);wm.receiveShadow=true;wm.renderOrder=2;R.world.add(wm);R.water=wm}
   // rocks and ruins
-  const rocks=[],ruins=[];for(let i=0;i<N;i++)if(rock[i]){if(city||BIO&&BIO[i]===4||hash(i,99)<.06)ruins.push(i);else rocks.push(i)}
+  const rocks=[],ruins=[];const lavas=[];for(let i=0;i<N;i++)if(rock[i]){if(LAVA&&LAVA[i]){lavas.push(i);continue}if(city||BIO&&BIO[i]===4||hash(i,99)<.06)ruins.push(i);else rocks.push(i)}
   const big=N>12000,per=MAP.layout==='valleys'||BIO?1:big?2:3,vS=MAP.layout==='valleys'||BIO?1.3:1;
   const rg=new THREE.IcosahedronGeometry(.5,big?0:1);const rp=rg.attributes.position;for(let k=0;k<rp.count;k++){const s=.82+hash(k,3)*.36;rp.setXYZ(k,rp.getX(k)*s,rp.getY(k)*s,rp.getZ(k)*s)}rg.computeVertexNormals();
   const rim=mkCI(rg,R.mats.rock,true,true);
   const o=new THREE.Object3D(),c=new THREE.Color();let n=0;
   for(const i of rocks){const x=i%MW,z=(i/MW)|0;for(let k=0;k<per;k++){const s=(.55+hash(i,k)*.5)*(big?1.15:1)*vS;o.position.set(x+.2+hash(i,k+3)*.6,hAt(x+.5,z+.5)-.12,z+.2+hash(i,k+6)*.6);
     o.rotation.set(hash(i,k+9)*3,hash(i,k+12)*6,hash(i,k+15)*3);o.scale.set(s*1.25,s*(.7+hash(i,k+18)*.9),s*1.25);o.updateMatrix();
-    const v=.75+hash(i,k+21)*.35,rb=BIO?BIO[i]:-1;if(pineT||rb===1||rb===2)c.setRGB(.34*v,.36*v,.4*v);else if(th==='tropic'||rb===3)c.setRGB(.2*v,.18*v,.14*v);else c.setRGB(.13*v,.1*v,.072*v);ciAdd(rim,x,z,o.matrix,c);n++}}
+    const v=.75+hash(i,k+21)*.35,rb=BIO?BIO[i]:-1;if(rb===5)c.setRGB(.07*v,.065*v,.065*v);else if(rb===6)c.setRGB(.21*v,.08*v,.045*v);else if(pineT||rb===1||rb===2)c.setRGB(.34*v,.36*v,.4*v);else if(th==='tropic'||rb===3)c.setRGB(.2*v,.18*v,.14*v);else c.setRGB(.13*v,.1*v,.072*v);ciAdd(rim,x,z,o.matrix,c);n++}}
   ciBuild(rim);
+  if(lavas.length){if(!R.mats.lava)R.mats.lava=fogify(new THREE.MeshBasicMaterial({color:'#ffffff'}));const lg=new THREE.BoxGeometry(1,.06,1),lim=mkCI(lg,R.mats.lava,false,false);
+    for(const i of lavas){const x=i%MW,z=(i/MW)|0;o.position.set(x+.5,-.1,z+.5);o.rotation.set(0,0,0);o.scale.set(1.02,1,1.02);o.updateMatrix();const v=hash(i,5);if(v<.22)c.setRGB(.32,.07,.02);else c.setRGB(.88,.2+v*.22,.03);ciAdd(lim,x,z,o.matrix,c)}ciBuild(lim)}
   const rug=new THREE.BoxGeometry(1,1,1),ruim=mkCI(rug,R.mats.ruin,true,true);let nr=0;
   if(city||BIO){// city blocks: aligned buildings of 2x2 / 3x3 tiles with their own height and colour, some collapsed to rubble
-    const rest=[];for(const i of ruins){if(!city&&BIO[i]!==4){rest.push(i);continue}const x=i%MW,z=(i/MW)|0,bk=hash((x/3|0)*977+(z/3|0),31),col=hash(i,33)<.14;
+    const rest=[];for(const i of ruins){if(!city&&BIO[i]!==4){rest.push(i);continue}const x=i%MW,z=(i/MW)|0,bk=hash((x/3|0)*977+(z/3|0),31),col=hash(i,33)<(MAP.chaos?.32:.14);
       const hh=col?.15+hash(i,34)*.35:.5+bk*bk*2.6;o.position.set(x+.5,hAt(x+.5,z+.5)+hh/2-.05,z+.5);o.rotation.set(col?(hash(i,35)-.5)*.4:0,col?hash(i,36):0,0);o.scale.set(col?.7:.96,hh,col?.6:.96);o.updateMatrix();
       const v=.75+hash((x/3|0)*977+(z/3|0),37)*.45;c.setRGB(.62*v,.6*v,.56*v);ciAdd(ruim,x,z,o.matrix,c);nr++}
     ruins.length=0;for(const i of rest)ruins.push(i)}
@@ -2405,10 +2502,10 @@ function build3D(){
   ciBuild(ruim);
   // scrub, cacti, dead trees
   const spots=[],cacti=[];for(let i=0;i<N;i++){if(rock[i]||water[i]||ore[i]||oil[i])continue;const x=i%MW,y=(i/MW)|0;if(G.teams.some(t=>Math.abs(t.start[0]-x)<8&&Math.abs(t.start[1]-y)<8))continue;
-    if(BIO&&BIO[i]===4)continue;let nr2=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(inB(a,b)&&(rock[b*MW+a]||water[b*MW+a]))nr2++}if((nr2&&hash(i,40)<.45)||hash(i,41)<(BIO&&BIO[i]===2&&y>MH*.3?.2:.025))spots.push(i);else if(hash(i,42)<.012)cacti.push(i)}
+    if(BIO&&(BIO[i]===4||BIO[i]===5&&hash(i,43)<.7))continue;let nr2=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(inB(a,b)&&(rock[b*MW+a]||water[b*MW+a]))nr2++}if((nr2&&hash(i,40)<.45)||hash(i,41)<(BIO&&BIO[i]===2&&y>MH*.3?.2:.025))spots.push(i);else if(hash(i,42)<.012)cacti.push(i)}
   const bg=new THREE.IcosahedronGeometry(.16,0);const bim=mkCI(bg,R.mats.bush,true,false);let nb=0;
   for(const i of spots){const x=i%MW,z=(i/MW)|0;for(let k=0;k<2;k++){const s=.6+hash(i,k+50)*.9;o.position.set(x+hash(i,k+51),hAt(x+.5,z+.5)+.05,z+hash(i,k+52));o.rotation.set(0,hash(i,k+53)*6,0);o.scale.set(s,s*.7,s);o.updateMatrix();
-    const v=.7+hash(i,k+54)*.5,sb=BIO?BIO[i]:-1;if(sn||sb===1)c.setRGB(.42*v,.46*v,.5*v);else if(sb<0?th!=='desert':sb!==0)c.setRGB(.16*v,.32*v,.12*v);else c.setRGB(.33*v,.3*v,.15*v);ciAdd(bim,x,z,o.matrix,c);nb++}}
+    const v=.7+hash(i,k+54)*.5,sb=BIO?BIO[i]:-1;if(sb===5)c.setRGB(.16*v,.15*v,.14*v);else if(sb===6)c.setRGB(.34*v,.24*v,.13*v);else if(sn||sb===1)c.setRGB(.42*v,.46*v,.5*v);else if(sb<0?th!=='desert':sb!==0)c.setRGB(.16*v,.32*v,.12*v);else c.setRGB(.33*v,.3*v,.15*v);ciAdd(bim,x,z,o.matrix,c);nb++}}
   ciBuild(bim);
   const inBio=(i,b)=>!BIO||b.includes(BIO[i]);
   if(th==='tropic'||BIO){// palms: curved trunk + drooping leaf fan
@@ -2424,7 +2521,7 @@ function build3D(){
     const pim=mkCI(mergeG([tr,c1,c2]),R.mats.pine,true,false);
     for(const i of[...cacti,...spots.filter(i=>hash(i,77)<.5)]){if(!inBio(i,[1,2]))continue;const x=i%MW,z=(i/MW)|0,s=.8+hash(i,70)*.9;o.position.set(x+.2+hash(i,78)*.6,hAt(x+.5,z+.5),z+.2+hash(i,79)*.6);o.rotation.set(0,hash(i,71)*6,0);o.scale.set(s,s*(.9+hash(i,74)*.4),s);o.updateMatrix();
       const v=.8+hash(i,72)*.3;c.setRGB(.12*v,.24*v,.17*v);ciAdd(pim,x,z,o.matrix,c)}
-    ciBuild(pim);if(BIO){const k=cacti.filter(i=>inBio(i,[0]));cacti.length=0;for(const i of k)cacti.push(i)}else cacti.length=0}
+    ciBuild(pim);if(BIO){const k=cacti.filter(i=>inBio(i,[0,6]));cacti.length=0;for(const i of k)cacti.push(i)}else cacti.length=0}
   const cg=new THREE.CylinderGeometry(.06,.07,.5,6);cg.translate(0,.25,0);const arm=new THREE.CylinderGeometry(.04,.045,.22,6);arm.translate(.12,.3,0);
   const cgm=mergeG([cg,arm]);const cim=mkCI(cgm,R.mats.cactus,true,false);let nc=0;
   for(const i of cacti){const x=i%MW,z=(i/MW)|0,s=.7+hash(i,70)*.8;o.position.set(x+.5,hAt(x+.5,z+.5),z+.5);o.rotation.set(0,hash(i,71)*6,0);o.scale.set(s,s,s);o.updateMatrix();c.setRGB(.5+hash(i,72)*.3,.6+hash(i,73)*.2,.45);ciAdd(cim,x,z,o.matrix,c);nc++}
@@ -2585,7 +2682,7 @@ function render(){
   if(R.fpsT>3){if(R.fps<26&&quality<2&&!G.paused&&!window.__noAutoGfx){R.lowT+=R.fpsT;R.hiT=0;if(R.lowT>6){quality++;applyQuality();toast('Grafik automatisch auf „'+QUAL[quality]+'“ gestellt, damit es flüssig läuft.');R.lowT=0}}else{R.lowT=0;if(quality>qualUser&&R.fps>50&&!G.paused&&!window.__noAutoGfx){R.hiT=(R.hiT||0)+R.fpsT;if(R.hiT>20){quality--;applyQuality();R.hiT=0}}else R.hiT=0}R.fpsT=0}
   updateLighting(dt);updateCamera();
   if(R.shake>0){R.shake-=dt;const s=Math.min(R.shake,1)*.15;R.camera.position.x+=rnd(-s,s);R.camera.position.y+=rnd(-s,s);R.camera.updateMatrixWorld()}
-  R.fogT-=dt;if(R.fogT<=0){R.fogT=.1;const d=R.fogData;for(let i=0;i<N;i++){const v=visible[i]?255:explored[i]?105:0;d[i*4]=v;d[i*4+1]=v;d[i*4+2]=v;d[i*4+3]=255}R.fogTex.needsUpdate=true}
+  R.fogT-=dt;if(R.fogT<=0){R.fogT=N>150000?.2:.1;const d=R.fogData;for(let i=0;i<N;i++){const v=visible[i]?255:explored[i]?105:0;d[i*4]=v;d[i*4+1]=v;d[i*4+2]=v;d[i*4+3]=255}R.fogTex.needsUpdate=true}
   R.oreT-=dt;if(R.oreT<=0){R.oreT=.5;updateOre3D()}
   if(R.water){R.waterN.offset.x=(now*.00002)%1;R.waterN.offset.y=(now*.000013)%1}
   const t=G.time,blink=Math.sin(now*.006)>.3,night=R.night||0;
@@ -2712,7 +2809,7 @@ function renderMini(){
   if(!G)return;if(!mImg||mImg.width!==MW*2)mImg=mctx.createImageData(MW*2,MH*2);const a=mImg.data,W2=MW*2;
   const put=(tx,ty,r,g,b)=>{for(let oy=0;oy<2;oy++)for(let ox=0;ox<2;ox++){const p=((ty*2+oy)*W2+tx*2+ox)*4;a[p]=r;a[p+1]=g;a[p+2]=b;a[p+3]=255}};
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(!explored[i]){if(water[i])put(x,y,6,18,30);else if(rock[i])put(x,y,14,12,10);else put(x,y,24,21,16);continue}
-    const tb=BIO?BIO[i]:-1,msn=tb<0?SNOW():tb===1,mth=tb<0?THEME():BION[tb];let r=126,g=106,b=72;if(msn){r=196;g=202;b=212}else if(mth==='city'){r=118;g=112;b=104}else if(mth!=='desert'){r=78;g=118;b=60}if(water[i]){r=26;g=100;b=150}else if(rock[i]){r=msn?86:74;g=msn?92:60;b=msn?102:46}else if(ore[i]){if(gem[i]){r=170;g=90;b=220}else{r=40;g=190;b=160}}else if(oil[i]){r=15;g=12;b=10}
+    const tb=BIO?BIO[i]:-1,msn=tb<0?SNOW():tb===1,mth=tb<0?THEME():BION[tb];let r=126,g=106,b=72;if(msn){r=196;g=202;b=212}else if(mth==='city'){r=118;g=112;b=104}else if(mth==='volcano'){r=66;g=60;b=58}else if(mth==='canyon'){r=160;g=86;b=56}else if(mth!=='desert'){r=78;g=118;b=60}if(water[i]){r=26;g=100;b=150}else if(LAVA&&LAVA[i]&&rock[i]){r=255;g=96;b=24}else if(rock[i]){r=msn?86:74;g=msn?92:60;b=msn?102:46}else if(ore[i]){if(gem[i]){r=170;g=90;b=220}else{r=40;g=190;b=160}}else if(oil[i]){r=15;g=12;b=10}
     if(!visible[i]){r*=.55;g*=.55;b*=.55}put(x,y,r,g,b)}
   for(const bd of G.buildings){if(!ally(bd.team,ME)&&!bSeen(bd))continue;const c=TC[bd.team].rgb;for(let y=bd.ty;y<bd.ty+bd.h;y++)for(let x=bd.tx;x<bd.tx+bd.w;x++)put(x,y,c[0],c[1],c[2])}
   for(const c of G.crates){if(explored[c.y*MW+c.x]&&(visible[c.y*MW+c.x]||hasR(ME,'sat')))put(c.x,c.y,255,220,60)}
@@ -3552,7 +3649,7 @@ vbtn.onclick=()=>{VO.mode=VO.on?'off':'de';try{localStorage.setItem('wzc-voice',
 let diffKey='mix',foeN=2,mapI=6;const mapSeeds=MAPS.map(()=>(Math.random()*1e9)|0);
 function buildMapCards(){const el=$('#mapSel');el.innerHTML='';
   MAPS.forEach((m,i)=>{genMap(m,mapSeeds[i]);const b=document.createElement('button');b.type='button';b.className='map'+(m.big?' big':'');b.setAttribute('aria-pressed',i===mapI);
-    const cv=document.createElement('canvas');drawMapPreview(cv);b.appendChild(cv);b.insertAdjacentHTML('beforeend',`<b>${m.name}${m.neu?' <em>NEU</em>':''}</b><span>${m.desc} · ${m.w}×${m.h}</span>`);
+    const cv=document.createElement('canvas');drawMapPreview(cv);b.appendChild(cv);b.insertAdjacentHTML('beforeend',`<b>${m.name}${m.neu?' <em>NEU</em>':''}</b><span>${m.desc} · ${m.w}×${m.h}</span>${m.noRegrow?'<i class="endl">⌛ Erz wächst nicht nach</i>':''}`);
     b.onclick=()=>{mapI=i;el.querySelectorAll('.map').forEach((x,k)=>x.setAttribute('aria-pressed',k===i))};el.appendChild(b)})}
 buildMapCards();
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{diffKey=b.dataset.d;document.querySelectorAll('#diffSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -3665,13 +3762,13 @@ function frame(now){
   }
   render();
   if(G&&G.mouse&&(!gesture||gesture.type==='pending'))G.hover=groundAt(G.mouse.x,G.mouse.y);
-  if(G&&!G.intro){G.miniT-=rdt;if(G.miniT<=0){G.miniT=MW>150?.2:.12;renderMini()}}
+  if(G&&!G.intro){G.miniT-=rdt;if(G.miniT<=0){G.miniT=N>150000?.4:MW>150?.2:.12;renderMini()}}
   requestAnimationFrame(frame);
 }
 netInit();
 resize();
 requestAnimationFrame(frame);
-window.__wzc={get G(){return G},drawMapPreview,get BIO(){return BIO},get BAT(){return BAT},get quality(){return quality},deployMcv,packHQ,mcvSpot,discover,centerOn,DIFF,BDEF,UDEF,maxSites,buildCheck,refreshUI,setTab,renderFoes,mkDl,genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,optimizeModel,VOLVL,playClip,get CLIPX(){return CLIP},
+window.__wzc={get G(){return G},drawMapPreview,get BIO(){return BIO},get LAVA(){return LAVA},get BAT(){return BAT},get quality(){return quality},deployMcv,packHQ,mcvSpot,discover,centerOn,DIFF,BDEF,UDEF,maxSites,buildCheck,refreshUI,setTab,renderFoes,mkDl,genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,optimizeModel,VOLVL,playClip,get CLIPX(){return CLIP},
   cam:(x,y,z,yaw)=>{cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw},get camNow(){return{...cam}},ts:(x,y,h)=>toScreen(x,y,h),get water(){return water},get oil(){return oil},get ore(){return ore},get MW(){return MW},get MH(){return MH},say,setTab,tap:(x,y)=>tap(x,y),get INTRO(){return INTRO},endIntro:()=>endIntro()};
 // ---------- cinematic intro: story briefing with narrator, camera flight, orbital strike, title ----------
 const OPS=['Stahlregen','Nachtfalke','Donnerkeil','Glutwind','Eisenwolke','Morgengrauen','Sandsturm','Kupferhimmel'];
