@@ -70,27 +70,9 @@ function Client(url,o){
   connect();
 }
 
-/* ---------- Spielseite: unsichtbar melden ---------- */
-function player(){
-  var id=rid(),topic=ROOT+'p/'+id,cls=[],beat=null;
-  function say(c){c.publish(topic,JSON.stringify({t:Date.now()}),true);}
-  function start(){
-    if(cls.length)return;
-    cls=BROKERS.map(function(u){return new Client(u,{will:topic,onup:say});});
-    beat=setInterval(function(){cls.forEach(function(c){if(c.up)say(c);});},BEAT);
-  }
-  function stop(){
-    clearInterval(beat);
-    cls.forEach(function(c){c.publish(topic,'',true);c.stop();});cls=[];
-  }
-  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
-  window.addEventListener('pagehide',stop);
-  if(!document.hidden)start();
-}
-
-/* ---------- Anzeige: alle offenen Spiele zählen ---------- */
-function watch(cb){
-  var seen={},cls;
+/* ---------- Zählen (für Menü-Anzeige und live.html) ---------- */
+function Counter(cb){
+  var seen={},cls=[];
   function report(){
     var now=Date.now(),r={total:0,connected:cls.some(function(c){return c.up;})};
     for(var k in seen){
@@ -109,9 +91,39 @@ function watch(cb){
     }catch(e){}
     report();
   }
-  cls=BROKERS.map(function(u){return new Client(u,{sub:ROOT+'p/+',onmsg:onmsg,onup:report,ondown:report});});
   setInterval(report,5000);
-  report();
+  return {report:report,onmsg:onmsg,set:function(c){cls=c;seen={};report();}};
+}
+
+/* ---------- Spielseite: melden + klein im Menü "● N online" ---------- */
+function player(){
+  var id=rid(),topic=ROOT+'p/'+id,cls=[],beat=null;
+  var cnt=Counter(function(r){
+    var el=document.getElementById('wzOnline');if(!el)return;
+    if(!r.connected||!r.total){el.hidden=true;return;}
+    el.hidden=false;el.textContent='● '+r.total+' online';
+  });
+  function say(c){c.publish(topic,JSON.stringify({t:Date.now()}),true);}
+  function start(){
+    if(cls.length)return;
+    cls=BROKERS.map(function(u){return new Client(u,{will:topic,sub:ROOT+'p/+',onmsg:cnt.onmsg,
+      onup:function(c){say(c);cnt.report();},ondown:cnt.report});});
+    cnt.set(cls);
+    beat=setInterval(function(){cls.forEach(function(c){if(c.up)say(c);});},BEAT);
+  }
+  function stop(){
+    clearInterval(beat);
+    cls.forEach(function(c){c.publish(topic,'',true);c.stop();});cls=[];cnt.set(cls);
+  }
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
+  window.addEventListener('pagehide',stop);
+  if(!document.hidden)start();
+}
+
+/* ---------- live.html: alle offenen Spiele zählen ---------- */
+function watch(cb){
+  var cnt=Counter(cb);
+  cnt.set(BROKERS.map(function(u){return new Client(u,{sub:ROOT+'p/+',onmsg:cnt.onmsg,onup:cnt.report,ondown:cnt.report});}));
 }
 
 window.WZLive={player:player,watch:watch,Client:Client,BROKERS:BROKERS,ROOT:ROOT};
