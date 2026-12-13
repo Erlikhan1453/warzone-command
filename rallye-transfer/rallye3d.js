@@ -1863,6 +1863,8 @@ function realCard(r) {
   return '<div class="rcard"><b>' + esc(realName(r)) + '</b><div class="rspecs">' + (r.kw ? '<span>' + nf(r.kw) + ' kW</span>' : '') + '<span>0–100 km/h in ' + nf(r.t) + ' s</span><span>' + nf(r.vmax) + ' km/h Spitze</span>' + (r.bat ? '<span>' + nf(r.bat) + ' kWh ' + r.batT + '</span>' : '<span>Batterie: in unserer Datenbank noch offen</span>') + '<span>' + nf(r.rng) + ' km ' + esc(r.cyc) + '</span>' + (r.drv ? '<span>' + esc(r.drv) + '</span>' : '') + '</div>' +
     '<small>Leistung, Beschleunigung, Spitze, Akku und Reichweite entsprechen einem echten Elektroauto (Stand ' + r.ver + '). Name und Karosserie sind eigene Entwürfe, nur Grösse und Proportionen folgen dem Vorbild. Die Fahrphysik ist vereinfacht, der Akku leert sich im Spiel stark beschleunigt.</small></div>';
 }
+// Nach dem Antippen eines Autos in der Liste: Spielfeld mit dem Auto sichtbar machen, falls es oben aus dem Bild ist
+function showInView() { const r = stage.getBoundingClientRect(); if (r.top < -r.height * 0.3 || r.top > innerHeight * 0.6) { try { stage.scrollIntoView({ block: innerHeight > innerWidth ? "start" : "center", behavior: "smooth" }); } catch (e) {} } }
 function garage() {
   if (!gEl) return;
   if (UNL) prof.credits = 999999;
@@ -1879,23 +1881,23 @@ function garage() {
     : '<div class="rsel"><label>Marke <select data-brand="1">' + brands.map((b) => '<option' + (b === gBrand ? ' selected' : '') + '>' + esc(b) + '</option>').join("") + '</select></label><span class="rcount">' + REAL.length + ' Varianten mit echten Fahrwerten</span></div>' +
       '<div class="gcars">' + REAL.filter((r) => r.b === gBrand).map((r) => '<button type="button" class="gcar' + ("r:" + r.id === base.id ? ' on' : '') + '" data-real="' + r.id + '"><b>' + esc(r.m) + '</b><small>' + esc(r.v || r.body) + '</small><span>' + (r.kw ? nf(r.kw) + ' kW · ' : '') + nf(r.t) + ' s · ' + nf(r.vmax) + ' km/h</span></button>').join("") + '</div>';
   gEl.innerHTML = '<div class="gh"><h2>Garage</h2><span class="cr">' + (UNL ? '∞' : prof.credits) + ' Credits</span></div>' +
-    '<div class="gtabs"><button type="button" data-tab="volta" class="' + (gTab === "volta" ? "on" : "") + '">Volta-Spielautos</button><button type="button" data-tab="icon" class="' + (gTab === "icon" ? "on" : "") + '">Ikonen & Hypercars</button><button type="button" data-tab="real" class="' + (gTab === "real" ? "on" : "") + '">Serien-Elektroautos</button><button type="button" data-tab="fut" class="' + (gTab === "fut" ? "on" : "") + '">Eigene Designs</button><button type="button" data-tab="legend" class="' + (gTab === "legend" ? "on" : "") + '">Elektro-Legende 1899</button></div>' + pick +
-    (base.real ? realCard(base.real) : '') + (base.legend ? legendCard(base.legend) : '') +
     '<div class="gmain"><div class="gprev"><p class="gtip">Dein Auto: <b>' + esc(base.name) + '</b>. Es steht oben im Spielfeld – jede Änderung siehst du dort sofort in 3D.</p>' +
     '<div class="gstat">' + bar("Spitze " + Math.round(st.vmax * 3.6) + " km/h", st.vmax * 3.6 / 420) + bar("Beschleunigung", st.acc / 30) + bar("Grip", (st.grip + st.down) / 1.6) + bar("Effizienz", 0.45 / st.use) + '</div>' +
     (base.legend ? '' : '<div class="gsw"><span>Lack</span>' + PAINTS.map((p) => '<button type="button" class="sw' + (u.paint === p ? ' on' : '') + '" data-paint="' + p + '" style="background:' + p + '" aria-label="Lack ' + p + '"></button>').join("") + '</div>' +
     '<div class="gsw"><span>Felgen</span>' + RIMS.map((p) => '<button type="button" class="sw' + (u.rim === p ? ' on' : '') + '" data-rim="' + p + '" style="background:' + p + '" aria-label="Felgen ' + p + '"></button>').join("") + '</div>') + '</div>' +
     '<div class="gparts">' + (base.fut ? '<p class="gtip">Konzeptauto: Leistung, Batterie, Leichtbau und Felgen lassen sich tunen, die Karosserie ist bereits ab Werk extrem.</p>' : '') + (base.legend ? '<p class="gtip">Die Legende fährt im Originalzustand – Tuning ist für moderne Autos.</p>' : '') + (base.legend ? [] : base.fut ? PARTS.filter((p) => ["motor", "batt", "light", "rimw"].includes(p.id)) : PARTS).map((p) => { const lvl = u[p.id] || 0, maxed = lvl >= p.max, price = maxed ? 0 : p.price[lvl]; return '<div class="gpart"><div><b>' + esc(p.name) + (p.max > 1 ? ' <i>Stufe ' + lvl + '/' + p.max + '</i>' : '') + '</b><small>' + esc(p.note) + '</small></div>' + (maxed ? '<span class="ok">Eingebaut</span>' : '<button type="button" class="btn sm' + (prof.credits < price ? ' ghost' : '') + '" data-buy="' + p.id + '"' + (prof.credits < price ? ' disabled' : '') + '>' + price + ' Credits</button>') + '</div>'; }).join("") +
-    (base.legend ? '' : '<button type="button" class="btn ghost sm" data-reset="1">Tuning zurücksetzen</button>') + '</div></div>';
+    (base.legend ? '' : '<button type="button" class="btn ghost sm" data-reset="1">Tuning zurücksetzen</button>') + '</div></div>' +
+    '<h3 class="gpick">Auto wählen</h3>' + '<div class="gtabs"><button type="button" data-tab="volta" class="' + (gTab === "volta" ? "on" : "") + '">Volta-Spielautos</button><button type="button" data-tab="icon" class="' + (gTab === "icon" ? "on" : "") + '">Ikonen & Hypercars</button><button type="button" data-tab="real" class="' + (gTab === "real" ? "on" : "") + '">Serien-Elektroautos</button><button type="button" data-tab="fut" class="' + (gTab === "fut" ? "on" : "") + '">Eigene Designs</button><button type="button" data-tab="legend" class="' + (gTab === "legend" ? "on" : "") + '">Elektro-Legende 1899</button></div>' + pick +
+    (base.real ? realCard(base.real) : '') + (base.legend ? legendCard(base.legend) : '');
 }
 if (gEl) gEl.addEventListener("change", (e) => { if (e.target.dataset.brand) { gBrand = e.target.value; garage(); } });
 if (gEl) gEl.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || state === "run" || state === "count") return;
   if (b.dataset.tab) { gTab = b.dataset.tab; garage(); return; }
   const u = tune(selCar().id);
-  if (b.dataset.real) { openShow("r:" + b.dataset.real); return; }
-  else if (b.dataset.legend) { openShow("l:" + b.dataset.legend); return; }
-  else if (b.dataset.pick) { openShow(b.dataset.pick); return; }
+  if (b.dataset.real) { openShow("r:" + b.dataset.real); showInView(); return; }
+  else if (b.dataset.legend) { openShow("l:" + b.dataset.legend); showInView(); return; }
+  else if (b.dataset.pick) { openShow(b.dataset.pick); showInView(); return; }
   else if (b.dataset.paint) u.paint = b.dataset.paint;
   else if (b.dataset.rim) u.rim = b.dataset.rim;
   else if (b.dataset.buy) { const p = PARTS.find((x) => x.id === b.dataset.buy), lv = u[p.id] || 0; if (lv < p.max && prof.credits >= p.price[lv]) { prof.credits -= p.price[lv]; u[p.id] = lv + 1; } }
@@ -2214,7 +2216,7 @@ function hudGoal() {
   H.goal.textContent = (EV.e.ty === "zeit" && !EV.e.daily ? "Zeitfahren " : "") + EV.e.n + " · " + goalText(EV) + live;
 }
 /* Karriere-Bereich unter dem Spiel */
-const cEl = (() => { if (!gEl) return null; const s = document.createElement("section"); s.id = "career"; s.className = "career"; s.setAttribute("aria-label", "Karriere"); gEl.parentNode.insertBefore(s, gEl); return s; })();
+const cEl = (() => { if (!gEl) return null; const s = document.createElement("section"); s.id = "career"; s.className = "career"; s.setAttribute("aria-label", "Karriere"); gEl.parentNode.insertBefore(s, gEl.nextSibling); return s; })();
 (function careerCss() {
   const st = document.createElement("style");
   st.textContent = ".career{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}" +
@@ -2227,7 +2229,7 @@ const cEl = (() => { if (!gEl) return null; const s = document.createElement("se
     ".cev{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer;display:grid;gap:3px;position:relative}" +
     ".cev:hover{border-color:var(--cyan)}.cev b{font-size:14.5px;padding-right:34px}.cev small{color:var(--muted);font-size:12px;line-height:1.35}.cev .md{position:absolute;right:10px;top:8px;font-size:22px}.cev .ty{font-size:12px;font-weight:600;color:var(--cyan)}" +
     ".cev.gp{background:linear-gradient(135deg,var(--bg),rgba(43,179,192,.08))}.cev .lv{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}" +
-    ".ggrp{margin:16px 0 0;font-size:15px}" +
+    ".ggrp{margin:16px 0 0;font-size:15px}.gpick{margin:22px 0 8px;font-size:18px}" +
     ".evb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.evb[hidden]{display:none}" +
     ".h-goal{position:absolute;left:50%;transform:translateX(-50%);top:calc(4% + 1.1em);max-width:64%;text-align:center;background:rgba(8,14,20,.55);border-radius:10px;padding:.3em .8em;font-size:.92em;font-weight:600}.h-goal[hidden]{display:none}" +
     "@media (max-width:600px){.h-goal{max-width:92%;top:calc(4% + 1em);font-size:.95em}.cxp{width:110px}}";
