@@ -1247,7 +1247,7 @@ function groupMove(us,wx,wy,mode){
         if(!P.length||los(q[0],q[1],e[0],e[1],nav))P.push(e);else{const tail=findPath(tf(q[0]),tf(q[1]),t[0],t[1],q[0],q[1],nav,3000);P=P.concat(tail)}
         u.path=P});
       continue}
-    sorted.forEach((u,i)=>{const t=tiles[i%tiles.length];u.target=null;u.order=mode;if(u.harv)u.harv.state='manual';
+    sorted.forEach((u,i)=>{let t=tiles[i%tiles.length];if(nav==='air')t=[clamp(cx+(t[0]-cx)*2,0,MW-1),clamp(cy+(t[1]-cy)*2,0,MH-1)];u.target=null;u.order=mode;if(u.harv)u.harv.state='manual';
       if(nav!=='air'){let L=null,k=-1;for(const l of leads){if(Math.hypot(l.x-u.x,l.y-u.y)>T*7)continue;for(let j=0;j<Math.min(3,l.path.length-1);j++)if(los(u.x,u.y,l.path[j][0],l.path[j][1],nav)){L=l;k=j;break}if(L)break}
         if(L){const P=L.path.slice(k,-1),q=P[P.length-1],e=[t[0]*T+T/2,t[1]*T+T/2];u.dest=[t[0],t[1]];u.stuckN=0;u.pi=0;if(los(q[0],q[1],e[0],e[1],nav)){u.path=[...P,e];return}
           const tail=findPath(tf(q[0]),tf(q[1]),t[0],t[1],q[0],q[1],nav);if(tail.length){u.path=[...P,...tail];return}}}
@@ -1395,7 +1395,7 @@ function updateUnit(u,dt){
     }else{
       if(u.order==='idle'&&u.autoT&&Math.hypot(u.x-u.gx,u.y-u.gy)>8*T){u.target=null;u.order='move';setDest(u,tf(u.gx),tf(u.gy));return}
       u.chaseT+=dt;if(u.chaseT>9&&u.autoT){u.target=null;u.chaseT=0;if(u.order==='amove'&&u.dest){u.path=null;u.fpend=1;u.repT=Math.random()*.4}return}
-      u.repT-=dt;if(!u.path||u.pi>=u.path.length||u.repT<=0){if(d.nav==='air'||(dd<12*T&&los(u.x,u.y,t.x,t.y,d.nav))){u.repT=.6;u.path=[[t.x,t.y]];u.pi=0}else if(pathOK()){G.pathB--;u.repT=1+Math.random()*.5;u.path=findPath(tf(u.x),tf(u.y),tf(t.x),tf(t.y),u.x,u.y,d.nav,8000);u.pi=0}else u.repT=.1+Math.random()*.3}
+      u.repT-=dt;if(!u.path||u.pi>=u.path.length||u.repT<=0){if(d.nav==='air'){u.repT=.6;u.path=[airApproach(u,t,rg)];u.pi=0}else if(dd<12*T&&los(u.x,u.y,t.x,t.y,d.nav)){u.repT=.6;u.path=[[t.x,t.y]];u.pi=0}else if(pathOK()){G.pathB--;u.repT=1+Math.random()*.5;u.path=findPath(tf(u.x),tf(u.y),tf(t.x),tf(t.y),u.x,u.y,d.nav,8000);u.pi=0}else u.repT=.1+Math.random()*.3}
       moveAlong(u,dt);u.tAngle=d.armor==='inf'||d.nav==='air'?u.angle:rotT(u.tAngle,want,3*dt);
     }
     return;
@@ -1406,6 +1406,8 @@ function updateUnit(u,dt){
   }
   u.tAngle=d.armor==='inf'||d.nav==='air'?u.angle:rotT(u.tAngle,u.angle,2*dt);
 }
+function airApproach(u,t,rg){const a=Math.atan2(u.y-t.y,u.x-t.x)+(((u.id*7)%9)-4)*.16,k=Math.min(rg*.6,Math.max(rg*.35,radOf(t)+u.d.r+6));
+  return[clamp(t.x+Math.cos(a)*k,4,WW-4),clamp(t.y+Math.sin(a)*k,4,WH-4)]}
 function moveAlong(u,dt){
   if(!u.path||u.pi>=u.path.length)return true;
   const p=u.path[u.pi],dx=p[0]-u.x,dy=p[1]-u.y,dist=Math.hypot(dx,dy),sp=u.spd*dt,want=Math.atan2(dy,dx);
@@ -1530,8 +1532,8 @@ function separate(dt){
     for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const a=grid.get(cx+ox+(cy+oy)*4096);if(!a)continue;
       for(const v of a){if(v.id<=u.id)continue;const na=u.d.nav,nb=v.d.nav;if((na==='air')!==(nb==='air'))continue;
         if(na!=='air'&&(na==='sea')!==(nb==='sea')&&na!=='amph'&&nb!=='amph')continue;
-        let dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy);const mn=(u.d.r+v.d.r)*.9;
-        if(d<mn){if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}const p=(mn-d)*.5*f,nx=dx/d,ny=dy/d;
+        let dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy);const AIR=na==='air',mn=AIR?(u.d.r+v.d.r)*1.75+8:(u.d.r+v.d.r)*.9;
+        if(d<mn){if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}const p=(mn-d)*(AIR?.35:.5)*f*(AIR&&d<mn*.6?1.8:1),nx=dx/d,ny=dy/d;
           const um=u.path&&u.pi<u.path.length,vm=v.path&&v.pi<v.path.length;const wu=um&&!vm?.3:vm&&!um?1.7:1;
           shift(u,-nx*p*wu,-ny*p*wu);shift(v,nx*p*(2-wu),ny*p*(2-wu))}}}}
 }
