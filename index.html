@@ -728,7 +728,17 @@ let gS,came,closed,stamp,curStamp=1;
 function setMapSize(w,h){MW=w;MH=h;WW=MW*T;WH=MH*T;N=MW*MH;gS=new Float32Array(N);came=new Int32Array(N);closed=new Uint8Array(N);stamp=new Uint32Array(N);curStamp=1}
 
 // ---------- map ----------
+let START_SS=null,START_J=1,GEN_FB=false;
+// each round the start spots themselves move: corners slide along one edge and inward, edge-middle spots slide sideways, lake spots turn around the lake
 function startPositions(def){
+  const P=startBase(def);if(START_SS==null||!START_J)return P;
+  const r=mulberry((START_SS^0x2c1b3a5)|0),W=def.w,H=def.h,m=def.big?11:8,J=START_J,cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
+  if(def.water==='lake'){const cx=W/2,cy=H/2;return P.map(([x,y])=>{const a=Math.atan2(y-cy,x-cx)+(r()-.5)*.55*J,k=1+r()*.1*J,rx=(W*.26+12)*k,ry=(H*.22+12)*k;return[cl(cx+Math.cos(a)*rx,m,W-m-1),cl(cy+Math.sin(a)*ry,m,H-m-1)]})}
+  return P.map(([x,y])=>{const sx=x<W/3?1:x>W*2/3?-1:0,sy=y<H/2?1:-1,u=r(),v=r();
+    if(!sx)return[cl(x+(u-.5)*.34*W*J,m,W-m-1),cl(y+sy*v*.07*H*J,m,H-m-1)];
+    return r()<.5?[cl(x+sx*u*.24*W*J,m,W-m-1),cl(y+sy*v*.07*H*J,m,H-m-1)]:[cl(x+sx*v*.07*W*J,m,W-m-1),cl(y+sy*u*.26*H*J,m,H-m-1)]});
+}
+function startBase(def){
   const W=def.w,H=def.h,m=def.big?11:8;
   if(def.water==='lake'){const cx=W/2,cy=H/2,rx=W*.26+12,ry=H*.22+12;
     return[225,45,315,135,270,90].map(a=>{const r=a*Math.PI/180;return[Math.round(cx+Math.cos(r)*rx),Math.round(cy+Math.sin(r)*ry)]})}
@@ -746,6 +756,7 @@ function pickSlots(nT,ss){
   const pick=ok[(r()*ok.length)|0].slice();for(let i=pick.length-1;i>0;i--){const j=(r()*(i+1))|0;[pick[i],pick[j]]=[pick[j],pick[i]]}return pick;
 }
 function genMap(def,seed){
+  GEN_FB=false;
   setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;LAVA=null;if(def.theme==='mixed')(def.layout==='chehan'?genBioCH:def.layout==='marc'?(()=>{BIO=new Uint8Array(N).fill(2)}):genBio)(seed);
   for(let att=0;att<30;att++){
     rng=mulberry(seed+att*7919);
@@ -1048,7 +1059,7 @@ function genMap(def,seed){
       for(let i=0;i<N;i++)if(!seen[i]&&!water[i]&&!rock[i]){ore[i]=0;gem[i]=0}
       placeOil(seen);return}
   }
-  rock.fill(0);placeOil(null);
+  rock.fill(0);placeOil(null);GEN_FB=true;
 }
 function placeOil(seen){
   const ok=(x,y)=>{if(x<2||y<2||x>MW-3||y>MH-3)return false;if(BIO&&seen&&!seen[y*MW+x])return false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const i=(y+dy)*MW+x+dx;if(water[i]||ore[i]||oil[i]||(seen&&!seen[i]&&!rock[i]))return false}
@@ -1957,7 +1968,7 @@ const bSeen=b=>{if(G.intro)return true;for(let y=b.ty;y<b.ty+b.h;y++)for(let x=b
 // ---------- new game ----------
 function newGame(o){
   const def=MAPS[o.map];
-  nextId=1;genMap(def,o.seed);
+  nextId=1;START_SS=o.ss==null?null:o.ss;for(const j of[1,.5,0]){START_J=j;genMap(def,o.seed);if(!GEN_FB||START_SS==null)break}START_SS=null;START_J=1;
   occ=new Array(N).fill(null);explored=new Uint8Array(N);visible=new Uint8Array(N);
   G={diff:DIFF[o.dk],dk:o.dk,map:def,time:0,units:[],buildings:[],proj:[],fx:[],teams:[],sel:[],selB:null,placing:false,placeType:null,ghost:null,over:false,paused:false,speed:1,
     lastAlert:-99,lastHAlert:-99,lastLossSay:-99,stats:{kills:0,lost:0,bKills:0,bLost:0,ore:0},groups:[[],[],[]],amMode:false,idleI:0,target:null,
