@@ -217,6 +217,33 @@ body.cine #panel,body.cine #hud,body.cine #selinfo,body.cine #toast,body.cine #p
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes tIn{0%{opacity:0;transform:scale(1.25);filter:blur(8px)}14%{opacity:1;transform:scale(1);filter:none}82%{opacity:1}100%{opacity:0;transform:scale(.97)}}
 #introOv.out{opacity:0;transition:opacity .6s}
+/* command dock on the map, bottom left under the thumb */
+#cmdDock{position:absolute;left:max(8px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));display:flex;gap:6px;z-index:3;align-items:flex-end}
+#cmdDock .cd{position:relative;width:58px;height:56px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0b0e0dd9;border:1px solid var(--line2,#3a443d);border-radius:12px;color:#e9eee6;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s,background .15s,border-color .15s;box-shadow:0 2px 8px #0007}
+#cmdDock .cd[hidden]{display:none}
+#cmdDock .cd:active{transform:scale(.92)}
+#cmdDock .cd svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#cmdDock .cd svg .f{fill:currentColor;stroke:none}
+#cmdDock .cd b{font:600 9.5px/1 var(--body,inherit);letter-spacing:.01em;opacity:.85;white-space:nowrap}
+#cmdDock #amBtn{color:#ff8a7a;border-color:#ef5b4b88}
+#cmdDock #amBtn[aria-pressed="true"]{background:#a3271b;border-color:#ff6a4a;color:#fff;animation:amP 1s ease-in-out infinite}
+@keyframes amP{50%{box-shadow:0 0 0 3px #ef5b4b55,0 0 18px #ff6a4a}}
+#cmdDock #boxBtn{color:#a9f5b0}
+#cmdDock #boxBtn[aria-pressed="true"]{background:#1d5a26;border-color:#7dff8a;color:#fff;box-shadow:0 0 0 3px #7dff8a44}
+#cmdDock #amBtn[aria-pressed="true"]~#boxBtn[aria-pressed="true"]{background:#a3271b;border-color:#ff6a4a}
+#cmdDock #stopBtn{color:#ffd27a}
+#cmdDock #deployBtn{color:var(--accent,#f2a93b);border-color:var(--accent,#f2a93b)}
+#cmdDock #unselBtn{color:#c9d2cb}
+#cmdDock #selCnt{position:absolute;top:-7px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ally,#4a90e2);color:#fff;font:700 11px/20px var(--mono,monospace);font-style:normal;text-align:center;box-shadow:0 1px 4px #0009}
+#cmdDock #selCnt:empty{display:none}
+#cmdDock.pop .cd:not([hidden]){animation:cdIn .22s ease-out}
+@keyframes cdIn{from{transform:translateY(10px) scale(.85);opacity:0}}
+#selinfo{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 66px)}
+.acts{grid-template-columns:repeat(4,1fr)!important}
+body.cine #cmdDock{display:none!important}
+@media (orientation:landscape) and (max-height:560px){#cmdDock{gap:5px}#cmdDock .cd{width:54px;height:52px}}
+@media (orientation:portrait){#cmdDock{gap:5px}#cmdDock .cd{width:52px;height:52px}#cmdDock .cd svg{width:24px;height:24px}}
+@media (pointer:fine){#cmdDock .cd:hover{border-color:#8a978d}}
 @media (prefers-reduced-motion:reduce){#introOv::before,#introOv::after{animation-duration:.01s}#inTitle b{animation:none}}
 
 /* map zoom buttons + menu toggle (pinching the page itself is blocked) */
@@ -278,6 +305,7 @@ body.cine #zoomBar{display:none!important}
     <div id="toast" hidden></div>
     <div id="placebar" hidden><span id="placeTxt">Tippe auf ein freies Feld nahe deiner Basis.</span><button id="placeOk" type="button" hidden>✓ Bauen</button><button id="placeCancel" type="button">Abbrechen</button></div>
     <div id="selinfo" hidden></div>
+    <div id="cmdDock" hidden><button type="button" class="cd" id="amBtn" aria-pressed="false" data-s="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" class="f"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg><b>Angriff</b></button><button type="button" class="cd" id="boxBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5" stroke-dasharray="3.2 2.4"/><path d="M14 14l6.5 6.5M20.5 15.5v5h-5" class="arw"/></svg><b>Rahmen</b></button><button type="button" class="cd" id="stopBtn" data-s="1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" class="f"/></svg><b>Stopp</b></button><button type="button" class="cd" id="deployBtn" data-m="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5"/></svg><b>Aufbauen</b></button><button type="button" class="cd" id="unselBtn" data-s="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg><b>Abwählen</b><i id="selCnt"></i></button><button type="button" class="cd" id="allBtn" data-n="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="2.6"/><circle cx="17" cy="9" r="2.6"/><circle cx="12" cy="7" r="2.8" class="f"/><path d="M2.5 18c.6-3 2.3-4.6 4.5-4.6M21.5 18c-.6-3-2.3-4.6-4.5-4.6M6.5 19.5c.7-3.6 2.8-5.6 5.5-5.6s4.8 2 5.5 5.6"/></svg><b>Alle</b></button><button type="button" class="cd" id="idleBtn" data-n="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3"/><path d="M4.5 20c.8-4 3-6.2 5.5-6.2 1.3 0 2.5.5 3.4 1.5"/><path d="M15 11.5h5l-5 5h5" class="z"/></svg><b>Untätige</b></button></div>
 
     <div class="ov" id="startOv">
       <div class="card">
@@ -351,15 +379,10 @@ body.cine #zoomBar{display:none!important}
     </div>
     <div id="grid"></div>
     <div class="acts">
-      <button type="button" id="allBtn">Alle Truppen</button>
-      <button type="button" id="amBtn" aria-pressed="false">Angriff</button>
-      <button type="button" id="boxBtn" aria-pressed="false">Rahmen</button>
       <button type="button" class="grp empty" data-g="0" aria-label="Gruppe 1, leer"><span class="gn">1</span><span class="gp">+</span></button>
       <button type="button" class="grp empty" data-g="1" aria-label="Gruppe 2, leer"><span class="gn">2</span><span class="gp">+</span></button>
       <button type="button" class="grp empty" data-g="2" aria-label="Gruppe 3, leer"><span class="gn">3</span><span class="gp">+</span></button>
-      <button type="button" id="stopBtn">Stopp</button>
       <button type="button" id="homeBtn">Zur Basis</button>
-      <button type="button" id="idleBtn">Untätige</button>
     </div>
   </aside>
 </div>
@@ -1883,7 +1906,7 @@ function newGame(o){
   build3D();updateFog();stopPlacing();
   $('#tabS').disabled=!hasWater;setTab('b');buildButtons();refreshUI(true);renderFoes();
   $('#speedBtn').textContent='Tempo 1×';$('#amBtn').setAttribute('aria-pressed','false');ambLevel=.05;setAmb(true);
-  $('#endOv').hidden=true;$('#startOv').hidden=true;$('#selinfo').hidden=true;
+  $('#endOv').hidden=true;$('#startOv').hidden=true;$('#selinfo').hidden=true;boxMode=false;
   if(!G.mp)startIntro();
 }
 
@@ -3052,6 +3075,7 @@ function render(){
   if(gesture&&gesture.type==='pending'&&gesture.pt!=='mouse'&&!G.placing&&!G.target){const el=performance.now()-gesture.t0;if(el>110){const k=Math.min(1,(el-110)/(LONGP-110));
     octx.strokeStyle=k>=1?'#7dff8a':'rgba(125,255,138,.6)';octx.lineWidth=3;octx.beginPath();octx.arc(gesture.x0,gesture.y0,26,-Math.PI/2,-Math.PI/2+k*6.283);octx.stroke();}}
   if(G.amMode&&G.sel.length){octx.strokeStyle='rgba(239,91,75,.7)';octx.lineWidth=3;octx.strokeRect(1.5,1.5,vw-3,vh-3)}
+  else if(boxMode&&!G.placing&&!G.target){octx.save();octx.setLineDash([12,8]);octx.lineDashOffset=-performance.now()/40;octx.strokeStyle='rgba(125,255,138,.75)';octx.lineWidth=3;octx.strokeRect(1.5,1.5,vw-3,vh-3);octx.restore()}
   if(G.target){octx.strokeStyle=G.target==='ion'?'rgba(255,80,60,.85)':'rgba(120,190,255,.85)';octx.lineWidth=4;octx.strokeRect(2,2,vw-4,vh-4);
     if(G.hover){const r=(G.target==='ion'?3.2:5)*T,p=toScreen(G.hover.x,G.hover.y,gY(G.hover.x/T,G.hover.y/T)),q=toScreen(G.hover.x+r,G.hover.y,gY(G.hover.x/T,G.hover.y/T));
       if(p.ok&&q.ok){octx.beginPath();octx.arc(p.x,p.y,Math.abs(q.x-p.x),0,7);octx.stroke()}}}
@@ -3126,7 +3150,7 @@ function endPtr(e){
   if(gesture.type==='ghost'){if(!gesture.moved&&e.type!=='pointercancel')confirmPlace();gesture=null;return}
   if(e.type==='pointercancel'){gesture=null;return}
   if(gesture.type==='pending'){if(gesture.btn===2)rightClick(p.x,p.y);else if(gesture.held&&gesture.pt!=='mouse')longPress(p.x,p.y);else tap(p.x,p.y,gesture.shift)}
-  else if(gesture.type==='box'){boxSelect(gesture)}
+  else if(gesture.type==='box'){boxSelect(gesture);if(boxMode&&gesture.pt!=='mouse'){boxMode=false;dockUI()}}
   else if(gesture.type==='pan'&&pts.size===0&&performance.now()-(gesture.lt||0)<120){const sp=Math.hypot(gesture.vx||0,gesture.vy||0);if(sp>40)camVel={x:gesture.vx,y:gesture.vy}}
   if(pts.size===0)gesture=null;
 }
@@ -3878,9 +3902,7 @@ function refreshUI(){
     const one=G.sel.length===1?G.sel[0]:null;
     const _t=one?`<div class="t">${one.d.name} <span class="rk">${'★'.repeat(one.rank)}</span>${one.ch?` <span class="who">${one.ch.flag} ${RANKN[one.rank]} ${one.nm}</span>`:''}</div><div class="s">HP ${Math.ceil(one.hp)} / ${Math.round(one.maxHp)}${one.harv?' · Ladung '+one.harv.load+' / '+HCAP:''}${one.kills?' · '+one.kills+' Abschüsse':''}</div>`
       :`<div class="t">${G.sel.length} Einheiten</div><div class="s">${Object.entries(counts).map(([k,v])=>v+'× '+UDEF[k].name).join(', ')}</div>`;
-    const hasM=G.sel.some(u=>u.d.mcv&&u.team===ME);
-    setSel(si,'',(hasM?'<button type="button" id="deployBtn">Aufbauen</button>':'')+'<button type="button" id="unselBtn">Abwählen</button>',()=>{$('#unselBtn').onclick=()=>{G.sel=[];sfx('click');refreshUI(true)};
-      const db=$('#deployBtn');if(db)db.onclick=()=>{const ms=G.sel.filter(u=>u.d.mcv&&u.team===ME);if(!ms.length)return;if(NET.mode!=='guest'&&!ms.some(u=>mcvSpot(u))){sfx('error');flashEl(db);return}act('dp',ms.map(u=>u.id));sfx('place');refreshUI(true)}})}
+    si.hidden=true;si._b=null}
   else if(G.selB&&!G.selB.dead){const b=G.selB,mine=b.team===ME,prod=mine&&PRODS.includes(b.type)&&b.done;let extra='',btns='';
     if(!b.done){extra=' · Im Bau '+Math.floor(b.bp*100)+' %';if(mine)btns+=`<button type="button" id="cancelBtn" class="warn">Bau abbrechen (+${b.d.cost})</button>`}
     else{if(b.type==='derrick')extra=' · +'+(b.d.income*(hasR(b.team,'erz')?1.5:1))+' Credits/s';
@@ -3894,6 +3916,7 @@ function refreshUI(){
     setSel(si,'',btns+`<button type="button" id="deselBtn">Fertig</button>`,()=>{const sb=$('#sellBtn');if(sb)sb.onclick=()=>{act('sl',b.id);G.selB=null;refreshUI(true)};const cb=$('#cancelBtn');if(cb)cb.onclick=()=>act('cs',b.id);const pb=$('#packBtn');if(pb)pb.onclick=()=>{act('pk',b.id);sfx('click');refreshUI(true)};const rb=$('#repBtn');if(rb)rb.onclick=()=>{act('rp',b.id);sfx('click');refreshUI(true)};
     $('#deselBtn').onclick=()=>{G.selB=null;refreshUI(true)}})}
   else{si.hidden=true;si._b=null}
+  dockUI();
 }
 function renderFoes(){const el=$('#foes');if(!G){el.innerHTML='';return}
   const dot=t=>`<i style="background:${TC[t.id].main}" class="${t.alive?'':'dead'}" title="${TC[t.id].name}${t.human?' (Mensch)':''}"></i>`+(!t.human&&DIFF[t.dk]&&t.alive?`<span class="lvl" aria-label="Stärke ${DIFF[t.dk].lv} von 4">${[3,5,7,10].map((h,i)=>`<s style="height:${h}px" class="${i<DIFF[t.dk].lv?'on':''}"></s>`).join('')}</span>`:''),lb=s=>`<span style="font-size:11px;color:var(--muted);margin:0 2px">${s}</span>`;
@@ -3910,7 +3933,14 @@ function selectAll(){if(!G)return;G.sel=G.units.filter(u=>u.team===ME&&!u.d.harv
 function stopSel(){if(!G)return;if(G.sel.length)act('st',G.sel.map(u=>u.id));setAm(false)}
 function goHome(){if(!G)return;const hq=G.buildings.find(b=>b.team===ME&&b.type==='hq')||G.buildings.find(b=>b.team===ME);if(hq)centerOn(hq.x,hq.y)}
 function togglePause(){if(!G||G.over)return;if(G.mp){act('pa');return}G.paused=!G.paused;$('#pauseBtn').textContent=G.paused?'Weiter':'Pause';if(G.paused)toast('Pausiert')}
-function setAm(on){if(!G)return;G.amMode=!!on&&G.sel.length>0;$('#amBtn').setAttribute('aria-pressed',G.amMode);if(G.amMode)toast('Angriffsbefehl: Tippe auf das Ziel. Truppen bekämpfen alles auf dem Weg.')}
+function dockUI(){const dk=$('#cmdDock');if(!dk)return;if(!G||G.over){dk.hidden=true;return}dk.hidden=false;
+  const ns=G.sel.filter(u=>!u.dead).length,sel=ns>0,fight=sel&&G.sel.some(u=>u.d.weapon),mc=sel&&G.sel.some(u=>u.d.mcv&&u.team===ME),busy=!!(G.placing||G.target);
+  const key=[sel,fight,mc,busy].join();if(dk._k!==key){dk._k=key;dk.classList.remove('pop');void dk.offsetWidth;dk.classList.add('pop')}
+  $('#amBtn').hidden=!fight||busy;$('#stopBtn').hidden=!sel||busy;$('#unselBtn').hidden=!sel;$('#deployBtn').hidden=!mc||busy;
+  $('#allBtn').hidden=sel||busy;$('#idleBtn').hidden=sel||busy;$('#boxBtn').hidden=busy;
+  if(!fight&&G.amMode)G.amMode=false;
+  $('#amBtn').setAttribute('aria-pressed',!!G.amMode);$('#boxBtn').setAttribute('aria-pressed',!!boxMode);$('#selCnt').textContent=ns>1?ns:''}
+function setAm(on){if(!G)return;G.amMode=!!on&&G.sel.length>0;$('#amBtn').setAttribute('aria-pressed',G.amMode);dockUI();if(G.amMode)toast('Angriffsbefehl: Tippe auf das Ziel. Truppen bekämpfen alles auf dem Weg.')}
 function selectIdle(){if(!G)return;const idle=G.units.filter(u=>u.team===ME&&!u.d.harvester&&u.order==='idle'&&!u.target);if(!idle.length){toast('Keine untätigen Truppen.');return}
   const u=idle[G.idleI++%idle.length];G.sel=[u];G.selB=null;centerOn(u.x,u.y);sfx('select',undefined,undefined,sndKind(u));say('select',u);refreshUI(true)}
 // group buttons: icon of the main unit type + count; empty slot shows "+" (green when units are selected: tap saves)
@@ -3937,7 +3967,9 @@ document.querySelectorAll('.grp').forEach(el=>{let lp=null,fired=false;const g=+
   el.addEventListener('click',()=>{if(fired){fired=false;return}selectGroup(g)})});
 $('#allBtn').onclick=selectAll;$('#stopBtn').onclick=stopSel;$('#homeBtn').onclick=goHome;$('#pauseBtn').onclick=togglePause;$('#idleBtn').onclick=selectIdle;
 $('#amBtn').onclick=()=>{if(!G)return;if(!G.sel.length){toast('Erst Truppen wählen, dann „Angriff“ und das Ziel antippen.');return}setAm(!G.amMode)};
-$('#boxBtn').onclick=()=>{boxMode=!boxMode;$('#boxBtn').setAttribute('aria-pressed',boxMode);toast(boxMode?'Rahmen an: Mit dem Finger ziehen wählt Einheiten aus.':'Rahmen aus: Mit dem Finger ziehen verschiebt die Karte.')};
+$('#unselBtn').onclick=()=>{if(!G)return;G.sel=[];setAm(false);boxMode=false;sfx('click');refreshUI(true)};
+$('#deployBtn').onclick=()=>{if(!G)return;const ms=G.sel.filter(u=>u.d.mcv&&u.team===ME);if(!ms.length)return;if(NET.mode!=='guest'&&!ms.some(u=>mcvSpot(u))){sfx('error');flashEl($('#deployBtn'));return}act('dp',ms.map(u=>u.id));sfx('place');refreshUI(true)};
+$('#boxBtn').onclick=()=>{boxMode=!boxMode;sfx('click');dockUI();toast(boxMode?'Rahmen an: Mit dem Finger ziehen wählt Einheiten aus.':'Rahmen aus: Mit dem Finger ziehen verschiebt die Karte.')};
 $('#speedBtn').onclick=()=>{if(!G)return;if(G.mp){act('sp');return}G.speed=G.speed===1?1.5:G.speed===1.5?2:1;$('#speedBtn').textContent='Tempo '+String(G.speed).replace('.',',')+'×'};
 $('#placeCancel').onclick=()=>stopPlacing();$('#placeOk').onclick=e=>{e.stopPropagation();confirmPlace()};
 $('#ionBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.ion<1){toast('Der Orbital-Uplink lädt noch.');return}G.target=G.target==='ion'?null:'ion';G.sel=[];G.selB=null;stopPlacing();if(G.target)toast('Orbitalschlag: Tippe auf das Ziel. Trifft alles im Umkreis, ausser deinen Einheiten.',true);refreshUI(true)};
