@@ -409,6 +409,7 @@ const UDEF={
   engineer:{name:'Pionier',from:'barracks',cost:500,time:6,hp:50,speed:38,armor:'inf',r:6,sight:5,nav:'land',req:[],engineer:true},
   sniper:{name:'Scharfschütze',from:'barracks',cost:450,time:8,hp:50,speed:38,armor:'inf',r:6,sight:9,nav:'land',req:['tech'],weapon:{dmg:70,type:'snipe',range:8,rof:2.6}},
   medic:{name:'Sanitäter',from:'barracks',cost:300,time:5,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],heal:'inf'},
+  mech:{name:'Mechaniker',from:'barracks',cost:400,time:6,hp:70,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:['factory'],heal:'veh',fixB:true},
   commando:{name:'Kommandosoldat',from:'barracks',cost:1000,time:11,hp:140,speed:46,armor:'inf',r:6,sight:8,nav:'land',req:['tech'],weapon:{dmg:26,type:'demo',snd:'bullet',range:4.5,rof:.4,aa:true}},
   elite:{name:'Elite-Soldat',from:'barracks',cost:2000,time:16,hp:480,speed:52,armor:'inf',r:7,sight:10,nav:'land',req:['tech'],elite:true,limit:3,model:'commando',ms:1.3,gold:true,weapon:{dmg:42,type:'demo',snd:'bullet',range:6.5,rof:.45,salvo:2,aa:true}},
   exo:{name:'Exo-Soldat',from:'barracks',cost:900,time:9,hp:260,speed:44,armor:'inf',r:7,sight:7,nav:'land',req:[],disc:true,model:'commando',ms:1.15,weapon:{dmg:20,type:'bullet',range:5,rof:.3,aa:true}},
@@ -422,7 +423,7 @@ const UDEF={
   stealth:{name:'Tarnkappenpanzer',from:'factory',cost:1100,time:12,hp:380,speed:62,armor:'heavy',r:13,sight:7,nav:'land',req:['tech'],tech:'tarn',stealth:true,weapon:{dmg:52,type:'cannon',range:5,rof:1.8}},
   flametank:{name:'Flammenpanzer',from:'factory',cost:950,time:11,hp:480,speed:48,armor:'heavy',r:13,sight:6,nav:'land',req:['barracks'],weapon:{dmg:38,type:'flame',range:3.2,rof:.4,splash:1.1}},
   railtank:{name:'Railgun-Panzer',from:'factory',cost:1700,time:17,hp:520,speed:46,armor:'heavy',r:14,sight:8,nav:'land',req:['tech'],tech:'plasma',weapon:{dmg:160,type:'rail',snd:'laser',range:8.5,rof:3.4}},
-  mechanic:{name:'Werkstattwagen',from:'factory',cost:700,time:9,hp:320,speed:60,armor:'light',r:12,sight:6,nav:'land',req:['repair'],heal:'veh'},
+  mechanic:{name:'Werkstattwagen',from:'factory',cost:700,time:9,hp:320,speed:60,armor:'light',r:12,sight:6,nav:'land',req:['repair'],heal:'veh',fixB:true},
   hover:{name:'Luftkissenboot',from:'factory',cost:800,time:9,hp:280,speed:104,armor:'light',r:12,sight:8,nav:'amph',req:['radar'],weapon:{dmg:28,type:'rocket',range:5.5,rof:1.6,aa:true}},
   arty:{name:'Panzerhaubitze',from:'factory',cost:950,time:13,hp:220,speed:38,armor:'light',r:13,sight:7,nav:'land',req:[],weapon:{dmg:85,type:'shell',range:10,rof:3.4,splash:1.4}},
   mlrs:{name:'Raketenwerfer',from:'factory',cost:1400,time:15,hp:300,speed:42,armor:'light',r:14,sight:7,nav:'land',req:['tech'],weapon:{dmg:40,type:'rocket',range:11,rof:5,salvo:6,aa:true}},
@@ -438,7 +439,7 @@ const UDEF={
   gunship:{name:'Zerstörer',from:'shipyard',cost:1000,time:13,hp:650,speed:56,armor:'heavy',r:17,sight:8,nav:'sea',req:[],weapon:{dmg:70,type:'shell',range:8.5,rof:2.6,splash:1.1}},
   frigate:{name:'Raketenfregatte',from:'shipyard',cost:1400,time:16,hp:900,speed:44,armor:'heavy',r:20,sight:9,nav:'sea',req:['tech'],weapon:{dmg:52,type:'rocket',range:10,rof:2.8,salvo:2,aa:true}},
 };
-const UORDER_A=['rifle','rocket','flamer','medic','engineer','sniper','commando','elite','exo','scout','buggy','ifv','hover','aa','tank','flametank','mechanic','stealth','railtank','lasertank','arty','mlrs','titan','mcv','harvester'];
+const UORDER_A=['rifle','rocket','flamer','medic','mech','engineer','sniper','commando','elite','exo','scout','buggy','ifv','hover','aa','tank','flametank','mechanic','stealth','railtank','lasertank','arty','mlrs','titan','mcv','harvester'];
 const UORDER_L=['drone','heli','gunheli','jet','bomber'];
 // discoveries: hidden until found in a crate or a wreck (or, for the AI, over time)
 const DISC=['exo','buggy','lasertank','gunheli','railgun','drill'];
@@ -1177,6 +1178,45 @@ function fieldPaths(us,S,nav){const res=new Map(),memo=new Map(),tp=i=>[(i%MW)*T
 function los(ax,ay,bx,by,nav){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),n=Math.ceil(d/8);
   for(let i=1;i<n;i++){const x=ax+dx*i/n,y=ay+dy*i/n;if(!passableP(x+7,y+7,nav)||!passableP(x-7,y-7,nav)||!passableP(x+7,y-7,nav)||!passableP(x-7,y+7,nav))return false}return true}
 function pathTo(u,tx,ty){u.fpend=0;u.path=findPath(tf(u.x),tf(u.y),tx,ty,u.x,u.y,u.d.nav,G.units.length>300?30000:90000);u.pi=0}
+// ---------- healers (Sanitäter, Mechaniker, Werkstattwagen) work on their own ----------
+const HEAL_R=3.6,HEAL_SEEK=10,HEAL_LEASH=12;
+function healFits(d,o){return (d.heal==='inf')===(o.d.armor==='inf')}
+function healUnit(u,dt){const d=u.d;
+  // a new order from the player (any fresh dest) ends the automatic work
+  if(u.hAuto&&u.dest!==u.hDest){u.hAuto=false;u.hPost=null;u.hTg=null}
+  u.healT-=dt;
+  if(u.healT<=0){u.healT=.5;let any=false;const R2=HEAL_R*T;
+    for(const o of G.units){if(o===u||o.team!==u.team||o.dead||o.hp>=o.maxHp||!healFits(d,o))continue;
+      if(Math.hypot(o.x-u.x,o.y-u.y)<R2){o.hp=Math.min(o.maxHp,o.hp+o.maxHp*.05);any=true;if(isVis(o))fx('spark',o.x,o.y,{life:.3,green:1,h:altOf(o)+.3})}}
+    if(d.fixB)for(const b of G.buildings){if(b.team!==u.team||b.dead||!b.done||b.hp>=b.maxHp)continue;
+      if(Math.hypot(b.x-u.x,b.y-u.y)<R2+b.d.w*T*.5){b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.02);any=true;if(isVis(b))fx('spark',b.x+(Math.random()-.5)*b.d.w*T*.6,b.y+(Math.random()-.5)*b.d.h*T*.6,{life:.3,green:1,h:.6})}}
+    if(any&&Math.random()<.3)tT(u.team,'sfx','repair',u.x,u.y);
+    if(u.order==='idle'||u.hAuto)healSeek(u)}
+  if(u.order!=='idle'&&moveAlong(u,dt)){u.order='idle';u.gx=u.x;u.gy=u.y;u.path=null;
+    if(u.hAuto&&!u.hTg){u.hAuto=false;u.hPost=null}}
+}
+function healGo(u,tx,ty){u.order='move';u.target=null;setDest(u,tx,ty);u.hDest=u.dest;u.hAuto=true}
+function healSeek(u){const d=u.d,post=u.hPost||[u.x,u.y];
+  let t=u.hTg;
+  if(t&&(t.dead||t.hp>=t.maxHp||Math.hypot(t.x-post[0],t.y-post[1])>HEAL_LEASH*T))t=u.hTg=null;
+  if(!t){let bd=HEAL_SEEK*T;
+    for(const o of G.units){if(o===u||o.team!==u.team||o.dead||o.hp>=o.maxHp||!healFits(d,o))continue;
+      const nv=o.d.nav;if(nv==='air'||nv==='sea')continue;
+      const dd=Math.hypot(o.x-u.x,o.y-u.y);if(dd<bd&&Math.hypot(o.x-post[0],o.y-post[1])<HEAL_LEASH*T){bd=dd;t=o}}
+    if(d.fixB)for(const b of G.buildings){if(b.team!==u.team||b.dead||!b.done||b.hp>=b.maxHp||b.d.wall)continue;
+      const dd=Math.hypot(b.x-u.x,b.y-u.y)-b.d.w*T*.5;if(dd<bd&&Math.hypot(b.x-post[0],b.y-post[1])<HEAL_LEASH*T){bd=dd;t=b}}
+    u.hTg=t}
+  if(t){const reach=t.kind==='b'?HEAL_R*T*.7+t.d.w*T*.5:HEAL_R*T*.6,dd=Math.hypot(t.x-u.x,t.y-u.y);
+    if(!u.hPost)u.hPost=[u.x,u.y];
+    if(dd<reach){if(u.order!=='idle'){u.order='idle';u.path=null;u.gx=u.x;u.gy=u.y}u.hDest=u.dest;u.hAuto=true;return}
+    let tx=tf(t.x),ty=tf(t.y);if(t.kind==='b'){const f=nearestFree(tx,ty,6,d.nav);if(!f)return;tx=f[0];ty=f[1]}
+    if(u.order==='idle'||!u.dest||Math.hypot(u.dest[0]-tx,u.dest[1]-ty)>2)healGo(u,tx,ty);
+    return}
+  // nothing left to fix: walk back to where it stood
+  if(u.hPost){const p=u.hPost;
+    if(Math.hypot(p[0]-u.x,p[1]-u.y)>T*1.5){if(u.order==='idle'||!u.dest||u.dest[0]!==tf(p[0])||u.dest[1]!==tf(p[1]))healGo(u,tf(p[0]),tf(p[1]))}
+    else{u.hPost=null;u.hAuto=false;if(u.order!=='idle'){u.order='idle';u.path=null;u.gx=u.x;u.gy=u.y}}}
+}
 function setDest(u,tx,ty){u.dest=[tx,ty];u.stuckN=0;pathTo(u,tx,ty)}
 function spiralTiles(tx,ty,n,nav){const list=[];for(let r=0;r<=14&&list.length<n;r++){
   for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=tx+dx,y=ty+dy;if(passN(x,y,nav)&&!ore[y*MW+x]||(r===0&&passN(tx,ty,nav)))list.push([x,y,dx*dx+dy*dy])}}
@@ -1304,11 +1344,7 @@ function updateUnit(u,dt){
   if(d.harvester){updateHarv(u,dt);return}
   if(d.engineer){updateEng(u,dt);return}
   if(d.mcv){if(u.order!=='idle'&&moveAlong(u,dt)){u.order='idle';u.gx=u.x;u.gy=u.y;u.path=null}return}
-  if(d.heal){u.healT-=dt;if(u.healT<=0){u.healT=.6;let any=false;
-      for(const o of G.units){if(o===u||o.team!==u.team||o.dead||o.hp>=o.maxHp||(d.heal==='inf')!==(o.d.armor==='inf'))continue;
-        if(Math.hypot(o.x-u.x,o.y-u.y)<3.2*T){o.hp=Math.min(o.maxHp,o.hp+o.maxHp*.05);any=true;if(isVis(o))fx('spark',o.x,o.y,{life:.3,green:1,h:altOf(o)+.3})}}
-      if(any&&Math.random()<.3)tT(u.team,'sfx','repair',u.x,u.y)}
-    if(u.order!=='idle'&&moveAlong(u,dt)){u.order='idle';u.gx=u.x;u.gy=u.y;u.path=null}return}
+  if(d.heal){healUnit(u,dt);return}
   if(u.target&&u.target.dead){u.target=null;u.chaseT=0;
     if(u.order==='attack'){u.order='idle';u.path=null;u.gx=u.x;u.gy=u.y}
     else if(u.order==='amove'&&u.dest){u.path=null;u.fpend=1;u.repT=Math.random()*.4}
@@ -1419,10 +1455,10 @@ function updateBuilding(b,dt){
   if(b.d.income){const inc=b.d.income*(hasR(b.team,'erz')?1.5:1)*(tm.lowPow?.5:1)*(!tm.human?AD(tm.id).aiSpeed+.2:1);tm.credits+=inc*dt;
     if(tm.human){b.acc+=inc*dt;if(b.acc>=50){b.acc-=50;tm.stats.ore+=50;tT(b.team,'fx','text',b.x,b.y-20,{life:1.3,txt:'+50'})}}}
   if(b.d.heal==='inf'){b.healT-=dt;if(b.healT<=0){b.healT=.5;let any=false;
-    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp||u.d.armor!=='inf')continue;if(Math.hypot(u.x-b.x,u.y-b.y)<4.5*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.08);any=true;fx('spark',u.x,u.y,{life:.3,green:1,h:.4})}}
+    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp)continue;if(Math.hypot(u.x-b.x,u.y-b.y)<4.5*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.d.armor==='inf'?.08:.03));any=true;fx('spark',u.x,u.y,{life:.3,green:1,h:altOf(u)+.4})}}
     if(any)tT(b.team,'sfx','repair',b.x,b.y)}}
   if(b.type==='repair'){b.healT-=dt;if(b.healT<=0){b.healT=.5;let any=false;
-    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp||u.d.armor==='inf')continue;if(Math.hypot(u.x-b.x,u.y-b.y)<3.6*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.06);any=true;fx('spark',u.x,u.y,{life:.3,green:1,h:altOf(u)+.4})}}
+    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp)continue;if(Math.hypot(u.x-b.x,u.y-b.y)<3.6*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.d.armor==='inf'?.03:.06));any=true;fx('spark',u.x,u.y,{life:.3,green:1,h:altOf(u)+.4})}}
     if(any)tT(b.team,'sfx','repair',b.x,b.y)}}
   const w=b.d.weapon;if(!w||G.time-b.born<1.2)return;
   if(b.type==='laser'&&tm.lowPow)return;
@@ -2301,13 +2337,15 @@ function soldier(body,tm,tg,kind){
   for(const s of[-1,1])addM(body,box(.05,.15,.05),cm,0,.075,s*.04);
   addM(body,box(.08,.14,.12),cm,0,.21,0);addM(body,box(.085,.08,.125),Mt.olive,.005,.23,0);
   addM(body,box(.02,.03,.126),tm,0,.27,0,false);
-  addM(body,sph(.04,8),Mt.skin,0,.31,0);if(kind==='commando')addM(body,cyl(.046,.05,.022,10),teamDark(body.userData.team||0),.004,.345,0).rotation.z=-.25;else addM(body,geo('helm',()=>new THREE.SphereGeometry(.05,10,6,0,Math.PI*2,0,Math.PI/2)),kind==='engineer'?Mt.yellow:kind==='medic'?Mt.white:Mt.olive,0,.315,0);
+  addM(body,sph(.04,8),Mt.skin,0,.31,0);if(kind==='commando')addM(body,cyl(.046,.05,.022,10),teamDark(body.userData.team||0),.004,.345,0).rotation.z=-.25;else addM(body,geo('helm',()=>new THREE.SphereGeometry(.05,10,6,0,Math.PI*2,0,Math.PI/2)),kind==='engineer'?Mt.yellow:kind==='medic'?Mt.white:kind==='mech'?Mt.orange:Mt.olive,0,.315,0);
   for(const s of[-1,1])addM(body,box(.04,.1,.035),cm,.03,.2,s*.075).rotation.z=-.6;
   if(kind==='rocket'){addM(body,cyl(.03,.03,.3,8),Mt.olive,.04,.3,.06).rotation.z=Math.PI/2;addM(body,cyl(.035,.03,.04,8),Mt.dark,.2,.3,.06).rotation.z=Math.PI/2}
   else if(kind==='flamer'){addM(body,cyl(.035,.035,.14,8),Mt.red,-.07,.22,-.03);addM(body,cyl(.035,.035,.14,8),Mt.red,-.07,.22,.03);addM(body,box(.18,.02,.02),Mt.gun,.1,.18,.06)}
   else if(kind==='engineer'){addM(body,box(.07,.05,.04),Mt.orange,.04,.12,-.08);addM(body,box(.086,.06,.126),Mt.orange,.005,.2,0)}
   else if(kind==='medic'){const cr=smat('crossG',{color:'#2fa84a',roughness:.6,emissive:'#0c3a16',emissiveIntensity:.5});addM(body,box(.07,.1,.1),Mt.white,-.075,.22,0);addM(body,box(.072,.03,.012),cr,-.075,.23,.055,false);addM(body,box(.072,.012,.03),cr,-.075,.23,.055,false);
     for(const s of[-1,1])addM(body,box(.03,.025,.012),Mt.white,.0,.235,s*.064,false);addM(body,box(.05,.05,.06),Mt.olive,.04,.14,.07)}
+  else if(kind==='mech'){addM(body,box(.07,.09,.11),Mt.gun,-.075,.21,0);addM(body,box(.02,.03,.13),Mt.orange,-.075,.27,0,false);addM(body,box(.03,.06,.09),Mt.orange,.07,.1,.08);
+    addM(body,box(.2,.02,.024),Mt.gun,.1,.2,.06);addM(body,box(.04,.045,.024),Mt.gun,.2,.2,.06,false)}
   else if(kind==='commando'){addM(body,box(.24,.024,.024),Mt.gun,.12,.2,.06);addM(body,box(.06,.08,.1),Mt.dark,-.07,.21,0);addM(body,box(.03,.03,.05),Mt.orange,-.1,.25,0,false);addM(body,box(.02,.02,.02),Mt.red,-.1,.27,.02,false)}
   else if(kind==='sniper'){addM(body,box(.36,.018,.018),Mt.gun,.15,.22,.06);addM(body,cyl(.016,.016,.07,6),Mt.glass,.1,.245,.06).rotation.z=Math.PI/2}
   else addM(body,box(.2,.022,.022),Mt.gun,.1,.2,.06);
@@ -2321,7 +2359,7 @@ function makeUnit(type,team){
     const tgt=g.userData.turret||b;if(D.gold){const gm=smat('eliteGold',{color:'#e8b030',emissive:'#ff9a00',emissiveIntensity:.55,roughness:.3,metalness:.6});addM(b,box(.1,.02,.1),gm,0,.37,0,false);for(const z of[-.06,.06])addM(b,box(.03,.012,.03),gm,0,.255,z,false)}else protoGlow(tgt,0,.22,0,1.4);return g}}
   const g=new THREE.Group(),body=new THREE.Group(),Mt=R.mats,tm=teamMat(team),td=teamDark(team),tg=teamGlow(team);g.add(body);g.userData.body=body;
   let turret=null;
-  if(['rifle','rocket','flamer','engineer','sniper','medic','commando'].includes(type)){body.userData.team=team;soldier(body,tm,tg,type);body.scale.setScalar(type==='commando'?1.28:1.2)}
+  if(['rifle','rocket','flamer','engineer','sniper','medic','mech','commando'].includes(type)){body.userData.team=team;soldier(body,tm,tg,type);body.scale.setScalar(type==='commando'?1.28:1.2)}
   else if(type==='flametank'){
     tracks(body,.84,.24,.1,Mt.rubber,Mt.gun,6);addM(body,profGeo('mbt',[[-.44,.08],[.36,.08],[.46,.16],[.3,.24],[-.44,.26]],.5),Mt.camo,0,0,0);
     for(const z of[-.12,.12]){addM(body,cyl(.075,.075,.34,12),Mt.orange,-.3,.33,z).rotation.z=Math.PI/2;addM(body,cyl(.078,.078,.03,12),Mt.dark,-.3,.33,z,false).rotation.z=Math.PI/2}
@@ -3385,7 +3423,7 @@ const RANKN=['Gefr.','Uffz.','Fw.','Lt.'];
 function assignChar(u){let r=Math.random()*CHW,c=CHARS[0];for(const k of CHARS){r-=k.w;if(r<=0){c=k;break}}
   u.ch=c;u.nm=c.names[(Math.random()*c.names.length)|0];u.vseed=(Math.random()*997)|0;u.vp=(Math.random()-.5)*.16}
 // voice profile per unit type: pitch, rate, volume (troops higher and quicker, heavy armour deep and slow)
-const VPROF={rifle:[1,1.045],rocket:[0.972,1.022],flamer:[0.923,0.991],engineer:[1.052,1.067],sniper:[0.951,0.955,0.8],medic:[1.028,1.036],commando:[0.937,1],
+const VPROF={rifle:[1,1.045],rocket:[0.972,1.022],flamer:[0.923,0.991],engineer:[1.052,1.067],sniper:[0.951,0.955,0.8],medic:[1.028,1.036],mech:[0.985,1.03],commando:[0.937,1],
   scout:[1.07,1.113],ifv:[0.965,1.045],aa:[0.982,1.045],tank:[0.881,0.982],stealth:[0.93,0.955,0.8],arty:[0.902,0.978],mlrs:[0.916,1],titan:[0.797,0.919],harvester:[0.958,0.955],
   flametank:[0.888,1],railtank:[0.909,0.991],mechanic:[0.993,1.036],hover:[1.042,1.09],drone:[1.14,1.135],heli:[1.042,1.081],bomber:[0.867,0.973],jet:[1.028,1.126],
   boat:[1,1.054],sub:[0.86,0.955,0.85],gunship:[0.895,1],frigate:[0.881,0.982]};
