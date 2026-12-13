@@ -565,7 +565,9 @@ function audioInit(){
   if(SND.ctx){if(SND.ctx.state!=='running')SND.ctx.resume();return}
   try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();SND.ctx=c;
     const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=5;comp.connect(c.destination);
-    SND.out=c.createGain();SND.out.gain.value=.55;SND.out.connect(comp);
+    SND.out=c.createGain();SND.out.gain.value=.55;
+    // radio voices get their own bus; everything else ducks a little while someone talks
+    SND.duck=c.createGain();SND.out.connect(SND.duck);SND.duck.connect(comp);SND.vo=c.createGain();SND.vo.gain.value=.55;SND.vo.connect(comp);
     // short battlefield echo (generated impulse, no files): heavy weapons and far sounds get a tail
     try{const rl=Math.floor(c.sampleRate*1.4),ir=c.createBuffer(2,rl,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<rl;i++){const k=i/rl;d[i]=(Math.random()*2-1)*Math.pow(1-k,3.2)*(i<c.sampleRate*.012?0:1)}}
       const cv=c.createConvolver();cv.buffer=ir;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;const rg=c.createGain();rg.gain.value=.5;cv.connect(lp);lp.connect(rg);rg.connect(SND.out);SND.rev=cv}catch(e){SND.rev=null}
@@ -586,7 +588,7 @@ function sndWake(gest){const c=SND.ctx;if(!c||c.state==='running'||c.state==='cl
   if(gest){try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}
     // iOS sometimes leaves the context stuck after a phone call: build a fresh one on the next taps
     clearTimeout(SND.stuckT);SND.stuckT=setTimeout(()=>{if(SND.ctx===c&&c.state!=='running'&&!document.hidden){SND.stuckN=(SND.stuckN||0)+1;if(SND.stuckN>=2)sndRebuild()}},900)}}
-function sndRebuild(){const old=SND.ctx;SND.stuckN=0;try{old&&old.close()}catch(e){}SND.ctx=null;SND.out=SND.rev=SND.amb=SND.ambF=null;
+function sndRebuild(){const old=SND.ctx;SND.stuckN=0;try{old&&old.close()}catch(e){}SND.ctx=null;SND.out=SND.rev=SND.amb=SND.ambF=SND.duck=SND.vo=null;
   try{CLIP.chain=null;CLIP.src=null;CLIP.cur=null;CLIP.q=[];CLIP.until=0}catch(e){}
   try{if(LM.timer)clearInterval(LM.timer);LM.timer=null;LM.g=null;LM.nb=null;LM.playing=false}catch(e){}
   audioInit();try{if(window.onSndRebuild)window.onSndRebuild()}catch(e){}
@@ -3609,23 +3611,26 @@ function clipDecode(a){const copy=a.slice(0);
   const dec=(c,buf)=>new Promise((res,rej)=>{let done=0;const ok=b=>{if(!done){done=1;res(b)}},no=e=>{if(!done){done=1;rej(e)}};try{const p=c.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}});
   let oc=null;try{const O=window.OfflineAudioContext;if(O)oc=new O(1,16000,16000)}catch(e){oc=null}
   return oc?dec(oc,a).catch(()=>dec(SND.ctx,copy)):dec(SND.ctx,copy)}
-function clipChain(){if(CLIP.chain)return CLIP.chain;const c=SND.ctx,hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),ws=c.createWaveShaper(),lp=c.createBiquadFilter(),g=c.createGain();
-  hp.type='highpass';hp.frequency.value=330;hp.Q.value=.7;pk.type='peaking';pk.frequency.value=1700;pk.Q.value=.9;pk.gain.value=5;lp.type='lowpass';lp.frequency.value=3500;lp.Q.value=.9;
-  const n=1024,cu=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cu[i]=Math.tanh(x*2)/Math.tanh(2)}ws.curve=cu;g.gain.value=1.35;
-  hp.connect(pk);pk.connect(ws);ws.connect(lp);lp.connect(g);g.connect(SND.out||c.destination);CLIP.chain=hp;return hp}
+// clear radio: wide band (170 Hz to 7.5 kHz) keeps the consonants, presence lift, only a light drive (was 330-3500 Hz with heavy distortion)
+function clipChain(){if(CLIP.chain)return CLIP.chain;const c=SND.ctx,hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),hs=c.createBiquadFilter(),ws=c.createWaveShaper(),lp=c.createBiquadFilter(),g=c.createGain();
+  hp.type='highpass';hp.frequency.value=170;hp.Q.value=0;pk.type='peaking';pk.frequency.value=2800;pk.Q.value=.8;pk.gain.value=4;hs.type='highshelf';hs.frequency.value=5000;hs.gain.value=3;lp.type='lowpass';lp.frequency.value=7500;lp.Q.value=0;
+  const n=1024,cu=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cu[i]=Math.tanh(x*1.2)/Math.tanh(1.2)}ws.curve=cu;ws.oversample='2x';g.gain.value=1.62;
+  hp.connect(pk);pk.connect(hs);hs.connect(ws);ws.connect(lp);lp.connect(g);g.connect(SND.vo||SND.out||c.destination);CLIP.chain=hp;return hp}
+// battle noise steps back while a voice talks
+function clipDuck(dur){const d=SND.duck,c=SND.ctx;if(!d||!c)return;const t=c.currentTime;d.gain.cancelScheduledValues(t);d.gain.setTargetAtTime(.5,t,.04);d.gain.setTargetAtTime(1,t+dur+.05,.3)}
 const clipBusy=()=>performance.now()<CLIP.until;
 // level match: the radio chain (band-limited + drive) and the clean narrator end up equally loud
 const VOLVL={radio:1,dry:1};
-function clipStop(){if(CLIP.src){try{CLIP.src.stop()}catch(e){}CLIP.src=null}CLIP.until=0}
+function clipStop(){if(CLIP.src){try{CLIP.src.stop()}catch(e){}CLIP.src=null}CLIP.until=0;if(SND.duck&&SND.ctx){const t=SND.ctx.currentTime;SND.duck.gain.cancelScheduledValues(t);SND.duck.gain.setTargetAtTime(1,t,.2)}}
 // returns seconds played, 0 if the clip is not available (yet)
 function playClip(vid,k,i,rate=1,vol=1,dry=false){const c=SND.ctx;if(!c||c.state!=='running'||!CLIP.meta)return 0;const m=CLIP.meta.v[vid],a=m&&m.k[k];if(!a)return 0;
   const b=CLIP.buf[vid];if(!b){clipLoad(vid,true);return 0}const e=a[i]||a[0];if(!e)return 0;clipStop();
   const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol*(e[2]||1)*(dry?VOLVL.dry:VOLVL.radio);s.connect(g);
   try{if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel()}catch(x){}
-  if(dry){const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;g.connect(hp);hp.connect(SND.out||c.destination)}else g.connect(clipChain());
+  if(dry){const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;g.connect(hp);hp.connect(SND.vo||SND.out||c.destination)}else g.connect(clipChain());
   const st=Math.max(0,e[0]-.02),d=e[1]+.07;try{s.start(c.currentTime+.04,st,d)}catch(x){return 0}CLIP.src=s;s.onended=()=>{if(CLIP.src===s)CLIP.src=null};
-  const real=d/rate;CLIP.until=performance.now()+real*1000+120;
-  if(!dry){const pv=PV;PV=1;try{noise('bandpass',2600,2600,real+.04,.008,.6,.04);noise('bandpass',3200,1800,.08,.05,2,real+.06)}catch(x){}PV=pv}
+  const real=d/rate;CLIP.until=performance.now()+real*1000+120;clipDuck(real+.04);
+  if(!dry){const pv=PV;PV=1;try{noise('bandpass',2600,2600,real+.04,.004,.6,.04);noise('bandpass',3200,1800,.08,.05,2,real+.06)}catch(x){}PV=pv}
   return real}
 const clipHas=(vid,k)=>!!(CLIP.meta&&CLIP.meta.v[vid]&&CLIP.meta.v[vid].k[k]);
 // one fixed voice per vehicle type, every soldier gets his or her own
