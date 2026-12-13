@@ -1061,22 +1061,33 @@ function playerInput() {
 
 /* ---------- Ton und Musik (synthetisch, eigene Melodie) ---------- */
 let AC = null, snd = null, soundOn = true, musicOn = true, mus = null;
-const MUSV = 0.17, VOV = 0.36, DUCK = 0.3; // Musik lauter, Stimmen leiser: Stimmen liegen nur noch etwa 6–8 dB über der Musik
+const MUSV = 0.17, VOV = 0.25, VOO = 0.5, DUCK = 0.62; // Stimmen v7: leiser (−3 dB) und Musik wird nur sanft abgesenkt; VOO = Lautstärke der Gegner-Rufe relativ zur eigenen Figur
 try { soundOn = localStorage.getItem("evc24-sound") !== "0"; musicOn = localStorage.getItem("evc24-music") !== "0"; } catch (e) {}
 /* Stimmen: kurze, eigene Ausrufe pro Figur (Piper-TTS, vorab erzeugt, Lizenz siehe kart-voices.txt) */
-const VO_IDX = {"kaito.go":[0.0,2.668],"kaito.boost":[2.788,1.356],"kaito.hit":[4.264,1.877],"kaito.hitOther":[6.261,1.257],"kaito.super":[7.638,2.999],"kaito.win":[10.758,3.787],"kaito.pass":[14.664,1.564],"kaito.lose":[16.348,1.49],"mira.go":[17.958,2.416],"mira.boost":[20.493,2.265],"mira.hit":[22.879,2.867],"mira.hitOther":[25.865,1.723],"mira.super":[27.708,1.049],"mira.win":[28.877,1.981],"mira.pass":[30.978,1.484],"mira.lose":[32.581,2.05],"ren.go":[34.751,1.061],"ren.boost":[35.932,1.257],"ren.hit":[37.308,1.718],"ren.hitOther":[39.146,0.785],"ren.super":[40.052,1.223],"ren.win":[41.394,1.255],"ren.pass":[42.769,1.077],"ren.lose":[43.966,2.256],"yuki.go":[46.343,1.063],"yuki.boost":[47.525,1.538],"yuki.hit":[49.184,2.187],"yuki.hitOther":[51.491,2.735],"yuki.super":[54.346,2.082],"yuki.win":[56.549,1.212],"yuki.pass":[57.88,0.877],"yuki.lose":[58.877,2.449],"taro.go":[61.447,1.715],"taro.boost":[63.281,2.002],"taro.hit":[65.404,3.59],"taro.hitOther":[69.114,1.942],"taro.super":[71.176,1.767],"taro.win":[73.063,2.82],"taro.pass":[76.003,1.935],"taro.lose":[78.058,2.015],"hana.go":[80.193,1.3],"hana.boost":[81.613,1.34],"hana.hit":[83.072,1.364],"hana.hitOther":[84.556,0.891],"hana.super":[85.567,1.061],"hana.win":[86.748,2.367],"hana.pass":[89.235,2.003],"hana.lose":[91.358,1.77],"momo.go":[93.249,1.585],"momo.boost":[94.954,1.118],"momo.hit":[96.192,1.352],"momo.hitOther":[97.663,1.612],"momo.super":[99.396,2.304],"momo.win":[101.82,2.53],"momo.pass":[104.47,1.344],"momo.lose":[105.933,1.35],"tobi.go":[107.404,1.469],"tobi.boost":[108.992,1.948],"tobi.hit":[111.06,2.98],"tobi.hitOther":[114.16,2.151],"tobi.super":[116.431,2.99],"tobi.win":[119.541,1.779],"tobi.pass":[121.441,0.982],"tobi.lose":[122.543,1.72]};
-let voBuf = null, voLoading = false, voLast = -9;
+const VO_IDX = {"kaito.go":[[0.0,1.231],[1.331,0.68]],"kaito.boost":[[2.11,0.792],[3.002,0.727]],"kaito.trick":[[3.829,0.69],[4.619,0.928]],"kaito.item":[[5.647,0.832],[6.579,1.474]],"kaito.hitOther":[[8.153,0.483],[8.737,1.46]],"kaito.hit":[[10.297,1.33],[11.727,0.62]],"kaito.pass":[[12.447,0.611],[13.158,0.941]],"kaito.super":[[14.199,1.138]],"kaito.win":[[15.437,1.548]],"kaito.lose":[[17.085,1.512]],"mira.go":[[18.697,1.366],[20.163,1.444]],"mira.boost":[[21.707,0.732],[22.539,2.458]],"mira.trick":[[25.097,0.597],[25.794,0.546]],"mira.item":[[26.44,1.406],[27.946,1.999]],"mira.hitOther":[[30.045,1.523],[31.667,1.281]],"mira.hit":[[33.048,1.327],[34.475,1.16]],"mira.pass":[[35.736,1.049],[36.885,1.347]],"mira.super":[[38.332,2.044]],"mira.win":[[40.476,1.764],[42.341,2.022]],"mira.lose":[[44.462,1.37]],"ren.go":[[45.932,0.714],[46.746,0.956]],"ren.boost":[[47.802,1.162],[49.064,2.492]],"ren.trick":[[51.656,0.837],[52.594,0.676]],"ren.item":[[53.37,0.96],[54.429,1.641]],"ren.hitOther":[[56.17,0.458],[56.728,1.769]],"ren.hit":[[58.597,0.573],[59.27,1.947]],"ren.pass":[[61.318,0.639],[62.057,0.692]],"ren.super":[[62.849,1.347]],"ren.win":[[64.296,2.052],[66.448,1.238]],"ren.lose":[[67.786,3.175]],"yuki.go":[[71.061,0.981],[72.142,0.785]],"yuki.boost":[[73.027,1.22],[74.347,0.642]],"yuki.trick":[[75.089,1.672],[76.861,0.773]],"yuki.item":[[77.734,1.93],[79.764,0.783]],"yuki.hitOther":[[80.647,1.922],[82.669,2.053]],"yuki.hit":[[84.823,1.295],[86.218,0.439]],"yuki.pass":[[86.757,1.361],[88.218,0.88]],"yuki.super":[[89.197,1.146]],"yuki.win":[[90.443,0.716],[91.259,2.784]],"yuki.lose":[[94.143,2.935]],"taro.go":[[97.179,1.662],[98.941,1.253]],"taro.boost":[[100.294,0.576],[100.97,0.735]],"taro.trick":[[101.805,1.811],[103.715,0.857]],"taro.item":[[104.673,1.183],[105.956,1.272]],"taro.hitOther":[[107.327,1.866],[109.293,0.584]],"taro.hit":[[109.978,1.066],[111.144,1.054]],"taro.pass":[[112.297,0.911],[113.309,0.959]],"taro.super":[[114.368,0.947]],"taro.win":[[115.414,1.689],[117.204,1.181]],"taro.lose":[[118.485,2.357]],"hana.go":[[120.942,1.171],[122.214,2.328]],"hana.boost":[[124.642,2.049],[126.791,0.614]],"hana.trick":[[127.505,0.91],[128.514,1.909]],"hana.item":[[130.523,1.091],[131.714,1.918]],"hana.hitOther":[[133.733,0.784],[134.617,1.331]],"hana.hit":[[136.048,0.722],[136.87,1.226]],"hana.pass":[[138.196,1.037],[139.333,1.337]],"hana.super":[[140.77,3.095]],"hana.win":[[143.964,1.579],[145.643,3.411]],"hana.lose":[[149.154,1.97]],"momo.go":[[151.225,1.282],[152.607,1.246]],"momo.boost":[[153.953,1.419],[155.472,0.627]],"momo.trick":[[156.199,0.649],[156.948,1.035]],"momo.item":[[158.083,1.163],[159.347,0.956]],"momo.hitOther":[[160.402,0.672],[161.174,1.103]],"momo.hit":[[162.377,1.332],[163.809,0.438]],"momo.pass":[[164.347,0.993],[165.44,1.279]],"momo.super":[[166.818,2.045]],"momo.win":[[168.964,1.254],[170.318,1.666]],"momo.lose":[[172.084,1.402]],"tobi.go":[[173.586,1.649],[175.334,0.836]],"tobi.boost":[[176.271,1.814],[178.185,0.884]],"tobi.trick":[[179.168,1.181],[180.449,1.182]],"tobi.item":[[181.731,1.272],[183.104,2.56]],"tobi.hitOther":[[185.764,1.336],[187.199,1.577]],"tobi.hit":[[188.876,1.626],[190.602,0.762]],"tobi.pass":[[191.464,1.133],[192.697,0.741]],"tobi.super":[[193.538,2.376]],"tobi.win":[[196.014,1.86],[197.974,1.405]],"tobi.lose":[[199.479,1.879]]};
+let voBuf = null, voLoading = false, voLast = -9, voOther = -9; const voPick = {};
 function voLoad() {
   if (voBuf || voLoading || !AC) return; voLoading = true;
   let url; try { url = window.__KART_VO || new URL("kart-voices.mp3", import.meta.url).href; } catch (e) { return; }
   (url.startsWith("data:") ? Promise.resolve(Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0)).buffer) : fetch(url).then((r) => { if (!r.ok) throw new Error("vo"); return r.arrayBuffer(); })).then((b) => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then((buf) => { voBuf = buf; }).catch(() => {});
 }
-function voice(ch, key, force) {
+function voice(ch, key, force, from) {
   if (key === "hitOther" && me && ch === me.ch) dayEv("hit");
-  if (!voBuf || !soundOn || !snd) return; const now = AC.currentTime; if (!force && now - voLast < 1.4) return;
-  const e = VO_IDX[ch.id + "." + key]; if (!e) return; voLast = now + e[1];
-  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = voBuf; g.gain.value = VOV; src.connect(g); g.connect(snd.voBus); src.start(0, e[0], e[1] + 0.02);
-  const mg = snd.master.gain, t = AC.currentTime; mg.cancelScheduledValues(t); mg.setValueAtTime(mg.value, t); mg.linearRampToValueAtTime(DUCK, t + 0.08); mg.setValueAtTime(DUCK, t + e[1]); mg.linearRampToValueAtTime(soundOn ? 0.5 : 0, t + e[1] + 0.35);
+  if (!voBuf || !soundOn || !snd) return; const now = AC.currentTime;
+  const vs = VO_IDX[ch.id + "." + key]; if (!vs || !vs.length) return;
+  // Gegner-Rufe: leiser, seitlich im Raum, eigene Sperrzeit, nie über der eigenen Figur
+  if (from && !from.isMe) {
+    if (now < voLast - 0.2 || now - voOther < 2.2) return; voOther = now;
+  } else if (!force && now - voLast < 1.2) return;
+  let n = (Math.random() * vs.length) | 0; const lk = ch.id + key; if (vs.length > 1 && n === voPick[lk]) n = (n + 1) % vs.length; voPick[lk] = n;
+  const e = vs[n], other = from && !from.isMe;
+  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = voBuf; src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.03;
+  let out = g;
+  if (other) { const d = Math.abs(dS(from.s, me.s)); g.gain.value = VOV * VOO * clamp(1.2 - d / 30, 0.25, 1); if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp((from.d - me.d) / 6, -0.8, 0.8); g.connect(p); out = p; } }
+  else { g.gain.value = VOV; voLast = now + e[1]; }
+  src.connect(g); out.connect(snd.voBus); src.start(0, e[0], e[1] + 0.02);
+  if (other) return;
+  const mg = snd.master.gain, t = AC.currentTime; mg.cancelScheduledValues(t); mg.setValueAtTime(mg.value, t); mg.linearRampToValueAtTime(soundOn ? DUCK * 0.5 : 0, t + 0.06); mg.setValueAtTime(soundOn ? DUCK * 0.5 : 0, t + e[1]); mg.linearRampToValueAtTime(soundOn ? 0.5 : 0, t + e[1] + 0.3);
 }
 function initSound() {
   if (AC || !(window.AudioContext || window.webkitAudioContext)) return;
@@ -1107,19 +1118,36 @@ function tone(freq, t0, dur, type, vol, dest, slide) {
   e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(vol, t0 + 0.01); e.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
   o.connect(e); e.connect(dest); o.start(t0); o.stop(t0 + dur + 0.05);
 }
-function sfx(kind) {
-  if (!AC || !soundOn) return; const t0 = AC.currentTime, d = snd.master;
-  if (kind === "box") [0, 1, 2].forEach((i) => tone(NT(84 + i * 4), t0 + i * 0.05, 0.12, "square", 0.08, d));
-  else if (kind === "chip") tone(NT(91), t0, 0.12, "sine", 0.14, d, NT(96));
-  else if (kind === "boost") { tone(180, t0, 0.5, "sawtooth", 0.08, d, 900); }
-  else if (kind === "hit") { tone(220, t0, 0.4, "square", 0.12, d, 60); }
-  else if (kind === "beep") tone(NT(76), t0, 0.18, "square", 0.1, d);
-  else if (kind === "go") tone(NT(88), t0, 0.5, "square", 0.12, d);
-  else if (kind === "item") tone(NT(72), t0, 0.2, "triangle", 0.12, d, NT(84));
-  else if (kind === "super") [0, 1, 2, 3, 4].forEach((i) => tone(NT(72 + [0, 4, 7, 12, 16][i]), t0 + i * 0.06, 0.25, "square", 0.08, d));
-  else if (kind === "lap") [0, 1].forEach((i) => tone(NT(84 + i * 5), t0 + i * 0.12, 0.2, "triangle", 0.12, d));
-  else if (kind === "wall") tone(140, t0, 0.18, "triangle", 0.12, d, 70);
+function nz(t0, dur, f0, f1, q, vol, dest, type) {
+  const n = AC.createBufferSource(), f = AC.createBiquadFilter(), e = AC.createGain(); n.buffer = snd.nb; f.type = type || "bandpass"; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.03, dur * 0.3)); e.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+  n.connect(f); f.connect(e); e.connect(dest); n.start(t0, Math.random() * 0.5); n.stop(t0 + dur + 0.05);
 }
+function bell(freq, t0, dur, vol, dest) { tone(freq, t0, dur, "sine", vol, dest); tone(freq * 2.01, t0, dur * 0.5, "sine", vol * 0.35, dest); tone(freq * 3.02, t0, dur * 0.25, "triangle", vol * 0.12, dest); }
+let sfxBus = null;
+function sfx(kind) {
+  if (!AC || !soundOn) return; const t0 = AC.currentTime;
+  if (!sfxBus) { sfxBus = AC.createGain(); sfxBus.gain.value = 0.85; const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7000; sfxBus.connect(lp); lp.connect(snd.master); }
+  const d = sfxBus, j = 1 + (Math.random() - 0.5) * 0.06; // leichte Tonhöhen-Streuung, damit nichts mechanisch klingt
+  if (kind === "box") { nz(t0, 0.25, 2500, 6000, 2, 0.05, d); [0, 1, 2, 3].forEach((i) => bell(NT(79 + [0, 4, 7, 12][i]) * j, t0 + i * 0.045, 0.22, 0.06, d)); }
+  else if (kind === "roll") tone(NT(84 + ((Math.random() * 5) | 0) * 2), t0, 0.05, "triangle", 0.035, d);
+  else if (kind === "item") { bell(NT(84) * j, t0, 0.3, 0.09, d); bell(NT(91) * j, t0 + 0.07, 0.35, 0.07, d); }
+  else if (kind === "throw") { nz(t0, 0.22, 900, 3500, 1.5, 0.16, d); tone(420 * j, t0, 0.18, "triangle", 0.06, d, 900); }
+  else if (kind === "chip") { bell(NT(86) * j, t0, 0.16, 0.07, d); bell(NT(93) * j, t0 + 0.06, 0.22, 0.06, d); }
+  else if (kind === "boost") { nz(t0, 0.6, 400, 3200, 1.2, 0.16, d); tone(160 * j, t0, 0.5, "sawtooth", 0.035, d, 640); tone(320 * j, t0, 0.45, "triangle", 0.05, d, 1100); }
+  else if (kind === "hit") { tone(150, t0, 0.25, "sine", 0.28, d, 45); nz(t0, 0.3, 2500, 500, 0.8, 0.14, d); [0, 1, 2, 3].forEach((i) => tone(NT(79 - i * 3) * j, t0 + 0.08 + i * 0.08, 0.1, "triangle", 0.05, d)); }
+  else if (kind === "wall") { tone(110 * j, t0, 0.16, "sine", 0.17, d, 55); nz(t0, 0.12, 1200, 300, 1, 0.1, d); }
+  else if (kind === "bonk") { tone(300 * j, t0, 0.12, "sine", 0.09, d, 140); tone(180 * j, t0 + 0.06, 0.25, "sine", 0.07, d, 90); }
+  else if (kind === "beep") { tone(NT(72), t0, 0.22, "triangle", 0.14, d); tone(NT(84), t0, 0.12, "sine", 0.05, d); }
+  else if (kind === "go") { [0, 4, 7, 12].forEach((n) => tone(NT(79 + n), t0, 0.55, "triangle", 0.08, d)); tone(NT(91), t0, 0.5, "sine", 0.06, d); nz(t0, 0.5, 1500, 5000, 1, 0.05, d); }
+  else if (kind === "super") { [0, 4, 7, 12, 16].forEach((n, i) => bell(NT(72 + n), t0 + i * 0.055, 0.3, 0.06, d)); nz(t0, 0.7, 600, 4000, 1, 0.08, d); }
+  else if (kind === "trick") { nz(t0, 0.25, 1500, 6000, 2, 0.08, d); tone(NT(84) * j, t0, 0.15, "triangle", 0.06, d, NT(96)); }
+  else if (kind === "lap") { bell(NT(84), t0, 0.3, 0.08, d); bell(NT(89), t0 + 0.12, 0.4, 0.08, d); }
+  else if (kind === "final") { [0, 1, 2].forEach((i) => bell(NT(84 + i * 5), t0 + i * 0.12, 0.4, 0.08, d)); }
+  else if (kind === "land") tone(120, t0, 0.12, "sine", 0.12, d, 70);
+}
+function sparkSfx(tier) { if (!AC || !soundOn) return; const t0 = AC.currentTime; [0, 1].forEach((i) => tone(NT([0, 88, 91, 96][tier] + i * 12), t0 + i * 0.04, 0.12, "triangle", 0.05, snd.master)); nz(t0, 0.15, 3000, 8000, 3, 0.04, snd.master); }
 /* ruhige Lobby-Musik für Menü und Garage: eigene Akkordfolge, weiche Flächen, Zupf-Arpeggio, kaum Schlagzeug */
 const LCH = [[65, 69, 72, 76], [64, 67, 71, 74], [62, 65, 69, 72], [60, 64, 67, 71]];
 const LMEL = [76, 0, 0, 79, 0, 77, 76, 0, 74, 0, 72, 0, 74, 0, 0, 0, 72, 0, 0, 74, 0, 76, 79, 0, 77, 0, 76, 0, 74, 0, 0, 0];
@@ -1186,17 +1214,17 @@ function hit(r, why) {
   if (r.shield > 0) { r.shield = 0; if (r.isMe) say("Schild hat geblockt!", "#7fd4ff"); return; }
   r.spin = 1.1 * (r.vt.hit); r.v *= r.vt.hit < 1 ? 0.5 : 0.35; r.drift = 0; r.boost = 0; r.chips = Math.max(0, r.chips - 2);
   const p = r.obj.position; for (let i = 0; i < 14; i++) emit(p, V1.set((rnd() - 0.5) * 6, 2 + rnd() * 4, (rnd() - 0.5) * 6), PCOL.yellow, 0.8);
-  if (r.isMe) { shake = 0.8; sfx("hit"); say(why || "Erwischt!", "#ff7a7a"); voice(r.ch, "hit", true); }
+  if (r.isMe) { shake = 0.8; sfx("hit"); say(why || "Erwischt!", "#ff7a7a"); voice(r.ch, "hit", true); } else if (me && Math.abs(dS(r.s, me.s)) < 30) { if (Math.abs(dS(r.s, me.s)) < 14) sfx("bonk"); voice(r.ch, "hit", false, r); }
 }
 function useItem(r) {
   if (!r.item || r.roul > 0 || r.spin > 0) return; const it = r.item; r.item = null;
   if (it === "tripel") { r.tri = (r.tri || 3) - 1; if (r.tri > 0) r.item = "tripel"; else r.tri = 0; r.boost = Math.max(r.boost, 1.3); if (r.isMe) { sfx("boost"); say("Bonbon-Turbo! 🍬 " + (r.tri ? r.tri + " übrig" : "")); } }
-  else if (it === "blase") { spawnShot(r, "bubble"); if (r.isMe) { sfx("item"); say("Seifenblase 🫧", "#9fe7ff"); } }
+  else if (it === "blase") { spawnShot(r, "bubble"); if (r.isMe) { sfx("throw"); voice(r.ch, "item"); say("Seifenblase 🫧", "#9fe7ff"); } }
   else if (it === "magnet") { r.mag = 4; if (r.isMe) { sfx("item"); say("Magnet! 🧲 Zieht dich nach vorn", "#ff7a7a"); } }
   if (it === "turbo") { r.boost = Math.max(r.boost, 1.6); if (r.isMe) { sfx("boost"); say("Turbo! 🚀"); } }
   else if (it === "schild") { r.shield = 9; if (r.isMe) { sfx("item"); say("Schild aktiv 🛡️", "#7fd4ff"); } }
-  else if (it === "donner") { spawnShot(r, "ball"); if (r.isMe) { sfx("item"); say("Donnerball ⚡"); } }
-  else if (it === "falle") { dropTrap(r); if (r.isMe) { sfx("item"); say("Glitzerfalle gelegt ✨", "#ff9ad5"); } }
+  else if (it === "donner") { spawnShot(r, "ball"); if (r.isMe) { sfx("throw"); voice(r.ch, "item"); say("Donnerball ⚡"); } }
+  else if (it === "falle") { dropTrap(r); if (r.isMe) { sfx("throw"); voice(r.ch, "item"); say("Glitzerfalle gelegt ✨", "#ff9ad5"); } }
 }
 function useSuper(r) {
   if (r.sup < 100 || r.supT > 0 || r.spin > 0 || r.fin) return;
@@ -1241,6 +1269,7 @@ function stepRacer(r, inp, dt) {
   if (r.v > vmax && !boosting) a = Math.min(a, -9 * (r.v / vmax - 1) - 2);
   r.v += a * dt; if (inp.brk) r.v = Math.max(-5, r.v); else if (!inp.thr || r.spin > 0) r.v = Math.max(0, r.v);
   const steerIn = r.spin > 0 ? 0 : clamp(inp.steer, -1, 1);
+  if (r.isMe && r.drift && !r.air) { const tq = r.driftT > 2.6 ? 3 : r.driftT > 1.6 ? 2 : r.driftT > 0.8 ? 1 : 0; if (tq !== (r.dTier || 0)) { r.dTier = tq; if (tq) sparkSfx(tq); } } else if (r.isMe) r.dTier = 0;
   if (inp.drift && !r.drift && r.v > 11 && Math.abs(steerIn) > 0.3 && !r.air && r.spin <= 0) { r.drift = Math.sign(steerIn); r.driftT = 0; r.hop = 0.22; }
   if (r.drift && (!inp.drift || r.v < 8 || r.spin > 0)) {
     const tier = r.driftT > 2.6 ? 3 : r.driftT > 1.6 ? 2 : r.driftT > 0.8 ? 1 : 0;
@@ -1285,14 +1314,14 @@ function stepRacer(r, inp, dt) {
   if (r.air) {
     const g = r.supT > 0 && (r.ch.sup === "mond" || r.ch.sup === "rakete") ? 9 : G;
     const dPress = inp.drift && !r.pDrift;
-    if (r.trickOk && !r.trickDone && dPress && r.airT < 0.6 && r.spin <= 0) { r.trickDone = true; r.trick = 0.45; r.joy = 1; if (r.isMe) sfx("item"); }
+    if (r.trickOk && !r.trickDone && dPress && r.airT < 0.6 && r.spin <= 0) { r.trickDone = true; r.trick = 0.45; r.joy = 1; if (r.isMe) { sfx("trick"); voice(r.ch, "trick", true); } }
     r.vh -= g * dt; r.h += r.vh * dt; r.airT += dt;
     if (r.h <= 0) { if (r.obj && r.obj.position.distanceToSquared(camera.position) < 2500) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; emit(V2.copy(r.obj.position).add(V1.set(Math.cos(a) * 0.8, 0.15, Math.sin(a) * 0.8)), V1.set(Math.cos(a) * 3, 0.6 + rnd(), Math.sin(a) * 3), PCOL.white, 0.4); }
-      r.h = 0; r.air = false; r.squash = 0.4; if (r.trickDone && r.spin <= 0) { r.boost = Math.max(r.boost, 1.15); if (r.isMe) { dayEv("trick"); say(["Trick! ✨", "Super-Trick!", "Wow, Salto!"][(rnd() * 3) | 0], "#ff8ad8"); voice(r.ch, "boost"); sfx("boost"); } } else if (r.airT > 0.45 && r.spin <= 0) { r.boost = Math.max(r.boost, 0.75); if (r.isMe) { say("Lande-Boost!", "#58c8ff"); sfx("boost"); } } r.trickOk = r.trickDone = false; }
+      r.h = 0; r.air = false; r.squash = 0.4; if (r.trickDone && r.spin <= 0) { r.boost = Math.max(r.boost, 1.15); if (r.isMe) { dayEv("trick"); say(["Trick! ✨", "Super-Trick!", "Wow, Salto!"][(rnd() * 3) | 0], "#ff8ad8"); sfx("boost"); } } else if (r.airT > 0.45 && r.spin <= 0) { r.boost = Math.max(r.boost, 0.75); if (r.isMe) { say("Lande-Boost!", "#58c8ff"); sfx("boost"); } } r.trickOk = r.trickDone = false; }
   }
   r.boost -= dt; r.supT -= dt; r.spin -= dt; r.shield -= dt; r.freeze -= dt; r.hop = Math.max(0, r.hop - dt); r.joy -= dt; r.trick = Math.max(0, r.trick - dt); r.pDrift = !!inp.drift;
   if (state === "run" && !r.fin && mode === "gp") r.sup = Math.min(100, r.sup + dt * (r.isMe ? 2.4 : 1.7));
-  if (r.roul > 0) { r.roul -= dt; if (r.roul <= 0) { r.item = r.itemNext; if (r.isMe) sfx("item"); } }
+  if (r.roul > 0) { if (r.isMe && ((r.roul * 12) | 0) !== (((r.roul - dt) * 12) | 0)) sfx("roll"); r.roul -= dt; if (r.roul <= 0) { r.item = r.itemNext; if (r.isMe) sfx("item"); } }
   // Turbo-Felder
   for (const p of PADS) { const rel = dS(r.s, p.s); if (rel >= 0 && rel < 4 && Math.abs(r.d - p.d) < 1.9 && !r.air && r.boost < 0.9) { r.boost = 1.0; if (r.isMe) { sfx("boost"); say("Turbo-Feld!"); } } }
   // Item-Boxen
@@ -1320,7 +1349,7 @@ function stepRacer(r, inp, dt) {
     const lt = raceT - r.lapStart; r.lapStart = raceT; if (!r.bestLap || lt < r.bestLap) r.bestLap = lt;
     if (r.isMe) r.splits.push(raceT);
     if (r.lap > LAPS && !r.fin) { r.fin = raceT; if (r.isMe) playerFinished(); }
-    else if (r.isMe) { sfx("lap"); lapMsg(r, lt); }
+    else if (r.isMe) { sfx(r.lap === LAPS ? "final" : "lap"); lapMsg(r, lt); }
   }
 }
 function aiInput(r) {
@@ -1500,7 +1529,7 @@ function hudTick(now) {
   H.cnt.classList.toggle("on", state === "count" && !!ct);
   drawMap(); speedLines();
   if (bubT > 0) { bubT -= 1 / 60; if (bubT <= 0) bub.classList.remove("on"); }
-  if (state === "run" && mode === "gp") { if (me.place < lastPlace && raceT > 4 && raceT - bubLast > 7) { bubble(["Tschüss! 👋", "Bis später!", "Hehe, vorbei!", "Platz da!"][(rnd() * 4) | 0], me.ch.hair); voice(me.ch, "pass"); } lastPlace = me.place; } else lastPlace = 99;
+  if (state === "run" && mode === "gp") { if (me.place < lastPlace && raceT > 4 && raceT - bubLast > 7) { bubble(["Tschüss! 👋", "Bis später!", "Hehe, vorbei!", "Platz da!"][(rnd() * 4) | 0], me.ch.hair); voice(me.ch, "pass"); } else if (me.place > lastPlace && raceT > 4 && lastPlace < 99) { const o = racers.find((q) => !q.isMe && q.place === me.place - 1); if (o && Math.abs(dS(o.s, me.s)) < 12 && rnd() < 0.6) voice(o.ch, "pass", false, o); } lastPlace = me.place; } else lastPlace = 99;
 }
 
 /* ---------- Ablauf ---------- */
