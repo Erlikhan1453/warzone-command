@@ -1992,8 +1992,8 @@ function teamMat(t){const c=TC[t];return smat('team'+t,{color:c.main,roughness:.
 function teamDark(t){const c=TC[t];return smat('teamd'+t,{color:c.dark,roughness:.55,metalness:.35})}
 function teamGlow(t){const c=TC[t];return smat('teamg'+t,{color:c.light,emissive:c.main,emissiveIntensity:1.4,roughness:.3})}
 function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;if(rep)t.repeat.set(rep,rep);return t}
-function camoTex(cols){return canvasTex(128,128,(x,w,h)=>{x.fillStyle=cols[0];x.fillRect(0,0,w,h);const r=mulberry(cols.join('').length*97);
-  for(let k=1;k<cols.length;k++)for(let i=0;i<14;i++){x.fillStyle=cols[k];x.beginPath();const cx=r()*w,cy=r()*h,rad=8+r()*16;for(let a=0;a<6.28;a+=.6){const rr=rad*(.6+r()*.6);x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.fill();
+function camoTex(cols){return canvasTex(256,256,(x,w,h)=>{x.fillStyle=cols[0];x.fillRect(0,0,w,h);const r=mulberry(cols.join('').length*97);
+  for(let k=1;k<cols.length;k++)for(let i=0;i<14;i++){x.fillStyle=cols[k];x.beginPath();const cx=r()*w,cy=r()*h,rad=(8+r()*16)*w/128;for(let a=0;a<6.28;a+=.6){const rr=rad*(.6+r()*.6);x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.fill();
     // wrap copies so the pattern tiles
     for(const[ox,oy]of[[w,0],[-w,0],[0,h],[0,-h]]){x.save();x.translate(ox,oy);x.fill();x.restore()}}
   const im=x.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const n=(r()-.5)*18;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(im,0,0)})}
@@ -2213,7 +2213,24 @@ function blinker(g,mat,x,y,z){const m=addM(g,sph(.035,8),mat,x,y,z,false);(g.use
 function sandbags(g,x,z,len,rot,mat,h=1){const n=Math.max(1,Math.round(len/.16));
   const gm=geo('bags'+n+'_'+h,()=>{const parts=[];for(let r=0;r<2*h;r++)for(let i=0;i<n-(r%2);i++){const b=new THREE.SphereGeometry(.1,8,5);b.scale(1,.45,.6);b.translate(-len/2+.08+i*.16+(r%2)*.08,.05+r*.08,0);parts.push(b)}return mergeG(parts)});
   const m=addM(g,gm,mat,x,0,z);m.rotation.y=rot||0;return m}
-function tracks(body,L,W,y,mat,wheelMat,n=5){for(const s of[-1,1]){addM(body,box(L,.16,.17),mat,0,y,s*W);for(let i=0;i<n;i++){const x=-L/2+.1+i*(L-.2)/(n-1);addM(body,cyl(.065,.065,.02,10),wheelMat,x,y,s*(W+.09),false).rotation.x=Math.PI/2;addM(body,box(.04,.04,.026),Mt_().dark,x,y,s*(W+.092),false).rotation.z=.4}
+function vbox(w,h,d){const m=Math.min(w,h,d);if(m<.09)return box(w,h,d);const b=Math.min(.018,m*.14);
+  return geo('vb'+w+'_'+h+'_'+d,()=>{const s=new THREE.Shape(),a=w/2-b,c=h/2-b;s.moveTo(-a,-c);s.lineTo(a,-c);s.lineTo(a,c);s.lineTo(-a,c);s.closePath();
+    const e=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:1});e.translate(0,0,-(d-2*b)/2);return e})}
+function vprof(key,pts,W){if(W<.15)return profGeo(key,pts,W);const b=.014;return geo('vpf'+key,()=>{const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);s.closePath();
+  const e=new THREE.ExtrudeGeometry(s,{depth:W-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:1});e.translate(0,0,-(W-2*b)/2);return e})}
+// turret seen from above (x forward, z side), extruded upwards with chamfered edges
+function plan(key,pts,h){return geo('pl'+key,()=>{const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);s.closePath();
+  const b=.016,e=new THREE.ExtrudeGeometry(s,{depth:h-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:1});e.rotateX(-Math.PI/2);e.translate(0,b,0);return e})}
+function trackGeo(L){return geo('trk'+L,()=>{const s=new THREE.Shape(),P=[[-L/2+.12,-.08],[L/2-.15,-.08],[L/2-.04,-.035],[L/2,.025],[L/2-.025,.07],[L/2-.07,.08],[-L/2+.07,.08],[-L/2+.01,.06],[-L/2,.005],[-L/2+.035,-.045]];
+  s.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)s.lineTo(P[i][0],P[i][1]);s.closePath();const e=new THREE.ExtrudeGeometry(s,{depth:.15,bevelEnabled:true,bevelSize:.01,bevelThickness:.01,bevelSegments:1});e.translate(0,0,-.075);return e})}
+function tireGeo(r,w){return geo('tire'+r+'_'+w,()=>{const ri=r*.64,p=[[ri,-w/2],[r*.9,-w/2],[r,-w*.28],[r,w*.28],[r*.9,w/2],[ri,w/2]].map(([a,b])=>new THREE.Vector2(a,b));const g=new THREE.LatheGeometry(p,10);g.rotateX(Math.PI/2);return g})}
+function fenderGeo(r,w){return geo('fend'+r+'_'+w,()=>{const g=new THREE.CylinderGeometry(r+.024,r+.024,w+.03,10,1,true,Math.PI/2,Math.PI);g.rotateX(Math.PI/2);const t=new THREE.CylinderGeometry(r+.034,r+.034,w+.034,10,1,true,Math.PI/2,Math.PI);t.rotateX(Math.PI/2);t.scale(-1,1,1);return mergeG([g,t])})}
+function tracks(body,L,W,y,mat,wheelMat,n=5){const M=R.mats;for(const s of[-1,1]){addM(body,trackGeo(L),mat,0,y,s*W);
+  for(let i=0;i<n;i++){const x=-L/2+.12+i*(L-.27)/(n-1);addM(body,cyl(.056,.056,.022,12),wheelMat,x,y-.024,s*(W+.088),false).rotation.x=Math.PI/2;addM(body,cyl(.04,.04,.026,8),M.dark,x,y-.024,s*(W+.09),false).rotation.x=Math.PI/2;addM(body,box(.026,.026,.03),wheelMat,x,y-.024,s*(W+.092),false).rotation.z=.4}
+  addM(body,geo('spr',()=>{const c=new THREE.CylinderGeometry(.06,.06,.03,8);c.rotateX(Math.PI/2);return c}),wheelMat,L/2-.065,y+.018,s*(W+.088),false);addM(body,geo('idl',()=>{const c=new THREE.CylinderGeometry(.052,.052,.026,10);c.rotateX(Math.PI/2);return c}),wheelMat,-L/2+.06,y+.01,s*(W+.088),false);
+  for(const x of[-L*.22,L*.1])addM(body,box(.03,.03,.024),wheelMat,x,y+.055,s*(W+.088),false);
+  addM(body,box(L*.96,.03,.2),Mt_().dark,0,y+.1,s*W,false)}}
+function _oldTracks(body,L,W,y,mat,wheelMat,n=5){for(const s of[-1,1]){addM(body,box(L,.16,.17),mat,0,y,s*W);for(let i=0;i<n;i++){const x=-L/2+.1+i*(L-.2)/(n-1);addM(body,cyl(.065,.065,.02,10),wheelMat,x,y,s*(W+.09),false).rotation.x=Math.PI/2;addM(body,box(.04,.04,.026),Mt_().dark,x,y,s*(W+.092),false).rotation.z=.4}
   for(const e of[-1,1])addM(body,geo('spr',()=>{const c=new THREE.CylinderGeometry(.072,.072,.03,6);c.rotateX(Math.PI/2);return c}),wheelMat,e*(L/2-.03),y+.015,s*(W+.088),false);
   addM(body,box(L*.96,.03,.2),Mt_().dark,0,y+.1,s*W,false)}}
 const Mt_=()=>R.mats;
@@ -2232,7 +2249,7 @@ function windows(g,mm,x0,z0,x1,z1,y,n,h=.1,w=.12){const dx=x1-x0,dz=z1-z0,ry=-Ma
 function lamp(g,mm,x,z,h=.7,ry=0){const a=new THREE.Group();a.position.set(x,.15,z);a.rotation.y=ry;g.add(a);addM(a,cyl(.012,.016,h,6),mm('steel'),0,h/2,0,false);addM(a,box(.11,.025,.04),mm('dark'),.045,h+.01,0,false);addM(a,box(.07,.008,.03),mm('white'),.055,h-.006,0,false)}
 function smokeL(par,mat,x,y,z,s){for(let i=0;i<3;i++){const m=addM(par,box(.05,.018,.018),mat,x-i*.024,y,z,false);m.rotation.set(0,-s*.5,.5)}}
 function skirts(body,mat,L,y,z,h=.07){for(const s of[-1,1]){addM(body,box(L,h,.014),mat,0,y,s*z,false);for(let i=1;i<4;i++)addM(body,box(.006,h*.9,.018),R.mats.dark,-L/2+i*L/4,y,s*z,false)}}
-function cabDetail(body,x,y,w){const M=R.mats;addM(body,box(.035,.04,w+.02),M.dark,x+.015,y,0,false);addM(body,box(.006,.05,w*.55),M.gun,x+.002,y+.055,0,false);
+function cabDetail(body,x,y,w){const M=R.mats;for(const s of[-1,1])addM(body,box(.1,.07,.006),M.glass,x-.12,y+.14,s*(w/2+.004),false);addM(body,box(.03,.012,w*.6),M.amber,x-.17,y+.205,0,false);addM(body,box(.035,.04,w+.02),M.dark,x+.015,y,0,false);addM(body,box(.006,.05,w*.55),M.gun,x+.002,y+.055,0,false);
   for(const s of[-1,1]){addM(body,box(.008,.04,.024),M.dark,x-.05,y+.15,s*(w/2+.035),false);addM(body,box(.01,.006,.04),M.dark,x-.05,y+.14,s*(w/2+.015),false)}}
 function detailB(g,type,mm,over){const lt=k=>over||R.mats[k],st=lt('steel');
   switch(type){
@@ -2498,11 +2515,12 @@ function soldier(body,tm,tg,kind){
   else if(kind==='sniper'){addM(body,box(.02,.035,.016),Mt.dark,.12,.19,.06,false);for(const s of[-1,1])addM(body,box(.006,.06,.006),Mt.dark,.29,.19,.06+s*.012,false).rotation.x=s*.4}
   else if(kind==='rocket'){addM(body,box(.03,.045,.03),Mt.dark,.06,.25,.06,false);addM(body,hand,Mt.skin,.06,.265,.075,false)}
 }
-function wheels(body,L,W,n,r,y){for(const s of[-1,1])for(let i=0;i<n;i++){addM(body,cyl(r,r,.06,12),R.mats.rubber,-L/2+i*L/(n-1),y,s*W).rotation.x=Math.PI/2;addM(body,cyl(r*.5,r*.5,.065,8),R.mats.gun,-L/2+i*L/(n-1),y,s*W,false).rotation.x=Math.PI/2}}
+function wheels(body,L,W,n,r,y){const M=R.mats;for(const s of[-1,1])for(let i=0;i<n;i++){const x=-L/2+i*L/(n-1);addM(body,tireGeo(r,.065),M.rubber,x,y,s*W);addM(body,cyl(r*.64,r*.64,.05,10),M.gun,x,y,s*W,false).rotation.x=Math.PI/2;
+  addM(body,cyl(r*.3,r*.36,.07,8),M.dark,x,y,s*W,false).rotation.x=Math.PI/2;addM(body,fenderGeo(r,.065),M.dark,x,y,s*W,false)}}
 function protoLook(g){const pm=smat('proto',{map:camoTex(['#3c4149','#272b31','#4d545e','#1d2025']),roughness:.55,metalness:.4});const sw=new Set([R.mats.camo,R.mats.camoG,R.mats.olive]);
   g.traverse(m=>{if(m.isMesh&&sw.has(m.material))m.material=pm});return g}
 function protoGlow(par,x,y,z,s=1){const gl=smat('protoGlow',{color:'#aef0ff',emissive:'#29c4ff',emissiveIntensity:2,roughness:.3});addM(par,box(.05*s,.05*s,.05*s),gl,x,y,z,false)}
-function makeUnit(type,team){
+function makeUnit(type,team){const box=vbox,profGeo=vprof;
   {const D=UDEF[type];if(D&&D.model){const g=makeUnit(D.model,team),b=g.userData.body;protoLook(g);b.scale.multiplyScalar(D.ms||1);g.userData.sel.scale.setScalar(D.r/T+.12);
     const tgt=g.userData.turret||b;if(D.gold){const gm=smat('eliteGold',{color:'#e8b030',emissive:'#ff9a00',emissiveIntensity:.55,roughness:.3,metalness:.6});addM(b,box(.1,.02,.1),gm,0,.37,0,false);for(const z of[-.06,.06])addM(b,box(.03,.012,.03),gm,0,.255,z,false)}else protoGlow(tgt,0,.22,0,1.4);return g}}
   const g=new THREE.Group(),body=new THREE.Group(),Mt=R.mats,tm=teamMat(team),td=teamDark(team),tg=teamGlow(team);g.add(body);g.userData.body=body;
@@ -2567,7 +2585,7 @@ function makeUnit(type,team){
   }else if(type==='ifv'){
     tracks(body,.78,.22,.1,Mt.rubber,Mt.gun,5);
     addM(body,profGeo('ifvh',[[-.4,.08],[.3,.08],[.42,.18],[.28,.28],[-.4,.28]],.42),Mt.camo,0,0,0);
-    turret=new THREE.Group();turret.position.set(0,.3,0);body.add(turret);addM(turret,profGeo('ifvt',[[-.14,0],[.12,0],[.16,.06],[.06,.1],[-.14,.1]],.22),Mt.camo,0,0,0);
+    turret=new THREE.Group();turret.position.set(0,.3,0);body.add(turret);addM(turret,plan('ifv',[[.17,.04],[.1,.115],[-.13,.12],[-.15,.08],[-.15,-.08],[-.13,-.12],[.1,-.115],[.17,-.04]],.09),Mt.camo,0,0,0);
     addM(turret,cyl(.02,.02,.4,6),Mt.gun,.32,.05,0).rotation.z=Math.PI/2;addM(turret,box(.04,.04,.23),tm,-.1,.08,0);addM(turret,box(.05,.04,.04),Mt.glass,.03,.11,.06,false);
     headlights(body,.42,.17,0,.16);addM(body,box(.03,.08,.3),Mt.dark,-.41,.18,0,false);
     skirts(body,Mt.camo,.6,.17,.315,.06);addM(turret,box(.16,.055,.06),Mt.olive,-.02,.06,.15,false);for(const y of[.045,.075])addM(turret,cyl(.02,.02,.006,8),Mt.dark,.062,y,.15,false).rotation.z=Math.PI/2;
@@ -2587,7 +2605,8 @@ function makeUnit(type,team){
     addM(body,profGeo(type==='stealth'?'mbtS':'mbt',type==='stealth'?[[-.44,.08],[.36,.08],[.46,.15],[.2,.24],[-.44,.24]]:[[-.44,.08],[.36,.08],[.46,.16],[.3,.24],[-.44,.26]],.5),cm,0,0,0);
     addM(body,box(.04,.06,.5),Mt.dark,-.44,.2,0,false);
     turret=new THREE.Group();turret.position.set(-.04,.26,0);body.add(turret);
-    addM(turret,profGeo(type==='stealth'?'mbtTS':'mbtT',type==='stealth'?[[-.24,0],[.16,0],[.26,.05],[.1,.1],[-.24,.1]]:[[-.26,0],[.18,0],[.27,.06],[.14,.13],[-.26,.13]],.36),cm,0,0,0);
+    if(type==='stealth')addM(turret,profGeo('mbtTS',[[-.24,0],[.16,0],[.26,.05],[.1,.1],[-.24,.1]],.36),cm,0,0,0);
+    else{addM(turret,plan('mbt',[[.3,.05],[.2,.175],[-.18,.19],[-.3,.15],[-.3,-.15],[-.18,-.19],[.2,-.175],[.3,-.05]],.12),cm,0,0,0);addM(turret,plan('mbt2',[[.16,.1],[-.2,.12],[-.24,.08],[-.24,-.08],[-.2,-.12],[.16,-.1]],.05),cm,0,.1,0)}
     const bl=type==='titan'?.55:.58;for(const z of(type==='titan'?[-.07,.07]:[0])){addM(turret,cyl(.025,.03,bl,10),Mt.gun,.25+bl/2,.07,z).rotation.z=Math.PI/2;addM(turret,cyl(.035,.035,.06,8),Mt.gun,.27+bl,.07,z).rotation.z=Math.PI/2}
     addM(turret,box(.06,.04,.37),tm,-.18,.13,0);addM(turret,cyl(.04,.04,.04,8),Mt.dark,-.05,.15,.08);addM(turret,box(.12,.015,.015),Mt.gun,.02,.18,.08,false);
     addM(turret,box(.1,.07,.3),Mt.dark,-.29,.07,0);if(type!=='stealth')antenna(turret,-.22,.13,-.12,.35,tg);
@@ -2660,7 +2679,7 @@ function makeUnit(type,team){
     addM(body,box(.3,.12,.36),Mt.panel,-.7,.26,0);blinker(body,Mt.white,.8,.3,0);g.userData.ship=true;rail(body,Mt.steel,-.8,.27,.6,.27,.21,.06);rail(body,Mt.steel,-.8,-.27,.6,-.27,.21,.06);
     for(const s of[-1,1])addM(body,box(.16,.05,.05),Mt.orange,-.3,.42,s*.255,false);addM(body,box(.18,.006,.2),Mt.dark,.12,.215,0,false);for(let i=0;i<3;i++)addM(body,box(.006,.008,.2),Mt.gun,.06+i*.06,.218,0,false);windows(body,k=>Mt[k],.052,-.12,.052,.12,.48,3,.05,.06);
   }
-  g.userData.turret=turret;
+  g.userData.turret=turret;if(turret)g.userData.tx0=turret.position.x;
   const sel=new THREE.Mesh(R.selGeo,R.selMat);sel.scale.setScalar(UDEF[type].r/T+.12);sel.position.y=.03;sel.visible=false;g.add(sel);g.userData.sel=sel;
   return g;
 }
@@ -2851,13 +2870,13 @@ function groundAt(sx,sy){
   const x=o.x+d.x*t,z=o.z+d.z*t;return{x:x*T,y:z*T,p:new THREE.Vector3(x,hAt(x,z),z)};
 }
 const zMax=()=>MW>220?80:MW>150?66:50;
-function pitch(){return .78+.32*clamp((cam.z-7)/(50-7),0,1)}
+const ZMIN=3.5;function pitch(){return cam.z<7?.56+.22*clamp((cam.z-ZMIN*.72)/(7-ZMIN*.72),0,1):.78+.32*clamp((cam.z-7)/(50-7),0,1)}
 function updateCamera(){
   if(!R)return;const tx=cam.x/T,tz=cam.y/T,ty=gY(tx,tz),p=pitch(),hd=cam.z*Math.cos(p);
   R.camera.position.set(tx+Math.sin(cam.yaw)*hd,ty+cam.z*Math.sin(p),tz+Math.cos(cam.yaw)*hd);R.camera.lookAt(tx,ty,tz);R.camera.updateMatrixWorld();
   const nr=clamp(cam.z*.06,.1,4);if(Math.abs(R.camera.near-nr)>.05){R.camera.near=nr;R.camera.updateProjectionMatrix()}
   const sa=R.sunAng||0;R.sun.position.set(tx+Math.cos(sa)*-16,26,tz+Math.sin(sa)*-10-4);R.sun.target.position.set(tx,0,tz);R.sun.target.updateMatrixWorld();
-  const s=clamp(cam.z*.75,12,32);const sc=R.sun.shadow.camera;if(sc.right!==s){sc.left=sc.bottom=-s;sc.right=sc.top=s;sc.updateProjectionMatrix()}
+  const s=clamp(cam.z*.95,6,32);const sc=R.sun.shadow.camera;if(sc.right!==s){sc.left=sc.bottom=-s;sc.right=sc.top=s;sc.updateProjectionMatrix()}
   const far=Math.max(120,cam.z*2.8);R.scene.fog.far=far;R.scene.fog.near=far*.4*(G&&G.storm.until>G.time?.35:1);
 }
 const octx=ctx;
@@ -2981,7 +3000,7 @@ function render(){
     if(ud.chimney&&b.done&&(b.type==='refinery'||G.teams[b.team].uq.factory.length)&&Math.random()<dt*4){const c=ud.chimney;emit(R.smoke,b.tx+c[0],o.position.y+c[1],b.ty+c[2],.1,.6,0,2,.2,.8,[.3,.3,.3],[.5,.5,.5],.45,-.05,.8)}
     if(b.stunT>G.time&&Math.random()<dt*6)emit(R.fire,b.tx+Math.random()*b.w,o.position.y+.8,b.ty+Math.random()*b.h,rnd(-1,1),rnd(0,1),rnd(-1,1),.25,.12,.04,[.8,1.4,2.4],[.2,.5,1.6],1,0,.8);
   }
-  for(const u of G.units){let o=u.o3;
+  R.exN=0;for(const u of G.units){let o=u.o3;
     if(!o){o=u.o3=optimizeModel(makeUnit(u.type,u.team),'u'+u.type+'|'+u.team);o.userData.ent=u;R.world.add(o);R.ents.add(u);o.userData.px=u.x;o.userData.py=u.y}
     alive.add(u);const vis=ally(u.team,ME)||isVis(u);o.visible=vis;if(!vis){o.userData.px=u.x;o.userData.py=u.y;continue}
     const x=u.x/T,z=u.y/T;let y=gY(x,z);const ud=o.userData,alt=airAlt(u);
@@ -2991,6 +3010,10 @@ function render(){
     const moved=Math.hypot(u.x-ud.px,u.y-ud.py);
     if(alt){body.rotation.z=clamp(-moved*.08,-.25,0)*(u.type==='bomber'?.3:1);if(u.type==='heli'||u.type==='drone')body.rotation.x=Math.sin(t*1.3+u.id)*.04}
     if(ud.ship){body.rotation.x=Math.sin(t*1.3+u.id)*.03;body.rotation.z=Math.sin(t*1.1+u.id*2)*.025}
+    else if(!alt&&u.d.armor!=='inf'){const sp=moved/Math.max(dt,.001),ac=sp-(ud.sp||0);ud.sp=(ud.sp||0)+ac*Math.min(1,dt*5);ud.pt=(ud.pt||0)+(clamp(ac*.0007,-.05,.05)-(ud.pt||0))*Math.min(1,dt*4);
+      let rk=0,th=0;if(ud.turret){rk=Math.max(0,1-(G.time-(u.fireT??-99))/.32);rk*=rk;th=ud.turret.rotation.y;ud.turret.position.x=ud.tx0-Math.cos(th)*rk*.04;ud.turret.position.z=Math.sin(th)*rk*.04}
+      body.rotation.z=ud.pt+rk*.035*Math.cos(th);body.rotation.x=-rk*.02*Math.sin(th);body.position.y=moved>.05?Math.sin(t*21+u.id)*.005:0;
+      if(quality<2&&u.type!=='hover'&&(R.exN|0)<10&&Math.random()<dt*(moved>.05?2.2:.5)){R.exN=(R.exN|0)+1;const bk=u.d.r/T*.85,sc=body.scale.y;emit(R.smoke,x-Math.cos(u.angle)*bk,y+.3*sc,z-Math.sin(u.angle)*bk,rnd(-.05,.05),.3,rnd(-.05,.05),1.1,.05,.28,[.1,.1,.1],[.32,.31,.3],.3,-.05,.8)}}
     if(ud.turret)ud.turret.rotation.y=-(u.tAngle-u.angle);
     if(ud.t2)ud.t2.rotation.y=-(u.tAngle-u.angle)*.7;
     if(ud.radar)ud.radar.rotation.y=t*2.5;
@@ -3100,13 +3123,13 @@ function renderMini(){
 
 // ---------- camera ----------
 function defaultZoom(){return vw<700||vh<500?12:16}
-function clampCam(soft){cam.x=clamp(cam.x,0,WW);cam.y=clamp(cam.y,0,WH);cam.z=soft?clamp(cam.z,7*.72,zMax()*1.3):clamp(cam.z,7,zMax())}
+function clampCam(soft){cam.x=clamp(cam.x,0,WW);cam.y=clamp(cam.y,0,WH);cam.z=soft?clamp(cam.z,ZMIN*.72,zMax()*1.3):clamp(cam.z,ZMIN,zMax())}
 // rubber band: pinching past the zoom limit gets heavier, then springs back on release
 function softZ(z){const lo=7,hi=zMax();return z<lo?lo*Math.pow(z/lo,.35):z>hi?hi*Math.pow(z/hi,.35):z}
-let zAnim=null;function zoomTo(nz,sx,sy){zAnim={z:clamp(nz,7,zMax()),sx:sx===undefined?vw/2:sx,sy:sy===undefined?vh/2:sy}}
-function springZoom(sx,sy){const z=clamp(cam.z,7,zMax());if(Math.abs(z-cam.z)>.01)zoomTo(z,sx,sy)}
+let zAnim=null;function zoomTo(nz,sx,sy){zAnim={z:clamp(nz,ZMIN,zMax()),sx:sx===undefined?vw/2:sx,sy:sy===undefined?vh/2:sy}}
+function springZoom(sx,sy){const z=clamp(cam.z,ZMIN,zMax());if(Math.abs(z-cam.z)>.01)zoomTo(z,sx,sy)}
 function centerOn(x,y){cam.x=x;cam.y=y;clampCam()}
-function zoomAt(sx,sy,nz,soft){const g=groundAt(sx,sy);const oz=cam.z;cam.z=soft?nz:clamp(nz,7,zMax());if(g){const f=1-cam.z/oz;cam.x+=(g.x-cam.x)*f;cam.y+=(g.y-cam.y)*f}clampCam(soft)}
+function zoomAt(sx,sy,nz,soft){const g=groundAt(sx,sy);const oz=cam.z;cam.z=soft?nz:clamp(nz,ZMIN,zMax());if(g){const f=1-cam.z/oz;cam.x+=(g.x-cam.x)*f;cam.y+=(g.y-cam.y)*f}clampCam(soft)}
 function resize(){const r={width:view.offsetWidth||view.getBoundingClientRect().width,height:view.offsetHeight||view.getBoundingClientRect().height};vw=Math.max(1,r.width);vh=Math.max(1,r.height);view.width=Math.round(vw*DPR);view.height=Math.round(vh*DPR);
   if(R){R.renderer.setSize(vw,vh,false);R.camera.aspect=vw/vh;R.camera.updateProjectionMatrix();if(R.composer){R.composer.setPixelRatio(R.renderer.getPixelRatio());R.composer.setSize(vw,vh);if(R.bloom)R.bloom.setSize(vw*R.renderer.getPixelRatio()/2,vh*R.renderer.getPixelRatio()/2)}}
   if(G)clampCam()}
