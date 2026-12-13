@@ -718,6 +718,15 @@ function startPositions(def){
   return[[m,m],[W-m-1,H-m-1],[W-m-1,m],[m,H-m-1],[Math.round(W/2),m],[Math.round(W/2),H-m-1]];
 }
 const FOE_ORDER={1:[1],2:[2,3],3:[1,2,3],4:[1,2,3,4],5:[1,2,3,4,5]};
+// random start spots: among all sets of nT start points, keep those spaced (almost) as widely as the best set, pick one and shuffle who gets which
+function pickSlots(nT,ss){
+  const def=[0,...(FOE_ORDER[nT-1]||[])];if(ss==null||nT<2||STARTS.length<nT)return def;
+  const r=mulberry(ss|0),D=(a,b)=>Math.hypot(STARTS[a][0]-STARTS[b][0],STARTS[a][1]-STARTS[b][1]),sets=[];
+  const md=c=>{let m=1e9;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)m=Math.min(m,D(c[i],c[j]));return m};
+  const rec=(st,c)=>{if(c.length===nT){sets.push([c.slice(),md(c)]);return}for(let i=st;i<STARTS.length;i++){c.push(i);rec(i+1,c);c.pop()}};rec(0,[]);
+  const best=Math.max(...sets.map(x=>x[1])),ok=sets.filter(x=>x[1]>=best*.88).map(x=>x[0]);
+  const pick=ok[(r()*ok.length)|0].slice();for(let i=pick.length-1;i>0;i--){const j=(r()*(i+1))|0;[pick[i],pick[j]]=[pick[j],pick[i]]}return pick;
+}
 function genMap(def,seed){
   setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;LAVA=null;if(def.theme==='mixed')(def.layout==='chehan'?genBioCH:genBio)(seed);
   for(let att=0;att<30;att++){
@@ -985,7 +994,7 @@ function drawMapPreview(cv){
   const c=cv.getContext('2d');cv.width=MW;cv.height=MH;const im=c.createImageData(MW,MH),a=im.data;
   const SN=SNOW(),TH=THEME();for(let i=0;i<N;i++){const tb=BIO?BIO[i]:-1,sn=SN||tb===1,th=tb<0?TH:BION[tb];let r=150,g=124,b=86;if(sn){r=222;g=228;b=236}else if(th==='alpine'){r=96;g=130;b=70}else if(th==='tropic'){r=90;g=160;b=70}else if(th==='city'){r=132;g=126;b=116}else if(th==='volcano'){r=74;g=68;b=66}else if(th==='canyon'){r=176;g=96;b=62}if(water[i]){r=th==='tropic'?30:24;g=th==='tropic'?150:96;b=th==='tropic'?170:150}else if(LAVA&&LAVA[i]&&rock[i]){r=255;g=96;b=24}else if(rock[i]){r=sn?92:th==='city'?70:th==='volcano'?36:th==='canyon'?122:82;g=sn?98:th==='city'?68:th==='volcano'?33:th==='canyon'?52:66;b=sn?108:th==='city'?64:th==='volcano'?33:th==='canyon'?34:50}else if(ore[i]){if(gem[i]){r=180;g=90;b=230}else{r=40;g=200;b=170}}else if(oil[i]){r=10;g=10;b=10}a[i*4]=r;a[i*4+1]=g;a[i*4+2]=b;a[i*4+3]=255}
   c.putImageData(im,0,0);
-  STARTS.forEach(([x,y],k)=>{c.fillStyle=k?'#fff':TC[0].main;const s=MW>150?5:3;c.fillRect(x-s/2,y-s/2,s,s)});
+  STARTS.forEach(([x,y],k)=>{c.fillStyle='#fff';const s=MW>150?5:3;c.fillRect(x-s/2,y-s/2,s,s)});
 }
 function buildTerrain(){
   PX=Math.max(N>150000?6:8,Math.min(24,Math.floor(4096/Math.max(MW,MH)),Math.floor(Math.sqrt(6.5e6/N))));
@@ -1876,7 +1885,7 @@ function newGame(o){
     lastAlert:-99,lastHAlert:-99,lastLossSay:-99,stats:{kills:0,lost:0,bKills:0,bLost:0,ore:0},groups:[[],[],[]],amMode:false,idleI:0,target:null,
     crates:[],relics:[],crateT:40,strikes:[],storm:{next:300+Math.random()*200,until:0},
     fogT:0,regT:0,endT:0,miniT:0,uiT:0};
-  const H=o.humans||1,nT=Math.min(6,H+o.foes),slots=[0,...(FOE_ORDER[nT-1]||[])];ME=o.you||0;G.mp=H>1;G.coop=!!o.coop;
+  const H=o.humans||1,nT=Math.min(6,H+o.foes),slots=pickSlots(nT,o.ss);ME=o.you||0;G.mp=H>1;G.coop=!!o.coop;
   slots.forEach((s,k)=>{const tm=mkTeam(k);tm.start=STARTS[s];tm.human=k<H;tm.side=o.coop?(k<H?0:1):k;G.teams.push(tm)});
   {const ais=G.teams.filter(t=>!t.human),dl=o.dl||mkDl(o.dk,ais.length);ais.forEach((t,i)=>t.dk=DIFF[dl[i]]?dl[i]:(o.dk==='mix'?'normal':o.dk))}
   buildTerrain();
@@ -3575,7 +3584,7 @@ function netStartClick(){
   if(!NET.peer||!NET.code){toast('Der Raum ist noch nicht bereit.',true);return true}
   const gs=NET.conns.filter(c=>c.open&&!c.gone);if(!gs.length){toast('Noch kein Freund im Raum. Schick ihm zuerst den Code.',true);return true}
   gs.sort((a,b)=>a.slot-b.slot);const H=1+gs.length;fixFoes();
-  const o={map:mapI,seed:mapSeeds[mapI],foes:foeN,dk:diffKey,coop:NET.coop,humans:H,dl:mkDl(diffKey,Math.min(6,H+foeN)-H)};
+  const o={map:mapI,seed:mapSeeds[mapI],ss:(Math.random()*1e9)|0,foes:foeN,dk:diffKey,coop:NET.coop,humans:H,dl:mkDl(diffKey,Math.min(6,H+foeN)-H)};
   const b=$('#startBtn');b.textContent='Karte wird erzeugt …';b.disabled=true;
   setTimeout(()=>{gs.forEach((c,i)=>{c.team=i+1;c.rdy=false});newGame(Object.assign({},o,{you:0,net:'host'}));const h=mapHash();
     gs.forEach(c=>netSend(c,{t:'start',o:Object.assign({},o,{you:c.team}),h}));renderLobby();b.disabled=false},30);
@@ -4016,7 +4025,7 @@ document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{diffKey=b
 document.querySelectorAll('#wxSeg button').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.w==='on')===WX);b.onclick=()=>{WX=b.dataset.w==='on';try{localStorage.setItem('wzc-wx',WX?'on':'off')}catch(e){}document.querySelectorAll('#wxSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
 document.querySelectorAll('#foeSeg button').forEach(b=>b.onclick=()=>{foeN=+b.dataset.n;document.querySelectorAll('#foeSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#startBtn').onclick=()=>{audioInit();voiceUnlock();if(netStartClick())return;const b=$('#startBtn');b.textContent='Karte wird erzeugt …';b.disabled=true;
-  setTimeout(()=>{newGame({map:mapI,seed:mapSeeds[mapI],foes:foeN,dk:diffKey});b.textContent='Einsatz starten';b.disabled=false},30)};
+  setTimeout(()=>{newGame({map:mapI,seed:mapSeeds[mapI],ss:(Math.random()*1e9)|0,foes:foeN,dk:diffKey});b.textContent='Einsatz starten';b.disabled=false},30)};
 $('#againBtn').onclick=()=>{$('#endOv').hidden=true;netAgain();mapSeeds.forEach((s,i)=>mapSeeds[i]=(Math.random()*1e9)|0);buildMapCards();$('#startOv').hidden=false};
 
 // ---------- lobby music: epic war march, generated live (no files); only on start/end screen ----------
