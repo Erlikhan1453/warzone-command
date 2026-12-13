@@ -1797,10 +1797,12 @@ function padPlace() { // Handy quer oder Vollbild: Tasten liegen direkt auf dem 
 function resize() {
   padPlace();
   const w = stage.clientWidth || 960, h = Math.round(w * 9 / 16), fs = isFull(), land = touchDev && innerWidth > innerHeight;
-  let W2 = fs ? innerWidth : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : h;
+  // Handy hochkant im Showroom: höheres Bild, damit das Auto gross und mittig steht statt klein unten
+  const tall = !fs && touchDev && innerHeight > innerWidth && stage.classList.contains("showing");
+  let W2 = fs ? innerWidth : land ? Math.min(w, Math.round((innerHeight - 14) * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : tall ? Math.round(Math.min(w * 1.05, innerHeight * 0.72)) : h;
   if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4);
   cv.style.margin = land && !fs ? "0 auto" : "";
-  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
+  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs || tall ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
 }
 function racingClass() {
   const rc = state === "run" || state === "count";
@@ -1815,7 +1817,9 @@ function setKFull(on) { stage.classList.toggle("kfull", on); document.documentEl
 let kfPref = null; try { kfPref = localStorage.getItem("evc24-kfull-r"); } catch (e) {}
 const standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
 if (standalone || (touchDev && kfPref !== "0")) setKFull(true);
-if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); addEventListener("resize", resize); addEventListener("orientationchange", () => setTimeout(resize, 300)); resize();
+if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); addEventListener("resize", resize); addEventListener("orientationchange", () => setTimeout(() => { resize(); recenter(); }, 350));
+// Nach dem Drehen des Handys: Spielfeld wieder ganz und mittig ins Bild holen, wenn man gerade dort war (nicht beim Lesen weiter unten)
+function recenter() { if (!touchDev || (stage.classList.contains("kfull") && stage.classList.contains("racing")) || stage.classList.contains("shfull")) return; const r = stage.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight && (r.top < 0 || r.bottom > innerHeight)) { const y = scrollY + r.top - Math.max(0, (innerHeight - r.height) / 2); try { scrollTo({ top: y, behavior: "instant" }); } catch (e) { scrollTo(0, y); } } } resize();
 const fsb = $("fs");
 if (fsb) {
   const iPhone = /iPhone|iPod/.test(navigator.userAgent), native = !!(stage.requestFullscreen || stage.webkitRequestFullscreen) && !iPhone;
@@ -1958,13 +1962,13 @@ function openShow(id, user) {
   (SH.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.32; });
   const bb = new THREE.Box3().setFromObject(SH.obj), sz = bb.getSize(new THREE.Vector3()); SH.dist = Math.max(sz.x, sz.z) * 1.55 + 2.2; SH.h = sz.y * 0.42;
   if (state !== "show") { SH.prev = state; SH.panelHidden = panel.hidden; SH.yaw = 0.75; SH.pitch = 0.18; SH.zoom = 1; }
-  state = "show"; stage.classList.add("showing"); SH.pop = 0; panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
+  state = "show"; if (!stage.classList.contains("showing")) { stage.classList.add("showing"); resize(); } SH.pop = 0; panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
   if (!SH.ui) { SH.ui = document.createElement("div"); SH.ui.className = "showui"; stage.appendChild(SH.ui); SH.ui.addEventListener("click", showClick); }
   SH.ui.innerHTML = showInfo(base); SH.ui.hidden = false; SH.idle = 0;
 }
 function closeShow() {
   if (state !== "show") return;
-  stage.classList.remove("showing"); if (stage.classList.contains("shfull")) { stage.classList.remove("shfull"); resize(); } state = SH.prev === "show" ? "menu" : SH.prev; panel.hidden = SH.panelHidden; if (hudEl) hudEl.style.visibility = ""; cv.style.touchAction = ""; if (SH.ui) SH.ui.hidden = true;
+  stage.classList.remove("showing"); stage.classList.remove("shfull"); resize(); state = SH.prev === "show" ? "menu" : SH.prev; panel.hidden = SH.panelHidden; if (hudEl) hudEl.style.visibility = ""; cv.style.touchAction = ""; if (SH.ui) SH.ui.hidden = true;
   if (SH.obj) { showScene.remove(SH.obj); disposeObj(SH.obj); SH.obj = null; }
 }
 function showClick(e) {
@@ -1982,9 +1986,17 @@ function showTick(dt) {
   if (SH.ui) SH.ui.classList.toggle("small", stage.clientWidth < 640);
   if (SH.obj) { SH.pop = Math.min(1, (SH.pop || 0) + dt * 3.5); const k = 1 - Math.pow(1 - SH.pop, 3); SH.obj.scale.setScalar(0.82 + 0.18 * k); SH.obj.rotation.y = (1 - k) * -0.9; }
   SH.idle += dt; if (!SH.ptr.size) SH.yaw += dt * 0.32; // dreht sich immer, ausser während man zieht
-  const d = SH.dist * SH.zoom * (camera.aspect < 0.8 ? 1.3 : 1), cp = Math.cos(SH.pitch);
+  const d = SH.dist * SH.zoom * (camera.aspect < 0.8 ? 1.3 : stage.clientWidth < 900 && touchDev ? 1.12 : 1), cp = Math.cos(SH.pitch);
+  const asp = camera.aspect; showCam.aspect = asp; showCam.fov = asp < 1.2 ? 34 * (1 + (1.2 - asp) * 0.9) : 34;
   showCam.position.set(Math.sin(SH.yaw) * d * cp, SH.h + Math.sin(SH.pitch) * d, Math.cos(SH.yaw) * d * cp); showCam.lookAt(0, SH.h, 0);
-  const asp = camera.aspect; showCam.aspect = asp; showCam.fov = asp < 1.2 ? 34 * (1 + (1.2 - asp) * 0.9) : 34; showCam.updateProjectionMatrix();
+  // Bildmitte leicht nach oben verschieben: oben liegt die Infokarte, unten die Knöpfe – das Auto soll in der freien Mitte stehen
+  const ui = SH.ui && !SH.ui.hidden ? SH.ui : null, H = cv.clientHeight || 1;
+  if (ui) { const card = ui.querySelector(".sh-card"), bot = ui.querySelector(".sh-bot"), W = cv.clientWidth || 1;
+    let sx = 0, sy = 0;
+    if (asp < 1.2) { const top = card ? card.offsetTop + card.offsetHeight : 0, bt = bot ? bot.offsetTop : H, mid = (Math.min(top, H * 0.45) + Math.max(bt, H * 0.6)) / 2; sy = (mid - H / 2) / H; }
+    else if (card && card.offsetTop + card.offsetHeight > H * 0.45) { const cr = (card.offsetLeft + card.offsetWidth) / W; if (cr < 0.62) sx = ((cr + 1) / 2 - 0.5) * 0.45; } // Querformat: Infokarte links, Auto in die freie rechte Hälfte
+    showCam.setViewOffset(1000, 1000, Math.round(-sx * 1000), Math.round(-sy * 1000), 1000, 1000); } else showCam.clearViewOffset();
+  showCam.updateProjectionMatrix();
   if (SH.obj && SH.obj.userData.wheels) SH.obj.userData.wheels.forEach((w) => { w.rotation.x = 0; });
 }
 cv.addEventListener("pointerdown", (e) => { if (state !== "show") return; SH.down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: SH.yaw }; SH.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); SH.idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (SH.ptr.size === 2) { const [a, b] = [...SH.ptr.values()]; SH.pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
