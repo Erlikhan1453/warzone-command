@@ -78,8 +78,18 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .acts button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 2px;font-size:10.5px;font-weight:600;line-height:1.15}
 .acts button[aria-pressed="true"]{border-color:var(--ally);color:#cfe3ff;background:#1c2c42}
-.acts button.grp{font-family:var(--mono)}
+.acts button.grp{position:relative;font-family:var(--mono);display:flex;align-items:center;justify-content:center;gap:2px;padding:2px 3px;min-height:34px;overflow:hidden}
+.acts button.grp .gn{position:absolute;left:3px;top:2px;font-size:9px;line-height:1;opacity:.75;font-weight:700}
+.acts button.grp canvas{height:26px;width:36px;flex:none;pointer-events:none}
+.acts button.grp .gc{font-size:12px;font-weight:700;pointer-events:none}
+.acts button.grp .gp{font-size:18px;line-height:1;font-weight:400;opacity:.45;pointer-events:none}
+.acts button.grp.empty{border-style:dashed;background:transparent}
+.acts button.grp.empty.arm{border-color:var(--ok);color:var(--ok)}
+.acts button.grp.empty.arm .gp{opacity:1}
 .acts button.grp.has{border-color:var(--line2);color:var(--fg)}
+.acts button.grp.on{border-color:var(--ally);background:#1c2c42;color:#cfe3ff}
+.acts button.grp.saved{animation:grpSaved .7s ease-out}
+@keyframes grpSaved{0%,35%{box-shadow:0 0 0 2px var(--ok);background-color:#1d4a22}100%{box-shadow:none}}
 #hud{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:8px;display:flex;gap:6px;align-items:flex-start;pointer-events:none;max-width:calc(100% - 16px);flex-wrap:wrap}
 #hud > *{pointer-events:auto}
 .chip{background:#0b0e0dcc;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:12px;font-weight:600;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -305,7 +315,7 @@ body.cine #zoomBar{display:none!important}
         </div>
         <button class="go host-only" id="startBtn" type="button">Einsatz starten</button>
         <div class="ctrl">
-          <div><b>iPhone / Touch</b>Einheit antippen, dann Ziel antippen. Ein Finger schiebt die Karte (mit Schwung), zwei Finger zoomen, kräftig drehen dreht die Ansicht. Neue Gebäude erscheinen als Vorschau: mit dem Finger an den Platz ziehen, dann „Bauen“ tippen. „Angriff“ einschalten, damit Truppen unterwegs alles bekämpfen. Gebäude wählen und auf die Karte tippen setzt den Sammelpunkt. G1 bis G3 lange drücken speichert eine Gruppe.</div>
+          <div><b>iPhone / Touch</b>Einheit antippen, dann Ziel antippen. Ein Finger schiebt die Karte (mit Schwung), zwei Finger zoomen, kräftig drehen dreht die Ansicht. Neue Gebäude erscheinen als Vorschau: mit dem Finger an den Platz ziehen, dann „Bauen“ tippen. „Angriff“ einschalten, damit Truppen unterwegs alles bekämpfen. Gebäude wählen und auf die Karte tippen setzt den Sammelpunkt. Gruppen 1 bis 3 unten: Truppen wählen, dann ein leeres Feld mit „+“ antippen. Danach zeigt das Feld Symbol und Anzahl, ein Tipp wählt die Truppe wieder, doppelt tippen springt hin, lange drücken überschreibt.</div>
           <div><b>Maus und Tastatur</b>Klicken wählt und befiehlt, Rahmen ziehen wählt mehrere. A + Klick = Angriffsbefehl. Strg + 1 bis 3 speichert Gruppen, 1 bis 3 ruft sie ab. Mausrad zoomt, WASD scrollt, Q/E oder mittlere Maustaste dreht, F wählt alle Truppen.</div>
         </div>
         <div class="note">Neu in 0.6: Mehrspieler! Unter „Mitspieler“ einen Raum erstellen, den 5-stelligen Code an Freunde schicken und gemeinsam spielen, gegeneinander oder zusammen gegen die KI (bis 4 Spieler, ohne Anmeldung). Neu in 0.5: internationale Truppe (alle sprechen Deutsch), eigene Stimmlage je Einheit, Emotionen unter Beschuss, viel mehr sarkastische Funksprüche und letzte Worte, Story-Intro, Riesenkarte „Kontinent“, 7 neue Einheiten und 5 neue Gebäude. Natürlichere Stimmen: am iPhone unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch eine „Premium“-Stimme laden. Am iPhone quer halten. Kein Ton? Lautlos-Schalter prüfen.</div>
@@ -344,9 +354,9 @@ body.cine #zoomBar{display:none!important}
       <button type="button" id="allBtn">Alle Truppen</button>
       <button type="button" id="amBtn" aria-pressed="false">Angriff</button>
       <button type="button" id="boxBtn" aria-pressed="false">Rahmen</button>
-      <button type="button" class="grp" data-g="0">G1</button>
-      <button type="button" class="grp" data-g="1">G2</button>
-      <button type="button" class="grp" data-g="2">G3</button>
+      <button type="button" class="grp empty" data-g="0" aria-label="Gruppe 1, leer"><span class="gn">1</span><span class="gp">+</span></button>
+      <button type="button" class="grp empty" data-g="1" aria-label="Gruppe 2, leer"><span class="gn">2</span><span class="gp">+</span></button>
+      <button type="button" class="grp empty" data-g="2" aria-label="Gruppe 3, leer"><span class="gn">3</span><span class="gp">+</span></button>
       <button type="button" id="stopBtn">Stopp</button>
       <button type="button" id="homeBtn">Zur Basis</button>
       <button type="button" id="idleBtn">Untätige</button>
@@ -3691,7 +3701,7 @@ function refreshUI(){
   const ib=$('#ionBtn'),eb=$('#empBtn');
   ib.hidden=!bOf(ME,'ion').length;if(!ib.hidden){const c=tm.pw.ion;ib.textContent=c>=1?'Orbitalschlag!':'Orbital '+Math.floor(c*100)+'%';ib.classList.toggle('rdy',c>=1);ib.setAttribute('aria-pressed',G.target==='ion')}
   eb.hidden=!tm.res.emp;if(!eb.hidden){const c=tm.pw.emp;eb.textContent=c>=1?'EMP bereit':'EMP '+Math.floor(c*100)+'%';eb.classList.toggle('rdy',c>=1);eb.setAttribute('aria-pressed',G.target==='emp')}
-  document.querySelectorAll('.grp').forEach(el=>{const g=G.groups[+el.dataset.g];el.classList.toggle('has',g.length>0);el.textContent='G'+(+el.dataset.g+1)+(g.length?' · '+g.length:'')});
+  document.querySelectorAll('.grp').forEach(drawGrp);
   const si=$('#selinfo');
   if(G.sel.length){const counts={};G.sel.forEach(u=>counts[u.type]=(counts[u.type]||0)+1);
     const one=G.sel.length===1?G.sel[0]:null;
@@ -3732,9 +3742,21 @@ function togglePause(){if(!G||G.over)return;if(G.mp){act('pa');return}G.paused=!
 function setAm(on){if(!G)return;G.amMode=!!on&&G.sel.length>0;$('#amBtn').setAttribute('aria-pressed',G.amMode);if(G.amMode)toast('Angriffsbefehl: Tippe auf das Ziel. Truppen bekämpfen alles auf dem Weg.')}
 function selectIdle(){if(!G)return;const idle=G.units.filter(u=>u.team===ME&&!u.d.harvester&&u.order==='idle'&&!u.target);if(!idle.length){toast('Keine untätigen Truppen.');return}
   const u=idle[G.idleI++%idle.length];G.sel=[u];G.selB=null;centerOn(u.x,u.y);sfx('select',undefined,undefined,sndKind(u));say('select',u);refreshUI(true)}
-function saveGroup(g){if(!G||!G.sel.length){toast('Erst Einheiten wählen, dann lange drücken zum Speichern.');return}G.groups[g]=[...G.sel];toast('Gruppe '+(g+1)+' gespeichert ('+G.sel.length+').');sfx('rally');refreshUI(true)}
+// group buttons: icon of the main unit type + count; empty slot shows "+" (green when units are selected: tap saves)
+function grpMain(grp){const c={};let best=null;for(const u of grp){c[u.type]=(c[u.type]||0)+1;if(!best||c[u.type]>c[best])best=u.type}return best}
+function drawGrp(el){if(!G)return;const i=+el.dataset.g,grp=G.groups[i].filter(u=>!u.dead),n=grp.length,ty=n?grpMain(grp):'';
+  const on=n>0&&G.sel.length===n&&grp.every(u=>G.sel.includes(u)),arm=!n&&G.sel.length>0,key=n+'|'+ty+'|'+on+'|'+arm;
+  if(el._k===key)return;el._k=key;
+  el.classList.toggle('has',n>0);el.classList.toggle('empty',!n);el.classList.toggle('on',on);el.classList.toggle('arm',arm);
+  if(!n){if(el._ty!==''){el.innerHTML='<span class="gn">'+(i+1)+'</span><span class="gp">+</span>';el._ty=''}el.setAttribute('aria-label','Gruppe '+(i+1)+', leer'+(arm?', antippen speichert die Auswahl':''));return}
+  if(el._ty!==ty){el.innerHTML='<span class="gn">'+(i+1)+'</span><canvas width="176" height="128"></canvas><span class="gc"></span>';
+    if(R)el.querySelector('canvas').getContext('2d').drawImage(iconFor('u',ty),0,0);el._ty=ty}
+  el.querySelector('.gc').textContent='×'+n;el.setAttribute('aria-label','Gruppe '+(i+1)+': '+n+' Einheiten, vor allem '+UDEF[ty].name)}
+function grpEl(g){return document.querySelector('.grp[data-g="'+g+'"]')}
+function saveGroup(g){const el=grpEl(g);if(!G||!G.sel.length){flashEl(el);sfx('error');return}G.groups[g]=[...G.sel];sfx('rally');refreshUI(true);
+  if(el){el.classList.remove('saved');void el.offsetWidth;el.classList.add('saved')}}
 let lastGrp={g:-1,t:0};
-function selectGroup(g){if(!G)return;const grp=G.groups[g].filter(u=>!u.dead);if(!grp.length){toast('Gruppe '+(g+1)+' ist leer. Lange drücken speichert die Auswahl.');return}
+function selectGroup(g){if(!G)return;const grp=G.groups[g].filter(u=>!u.dead);if(!grp.length){saveGroup(g);return}
   const now=performance.now();if(lastGrp.g===g&&now-lastGrp.t<450){const cx=grp.reduce((a,u)=>a+u.x,0)/grp.length,cy=grp.reduce((a,u)=>a+u.y,0)/grp.length;centerOn(cx,cy)}lastGrp={g,t:now};
   G.sel=grp;G.selB=null;sfx('select',undefined,undefined,sndKind(grp[0]));say('select',grp[0]);refreshUI(true)}
 document.querySelectorAll('.grp').forEach(el=>{let lp=null,fired=false;const g=+el.dataset.g;
