@@ -3288,6 +3288,7 @@ function render(){
     const p=toScreen(u.x,u.y,gY(u.x/T,u.y/T)+airAlt(u)+(u.d.nav==='sea'?.9:u.type==='titan'?1.2:.75));if(!p.ok)continue;const w=Math.max(16,u.d.r*2);
     if(s||u.hp<u.maxHp&&G.time-u.hitT<4)hpBar2(p.x-w/2,p.y,w,u.hp/u.maxHp,null,u.team!==ME?TC[u.team].main:null);if(u.rank)chevrons(p.x-w/2,p.y-4,u.rank);
     }
+  heroMark();
   if(0)for(const f of G.fx){if(f.type!=='text')continue;const k=f.t/f.life,p=toScreen(f.x,f.y,gY(f.x/T,f.y/T)+1+k*.8);if(!p.ok)continue;
     octx.fillStyle=`rgba(242,169,59,${1-k})`;octx.font='700 13px "JetBrains Mono",monospace';octx.textAlign='center';octx.fillText(f.txt,p.x,p.y)}
   if(G.sel.length&&G.sel.length<=40){octx.save();octx.setLineDash([5,6]);octx.lineWidth=1.5;
@@ -3325,6 +3326,7 @@ function renderMini(){
   for(const u of G.units){if(!ally(u.team,ME)&&!isVis(u))continue;const c=u.team!==ME?TC[u.team].rgb:[180,220,255];put(clamp(tf(u.x),0,MW-1),clamp(tf(u.y),0,MH-1),Math.min(255,c[0]+40),Math.min(255,c[1]+40),Math.min(255,c[2]+40))}
   mctx.putImageData(mImg,0,0);
   for(const s of G.strikes){mctx.strokeStyle='#ff4030';mctx.lineWidth=2;mctx.beginPath();mctx.arc(s.x/T*2,s.y/T*2,8,0,7);mctx.stroke()}
+  heroMini();
   if(R){const cs=[[0,0],[vw,0],[vw,vh],[0,vh]].map(([x,y])=>groundAt(x,y)||groundAt(x,Math.max(y,vh*.35)));
     if(cs.every(Boolean)){mctx.strokeStyle='#fff';mctx.lineWidth=MW>150?2:1;mctx.beginPath();cs.forEach((p,i)=>{const X=p.x/T*2,Y=p.y/T*2;i?mctx.lineTo(X,Y):mctx.moveTo(X,Y)});mctx.closePath();mctx.stroke()}}
 }
@@ -4060,6 +4062,46 @@ function say(key,u){
   }catch(e){}
 }
 function radioClick(){if(!SND.ctx||SND.ctx.state!=='running')return;try{noise('bandpass',2800,2600,.06,.07,2);tone('sine',1600,1600,.03,.03,.02)}catch(e){}}
+// ---------- best soldier: the player's most successful unit keeps in touch by radio (own short lines in its own voice) ----------
+const HERO_MIN=3,HCD={hero_hurt:40,hero_heal:30,hero_enemy:50,hero_loss:45,hero_base:90,hero_streak:45,hero_lead:150,hero_behind:150,hero_idle:200,hero_new:20,hero_promo:0,hero_die:0};
+const HURG=new Set(['hero_hurt','hero_die','hero_base']);
+function heroVid(u){const v='h'+unitClipVoice(u);return CLIP.meta&&CLIP.meta.v[v]?v:null}
+function heroSay(w){const H=G.hero,u=w.u;if(!VO.on||!SND.on||!u)return true;const vid=heroVid(u);if(!vid)return true;
+  if(!CLIP.buf[vid]){clipLoad(vid,true);return false}
+  if(clipBusy()||!w.urg&&performance.now()<VO.busyTill)return false;
+  const L=CLIP.meta.v[vid].k[w.k];if(!L)return true;let i=(Math.random()*L.length)|0;if(H.lk===w.k+i&&L.length>1)i=(i+1)%L.length;
+  const d=playClip(vid,w.k,i,1,1.05);if(!d)return false;H.lk=w.k+i;
+  const now=performance.now();VO.last=now;VO.busyTill=now+d*1000+350;H.talkT=G.time;H.talkD=d;H.talkU=u;return true}
+function heroWant(k,u){const H=G.hero,urg=HURG.has(k);if(G.time-(H.cd[k]??-999)<HCD[k])return;if(!urg&&G.time-H.t<22)return;
+  if(H.want&&HURG.has(H.want.k)&&!urg)return;H.cd[k]=G.time;H.t=G.time;H.want={k,u,t0:G.time,urg}}
+function heroTick(dt){if(!G||G.over||G.intro)return;const H=G.hero||(G.hero={u:null,t:-99,cd:{},acc:0,near:[],kc:0,kt:[],lostT:-99,want:null,talkT:-99,talkD:0});
+  H.acc+=dt;if(H.acc<.5)return;H.acc=0;
+  if(H.want){if(heroSay(H.want)||G.time-H.want.t0>(H.want.urg?5:7))H.want=null}
+  let u=H.u;
+  if(u&&(u.dead||u.team!==ME)){H.u=null;H.lostT=G.time;H.cd.hero_die=-999;heroWant('hero_die',u);u=null}
+  let c=null;for(const x of G.units)if(x.team===ME&&!x.dead&&x.kills>=HERO_MIN&&(!c||x.kills>c.kills))c=x;
+  if(c&&c!==u&&(!u||c.kills>=u.kills+2)){if(G.time-H.lostT>6||!u){H.u=u=c;H.kc=c.kills;H.kt=[];H.hurt=false;H.p3=c.rank>=3;H.near=[];const v=heroVid(c);if(v)clipLoad(v);heroWant('hero_new',c)}}
+  if(!u)return;
+  const R2=(8*T)**2;
+  if(u.kills>H.kc){for(let i=H.kc;i<u.kills;i++)H.kt.push(G.time);H.kc=u.kills;H.kt=H.kt.filter(t=>G.time-t<20);if(H.kt.length>=3){H.kt=[];heroWant('hero_streak',u)}}
+  if(u.rank>=3&&!H.p3){H.p3=true;heroWant('hero_promo',u)}
+  if(u.hp<u.maxHp*.35){if(!H.hurt){H.hurt=true;heroWant('hero_hurt',u)}}else if(H.hurt&&u.hp>=u.maxHp*.95){H.hurt=false;heroWant('hero_heal',u)}
+  let foes=0;const near=[];for(const x of G.units){if(x===u||x.dead)continue;const d2=(x.x-u.x)**2+(x.y-u.y)**2;if(d2>R2)continue;
+    if(x.team===ME){if(d2<R2*.6)near.push(x)}else if(!ally(x.team,ME)&&isVis(x))foes++}
+  if(H.near.some(x=>x.dead))heroWant('hero_loss',u);H.near=near;
+  if(foes>=4)heroWant('hero_enemy',u);
+  for(const b of G.buildings)if(b.team===ME&&!b.dead&&G.time-b.hitT<2&&(b.x-u.x)**2+(b.y-u.y)**2>(14*T)**2){heroWant('hero_base',u);break}
+  if(G.time>180&&G.time-(H.armyT||0)>20){H.armyT=G.time;let mine=0,them=0;for(const x of G.units){if(x.dead||x.d.harvester||!x.d.weapon)continue;if(ally(x.team,ME))mine++;else them++}
+    if(them&&mine>=them*1.8&&G.time-(H.cd.hero_behind??-999)>60)heroWant('hero_lead',u);else if(mine<them*.55&&G.time-(H.cd.hero_lead??-999)>60)heroWant('hero_behind',u)}
+  if(!foes&&G.time-H.t>140&&G.time-(u.fireT||0)>60)heroWant('hero_idle',u)}
+// gold star over the best soldier, a pulsing ring while it talks (also on the minimap)
+function heroMark(){const H=G&&G.hero,u=H&&H.u;if(!u||u.dead)return;const p=toScreen(u.x,u.y,gY(u.x/T,u.y/T)+airAlt(u)+(u.d.nav==='sea'?.9:u.type==='titan'?1.2:.75));if(!p.ok)return;
+  const x=p.x,y=p.y-13;octx.save();octx.beginPath();for(let i=0;i<10;i++){const r=i&1?2.6:6,a=-Math.PI/2+i*Math.PI/5;octx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}octx.closePath();
+  octx.fillStyle='#f5c542';octx.strokeStyle='rgba(20,16,4,.85)';octx.lineWidth=1.5;octx.stroke();octx.fill();
+  if(G.time-H.talkT<H.talkD+.3&&H.talkU===u){const k=(G.time*1.6)%1;octx.strokeStyle=`rgba(245,197,66,${.9*(1-k)})`;octx.lineWidth=2;octx.beginPath();octx.arc(x,y,8+k*14,0,7);octx.stroke()}
+  octx.restore()}
+function heroMini(){const H=G&&G.hero,u=H&&H.u;if(!u||u.dead)return;const X=u.x/T*2,Y=u.y/T*2,talk=G.time-H.talkT<H.talkD+.3;
+  mctx.strokeStyle='#f5c542';mctx.lineWidth=2;mctx.beginPath();mctx.arc(X,Y,talk?7+3*Math.sin(G.time*8):4,0,7);mctx.stroke()}
 
 // ---------- UI ----------
 let tab='b';const btnEls=new Map();
@@ -4327,6 +4369,7 @@ function frame(now){
     if(keys.has('q'))cam.yaw+=rdt*1.6;if(keys.has('e'))cam.yaw-=rdt*1.6;
     if(px||py){const sp=cam.z*T*1.3*rdt,c=Math.cos(cam.yaw),sn=Math.sin(cam.yaw);cam.x+=(px*c-py*sn)*sp;cam.y+=(-px*sn-py*c)*sp;clampCam()}
     G.uiT-=rdt;if(G.uiT<=0){G.uiT=.12;refreshUI()}
+    heroTick(rdt);
   }
   render();
   if(G&&G.mouse&&(!gesture||gesture.type==='pending'))G.hover=groundAt(G.mouse.x,G.mouse.y);
