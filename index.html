@@ -2643,9 +2643,39 @@ function makeUnit(type,team){const box=vbox,profGeo=vprof;
     headlights(body,.47,.25,0,.15);cabDetail(body,.45,.2,.4);addM(body,cyl(.014,.014,.2,6),Mt.dark,.2,.4,.17,false);addM(body,cyl(.04,.04,.12,10),Mt.gun,.16,.12,.17,false).rotation.z=Math.PI/2;
     for(const s of[-1,1])addM(body,box(.5,.012,.012),Mt.dark,-.15,.24,s*.2,false);addM(pod,box(.4,.01,.37),Mt.dark,.05,.225,0,false);
   }else if(type==='harvester'){
-    wheels(body,.7,.27,3,.1,.1);addM(body,box(.98,.22,.5),Mt.yellow,0,.25,0);addM(body,box(.28,.28,.5),tm,.34,.48,0);addM(body,box(.04,.14,.44),Mt.glass,.49,.52,0,false);
-    addM(body,box(.54,.26,.5),Mt.corrS,-.18,.48,0);const ore=addM(body,box(.5,.2,.46),Mt.oreGlow,-.18,.52,0,false);g.userData.ore=ore;
-    const drill=addM(body,cyl(.12,.12,.52,10),Mt.steel,.56,.16,0);drill.rotation.x=Math.PI/2;g.userData.drill=drill;for(const s of[-1,1])addM(body,box(.008,.04,.025),Mt.dark,.45,.6,s*.27,false);addM(body,cyl(.016,.016,.25,6),Mt.dark,.18,.72,.2,false);ladder(body,Mt.steel,-.1,.12,.5,.255,Math.PI/2);addM(body,box(.01,.07,.48),Mt.hazard,-.495,.2,0,false);rail(body,Mt.steel,-.43,.25,.07,.25,.61,.06);rail(body,Mt.steel,-.43,-.25,.07,-.25,.61,.06);blinker(body,Mt.amber,.34,.66,0);headlights(body,.5,.3,0,.18);
+    // ---- mining truck: chassis, 6 tyres, offset cab, engine bay, cutter drum, conveyor, tipping hopper with ore heap
+    wheels(body,.66,.27,3,.105,.105);
+    addM(body,box(1.0,.1,.4),Mt.gun,0,.19,0);addM(body,box(.96,.1,.5),Mt.yellow,-.02,.28,0);
+    for(const s of[-1,1]){addM(body,box(.9,.012,.012),Mt.dark,-.02,.33,s*.252,false);addM(body,box(.12,.06,.07),Mt.gun,.12,.18,s*.19,false);addM(body,box(.02,.08,.07),Mt.rubber,-.47,.16,s*.2,false)}
+    addM(body,cyl(.045,.045,.16,10),Mt.steel,-.02,.2,.23,false).rotation.z=Math.PI/2;addM(body,box(.02,.05,.46),Mt.hazard,.495,.25,0,false);addM(body,box(.02,.05,.46),Mt.hazard,-.505,.25,0,false);
+    // cab (right front) with glass, roof bar, mirrors, ladder
+    addM(body,box(.25,.22,.22),Mt.yellow,.33,.44,.13);addM(body,box(.255,.03,.225),tm,.33,.565,.13);
+    addM(body,box(.006,.12,.18),Mt.glass,.457,.47,.13,false);addM(body,box(.15,.1,.006),Mt.glass,.33,.48,.242,false);addM(body,box(.15,.1,.006),Mt.glass,.33,.48,.018,false);
+    addM(body,box(.008,.16,.006),Mt.dark,.27,.43,.243,false);addM(body,box(.2,.02,.03),Mt.dark,.33,.585,.13,false);addM(body,box(.16,.014,.022),Mt.amber,.33,.6,.13,false);
+    for(const z of[.075,.185])addM(body,box(.012,.02,.03),Mt.white,.46,.37,z,false);addM(body,box(.008,.05,.03),Mt.dark,.42,.52,.27,false);addM(body,box(.04,.006,.006),Mt.dark,.43,.52,.255,false);
+    ladder(body,Mt.steel,.22,.13,.2,.27,Math.PI/2);rail(body,Mt.steel,.22,.025,.44,.025,.555,.05);
+    // engine bay (left front) with grille and twin stacks
+    addM(body,box(.24,.1,.12),Mt.yellow,.33,.38,-.08);addM(body,box(.006,.07,.1),Mt.dark,.452,.38,-.08,false);for(let i=0;i<4;i++)addM(body,box(.008,.006,.1),Mt.gun,.456,.355+i*.016,-.08,false);
+    for(const x of[.26,.31]){addM(body,cyl(.012,.014,.2,6),Mt.dark,x,.52,-.1,false);addM(body,cyl(.016,.012,.02,6),Mt.gun,x,.62,-.1,false)}
+    // cutter drum on two arms under a shroud
+    const dr=new THREE.Group();dr.position.set(.6,.13,0);body.add(dr);addM(dr,cyl(.085,.085,.42,12),Mt.steel,0,0,0,false).rotation.x=Math.PI/2;
+    for(let i=0;i<14;i++){const a=i*1.7,zz=-.18+i*.026;const tt=addM(dr,box(.03,.022,.02),Mt.dark,Math.cos(a)*.095,Math.sin(a)*.095,zz,false);tt.rotation.z=a}
+    for(const s of[-1,1])addM(dr,cyl(.06,.06,.015,10),Mt.gun,0,0,s*.215,false).rotation.x=Math.PI/2;g.userData.drill=dr;
+    for(const s of[-1,1]){const arm=addM(body,box(.2,.05,.03),Mt.yellow,.52,.19,s*.235);arm.rotation.z=-.5;addM(body,cyl(.03,.03,.04,8),Mt.gun,.6,.13,s*.235,false).rotation.x=Math.PI/2}
+    addM(body,geo('shroud',()=>{const c=new THREE.CylinderGeometry(.12,.12,.48,12,1,true,Math.PI*.8,Math.PI*.75);c.rotateX(Math.PI/2);return c}),Mt.yellow,.6,.13,0,false).material.side=THREE.DoubleSide;
+    // conveyor from drum up to the hopper (left side) with rollers and ore bits riding on it
+    const cv=new THREE.Group();cv.position.set(.26,.47,-.2);cv.rotation.z=-.725;body.add(cv);addM(cv,box(.7,.02,.07),Mt.rubber,0,0,0,false);for(const s of[-1,1])addM(cv,box(.7,.035,.01),Mt.yellow,0,.005,s*.042,false);
+    for(let i=0;i<6;i++)addM(cv,cyl(.012,.012,.08,6),Mt.gun,-.3+i*.12,-.015,0,false).rotation.x=Math.PI/2;addM(body,box(.02,.24,.02),Mt.gun,.12,.48,-.2,false);
+    const bits=[];for(let i=0;i<3;i++){const b=addM(cv,geo('obit',()=>{const o=new THREE.OctahedronGeometry(.025,0);o.scale(1,1.4,1);return o}),Mt.oreGlow,0,.025,0,false);b.visible=false;bits.push(b)}g.userData.conv=bits;
+    // tipping hopper: hinge at the rear, ore heap grows with load
+    const bin=new THREE.Group();bin.position.set(-.48,.33,0);body.add(bin);g.userData.bin=bin;
+    addM(bin,box(.56,.03,.46),Mt.corrS,.29,.015,0);for(const s of[-1,1]){addM(bin,profGeo('hopS',[[0,0],[.56,0],[.56,.22],[.04,.2]],.025),Mt.yellow,0,0,s*.225);for(let i=1;i<4;i++)addM(bin,box(.014,.2,.04),Mt.dark,i*.14,.1,s*.235,false)}
+    addM(bin,box(.025,.24,.46),Mt.yellow,.56,.12,0);addM(bin,box(.025,.1,.46),Mt.yellow,.02,.05,0);addM(bin,box(.12,.02,.48),Mt.yellow,.62,.235,0);addM(bin,box(.58,.02,.02),Mt.dark,.29,.215,.235,false);addM(bin,box(.58,.02,.02),Mt.dark,.29,.215,-.235,false);
+    const hg=geo('oreheap',()=>{const p=[];const b=new THREE.BoxGeometry(.5,.06,.42);b.translate(0,.03,0);p.push(b);const r=mulberry(41);for(let i=0;i<22;i++){const o=new THREE.OctahedronGeometry(.04+r()*.04,0);o.scale(1,1.3+r(),1);o.rotateY(r()*3);o.rotateZ((r()-.5)*.6);
+      const x=(r()-.5)*.42,z=(r()-.5)*.34;o.translate(x,.06+(1-Math.hypot(x/.25,z/.2)*.6)*.06,z);p.push(o)}return mergeG(p)});
+    const ore=addM(bin,hg,Mt.oreGlow,.29,.04,0,false);g.userData.ore=ore;g.userData.oreY=.04;g.userData.oreDy=.04;
+    addM(body,box(.04,.1,.04),Mt.gun,-.47,.29,.2,false);addM(body,box(.04,.1,.04),Mt.gun,-.47,.29,-.2,false);addM(body,box(.06,.05,.4),Mt.yellow,-.1,.345,0,false);
+    headlights(body,.5,.3,0,.18);
   }else if(type==='drone'){
     addM(body,box(.22,.06,.12),Mt.gun,0,0,0);addM(body,sph(.04,8),Mt.glass,.1,-.03,0);
     const rot=[];for(const[x,z]of[[.16,.16],[.16,-.16],[-.16,.16],[-.16,-.16]]){addM(body,box(.2,.02,.02),Mt.dark,x/2,0,z/2,false).rotation.y=Math.atan2(-z,x);
@@ -3033,8 +3063,11 @@ function render(){
     if(ud.boom)ud.boom.rotation.y=Math.sin(t*.7+u.id)*.8;
     if(ud.blink)for(const m of ud.blink)m.visible=blink;
     if(u.d.armor==='inf'){body.rotation.y=-u.tAngle;body.position.y=moved>.01?Math.abs(Math.sin(t*14+u.id))*.04:0}
-    if(ud.ore){const lf=clamp(u.harv.load/HCAP,0,1);ud.ore.visible=lf>0;ud.ore.scale.y=Math.max(.01,lf);ud.ore.position.y=.42+.1*lf;ud.ore.material=u.harv.val>u.harv.load*1.3?R.mats.gemGlow:R.mats.oreGlow}
-    if(ud.drill&&u.harv.state==='mine'){ud.drill.rotation.y+=dt*14;if(Math.random()<dt*10)emit(R.smoke,x+Math.cos(u.angle)*.6,y+.15,z+Math.sin(u.angle)*.6,rnd(-.3,.3),.5,rnd(-.3,.3),.8,.15,.5,[.55,.45,.32],[.7,.6,.45],.5)}
+    if(ud.ore){const lf=clamp(u.harv.load/HCAP,0,1);ud.ore.visible=lf>0;ud.ore.scale.y=Math.max(.01,lf);ud.ore.position.y=ud.oreY!==undefined?ud.oreY+ud.oreDy*(lf-1):.42+.1*lf;ud.ore.material=u.harv.val>u.harv.load*1.3?R.mats.gemGlow:R.mats.oreGlow}
+    if(ud.conv){const on=u.harv.state==='mine';ud.cvT=((ud.cvT||0)+(on?dt*.9:0))%1;ud.conv.forEach((b,i)=>{b.visible=on;const k=(ud.cvT+i/3)%1;b.position.x=.32-k*.64;b.rotation.y+=dt*3})}
+    if(ud.bin){const un=u.harv.state==='unload'&&u.harv.load>0,tg=un?.62:0;ud.bin.rotation.z+=(tg-ud.bin.rotation.z)*Math.min(1,dt*2.5);
+      if(un&&ud.bin.rotation.z>.4&&Math.random()<dt*18){const bk=.55*(body.scale.x||1),bx=x-Math.cos(u.angle)*bk,bz=z-Math.sin(u.angle)*bk;emit(R.fire,bx+rnd(-.12,.12),y+.25,bz+rnd(-.12,.12),rnd(-.2,.2)-Math.cos(u.angle)*.4,rnd(.2,.6),rnd(-.2,.2)-Math.sin(u.angle)*.4,rnd(.4,.7),.07,.03,u.harv.val>u.harv.load*1.3?[.8,.4,1.6]:[.2,1.4,1.1],[.1,.5,.4],1,6,.9)}}
+    if(ud.drill&&u.harv.state==='mine'){ud.drill.rotation[ud.bin?'z':'y']+=dt*(ud.bin?-14:14);if(Math.random()<dt*10)emit(R.smoke,x+Math.cos(u.angle)*.6,y+.15,z+Math.sin(u.angle)*.6,rnd(-.3,.3),.5,rnd(-.3,.3),.8,.15,.5,[.55,.45,.32],[.7,.6,.45],.5)}
     if(ud.ship&&moved>.05&&Math.random()<dt*(14+u.d.r*.6)){const bx=x-Math.cos(u.angle)*u.d.r/T*1.1,bz=z-Math.sin(u.angle)*u.d.r/T*1.1;emit(R.smoke,bx+rnd(-.08,.08),-.12,bz+rnd(-.08,.08),rnd(-.25,.25),.05,rnd(-.25,.25),1.4,.15,.6,[.9,.95,.97],[.75,.82,.86],.6,0,.6)}
     else if(moved>.05&&u.d.armor!=='inf'&&!alt&&!ud.ship&&Math.random()<dt*8){const D=DUST(x,z);emit(R.smoke,x-Math.cos(u.angle)*.4,y+.08,z-Math.sin(u.angle)*.4,rnd(-.2,.2),.25,rnd(-.2,.2),1,.18,.7,D[0],D[1],SNOW()?.5:.35,-.02,.7)}
     if(!alt&&!ud.ship&&u.d.armor!=='inf'&&u.type!=='hover'&&quality<2&&!window.LR_NO_TRACKS){ud.trkD=(ud.trkD||0)+moved/T;if(ud.trkD>.32){const n=Math.min(3,Math.floor(ud.trkD/.32));const L=Math.min(ud.trkD,1);ud.trkD=0;if(moved<T*1.5)trackMark(x-Math.cos(u.angle)*L*.5,z-Math.sin(u.angle)*L*.5,u.angle,u.d.r/T*(u.type==='titan'?1.25:1.45),L+.05)}}
