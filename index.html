@@ -544,6 +544,7 @@ const MAPS=[
   {id:'frosterz',name:'Frosterz',desc:'Riesig, Schnee, Eisseen und Erz überall',w:256,h:224,water:'ponds',layout:'mesas',theme:'snow',rocks:40,oreMul:3,oreRich:1.6,gemP:.55,oilMul:1.6,homeOre:2,big:true,neu:true},
   {id:'orhan',name:'Imperium Orhan',desc:'Gigantisch: Gletscher, Hochgebirge, Wälder, Ruinen der Hauptstadt, Wüste und Tropenmeer auf einer Karte',w:320,h:256,water:'imperium',layout:'imperium',theme:'mixed',rocks:70,ridges:4,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
   {id:'chehan',name:'Che-Han World',desc:'Gigantisch, 3× Imperium Orhan: Vulkan mit Lavaströmen, rote Canyons, Gletscher, Gebirge, Oasen-Meer mit Inselhauptstadt, Wüste, Dschungel und Tropenmeer',w:554,h:443,water:'chehan',layout:'chehan',theme:'mixed',rocks:150,ridges:6,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
+  {id:'marc',name:'Marc Universum',desc:'Sonnige Küste: Steilklippen, Strände mit Palmen, Hafenstädte, Küstenstrasse, grosse Bucht, Halbinsel und Inseln, offenes Meer für Flotten',w:288,h:224,water:'marc',layout:'marc',theme:'mixed',rocks:40,oreMul:1.4,oreRich:1.3,gemP:.45,oilMul:1.3,homeOre:2,big:true,neu:true},
 ];
 // weather (storms) and day/night: off by default, they made the game hard to read
 let WX=false;try{WX=localStorage.getItem('wzc-wx')==='on'}catch(e){}
@@ -715,6 +716,7 @@ function startPositions(def){
   const W=def.w,H=def.h,m=def.big?11:8;
   if(def.water==='lake'){const cx=W/2,cy=H/2,rx=W*.26+12,ry=H*.22+12;
     return[225,45,315,135,270,90].map(a=>{const r=a*Math.PI/180;return[Math.round(cx+Math.cos(r)*rx),Math.round(cy+Math.sin(r)*ry)]})}
+  if(def.layout==='marc')return[[Math.round(W*.07),Math.round(H*.09)],[Math.round(W*.88),Math.round(H*.86)],[Math.round(W*.92),Math.round(H*.1)],[Math.round(W*.08),Math.round(H*.86)],[Math.round(W*.5),Math.round(H*.08)],[Math.round(W*.5),Math.round(H*.87)]];
   return[[m,m],[W-m-1,H-m-1],[W-m-1,m],[m,H-m-1],[Math.round(W/2),m],[Math.round(W/2),H-m-1]];
 }
 const FOE_ORDER={1:[1],2:[2,3],3:[1,2,3],4:[1,2,3,4],5:[1,2,3,4,5]};
@@ -728,7 +730,7 @@ function pickSlots(nT,ss){
   const pick=ok[(r()*ok.length)|0].slice();for(let i=pick.length-1;i>0;i--){const j=(r()*(i+1))|0;[pick[i],pick[j]]=[pick[j],pick[i]]}return pick;
 }
 function genMap(def,seed){
-  setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;LAVA=null;if(def.theme==='mixed')(def.layout==='chehan'?genBioCH:genBio)(seed);
+  setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;LAVA=null;if(def.theme==='mixed')(def.layout==='chehan'?genBioCH:def.layout==='marc'?(()=>{BIO=new Uint8Array(N).fill(2)}):genBio)(seed);
   for(let att=0;att<30;att++){
     rng=mulberry(seed+att*7919);
     rock=new Uint8Array(N);ore=new Uint16Array(N);gem=new Uint8Array(N);oil=new Uint8Array(N);water=new Uint8Array(N);
@@ -935,6 +937,56 @@ function genMap(def,seed){
       for(const[u,v,r]of[[.08,.34,7],[.16,.6,6],[.06,.66,5],[.2,.36,4.5]])disc(U(u),V(v),r+rng()*2,i=>{if(!keep[i])water[i]=1});
       for(let k=0,m=0;k<140&&m<16;k++){const x=U(.03+rng()*.32),y=V(.72+rng()*.25);if(nearS(x,y,26))continue;m++;mesa(x,y,4+rng()*4.5)}
       for(let k=0,m=0;k<60&&m<6;k++){const x=U(.74+rng()*.2),y=V(.38+rng()*.26);if(nearS(x,y,26))continue;m++;mesa(x,y,3+rng()*3)}
+    }else if(def.layout==='marc'){
+      // Marc Universum: a sunny coast. Green hills and a mountain chain with passes in the north, a long coastline with cliffs,
+      // beaches and harbour towns, a coastal road, a big gulf, a peninsula with a lighthouse rock, islands in the south; open sea for fleets
+      const U=u=>MW*u,V=v=>MH*v,all=STARTS.map(p=>[p[0],p[1]]),nearS=(x,y,r)=>all.some(([a,b])=>Math.hypot(a-x,b-y)<r);
+      const cn=mkNoise(mulberry(seed^0x3c6ef372),26),hn=mkNoise(mulberry(seed^0x1b873593),9);
+      const coastB=x=>{const u=x/MW;return V(.5+.045*Math.sin(u*9+p1)+.022*Math.sin(u*23+p2)+(u<.21?(.21-u)/.21*.75:0))};
+      const coast=x=>{const u=x/MW;return coastB(x)+V(.17*Math.exp(-Math.pow((u-.86)/.035,2)))};
+      for(let x=0;x<MW;x++){const cy=coast(x);for(let y=Math.max(0,Math.floor(cy));y<MH;y++)water[y*MW+x]=1}
+      const isl=(cx,cy,r,land)=>{const a0=rng()*6,a1=rng()*6;disc(cx,cy,r*1.35,i=>{const x=i%MW,y=(i/MW)|0,an=Math.atan2(y-cy,x-cx);if(Math.hypot(x+.5-cx,y+.5-cy)<r*(1+.18*Math.sin(3*an+a0)+.1*Math.sin(5*an+a1)))water[i]=land?0:1})};
+      // the gulf: a deep bay biting into the land, open to the sea in the south
+      const gC=[U(.585),V(.45)];{const a0=rng()*6;for(let y=Math.floor(V(.28));y<MH*.62;y++)for(let x=Math.floor(U(.48));x<U(.7);x++){const dx=(x+.5-gC[0])/U(.075),dy=(y+.5-gC[1])/V(.1),an=Math.atan2(dy,dx);if(Math.hypot(dx,dy)<1+.12*Math.sin(4*an+a0)||(dy>0&&Math.abs(dx)<.75))water[y*MW+x]=1}}
+      // the peninsula with a rocky cape and a lighthouse rock
+      const pA=[U(.31),V(.46)],pT=[U(.355),V(.73)];line(pA[0],pA[1],pT[0],pT[1],7,i=>water[i]=0);isl(pT[0],pT[1],8,true);
+      // islands: the south island and the big south-east island carry a base each, smaller islets around
+      const sI=all[5],eI=all[1];isl(sI[0],sI[1]-2,19,true);isl(eI[0]-2,eI[1]-3,22,true);isl(U(.69),V(.8),9,true);
+      // causeways (stone dams with a road) and sandbars connect them with the mainland
+      const cw=(a,b,r)=>{CAUSE.push([a[0]-.5,a[1]-.5,b[0]-.5,b[1]-.5]);line(a[0],a[1],b[0],b[1],r,i=>{water[i]=0;keep[i]=1})};
+      const bar=(a,b)=>{BARS.push([a[0]-.5,a[1]-.5,b[0]-.5,b[1]-.5]);line(a[0],a[1],b[0],b[1],1.7,i=>{water[i]=0;keep[i]=1})};
+      const capeT=[U(.86),coast(U(.86))-6];cw(capeT,[eI[0],eI[1]-12],2);cw(pT,[sI[0]-8,sI[1]-6],1.8);bar([sI[0]+10,sI[1]],[U(.69),V(.8)]);bar([U(.69),V(.8)],[eI[0]-12,eI[1]]);
+      bar([all[3][0]+6,all[3][1]],[U(.3),V(.85)]);isl(U(.3),V(.85),6,true);bar([U(.3),V(.85)],[sI[0]-14,sI[1]+2]);
+      for(let k=0,m=0;k<80&&m<11;k++){const x=U(.25+rng()*.72),y=V(.6+rng()*.37);if(nearS(x,y,30)||!water[(y|0)*MW+(x|0)])continue;let near=0;disc(x,y,9,i=>{if(!water[i])near=1});if(near)continue;m++;isl(x,y,2.5+rng()*3,true)}
+      // distance of every tile to the other element (land to sea, sea to land), up to 8 tiles
+      const dist=()=>{const d=new Uint8Array(N).fill(9),q=[];for(let i=0;i<N;i++){const x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(inB(a,b)&&water[b*MW+a]!==water[i]){d[i]=1;q.push(i);break}}}
+        for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;if(d[i]>=8)continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(!inB(a,b))continue;const j=b*MW+a;if(water[j]===water[i]&&d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}}return d};
+      // harbour towns on the shore: street grid, white houses, a stone mole sheltering the harbour
+      const town=(cx,w,h)=>{let sy=Math.floor(V(.27));while(sy<MH-1&&!water[sy*MW+cx])sy++;const x0=Math.round(cx-w/2),y0=sy-h,sp=7,sw=2;
+        for(let y=y0;y<sy+2;y++)for(let x=x0;x<x0+w;x++){if(!inB(x,y))continue;const i=y*MW+x;if(water[i])continue;BIO[i]=4;const gx=(x-x0)%sp,gy=(y-y0)%sp;if(gx>=sw&&gy>=sw&&y<sy-3)wall[i]=1;else keep[i]=1}
+        const mx=x0+Math.round(w/(2*sp))*sp;ROADS.push([mx+sw/2,y0,mx+sw/2,sy-1,1]);ROADS.push([x0,sy-2,x0+w,sy-2,1]);
+        line(x0+w+1,sy,x0+w+5,sy+9,.9,i=>{wall[i]=1});line(x0+w+5,sy+9,x0+w-6,sy+12,.9,i=>{wall[i]=1});
+        return[cx,y0,x0,x0+w]};
+      const towns=[town(Math.round(U(.44)),26,18),town(Math.round(gC[0]),24,14),town(Math.round(U(.73)),26,16)];
+      // the mountain chain behind the coast with four passes, two mountain lakes, green hills with rocky tops
+      {const pp=rng()*6,gaps=[.25,.42,.6,.77];for(let x=Math.floor(U(.13));x<U(.87);x++){const yc=V(.22)+Math.sin(x*.05+pp)*4+Math.sin(x*.17+pp)*1.6,th=3+Math.sin(x*.21+pp)*.8+hn(x/MW,.2)*1.5,gap=gaps.some(g=>Math.abs(x-U(g))<3.6);
+        for(let y=Math.floor(yc-th-1);y<=yc+th+1;y++){if(!inB(x,y))continue;const i=y*MW+x;if(Math.abs(y+.5-yc)<th){if(gap)keep[i]=1;else if(!keep[i])wall[i]=1}}}
+        for(const g of gaps)disc(U(g),V(.22),5,i=>{keep[i]=1;wall[i]=0})}
+      for(let k=0,m=0;k<120&&m<14;k++){const x=U(.04+rng()*.92),y=V(.04+rng()*.5);if(nearS(x,y,24)||water[(y|0)*MW+(x|0)])continue;let nw=0;disc(x,y,10,i=>{if(water[i]||keep[i])nw=1});if(nw)continue;m++;
+        const r=2.5+rng()*3,a0=rng()*6;disc(x,y,r*1.3,i=>{const xx=i%MW,yy=(i/MW)|0,an=Math.atan2(yy-y,xx-x);if(Math.hypot(xx+.5-x,yy+.5-y)<r*(1+.22*Math.sin(3*an+a0))&&!keep[i])wall[i]=1})}
+      // the coastal road: follows the shore a few tiles inland, bends around the gulf and runs down the west cape
+      {const pts=[];for(let x=Math.floor(U(.035));x<U(.965);x+=6){let fw=Math.floor(V(.3));while(fw<MH-1&&!water[fw*MW+x])fw++;let y=Math.max(V(.3),Math.min(fw,coastB(x))-7);for(const t of towns)if(x>=t[2]-4&&x<=t[3]+4)y=Math.min(y,t[1]-3);pts.push([x,y])}
+        for(let k=1;k<pts.length-1;k++)pts[k][1]=(pts[k-1][1]+pts[k][1]*2+pts[k+1][1])/4;
+        for(let k=1;k<pts.length;k++){const[a,b]=pts[k-1],[c2,d]=pts[k];ROADS.push([a+.5,b+.5,c2+.5,d+.5,1]);line(a,b,c2,d,1.7,i=>{if(!water[i]){keep[i]=1;wall[i]=0}})}
+      }
+      for(const[u,v,r]of[[.33,.1,5],[.7,.12,6],[.16,.14,4]])disc(U(u)+(rng()-.5)*6,V(v),r+rng()*2,i=>{if(!keep[i])water[i]=1});
+      // steep cliffs along much of the coast, beaches between them; a few sea stacks off the cliffs
+      {const d=dist();for(let i=0;i<N;i++){if(water[i]||keep[i]||d[i]>2)continue;const x=i%MW,y=(i/MW)|0;if(cn(x/MW,y/MH)>.46&&!nearS(x,y,14))wall[i]=1}
+        for(let k=0,m=0;k<300&&m<22;k++){const x=4+rng()*(MW-8),y=V(.3)+rng()*(MH*.68),i=(y|0)*MW+(x|0);if(!water[i]||d[i]<2||d[i]>4||cn(x/MW,y/MH)<.5)continue;m++;disc(x,y,.7+rng()*.8,j=>{wall[j]=1})}}
+      // lighthouse rock at the tip of the peninsula
+      disc(pT[0]+2,pT[1]+8,1.4,i=>{wall[i]=1});
+      // biomes: turquoise shallows and palm beaches along the shore, deep blue open sea, green hills and cypress woods inland, dry olive slopes here and there
+      {const d=dist();for(let i=0;i<N;i++){if(BIO[i]===4)continue;const x=i%MW,y=(i/MW)|0;if(water[i]){BIO[i]=d[i]<=5?3:2;continue}if(d[i]<=3&&y>V(.27))BIO[i]=3;else if(hn(x/MW,y/MH)>.66&&y>V(.25))BIO[i]=0}}
     }else if(def.layout==='tropic'){
       // archipelago: noisy islands around the bases and in between, linked by sandbars
       water.fill(1);const C=[MW/2,MH/2],all=STARTS.map(p=>[p[0],p[1]]);
@@ -1083,6 +1135,7 @@ function paintBiomes(c){const W=terrain.width,H=terrain.height,tmp=document.crea
       t.globalCompositeOperation='saturation';t.fillStyle=tp?'rgb(110,150,80)':'rgb(105,125,90)';t.fillRect(0,0,W,H)}
     else if(id===5){t.globalCompositeOperation='saturation';t.fillStyle='rgb(128,128,128)';t.fillRect(0,0,W,H);t.globalCompositeOperation='multiply';t.fillStyle='rgb(96,90,90)';t.fillRect(0,0,W,H)}
     else if(id===6){t.globalCompositeOperation='hue';t.fillStyle='rgb(200,70,30)';t.fillRect(0,0,W,H);t.globalCompositeOperation='multiply';t.fillStyle='rgb(235,190,170)';t.fillRect(0,0,W,H)}
+    else if(id===4&&MAP.layout==='marc'){t.globalCompositeOperation='saturation';t.fillStyle='rgb(110,110,110)';t.fillRect(0,0,W,H);t.globalCompositeOperation='screen';t.fillStyle='rgb(92,84,66)';t.fillRect(0,0,W,H)}
     else if(id===4){t.globalCompositeOperation='saturation';t.fillStyle='rgb(150,150,150)';t.fillRect(0,0,W,H);t.globalCompositeOperation='multiply';t.fillStyle='rgb(200,198,194)';t.fillRect(0,0,W,H)}
     else{t.globalCompositeOperation='saturation';t.fillStyle='rgb(128,128,128)';t.fillRect(0,0,W,H);t.globalCompositeOperation='screen';t.fillStyle='rgb(84,90,106)';t.fillRect(0,0,W,H);
       t.setTransform(PX/T,0,0,PX/T,0,0);t.globalCompositeOperation='multiply';
@@ -2801,7 +2854,7 @@ function build3D(){
     let h=(Math.sin(i*.23+ph)*Math.cos(j*.19+ph2)+.6*Math.sin(i*.11+j*.13+ph2))*.22+(MAP.big?Math.sin(i*.04+ph2)*Math.cos(j*.035+ph)*.25:0);
     let rk=0,wc=0;for(const[a,b]of[[i,j],[i-1,j],[i,j-1],[i-1,j-1]]){if(inB(a,b)){if(rock[b*MW+a]&&!(LAVA&&LAVA[b*MW+a]))rk++;if(water[b*MW+a])wc++}}
     const hb=BIO?BIO[Math.min(j,MH-1)*MW+Math.min(i,MW-1)]:-1;
-    h+=rk*(MAP.layout==='roads'||hb===4?0:MAP.layout==='valleys'||hb===2&&j<MH*.36||hb===5?.3:hb===1||hb===6?.2:.14);h*=clamp((zoneD(i,j)-.5)/3,0,1);if(wc)h=h*(1-wc/4)-.75*wc/4;else h=Math.max(h,-.08);HGT[j*(MW+1)+i]=h;
+    h+=rk*(MAP.layout==='roads'||hb===4?0:MAP.layout==='valleys'||hb===2&&j<MH*.36||hb===5||MAP.layout==='marc'&&hb!==4?.3:hb===1||hb===6?.2:.14);h*=clamp((zoneD(i,j)-.5)/3,0,1);if(wc)h=h*(1-wc/4)-.75*wc/4;else h=Math.max(h,-.08);HGT[j*(MW+1)+i]=h;
   }
   const tg=new THREE.PlaneGeometry(MW,MH,MW,MH);tg.rotateX(-Math.PI/2);tg.translate(MW/2,0,MH/2);
   const p=tg.attributes.position;for(let k=0;k<p.count;k++){p.setY(k,hAt(p.getX(k),p.getZ(k)))}tg.computeVertexNormals();
@@ -2815,7 +2868,7 @@ function build3D(){
   const sk=new THREE.Mesh(new THREE.PlaneGeometry(900,900),fogify(new THREE.MeshStandardMaterial({color:sn?'#b9c3ce':BIO?'#2c6f94':th==='desert'?'#7a6446':'#4d6a3c',roughness:1})));sk.rotation.x=-Math.PI/2;sk.position.set(MW/2,-.2,MH/2);R.world.add(sk);
   R.water=null;
   if(hasWater){R.waterN=R.waterN||waterNormalTex();R.waterN.repeat.set(MW/5,MH/5);
-    R.waterMat=fogify(new THREE.MeshStandardMaterial({color:th==='tropic'?'#1fb0bf':sn?'#2a7fb0':'#1f78a8',roughness:.28,metalness:.15,transparent:true,opacity:.62,normalMap:R.waterN,normalScale:new THREE.Vector2(.3,.3)}));
+    R.waterMat=fogify(new THREE.MeshStandardMaterial({color:th==='tropic'?'#1fb0bf':MAP.layout==='marc'?'#27a9d4':sn?'#2a7fb0':'#1f78a8',roughness:.28,metalness:.15,transparent:true,opacity:MAP.layout==='marc'?.55:.62,normalMap:R.waterN,normalScale:new THREE.Vector2(.3,.3)}));
     const wg=new THREE.PlaneGeometry(MW,MH);wg.rotateX(-Math.PI/2);const wm=new THREE.Mesh(wg,R.waterMat);wm.position.set(MW/2,-.16,MH/2);wm.receiveShadow=true;wm.renderOrder=2;R.world.add(wm);R.water=wm}
   // rocks and ruins
   const rocks=[],ruins=[];const lavas=[];for(let i=0;i<N;i++)if(rock[i]){if(LAVA&&LAVA[i]){lavas.push(i);continue}if(city||BIO&&BIO[i]===4||hash(i,99)<.06)ruins.push(i);else rocks.push(i)}
@@ -2833,7 +2886,7 @@ function build3D(){
   if(city||BIO){// city blocks: aligned buildings of 2x2 / 3x3 tiles with their own height and colour, some collapsed to rubble
     const rest=[];for(const i of ruins){if(!city&&BIO[i]!==4){rest.push(i);continue}const x=i%MW,z=(i/MW)|0,bk=hash((x/3|0)*977+(z/3|0),31),col=hash(i,33)<(MAP.chaos?.32:.14);
       const hh=col?.15+hash(i,34)*.35:.5+bk*bk*2.6;o.position.set(x+.5,hAt(x+.5,z+.5)+hh/2-.05,z+.5);o.rotation.set(col?(hash(i,35)-.5)*.4:0,col?hash(i,36):0,0);o.scale.set(col?.7:.96,hh,col?.6:.96);o.updateMatrix();
-      const v=.75+hash((x/3|0)*977+(z/3|0),37)*.45;c.setRGB(.62*v,.6*v,.56*v);ciAdd(ruim,x,z,o.matrix,c);nr++}
+      const v=.75+hash((x/3|0)*977+(z/3|0),37)*.45;if(MAP.layout==='marc'){const hc=hash((x/3|0)*977+(z/3|0),38);if(hc<.55)c.setRGB(.95*v,.92*v,.86*v);else if(hc<.8)c.setRGB(.92*v,.74*v,.5*v);else c.setRGB(.86*v,.55*v,.42*v)}else c.setRGB(.62*v,.6*v,.56*v);ciAdd(ruim,x,z,o.matrix,c);nr++}
     ruins.length=0;for(const i of rest)ruins.push(i)}
   for(const i of ruins){const x=i%MW,z=(i/MW)|0;for(let k=0;k<(city?2:3);k++){const hh=city?.3+hash(i,k+60)*hash(i,k+90)*2.2:.2+hash(i,k+60)*.7;o.position.set(x+.2+hash(i,k+61)*.6,hAt(x+.5,z+.5)+hh/2-.05,z+.2+hash(i,k+62)*.6);o.rotation.set((hash(i,k+63)-.5)*.3,hash(i,k+64)*3,(hash(i,k+65)-.5)*.3);o.scale.set(city?.4+hash(i,k+66)*.5:.15+hash(i,k+66)*.4,hh,city?.3+hash(i,k+68)*.5:.12);o.updateMatrix();
     const v=.7+hash(i,k+67)*.4;if(city)c.setRGB(.62*v,.6*v,.56*v);else c.setRGB(.26*v,.25*v,.22*v);ciAdd(ruim,x,z,o.matrix,c);nr++}}
