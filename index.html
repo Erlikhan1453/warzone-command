@@ -3352,7 +3352,10 @@ const local=e=>{const r=view.getBoundingClientRect(),k=r.width?(view.offsetWidth
 function grabPan(g,p,soft){updateCamera();const now=groundAt(p.x,p.y);if(!now||!g)return;const dx=now.x-g.x,dy=now.y-g.y;cam.x-=dx;cam.y-=dy;clampCam(soft);updateCamera();
   if(gesture&&gesture.type==='pan'){const t=performance.now(),el=Math.max(8,t-(gesture.lt||t-16));gesture.lt=t;const k=.35;gesture.vx=(gesture.vx||0)*(1-k)+(-dx/el*1000)*k;gesture.vy=(gesture.vy||0)*(1-k)+(-dy/el*1000)*k}}
 view.addEventListener('pointerdown',e=>{
-  if(!G||G.over)return;try{view.setPointerCapture(e.pointerId)}catch(_){}const p=local(e);pts.set(e.pointerId,p);camVel=null;G.touch=e.pointerType!=='mouse';
+  if(!G||G.over)return;
+  // a new first finger means no other finger is really down: forget pointers whose 'up' never came (iOS swipe, call, app switch)
+  if(e.isPrimary&&pts.size){pts.clear();gesture=null}
+  try{view.setPointerCapture(e.pointerId)}catch(_){}const p=local(e);pts.set(e.pointerId,p);camVel=null;G.touch=e.pointerType!=='mouse';
   if(pts.size===2){zAnim=null;const[a,b]=[...pts.values()];const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};gesture={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:cam.z,a0:Math.atan2(b.y-a.y,b.x-a.x),yaw0:cam.yaw,rot:false,g:toWorld(m.x,m.y)}}
   else if(pts.size===1&&G.placing&&G.ghost&&e.pointerType!=='mouse'&&onGhost(p)){const g=groundAt(p.x,p.y);gesture={type:'ghost',x0:p.x,y0:p.y,p,dx:g.x/T-G.ghost.tx,dy:g.y/T-G.ghost.ty,moved:false}}
   else if(pts.size===1){const gs={type:'pending',x0:p.x,y0:p.y,x1:p.x,y1:p.y,btn:e.button,pt:e.pointerType,shift:e.shiftKey,g:toWorld(p.x,p.y),yaw0:cam.yaw,t0:performance.now()};gesture=gs;
@@ -3387,7 +3390,9 @@ function endPtr(e){
   else if(gesture.type==='pan'&&pts.size===0&&performance.now()-(gesture.lt||0)<120){const sp=Math.hypot(gesture.vx||0,gesture.vy||0);if(sp>40)camVel={x:gesture.vx,y:gesture.vy}}
   if(pts.size===0)gesture=null;
 }
-view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);
+view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);view.addEventListener('lostpointercapture',e=>{if(pts.has(e.pointerId)&&e.pointerType!=='mouse')endPtr({pointerId:e.pointerId,type:'pointercancel'})});
+function resetTouch(){pts.clear();gesture=null;camVel=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch()});window.addEventListener('blur',resetTouch);window.addEventListener('pagehide',resetTouch);
 view.addEventListener('pointerleave',()=>{if(G)G.mouse=null});
 view.addEventListener('contextmenu',e=>e.preventDefault());
 view.addEventListener('wheel',e=>{e.preventDefault();if(!G)return;const p=local(e);zoomAt(p.x,p.y,cam.z*Math.exp(e.deltaY*.0012))},{passive:false});
@@ -3479,7 +3484,7 @@ function tap(sx,sy,shift,cmdOnly){
     if(fighters.length||engs.length){act('at',[...engs,...fighters].map(u=>u.id),en.id);fxL('ping',en.x,en.y,{life:.5,r:radOf(en)+10,col:engs.length&&!fighters.length?'#f2a93b':'#ef5b4b'});sfx('attack',undefined,undefined,fighters.some(u=>u.d.armor==='heavy')?'heavy':'');say(engs.length&&!fighters.length?'engineer':'attack',fighters[0]||engs[0])}
     else{toast(en.kind==='u'&&en.d.nav==='air'?'Diese Einheiten können keine Flugziele bekämpfen. Nimm Flugabwehr, Panzerabwehr oder Helikopter.':'Diese Einheiten können das Ziel nicht angreifen.',true);sfx('error')}
     setAm(false);return}
-  if(!gw){if(!cmdOnly){G.selB=null;refreshUI(true)}return}
+  if(!gw){if(G.amMode)setAm(false);if(!cmdOnly){G.selB=null;refreshUI(true)}return}
   const wx=gw.x,wy=gw.y,tx=tf(wx),ty=tf(wy),ti=inB(tx,ty)?ty*MW+tx:-1;const ob=bh&&bh.team===ME?bh:null;
   if(ob&&!G.amMode&&!cmdOnly){
     const hs=G.sel.filter(u=>u.d.harvester),es=G.sel.filter(u=>u.d.engineer);
