@@ -1272,6 +1272,22 @@ function findEnemy(src,range,w){
   for(const b of G.buildings){if(ally(b.team,tm)||b.dead||!canHit(w,b))continue;const pen=b.d.wall?T*4:T*1.5,d=edist(src,b)+pen;if(d-pen<=range&&d<bs){bs=d;best=b}}
   return best;
 }
+// ---------- area attack: a frame over enemies, troops share out the targets and clear it ----------
+function inPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function polyHit(P,e){if(inPoly(P,e.x,e.y))return true;if(e.kind!=='b')return false;const r=e.r*.7;return inPoly(P,e.x-r,e.y)||inPoly(P,e.x+r,e.y)||inPoly(P,e.x,e.y-r)||inPoly(P,e.x,e.y+r)}
+function areaScan(A){const out=new Set();for(const id of A.ids){const e=entById(id);if(e&&!e.dead&&!ally(e.team,A.team))out.add(e)}
+  for(const u of G.units)if(!u.dead&&!ally(u.team,A.team)&&polyHit(A.poly,u))out.add(u);
+  for(const b of G.buildings)if(!b.dead&&!ally(b.team,A.team)&&polyHit(A.poly,b))out.add(b);
+  A.list=[...out];A.scanT=G.time;A.ids=A.ids.filter(id=>A.list.some(e=>e.id===id))}
+function areaPick(u){const A=u.area;if(G.time-A.scanT>1.2)areaScan(A);const w=u.d.weapon;let best=null,bs=1e9;
+  for(const e of A.list){if(e.dead||!canHit(w,e)||stealthed(e)&&edist(u,e)>3*T)continue;
+    // spread the troops: nearest first, but targets that already have shooters count as further away
+    const sc=edist(u,e)+(A.load.get(e)||0)*2.5*T+(e.kind==='b'?(e.d.weapon?T:e.d.wall?9*T:5*T):0)+(e.hp/e.maxHp)*2*T;if(sc<bs){bs=sc;best=e}}
+  if(u.target&&u.target!==best){const n=A.load.get(u.target);if(n)A.load.set(u.target,n-1)}
+  if(best){A.load.set(best,(A.load.get(best)||0)+1);u.target=best;u.autoT=false;u.chaseT=0;u.path=null;u.repT=0}
+  return best}
+function areaStep(u){const A=u.area;if(!A){u.order='idle';return}
+  if(u.target&&!u.target.dead)return;if(!areaPick(u)){u.order='idle';u.area=null;u.target=null;u.path=null;u.gx=u.x;u.gy=u.y}}
 const rankMult=e=>e.kind==='u'?1+.15*e.rank:1;
 function resMult(team,type){let m=1;if(type==='cannon'&&hasR(team,'uran'))m*=1.3;if((type==='rocket'||type==='shell'||type==='torpedo')&&hasR(team,'plasma'))m*=1.3;return m}
 function fire(src,t,w,mult=1){
@@ -1360,6 +1376,7 @@ function updateUnit(u,dt){
     else if(u.order==='amove'&&u.dest){u.path=null;u.fpend=1;u.repT=Math.random()*.4}
     else if(u.order==='idle'&&Math.hypot(u.x-u.gx,u.y-u.gy)>T){u.order='move';setDest(u,tf(u.gx),tf(u.gy))}
   }
+  if(u.order==='area')areaStep(u);
   u.scanT-=dt;
   if(u.scanT<=0){u.scanT=.3+Math.random()*.15;
     if(!u.target&&(u.order==='idle'||u.order==='amove')){const sr=(u.order==='amove'?Math.max(d.sight,d.weapon.range+1):d.weapon.range+1.5)*T;const e=findEnemy(u,sr,d.weapon);if(e){u.target=e;u.autoT=true;u.chaseT=0}}
@@ -2904,10 +2921,16 @@ function render(){
   if(G.sel.length&&G.sel.length<=40){octx.save();octx.setLineDash([5,6]);octx.lineWidth=1.5;
     for(const u of G.sel){if(u.team!==ME||!u.path||u.pi>=u.path.length)continue;const e=u.path[u.path.length-1];if(Math.hypot(e[0]-u.x,e[1]-u.y)<T*1.2)continue;
       const a=toScreen(u.x,u.y,gY(u.x/T,u.y/T)+.05),b=toScreen(e[0],e[1],gY(e[0]/T,e[1]/T)+.05);if(!a.ok||!b.ok)continue;
-      octx.strokeStyle=u.order==='amove'?'rgba(239,91,75,.55)':'rgba(125,255,138,.45)';octx.beginPath();octx.moveTo(a.x,a.y);octx.lineTo(b.x,b.y);octx.stroke();
+      octx.strokeStyle=u.order==='amove'||u.order==='area'?'rgba(239,91,75,.55)':'rgba(125,255,138,.45)';octx.beginPath();octx.moveTo(a.x,a.y);octx.lineTo(b.x,b.y);octx.stroke();
       octx.setLineDash([]);octx.fillStyle=octx.strokeStyle;octx.beginPath();octx.arc(b.x,b.y,2.5,0,7);octx.fill();octx.setLineDash([5,6])}
     octx.restore()}
-  if(gesture&&gesture.type==='box'){const b=gesture;const x=Math.min(b.x0,b.x1),y=Math.min(b.y0,b.y1),w=Math.abs(b.x1-b.x0),h=Math.abs(b.y1-b.y0);octx.fillStyle='rgba(125,255,138,.08)';octx.fillRect(x,y,w,h);octx.strokeStyle='#7dff8a';octx.lineWidth=1;octx.strokeRect(x+.5,y+.5,w,h)}
+  if(G.areaMk){const M=G.areaMk,live=G.units.some(u=>u.team===ME&&!u.dead&&u.order==='area');
+    const k=live?1:1-(G.time-M.t0-1)/1.5;if(k<=0&&G.time-M.t0>1)G.areaMk=null;else{const pts=M.poly.map(p=>toScreen(p[0],p[1],gY(p[0]/T,p[1]/T)+.05));
+      if(pts.every(p=>p.ok)){octx.save();octx.globalAlpha=Math.max(0,Math.min(1,k));octx.setLineDash([7,6]);octx.lineDashOffset=-G.time*14;octx.strokeStyle='rgba(239,91,75,.8)';octx.lineWidth=2;octx.fillStyle='rgba(239,91,75,.07)';
+        octx.beginPath();pts.forEach((p,i)=>i?octx.lineTo(p.x,p.y):octx.moveTo(p.x,p.y));octx.closePath();octx.fill();octx.stroke();octx.restore()}}}
+  if(gesture&&gesture.type==='box'){const b=gesture;const x=Math.min(b.x0,b.x1),y=Math.min(b.y0,b.y1),w=Math.abs(b.x1-b.x0),h=Math.abs(b.y1-b.y0);const ak=boxIsAttack(b);
+    octx.fillStyle=ak?'rgba(239,91,75,.12)':'rgba(125,255,138,.08)';octx.fillRect(x,y,w,h);octx.strokeStyle=ak?'#ef5b4b':'#7dff8a';octx.lineWidth=ak?2:1;octx.strokeRect(x+.5,y+.5,w,h);
+    if(ak){const c=8;octx.lineWidth=3;octx.beginPath();for(const[cx,cy,dx,dy]of[[x,y,1,1],[x+w,y,-1,1],[x+w,y+h,-1,-1],[x,y+h,1,-1]]){octx.moveTo(cx+dx*c*1.6,cy);octx.lineTo(cx,cy);octx.lineTo(cx,cy+dy*c*1.6)}octx.stroke()}}
   if(gesture&&gesture.type==='pending'&&gesture.pt!=='mouse'&&!G.placing&&!G.target){const el=performance.now()-gesture.t0;if(el>110){const k=Math.min(1,(el-110)/(LONGP-110));
     octx.strokeStyle=k>=1?'#7dff8a':'rgba(125,255,138,.6)';octx.lineWidth=3;octx.beginPath();octx.arc(gesture.x0,gesture.y0,26,-Math.PI/2,-Math.PI/2+k*6.283);octx.stroke();}}
   if(G.amMode&&G.sel.length){octx.strokeStyle='rgba(239,91,75,.7)';octx.lineWidth=3;octx.strokeRect(1.5,1.5,vw-3,vh-3)}
@@ -2971,7 +2994,7 @@ view.addEventListener('pointermove',e=>{
     if(gesture.rot)cam.yaw=gesture.yaw0-angDiff(ang,gesture.a0);grabPan(gesture.g,m,true);return}
   if(gesture.type==='ghost'){gesture.p=p;if(Math.hypot(p.x-gesture.x0,p.y-gesture.y0)>10)gesture.moved=true;if(gesture.moved)moveGhost(p);return}
   if(gesture.type==='pending'&&Math.hypot(p.x-gesture.x0,p.y-gesture.y0)>(gesture.pt==='mouse'?6:12)){
-    if(gesture.pt==='mouse')gesture.type=gesture.btn===0?'box':gesture.btn===1?'rot':'pan';else gesture.type=boxMode||performance.now()-gesture.t0>LONGP?'box':'pan';if(gesture.type==='pan')gesture.lt=performance.now()}
+    if(gesture.pt==='mouse')gesture.type=gesture.btn===0?'box':gesture.btn===1?'rot':'pan';else gesture.type=boxMode||G.amMode&&G.sel.length||performance.now()-gesture.t0>LONGP?'box':'pan';if(gesture.type==='pan')gesture.lt=performance.now()}
   if(gesture.type==='pan')grabPan(gesture.g,p);
   if(gesture.type==='rot'){cam.yaw=gesture.yaw0-(p.x-gesture.x0)*.008}
   if(gesture.type==='box'){gesture.x1=p.x;gesture.y1=p.y}
@@ -3101,7 +3124,27 @@ function longPress(sx,sy){if(G.placing||G.target){tap(sx,sy);return}
   if(mu){G.sel=sameTypeOnScreen(mu.type);G.selB=null;sfx('select',undefined,undefined,sndKind(mu));say('select',mu);refreshUI(true);return}
   if(G.sel.length&&G.sel.some(u=>u.d.weapon)){G.amMode=true;tap(sx,sy);return}
   tap(sx,sy)}
-function boxSelect(g){const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);
+function boxEnemies(x0,y0,x1,y1){const r=[];const inb=p=>p.ok&&p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1;
+  for(const u of G.units){if(u.dead||ally(u.team,ME)||!isVis(u)||stealthed(u))continue;if(inb(toScreen(u.x,u.y,gY(u.x/T,u.y/T)+.2+airAlt(u))))r.push(u)}
+  for(const b of G.buildings){if(b.dead||ally(b.team,ME)||!explored[tf(b.y)*MW+tf(b.x)])continue;if(inb(toScreen(b.x,b.y,gY(b.x/T,b.y/T)+.3)))r.push(b)}return r}
+function boxOwn(x0,y0,x1,y1){return G.units.some(u=>{if(u.team!==ME)return false;const p=toScreen(u.x,u.y,gY(u.x/T,u.y/T)+.2+airAlt(u));return p.ok&&p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1})}
+// red frame = attack: attack mode is on, or troops are selected and the frame holds enemies but none of ours
+function boxIsAttack(g){if(!G.sel.length||!G.sel.some(u=>u.d.weapon))return false;if(G.amMode)return true;
+  const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);if(x1-x0<14&&y1-y0<14)return false;
+  const now=performance.now();if(g.akT&&now-g.akT<150&&g.akB===x0+','+y0+','+x1+','+y1)return g.ak;
+  g.akT=now;g.akB=x0+','+y0+','+x1+','+y1;g.ak=!boxOwn(x0,y0,x1,y1)&&boxEnemies(x0,y0,x1,y1).length>0;return g.ak}
+function boxPoly(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,out=[];
+  for(const[sx,sy]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]){let g=null;for(let k=0;k<=1.001&&!g;k+=.1)g=groundAt(sx+(cx-sx)*k,sy+(cy-sy)*k);if(!g)return null;out.push(g.x,g.y)}
+  return out.map(v=>Math.round(v))}
+function boxAttack(g){const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);
+  const fs=G.sel.filter(u=>u.d.weapon&&!u.d.harvester);if(!fs.length)return false;
+  if(x1-x0<14&&y1-y0<14){tap((x0+x1)/2,(y0+y1)/2);return true}
+  const q=boxPoly(x0,y0,x1,y1);if(!q){setAm(false);return true}const en=boxEnemies(x0,y0,x1,y1);
+  act('aa',fs.map(u=>u.id),q,en.slice(0,400).map(e=>e.id));
+  const P=[];for(let i=0;i<8;i+=2)P.push([q[i],q[i+1]]);G.areaMk={poly:P,t0:G.time};
+  en.slice(0,14).forEach(e=>fxL('ping',e.x,e.y,{life:.55,r:radOf(e)+8,col:'#ef5b4b'}));
+  sfx('attack',undefined,undefined,fs.some(u=>u.d.armor==='heavy')?'heavy':'');say(en.length?'attack':'amove',fs[0]);setAm(false);return true}
+function boxSelect(g){if(boxIsAttack(g)&&boxAttack(g))return;const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);
   const s=G.units.filter(u=>{if(u.team!==ME)return false;const p=toScreen(u.x,u.y,gY(u.x/T,u.y/T)+.2+airAlt(u));return p.ok&&p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1});
   const f=s.filter(u=>!u.d.harvester);G.sel=f.length?f:s;G.selB=null;if(G.sel.length){sfx('select',undefined,undefined,sndKind(G.sel[0]));say('select',G.sel[0])}refreshUI(true)}
 let miniDrag=false;
@@ -3154,6 +3197,13 @@ function doCmd(team,k,a){if(!G||G.over&&team===ME&&!G.mp)return;const tm=G.teams
   case 'at':{const us=myUnits(team,a[0]),en=entById(a[1]);if(!en||en.dead||ally(en.team,team))return;
     if(en.kind==='b'&&!en.d.wall)us.filter(u=>u.d.engineer).forEach(u=>{u.target=en;u.order='attack';u.path=null;u.repT=0});
     us.filter(u=>u.d.weapon&&canHit(u.d.weapon,en)).forEach(u=>{u.target=en;u.order='attack';u.autoT=false;u.path=null;u.repT=0;u.chaseT=0});break}
+  case 'aa':{const us=myUnits(team,a[0]).filter(u=>u.d.weapon&&!u.d.harvester),q=a[1];if(!us.length||!Array.isArray(q)||q.length<6||q.length>16||!q.every(isFinite))return;
+    const poly=[];for(let i=0;i+1<q.length;i+=2)poly.push([+q[i],+q[i+1]]);
+    const A={team,poly,ids:Array.isArray(a[2])?a[2].slice(0,400).map(Number):[],list:[],load:new Map(),scanT:-9};areaScan(A);
+    if(!A.list.length){const cx=poly.reduce((s,p)=>s+p[0],0)/poly.length,cy=poly.reduce((s,p)=>s+p[1],0)/poly.length;groupMove(us,cx,cy,'amove');return}
+    us.forEach(u=>{u.order='area';u.area=A;u.target=null;u.gx=u.x;u.gy=u.y});
+    // the slow and short-ranged pick first, so the long-ranged keep the distant targets
+    us.slice().sort((x,y)=>x.d.weapon.range-y.d.weapon.range).forEach(u=>{if(!areaPick(u)){u.order='idle';u.area=null}});break}
   case 'hr':myUnits(team,a[0]).filter(u=>u.harv).forEach(h=>{h.harv.state='return'});break;
   case 'er':{const b=myB(team,a[1]);const e=myUnits(team,a[0]).find(u=>u.d.engineer);if(b&&e){e.target=b;e.order='attack';e.path=null}break}
   case 'ra':{const b=myB(team,a[0]);if(b&&PRODS.includes(b.type))b.rally=[clamp(a[1]|0,0,MW-1),clamp(a[2]|0,0,MH-1)];break}
@@ -3194,7 +3244,7 @@ function checkEnd(){
 }
 
 // ---------- host: snapshots ----------
-const ORD={idle:0,move:1,amove:2,attack:3},ORDS=['idle','move','amove','attack'];
+const ORD={idle:0,move:1,amove:2,attack:3,area:4},ORDS=['idle','move','amove','attack','area'];
 const HST={seek:0,toOre:1,mine:2,return:3,toRef:4,unload:5,wait:6,manual:7},HSTS=['seek','toOre','mine','return','toRef','unload','wait','manual'];
 const r1=v=>Math.round((v||0)*10);
 const UF=u=>[u.team,Math.round(u.x),Math.round(u.y),Math.round(u.angle*100),Math.round(u.tAngle*100),Math.ceil(u.hp),Math.round(u.maxHp),u.rank,u.kills,ORD[u.order]||0,r1(u.stunT),r1(u.fireT),r1(u.hitT),u.harv?u.harv.load:0,u.harv?HST[u.harv.state]||0:0,u.target&&!u.target.dead?u.target.id:0];
