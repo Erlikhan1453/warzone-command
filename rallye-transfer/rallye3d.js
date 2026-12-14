@@ -4,6 +4,11 @@ import * as THREE from "three";
 import { Sky } from "three/addons/objects/Sky.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeVertices, mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const cv = document.getElementById("g"), stage = cv.parentNode;
 const $ = (id) => document.getElementById(id);
@@ -11,19 +16,19 @@ window.__r3d = true;
 
 /* ---------- Daten: Autos, Teile, Profil (gleiche Speicherstände wie bisher) ---------- */
 const CARS = [
-  { id: "city", shape: "city", name: "Volta City", note: "sparsam und wendig", price: 0, vmax: 50, acc: 6.2, use: 0.55, grip: 1.0 },
-  { id: "suv", shape: "suv", name: "Volta Terra", note: "kräftiges SUV, braucht mehr Strom", price: 0, vmax: 58.3, acc: 7.2, use: 0.8, grip: 0.92 },
-  { id: "erally", shape: "erally", name: "Volta E-Rallye", note: "Elektro-Rallyeauto mit Allrad, Werks-Beklebung und Lichtbalken", price: 0, vmax: 58.3, acc: 10.5, use: 0.8, grip: 1.22 },
-  { id: "rally", shape: "rally", name: "Volta R", note: "Rallye-Kompakter mit Allrad", price: 900, vmax: 66.7, acc: 8.8, use: 0.85, grip: 1.12 },
-  { id: "hyper", shape: "hyper", name: "Volta X", note: "Hypercar, brutal schnell und durstig", price: 2400, vmax: 91.7, acc: 12.5, use: 1.15, grip: 1.18 },
+  { id: "city", shape: "city", vid: "Nordal N30", name: "Volta City", note: "sparsam und wendig", price: 0, vmax: 50, acc: 6.2, use: 0.55, grip: 1.0 },
+  { id: "suv", shape: "suv", vid: "Halden H6", name: "Volta Terra", note: "kräftiges SUV, braucht mehr Strom", price: 0, vmax: 58.3, acc: 7.2, use: 0.8, grip: 0.92 },
+  { id: "erally", shape: "erally", vid: "Lumio Dot", name: "Volta E-Rallye", note: "Elektro-Rallyeauto mit Allrad, Werks-Beklebung und Lichtbalken", price: 0, vmax: 58.3, acc: 10.5, use: 0.8, grip: 1.22 },
+  { id: "rally", hide: 1, shape: "rally", name: "Volta R", note: "Rallye-Kompakter mit Allrad", price: 900, vmax: 66.7, acc: 8.8, use: 0.85, grip: 1.12 },
+  { id: "hyper", hide: 1, shape: "hyper", name: "Volta X", note: "Hypercar, brutal schnell und durstig", price: 2400, vmax: 91.7, acc: 12.5, use: 1.15, grip: 1.18 },
   /* Zukunft: eigene Konzeptfahrzeuge von EVCar24 (Fantasie-Werte, keine realen Autos) */
-  { id: "aurora", shape: "aurora", fut: 1, name: "Volta Aurora", note: "Stromlinien-Gleiter mit Glaskuppel, extrem effizient", price: 1800, vmax: 75, acc: 9.5, use: 0.6, grip: 1.08 },
-  { id: "blade", shape: "blade", fut: 1, name: "Volta Blade", note: "Keil-Hypercar mit Leuchtlinien", price: 3500, vmax: 100, acc: 14.5, use: 0.95, grip: 1.25 },
-  { id: "proto", shape: "proto", fut: 1, name: "Volta LMP-E", note: "Langstrecken-Prototyp mit Haifischflosse", price: 3000, vmax: 94, acc: 13, use: 0.85, grip: 1.35 },
-  { id: "retro", shape: "retro", own: 1, name: "Volta Retro 85", note: "Kultauto im Achtziger-Stil, elektrisch, mit Neon-Look", price: 1500, vmax: 62, acc: 8.5, use: 0.7, grip: 1.02 },
-  { id: "gravel", shape: "gravel", own: 1, name: "Volta Gravel X", note: "Höhergelegter Elektro-Rallye-Raid: Dachträger, Reserverad, lange Federwege", price: 1400, vmax: 52.8, acc: 8.6, use: 0.84, grip: 1.12 },
-  { id: "kamm", shape: "kamm", own: 1, name: "Volta Kamm GT", note: "Lange Haube, Fliessheck mit Abrisskante und Lamellen, Lichtband vorn und hinten", price: 2600, vmax: 86, acc: 12.2, use: 0.8, grip: 1.24 },
-  { id: "velo", shape: "velo", own: 1, name: "Volta Velocity S", note: "Hyper-Limousine mit vier Türen und aktivem Heckspoiler", price: 3200, vmax: 97, acc: 15, use: 0.9, grip: 1.22 },
+  { id: "aurora", hide: 1, shape: "aurora", fut: 1, name: "Volta Aurora", note: "Stromlinien-Gleiter mit Glaskuppel, extrem effizient", price: 1800, vmax: 75, acc: 9.5, use: 0.6, grip: 1.08 },
+  { id: "blade", hide: 1, shape: "blade", fut: 1, name: "Volta Blade", note: "Keil-Hypercar mit Leuchtlinien", price: 3500, vmax: 100, acc: 14.5, use: 0.95, grip: 1.25 },
+  { id: "proto", hide: 1, shape: "proto", fut: 1, name: "Volta LMP-E", note: "Langstrecken-Prototyp mit Haifischflosse", price: 3000, vmax: 94, acc: 13, use: 0.85, grip: 1.35 },
+  { id: "retro", hide: 1, shape: "retro", own: 1, name: "Volta Retro 85", note: "Kultauto im Achtziger-Stil, elektrisch, mit Neon-Look", price: 1500, vmax: 62, acc: 8.5, use: 0.7, grip: 1.02 },
+  { id: "gravel", hide: 1, shape: "gravel", own: 1, name: "Volta Gravel X", note: "Höhergelegter Elektro-Rallye-Raid: Dachträger, Reserverad, lange Federwege", price: 1400, vmax: 52.8, acc: 8.6, use: 0.84, grip: 1.12 },
+  { id: "kamm", hide: 1, shape: "kamm", own: 1, name: "Volta Kamm GT", note: "Lange Haube, Fliessheck mit Abrisskante und Lamellen, Lichtband vorn und hinten", price: 2600, vmax: 86, acc: 12.2, use: 0.8, grip: 1.24 },
+  { id: "velo", hide: 1, shape: "velo", own: 1, name: "Volta Velocity S", note: "Hyper-Limousine mit vier Türen und aktivem Heckspoiler", price: 3200, vmax: 97, acc: 15, use: 0.9, grip: 1.22 },
   /* Rallye-Ikonen, Supersportwagen, Hypercars: eigene seriennahe Entwürfe, erfundene Marken, Elektroantrieb */
   { id: "i-b4", shape: "b4", grp: "ikone", paint: "#E9EEF2", name: "Brannvik B4 Evo-E", note: "Rallye-Ikone im Stil der 80er: kantiges Coupé, Kotflügel-Backen, Lampenkanzel, Allrad", price: 1800, vmax: 63, acc: 9.8, use: 0.82, grip: 1.17 },
   { id: "i-wrc", shape: "wrc", grp: "ikone", paint: "#1f4d7a", name: "Ishida Ryūsei R", note: "Werks-Limousine im Stil der 90er: Haubenhutze, hoher Flügel, Allrad mit Sperren", price: 2000, vmax: 64, acc: 9.4, use: 0.8, grip: 1.18 },
@@ -76,6 +81,8 @@ function realBase(r) {
 }
 let prof = { credits: 600, cars: { city: 1, suv: 1, erally: 1 }, sel: "erally", tune: {} };
 try { const sv = JSON.parse(localStorage.getItem("evc24-garage") || "null"); if (sv && sv.cars) prof = sv; } catch (e) {}
+// Alte Volta-Fantasiemodelle sind raus (Wunsch 14.12.): gekaufte werden voll erstattet, Auswahl fällt auf den E-Rallye zurück
+{ let ch = false; for (const c of CARS) if (c.hide && prof.cars[c.id]) { delete prof.cars[c.id]; prof.credits += c.price || 0; ch = true; } const sc = CARS.find((c) => c.id === prof.sel); if (sc && sc.hide) { prof.sel = "erally"; ch = true; } if (ch) try { localStorage.setItem("evc24-garage", JSON.stringify(prof)); } catch (e) {} }
 let best = {};
 try { best = JSON.parse(localStorage.getItem("evc24-rallye3d") || "{}"); } catch (e) {}
 let UNL = false;
@@ -373,7 +380,7 @@ terrainMat.onBeforeCompile = (sh) => {
       float rk = texture2D(tRock, vWP.xy * 0.045).r * an.z + texture2D(tRock, vWP.zy * 0.045).r * an.x + texture2D(tRock, vWP.xz * 0.045).r * an.y;
       float rk2 = texture2D(tRock, vWP.xy * 0.006).r * an.z + texture2D(tRock, vWP.zy * 0.006).r * an.x + texture2D(tRock, vWP.xz * 0.006).r * an.y;
       float det = mix(g1 * 0.55 + g2 * 0.45, rk * 0.6 + rk2 * 0.4, rockM);
-      diffuseColor.rgb *= (0.35 + det * 1.3) * (0.8 + g3 * 0.4);
+      diffuseColor.rgb *= (0.3 + det * 1.4) * (0.78 + g3 * 0.44) * mix(1.0, 0.75 + rk2 * 0.5, rockM);
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.25, 1.12, 0.75), (1.0 - rockM) * smoothstep(0.45, 0.7, g2) * 0.6);`);
 };
 {
@@ -389,7 +396,7 @@ terrainMat.onBeforeCompile = (sh) => {
     const y = p.getY(i), steep = 1 - nrm.getY(i), n = vnoise(p.getX(i) * 0.05, p.getZ(i) * 0.05), n2 = vnoise(p.getX(i) * 0.008, p.getZ(i) * 0.008);
     c.setRGB(0.17 + n * 0.06 + n2 * 0.05, 0.29 + n * 0.07, 0.09 + n * 0.03);
     alpC.setRGB(0.36 + n * 0.06, 0.4 + n * 0.05, 0.22); c.lerp(alpC, smooth(TREE_MAX - 30, ROAD_MAX + 40, y) * 0.7);
-    { const gx = p.getX(i), gz = p.getZ(i), gul = ridged(gx * 0.012 + y * 0.004, gz * 0.012); const v = 0.24 + gul * 0.24 + n * 0.05; rockC.setRGB(v * 1.02, v, v * 0.97); }
+    { const gx = p.getX(i), gz = p.getZ(i), gul = ridged(gx * 0.012 + y * 0.004, gz * 0.012); const v = 0.17 + gul * 0.26 + n * 0.06; rockC.setRGB(v * 1.04, v, v * 0.94); }
     const rock = smooth(0.2, 0.4, steep) + smooth(SNOW + 50, SNOW + 260, y) * 0.8;
     c.lerp(rockC, Math.min(1, rock));
     c.lerp(snowC, smooth(SNOW - 20, SNOW + 70, y + (n2 - 0.5) * 120) * (1 - smooth(0.35, 0.62, steep) * 0.9));
@@ -417,17 +424,22 @@ terrainMat.onBeforeCompile = (sh) => {
 }
 /* Wald: Fichten aus mehreren hängenden Astetagen, Felsen, Chalets, Schilder */
 const spruceGeo = (() => {
-  const parts = [], tiers = 9;
+  // Fichte: viele dünne, hängende Astetagen mit gezackten Zweigspitzen, innen dunkel (Eigenschatten), oben heller – wirkt aus der Nähe wie echte Nadelbäume
+  const parts = [], tiers = 16;
   for (let t = 0; t < tiers; t++) {
-    const y0 = 0.12 + t * 0.095, rad = (1 - t / tiers) * 0.36 + 0.03, hgt = 0.16 + (1 - t / tiers) * 0.05;
-    const c = new THREE.ConeGeometry(rad, hgt, 9, 1, true); c.translate(0, y0 + hgt / 2, 0);
+    const f = t / tiers, y0 = 0.1 + f * 0.82, rad = Math.pow(1 - f, 0.92) * 0.4 + 0.025, hgt = 0.09 + (1 - f) * 0.05, seg = 16;
+    const c = new THREE.ConeGeometry(rad, hgt, seg, 2, true); c.translate(0, y0 + hgt / 2, 0);
     const p = c.attributes.position;
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < y0 + 0.01) { p.setY(i, y - 0.03 - 0.03 * Math.random()); const k = 0.85 + Math.random() * 0.35; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } }
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), lowR = y < y0 + 0.01;
+      if (lowR || y < y0 + hgt * 0.55) { const spike = 0.72 + 0.28 * Math.abs(Math.sin(a * 8 + t * 1.7)) + (Math.random() - 0.5) * 0.18, k = lowR ? spike : 0.9 + (spike - 0.9) * 0.4; p.setX(i, x * k); p.setZ(i, z * k); if (lowR) p.setY(i, y - 0.035 - 0.035 * Math.random() - 0.02 * (1 - f)); } }
     parts.push(c.toNonIndexed());
   }
-  const tip = new THREE.ConeGeometry(0.04, 0.16, 6, 1, true); tip.translate(0, 0.98, 0); parts.push(tip.toNonIndexed());
-  const trunk = new THREE.CylinderGeometry(0.018, 0.035, 0.3, 6, 1, true); trunk.translate(0, 0.12, 0); parts.push(trunk.toNonIndexed());
-  parts.forEach((g, k) => { const n = g.attributes.position.count, cl = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i), tr = k === parts.length - 1; const v = tr ? 0.5 : 0.55 + y * 0.45; cl[i * 3] = tr ? 0.42 : v; cl[i * 3 + 1] = tr ? 0.3 : v; cl[i * 3 + 2] = tr ? 0.22 : v; } g.setAttribute("color", new THREE.BufferAttribute(cl, 3)); g.deleteAttribute("uv"); });
+  const tip = new THREE.ConeGeometry(0.03, 0.12, 6, 1, true); tip.translate(0, 1.0, 0); parts.push(tip.toNonIndexed());
+  const trunk = new THREE.CylinderGeometry(0.016, 0.04, 0.4, 7, 1, true); trunk.translate(0, 0.14, 0); parts.push(trunk.toNonIndexed());
+  parts.forEach((g, k) => { const n = g.attributes.position.count, cl = new Float32Array(n * 3), tr = k === parts.length - 1;
+    for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i), x = g.attributes.position.getX(i), z = g.attributes.position.getZ(i), rr = Math.hypot(x, z), maxR = Math.pow(Math.max(0, 1 - (y - 0.1) / 0.82), 0.92) * 0.4 + 0.025;
+      const ao = 0.35 + 0.65 * Math.min(1, rr / maxR), v = (0.42 + y * 0.6) * ao; cl[i * 3] = tr ? 0.32 : v; cl[i * 3 + 1] = tr ? 0.22 : v; cl[i * 3 + 2] = tr ? 0.16 : v; }
+    g.setAttribute("color", new THREE.BufferAttribute(cl, 3)); g.deleteAttribute("uv"); });
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 })();
 {
@@ -448,7 +460,7 @@ const spruceGeo = (() => {
     const g2 = groundH(p.x + 3, p.z), g3 = groundH(p.x, p.z + 3); if (Math.abs(g2.h - r.h) > 3.2 || Math.abs(g3.h - r.h) > 3.2) continue; // nicht in Felswände
     const hgt = 11 + rnd() * 16, rad = hgt * (0.5 + rnd() * 0.16); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * 6.28);
     ps.set(p.x, meshH(p.x, p.z) - 0.3, p.z); sc.set(rad, hgt, rad); m.compose(ps, q, sc); A.setMatrixAt(k, m);
-    c.setHSL(0.36 + rnd() * 0.07, 0.38 + rnd() * 0.15, 0.13 + rnd() * 0.06); A.setColorAt(k, c);
+    c.setHSL(0.37 + rnd() * 0.06, 0.3 + rnd() * 0.14, 0.1 + rnd() * 0.05); A.setColorAt(k, c);
     k++;
   }
   A.count = k; A.castShadow = true; A.receiveShadow = true; scene.add(A);
@@ -536,7 +548,7 @@ const SHAPE = {
 const darkMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.55, metalness: 0.2 });
 const carbonMat = new THREE.MeshPhysicalMaterial({ color: 0x1a1d22, roughness: 0.35, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
 const tireMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.92 });
-const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x101a24, roughness: 0.03, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.8, transparent: true, opacity: 0.8, depthWrite: false });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x101a24, roughness: 0.03, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.8, transparent: true, opacity: 0.87, depthWrite: false });
 const seatMat = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.9 });
 const grilleMat = new THREE.MeshStandardMaterial({ map: canvasTex(128, 64, (g, w, h) => { g.fillStyle = "#08090b"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2e3238"; g.lineWidth = 2; for (let y = 0; y < h + 8; y += 8) for (let x = (y / 8) % 2 * 7; x < w + 14; x += 14) { g.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 6 * Math.PI * 2; g[k ? "lineTo" : "moveTo"](x + Math.cos(a) * 6, y + Math.sin(a) * 4); } g.stroke(); } }, true), roughness: 0.6, metalness: 0.4 });
 const shadowTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(0.6, "rgba(0,0,0,0.45)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
@@ -849,7 +861,7 @@ const lensMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.0
 function fitEnds(body, S, skip) { // Lichter, Gitter, Stossfänger an die gerundete Front/Heck anpassen
   const hL = S.L / 2, bb = new THREE.Box3();
   for (const m of body.children) {
-    if (!m.isMesh || skip.includes(m) || Math.abs(m.position.z) < hL - 0.2 || m.geometry.type === "BufferGeometry") continue;
+    if (!m.isMesh || skip.includes(m) || Math.abs(m.position.z) < hL - 0.2 || m.position.y > S.b + 0.02 || m.geometry.type === "BufferGeometry") continue;
     const sg = Math.sign(m.position.z), top = sg > 0 ? S.b - 0.2 : S.b - 0.1, bot = S.c + 0.12, ym = (top + bot) / 2, hh = (top - bot) / 2, q = (m.position.y - ym) / hh;
     const xf = q > 0 ? Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, q), 2.6)), 1 / 3) * (1 - 0.075 * q * q) : Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, -q), 7)), 1 / 7);
     const lim = S.W / 2 * 0.79 * xf * 0.95;
@@ -1039,13 +1051,13 @@ function archLiner(S, D, zc, s2) {
 function makeCar(shapeId, look, isPlayer) {
   const RS = look.vid ? realShape(look.vid) : null;
   const S0 = RS || SHAPE[shapeId] || SHAPE.city, sd = vhash(look.vid || shapeId), vr = (i) => VR(sd, i), S = Object.assign({}, S0);
-  if (RS && REALDIM[look.vid][3] !== "hyper") shapeId = REALDIM[look.vid][3] === "hatch" ? "city" : REALDIM[look.vid][3].startsWith("suv") ? "suv" : "sedan";
+  if (RS && REALDIM[look.vid][3] !== "hyper" && shapeId !== "erally") shapeId = REALDIM[look.vid][3] === "hatch" ? "city" : REALDIM[look.vid][3].startsWith("suv") ? "suv" : "sedan";
   if (look.vid && !RS) { S.H = S0.H * (0.96 + vr(1) * 0.08); S.r1 = Math.max(S0.r0 + 0.2, S0.r1 + (vr(2) - 0.5) * 0.35); S.hl = S0.hl + (vr(3) - 0.5) * 0.2; S.L = S0.L * (0.97 + vr(4) * 0.06); }
   let lightStyleO = null, tailStyleO = null;
   const roofBlack = !!look.vid && !S0.ls && S0.ls !== 0 && vr(5) < 0.4, lightStyle0 = RS ? (vr(6) < 0.5 ? 0 : 1) : look.vid ? Math.floor(vr(6) * 3) : 0, tailStyle0 = look.vid ? Math.floor(vr(7) * 3) : 0, rimStyle = look.vid ? Math.floor(vr(8) * 4) : 0;
   if (S0.ls !== undefined) lightStyleO = S0.ls; else lightStyleO = null; if (S0.ts !== undefined) tailStyleO = S0.ts; else tailStyleO = null;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const paint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.paint || "#c8323a"), metalness: 0.45, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.025, envMapIntensity: 1.15 });
+  const paint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.paint || "#c8323a"), metalness: 0.25, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.75 });
   const low = look.low ? -0.05 : 0, wl = look.wide || 0, wide = 0.07 * wl;
   body.position.y = low;
   const lower = new THREE.Mesh(lowerLoft(S), paint);
@@ -1261,7 +1273,7 @@ function rebuildPlayer() {
   playerObj = car.shape === "torpedo" ? makeTorpedo() : FUT[car.shape] ? makeFuturistic(car.shape, car.look) : makeCar(car.shape, Object.assign({ vid: car.vid }, car.look), true); scene.add(playerObj); placeCar(playerObj, P.s, P.d, P.psi, 0, 0);
 }
 const AI = [];
-const AIC = ["#E9EEF2", "#1C2733", "#7C8B99", "#3E7CB1", "#F2B33D", "#9B6BD8", "#2F7D59", "#B8423A"], AIS = ["city", "suv", "city", "rally", "suv"];
+const AIC = ["#E9EEF2", "#1C2733", "#7C8B99", "#3E7CB1", "#F2B33D", "#9B6BD8", "#2F7D59", "#B8423A"], AIS = ["city", "suv", "city", "suv", "suv"];
 function spawnAI() {
   AI.forEach((a) => { scene.remove(a.obj); disposeObj(a.obj); }); AI.length = 0;
   for (let i = 0; i < 9; i++) AI.push({ s: sA + 146 + i * 230 + rnd() * 60, d: LANE, dir: 1, cruise: 17 + rnd() * 7, v: 18 });
@@ -1802,7 +1814,7 @@ function resize() {
   let W2 = fs ? innerWidth : land ? Math.min(w, Math.round((innerHeight - 14) * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : tall ? Math.round(Math.min(w * 1.05, innerHeight * 0.72)) : h;
   if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4);
   cv.style.margin = land && !fs ? "0 auto" : "";
-  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs || tall ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
+  renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs || tall ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix(); fxSize();
 }
 function racingClass() {
   const rc = state === "run" || state === "count";
@@ -1850,7 +1862,7 @@ function perf(dt) {
 const gEl = $("garage");
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const bar = (l, v) => { v = Math.max(0.05, Math.min(1, v)); return '<div class="gb"><span>' + l + '</span><i><em style="width:' + Math.round(v * 100) + '%"></em></i></div>'; };
-const carCat = (c) => c.grp ? "icon" : c.fut || c.own ? "fut" : "volta";
+const carCat = (c) => c.hide ? "hidden" : c.grp ? "icon" : c.fut || c.own ? "fut" : "volta";
 const GRPN = { ikone: "Rallye-Ikonen", super: "Supersportwagen", hyper: "Hypercars" };
 let gTab = (CARS.find((c) => c.id === prof.sel) || {}).grp ? "icon" : prof.sel && prof.sel.startsWith("r:") ? "real" : prof.sel && prof.sel.startsWith("l:") ? "legend" : ((CARS.find((c) => c.id === prof.sel) || {}).fut || (CARS.find((c) => c.id === prof.sel) || {}).own) ? "fut" : "volta", gBrand = null;
 function legendCard(l) {
@@ -1887,7 +1899,7 @@ function garage() {
     '<div class="gsw"><span>Felgen</span>' + RIMS.map((p) => '<button type="button" class="sw' + (u.rim === p ? ' on' : '') + '" data-rim="' + p + '" style="background:' + p + '" aria-label="Felgen ' + p + '"></button>').join("") + '</div>') + '</div>' +
     '<div class="gparts">' + (base.fut ? '<p class="gtip">Konzeptauto: Leistung, Batterie, Leichtbau und Felgen lassen sich tunen, die Karosserie ist bereits ab Werk extrem.</p>' : '') + (base.legend ? '<p class="gtip">Die Legende fährt im Originalzustand – Tuning ist für moderne Autos.</p>' : '') + (base.legend ? [] : base.fut ? PARTS.filter((p) => ["motor", "batt", "light", "rimw"].includes(p.id)) : PARTS).map((p) => { const lvl = u[p.id] || 0, maxed = lvl >= p.max, price = maxed ? 0 : p.price[lvl]; return '<div class="gpart"><div><b>' + esc(p.name) + (p.max > 1 ? ' <i>Stufe ' + lvl + '/' + p.max + '</i>' : '') + '</b><small>' + esc(p.note) + '</small></div>' + (maxed ? '<span class="ok">Eingebaut</span>' : '<button type="button" class="btn sm' + (prof.credits < price ? ' ghost' : '') + '" data-buy="' + p.id + '"' + (prof.credits < price ? ' disabled' : '') + '>' + price + ' Credits</button>') + '</div>'; }).join("") +
     (base.legend ? '' : '<button type="button" class="btn ghost sm" data-reset="1">Tuning zurücksetzen</button>') + '</div></div>' +
-    '<h3 class="gpick">Auto wählen</h3>' + '<div class="gtabs"><button type="button" data-tab="volta" class="' + (gTab === "volta" ? "on" : "") + '">Volta-Spielautos</button><button type="button" data-tab="icon" class="' + (gTab === "icon" ? "on" : "") + '">Ikonen & Hypercars</button><button type="button" data-tab="real" class="' + (gTab === "real" ? "on" : "") + '">Serien-Elektroautos</button><button type="button" data-tab="fut" class="' + (gTab === "fut" ? "on" : "") + '">Eigene Designs</button><button type="button" data-tab="legend" class="' + (gTab === "legend" ? "on" : "") + '">Elektro-Legende 1899</button></div>' + pick +
+    '<h3 class="gpick">Auto wählen</h3>' + '<div class="gtabs"><button type="button" data-tab="volta" class="' + (gTab === "volta" ? "on" : "") + '">Startautos</button><button type="button" data-tab="icon" class="' + (gTab === "icon" ? "on" : "") + '">Ikonen & Hypercars</button><button type="button" data-tab="real" class="' + (gTab === "real" ? "on" : "") + '">Serien-Elektroautos</button><button type="button" data-tab="legend" class="' + (gTab === "legend" ? "on" : "") + '">Elektro-Legende 1899</button></div>' + pick +
     (base.real ? realCard(base.real) : '') + (base.legend ? legendCard(base.legend) : '');
 }
 if (gEl) gEl.addEventListener("change", (e) => { if (e.target.dataset.brand) { gBrand = e.target.value; garage(); } });
@@ -2062,8 +2074,8 @@ const TYN = { zeit: "⏱ Zeitfahren", clean: "🛡 Ohne Berührung", bolts: "⚡
 const EVS = [["tal", 0], ["kehren", 1], ["gipfel", 1], ["pass", 2]].map(([s, tier]) => ({ id: "z-" + s, tier, n: STG[s].n, st: s, ty: "zeit", car: "own", tip: "Zeitfahren mit deinem Auto – Gold heisst: fast perfekt gefahren." }));
 // Grand Prix: mehrere Etappen hintereinander gegen drei Rivalen, Punkte pro Etappe, Preisgeld für die Gesamtwertung
 const GPS = [
-  { id: "gp1", n: "Alpen-Cup", lv: "Amateur", ref: "rally", st: ["tal", "kehren", "gipfel"], pace: [1.21, 1.13, 1.07], prize: [900, 500, 300], tier: 1 },
-  { id: "gp2", n: "Pass-Meisterschaft", lv: "Profi", ref: "kamm", st: ["kehren", "tal", "gipfel", "pass"], pace: [1.12, 1.06, 1.02], prize: [1800, 1000, 600], tier: 2 },
+  { id: "gp1", n: "Alpen-Cup", lv: "Amateur", ref: "i-wrc", st: ["tal", "kehren", "gipfel"], pace: [1.21, 1.13, 1.07], prize: [900, 500, 300], tier: 1 },
+  { id: "gp2", n: "Pass-Meisterschaft", lv: "Profi", ref: "s-gtnord", st: ["kehren", "tal", "gipfel", "pass"], pace: [1.12, 1.06, 1.02], prize: [1800, 1000, 600], tier: 2 },
   { id: "gp3", n: "Hypercar-Grand-Prix", lv: "Meister", ref: "h-vortex", st: ["gipfel", "kehren", "tal", "pass"], pace: [1.08, 1.035, 1.0], prize: [3500, 1800, 1000], tier: 3 }
 ];
 const GP_RIV = [["Lia Brunner", "#3d7bd9"], ["Marco Steiner", "#e2483d"], ["Die Bergkönigin", "#f2b33d"]];
@@ -2106,7 +2118,7 @@ function goalText(x) {
 // Tageschallenge: jeden Tag eine neue, für alle gleich (aus dem Datum erzeugt)
 function daily() {
   const d = today(), h = vhash("tag" + d), pool = ["tal", "kehren", "gipfel", "pass"], tys = ["zeit", "clean", "bolts", "zeit", "duell"];
-  const cars = CARS.filter((c) => !["city", "proto", "kamm"].includes(c.id)); const c = cars[h % cars.length];
+  const cars = CARS.filter((c) => !c.hide && c.id !== "city"); const c = cars[h % cars.length];
   return { id: "d:" + d, tier: 0, daily: 1, n: "Tageschallenge", st: pool[(h >>> 4) % 4], ty: tys[(h >>> 8) % tys.length], car: c.id, rv: "Tagesrivale", tip: "Probefahrt im " + c.name + " – Bronze reicht für die Belohnung." };
 }
 let EV = null, evHits = 0, rivals = [], lastEv = null, GPR = null;
@@ -2242,7 +2254,7 @@ function career() {
   const card = (e, x) => { const m = k.m[e.id] || 0; return '<button type="button" class="cev" data-ev="' + e.id + '"><span class="md">' + (m ? MEDAL[m] : "") + '</span><b>' + esc(e.n) + '</b><span class="ty">⏱ ' + esc(x.S.km) + '</span><small>mit deinem ' + esc(x.refName) + '</small><small>' + goalText(x) + '</small>' + (k.bt[e.id] ? '<small>Deine Bestzeit ' + fmt(k.bt[e.id]) + '</small>' : '') + '</button>'; };
   const gcard = (g) => { const c = k.cup[g.id]; return '<button type="button" class="cev gp" data-gp="' + g.id + '"><span class="md">' + (c ? (c === 1 ? "🏆" : PLACE[c - 1]) : "") + '</span><span class="lv">' + g.lv + '</span><b>' + esc(g.n) + '</b><span class="ty">🏁 ' + g.st.length + ' Etappen: ' + g.st.map((s) => esc(STG[s].n)).join(" → ") + '</span><small>Gegen ' + GP_RIV.map((q) => q[0]).join(", ") + ' im ' + esc(CARS.find((q) => q.id === g.ref).name) + '</small><small>Punkte pro Etappe ' + GP_PTS.join("/") + ' · Preisgeld ' + g.prize.join(" / ") + ' Credits</small>' + (c ? '<small>Dein bester Gesamtrang: ' + c + '.</small>' : '') + '</button>'; };
   cEl.innerHTML = '<div class="ctop"><h2>Karriere</h2><div class="crank"><b>' + RANKS[r][1] + '</b><span class="cxp"><i style="width:' + (nx ? Math.round((k.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) * 100) : 100) + '%"></i></span><span>' + k.xp + (nx ? " / " + nx[0] : "") + ' EP</span></div></div>' +
-    '<div class="cstats"><span>🏆 ' + wins + '/' + GPS.length + ' Cups gewonnen</span><span>🥇 ' + golds + '/' + EVS.length + ' Gold im Zeitfahren</span><span>🚗 ' + owned + '/' + CARS.length + ' Autos</span><span>💰 ' + (UNL ? "∞" : prof.credits) + ' Credits</span></div>' +
+    '<div class="cstats"><span>🏆 ' + wins + '/' + GPS.length + ' Cups gewonnen</span><span>🥇 ' + golds + '/' + EVS.length + ' Gold im Zeitfahren</span><span>🚗 ' + owned + '/' + CARS.filter((c) => !c.hide).length + ' Autos</span><span>💰 ' + (UNL ? "∞" : prof.credits) + ' Credits</span></div>' +
     '<div class="cday"><div><b>📅 Tageschallenge: ' + TYN[d.ty].slice(2) + ' · ' + esc(dx.S.n) + '</b><small>' + esc(d.tip) + ' ' + goalText(dx) + '</small><small>' + (done ? "✅ Heute geschafft · Serie " + k.day.s + " Tag" + (k.day.s > 1 ? "e" : "") + " – morgen gibt es eine neue." : "Belohnung " + (300 + 60 * Math.min(((k.dayLast && k.dayLast.d === today(-1)) ? k.dayLast.s : 0), 6)) + " Credits + 150 EP, jeden Tag in Folge mehr.") + '</small></div><button type="button" class="btn" data-daily="1">' + (done ? "Nochmals fahren" : "Starten") + '</button></div>' +
     '<div class="ctier"><h3>🏁 Grand Prix <em>drei Rivalen, mehrere Etappen, Punkte wie im Motorsport – mit deinem Auto aus der Garage</em></h3><div class="cevs">' + GPS.map(gcard).join("") + '</div></div>' +
     '<div class="ctier"><h3>⏱ Zeitfahren <em>gegen die Uhr, Zielzeiten passend zu deinem Auto</em></h3><div class="cevs">' + EVS.map((e) => card(e, evPrep(e))).join("") + '</div></div>';
@@ -2328,7 +2340,7 @@ function loop(now) {
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (paused) { requestAnimationFrame(loop); return; }
   perf(dt);
-  if (state === "show") { showTick(dt); if (mus) musicTick(); renderer.render(showScene, showCam); requestAnimationFrame(loop); return; }
+  if (state === "show") { showTick(dt); if (mus) musicTick(); draw(showScene, showCam); requestAnimationFrame(loop); return; }
   if (state === "count") { count -= dt; if (count <= -0.5) { state = "run"; t = 0; } }
   if (state === "run") { const n = Math.ceil(dt / (1 / 240)), h = dt / n; for (let i = 0; i < n && state === "run"; i++) step(h); t += dt; aiStep(dt); soundTick(1); }
   else { aiStep(state === "count" ? 0 : dt * 0.6); soundTick(0); }
@@ -2339,9 +2351,31 @@ function loop(now) {
   const braking = (keys.ArrowDown || keys.KeyS || touch.brake) && state === "run"; ud.tail.emissiveIntensity = braking ? 5 : 1.6;
   bolts.forEach((b) => { if (!b.got) { const p = worldAt(b.s, b.d, 1.2 + Math.sin(now / 300 + b.s) * 0.15); b.g.position.copy(p); b.g.children[0].rotation.y = now / 500; } });
   fxTick(dt); updateCamera(dt); hudTick();
-  renderer.render(scene, camera);
+  draw(scene, camera);
   requestAnimationFrame(loop);
 }
+/* Nachbearbeitung wie bei einer echten Kamera: leichtes Überstrahlen heller Lichter, Vignette, feines Filmkorn, Farbabstimmung.
+   Auf Handys und langsamen Geräten aus (Leistung), dort wird direkt gerendert. */
+var FX = null; const FXF = /[?&]fx=1/.test(location.search);
+function makeFX() {
+  try {
+    const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+    const comp = new EffectComposer(renderer, rt), rp = new RenderPass(scene, camera); comp.addPass(rp);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.5, 0.92); comp.addPass(bloom);
+    const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uV: { value: 0.32 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform sampler2D tDiffuse; uniform float uT; uniform float uV; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n" +
+        "void main(){ vec2 d = vUv - 0.5; vec4 c = texture2D(tDiffuse, vUv); float v = 1.0 - uV * dot(d, d) * 1.6; c.rgb *= v; c.rgb += (h(vUv * 917.0 + uT) - 0.5) * 0.018; gl_FragColor = c; }" });
+    comp.addPass(lens); comp.addPass(new OutputPass());
+    return { comp, rp, lens, bloom };
+  } catch (e) { return null; }
+}
+function draw(sc, cam) {
+  const use = (FXF || !touchDev && !lowered) && renderer.capabilities.isWebGL2;
+  if (use && !FX) { FX = makeFX(); fxSize(); }
+  if (use && FX) { FX.rp.scene = sc; FX.rp.camera = cam; FX.lens.uniforms.uT.value = (FX.lens.uniforms.uT.value + 0.37) % 100; FX.comp.render(); }
+  else renderer.render(sc, cam);
+}
+function fxSize() { if (!FX) return; const v = renderer.getSize(new THREE.Vector2()); FX.comp.setPixelRatio(renderer.getPixelRatio()); FX.comp.setSize(v.x, v.y); }
 requestAnimationFrame(loop);
 let paused = false;
 let AUTO_DIGITAL = false;
@@ -2357,7 +2391,7 @@ function autopilot() {
 window.__rallye = { get state() { return state; }, get AI() { return AI; }, step, get RAIL() { return RAIL; }, get P() { return P; }, get t() { return t; }, len: S_END, start, renderer, scene, roadTex,
   dbg: {
     sim(sec, auto = true) { paused = true; if (state === "count") { state = "run"; } const n = Math.round(sec * 240); for (let i = 0; i < n && state === "run"; i++) { if (auto && i % 2 === 0) autopilot(); step(1 / 240); t += 1 / 240; if (i % 24 === 0) aiStep(0.1); } return { s: +P.s.toFixed(1), v: +(P.v * 3.6).toFixed(1), bat: +P.bat.toFixed(1), d: +P.d.toFixed(2), psi: +P.psi.toFixed(3), beta: +P.beta.toFixed(3), slip: +P.slip.toFixed(2), t: +t.toFixed(2), state }; },
-    frame(cm) { if (cm !== undefined) camMode = cm; placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch); seedCam = true; updateCamera(0.016); hudTick(); renderer.render(scene, camera); },
+    frame(cm) { if (cm !== undefined) camMode = cm; placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch); seedCam = true; updateCamera(0.016); hudTick(); draw(scene, camera); },
     pause(v) { paused = v; }, digital(v) { AUTO_DIGITAL = v; }, sndTest() { initSound(); state = "run"; P.vx = 20; P.load = 1; P.slip = 0.8; P.surf = 0.7; P.hit = 0.5; soundTick(1); return !!snd; }, keys, look(s, d, h, s2, back) { const p = worldAt(s, d, h), t2 = worldAt(s2, 0, 1); camera.position.copy(p); camera.lookAt(t2); camera.fov = 60; camera.updateProjectionMatrix(); renderer.render(scene, camera); }, setP(s, d) { P.s = s; P.d = d; P.psi = 0; }, k() { return +frame(P.s).k.toFixed(4); }, orbit(v) { orbit = v; }, obj() { return playerObj; }, show(id) { openShow(id); showTick(0.016); renderer.render(showScene, showCam); }, showYaw(y, z) { SH.yaw = y; if (z) SH.zoom = z; SH.idle = 0; showTick(0); renderer.render(showScene, showCam); }, THREE_V: THREE.Vector3, menuFrame() { placeCar(playerObj, P.s, P.d, P.psi, 0, 0); seedCam = true; updateCamera(0); hudTick(); renderer.render(scene, camera); }
   } };
 
