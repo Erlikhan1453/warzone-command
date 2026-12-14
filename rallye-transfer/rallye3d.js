@@ -391,6 +391,18 @@ terrainMat.onBeforeCompile = (sh) => {
     const x = p.getX(i) + GX0 + NX * CELL / 2, z = p.getZ(i) + GZ0 + NZ * CELL / 2, r = groundH(x, z);
     p.setXYZ(i, x, r.h, z); dist[i] = r.d; TH_GRID[i] = r.h;
   }
+  // Strasse freilegen: das 10-m-Gitter liess in den Kehren Gelände über die Fahrbahn ragen (Auto verschwand in Gras/Erde).
+  // Jeden Punkt von Fahrbahn und Bankett prüfen und die drei Ecken des Dreiecks darüber minimal absenken.
+  { const W = NX + 1, ER = RAIL + 0.9;
+    for (let pass = 0; pass < 6; pass++) { let ch = 0;
+      for (let si = 0; si <= TLEN; si += 1) { if (si > GAL[0] - 8 && si < GAL[1] + 8) continue; const f = frame(si), rr = rightOf(f.th);
+        for (let d = -ER - 0.6; d <= ER + 0.61; d += 0.75) { const ad = Math.abs(d), x = f.x + rr[0] * d, z = f.z + rr[1] * d;
+          const tgt = f.y + (ad <= HW + 0.3 ? 0.03 : 0.03 - 0.28 * Math.min(1, (ad - HW - 0.3) / (ER - HW - 0.3))) - 0.3, h = meshH(x, z); if (h <= tgt) continue;
+          const gx = (x - GX0) / CELL, gz = (z - GZ0) / CELL, ix = Math.max(0, Math.min(NX - 1, Math.floor(gx))), iz = Math.max(0, Math.min(NZ - 1, Math.floor(gz))), fx = gx - ix, fz = gz - iz;
+          const tri = fx + fz <= 1 ? [[iz * W + ix, 1 - fx - fz], [iz * W + ix + 1, fx], [(iz + 1) * W + ix, fz]] : [[(iz + 1) * W + ix + 1, fx + fz - 1], [(iz + 1) * W + ix, 1 - fx], [iz * W + ix + 1, 1 - fz]];
+          const n2 = tri.reduce((a, t) => a + t[1] * t[1], 0), e = (h - tgt) / n2 + 0.02;
+          for (const [k, w] of tri) { TH_GRID[k] -= e * w; p.setY(k, TH_GRID[k]); } ch++; } }
+      if (!ch) break; } }
   g.computeVertexNormals();
   const nrm = g.attributes.normal, c = new THREE.Color(), rockC = new THREE.Color(), snowC = new THREE.Color(0.9, 0.93, 0.97), alpC = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
