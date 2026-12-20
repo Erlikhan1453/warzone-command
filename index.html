@@ -2701,7 +2701,7 @@ function soldier(body,tm,tg,kind){
   else if(kind==='sniper'){addM(body,box(.02,.035,.016),Mt.dark,.12,.19,.06,false);for(const s of[-1,1])addM(body,box(.006,.06,.006),Mt.dark,.29,.19,.06+s*.012,false).rotation.x=s*.4}
   else if(kind==='rocket'){addM(body,box(.03,.045,.03),Mt.dark,.06,.25,.06,false);addM(body,hand,Mt.skin,.06,.265,.075,false)}
 }
-function wheels(body,L,W,n,r,y){const M=R.mats;for(const s of[-1,1])for(let i=0;i<n;i++){const x=-L/2+i*L/(n-1);addM(body,tireGeo(r,.065),M.rubber,x,y,s*W);addM(body,cyl(r*.64,r*.64,.05,10),M.gun,x,y,s*W,false).rotation.x=Math.PI/2;
+function wheels(body,L,W,n,r,y){const M=R.mats;for(const s of[-1,1])for(let i=0;i<n;i++){const x=-L/2+i*L/(n-1);const ty=addM(body,tireGeo(r,.065),M.rubber,x,y,s*W);ty.userData.r=r;(body.userData.wh=body.userData.wh||[]).push(ty);addM(body,cyl(r*.64,r*.64,.05,10),M.gun,x,y,s*W,false).rotation.x=Math.PI/2;
   addM(body,cyl(r*.3,r*.36,.07,8),M.dark,x,y,s*W,false).rotation.x=Math.PI/2;addM(body,fenderGeo(r,.065),M.dark,x,y,s*W,false)}}
 function protoLook(g){const pm=smat('proto',{map:camoTex(['#3c4149','#272b31','#4d545e','#1d2025']),roughness:.55,metalness:.4});const sw=new Set([R.mats.camo,R.mats.camoG,R.mats.olive]);
   g.traverse(m=>{if(m.isMesh&&sw.has(m.material))m.material=pm});return g}
@@ -2924,7 +2924,7 @@ function makeUnit(type,team){const box=vbox,profGeo=vprof;
     addM(body,box(.3,.12,.36),Mt.panel,-.7,.26,0);blinker(body,Mt.white,.8,.3,0);g.userData.ship=true;rail(body,Mt.steel,-.8,.27,.6,.27,.21,.06);rail(body,Mt.steel,-.8,-.27,.6,-.27,.21,.06);
     for(const s of[-1,1])addM(body,box(.16,.05,.05),Mt.orange,-.3,.42,s*.255,false);addM(body,box(.18,.006,.2),Mt.dark,.12,.215,0,false);for(let i=0;i<3;i++)addM(body,box(.006,.008,.2),Mt.gun,.06+i*.06,.218,0,false);windows(body,k=>Mt[k],.052,-.12,.052,.12,.48,3,.05,.06);
   }
-  g.userData.turret=turret;if(turret)g.userData.tx0=turret.position.x;
+  g.userData.turret=turret;if(turret)g.userData.tx0=turret.position.x;if(body.userData.wh)g.userData.wheels=body.userData.wh;
   const sel=new THREE.Mesh(R.selGeo,R.selMat);sel.scale.setScalar(UDEF[type].r/T+.12);sel.position.y=.03;sel.visible=false;g.add(sel);g.userData.sel=sel;
   return g;
 }
@@ -3292,6 +3292,10 @@ function render(){
       body.position.y=u.type==='hover'?.02+Math.sin(t*3.1+u.id)*.018:moved>.05?Math.sin(t*21+u.id)*.005*(ud.turret?1:1.6):0;
       if(quality<2&&ac>25&&(R.exN|0)<14&&Math.random()<.5){R.exN=(R.exN|0)+1;const bk=u.d.r/T*.85;emit(R.smoke,x-ca*bk,y+.3*body.scale.y,z-sa*bk,rnd(-.08,.08),.5,rnd(-.08,.08),1.3,.08,.42,[.06,.06,.06],[.24,.23,.22],.45,-.05,.8)}
       if(quality<2&&u.type!=='hover'&&(R.exN|0)<10&&Math.random()<dt*(moved>.05?2.2:.5)){R.exN=(R.exN|0)+1;const bk=u.d.r/T*.85,sc=body.scale.y;emit(R.smoke,x-Math.cos(u.angle)*bk,y+.3*sc,z-Math.sin(u.angle)*bk,rnd(-.05,.05),.3,rnd(-.05,.05),1.1,.05,.28,[.1,.1,.1],[.32,.31,.3],.3,-.05,.8)}}
+    if(ud.wheels&&moved>.01&&moved<T*1.5){const d=moved/T/(body.scale.x||1);for(const w of ud.wheels)w.rotation.z-=d/w.userData.r}
+    if(ud.turret&&!alt&&!ud.ship&&quality<2&&u.d.armor!=='inf'){const ago=G.time-(u.fireT??-99);if(ago<.6&&Math.random()<dt*14*(1-ago/.6)){const ta=u.tAngle,mz=u.d.r/T*1.25*(body.scale.x||1);emit(R.smoke,x+Math.cos(ta)*mz+rnd(-.05,.05),y+.32*(body.scale.y||1),z+Math.sin(ta)*mz+rnd(-.05,.05),Math.cos(ta)*.25+rnd(-.08,.08),.22,Math.sin(ta)*.25+rnd(-.08,.08),rnd(.9,1.5),.07,.4,[.5,.49,.47],[.68,.67,.65],.32,-.04,.85)}}
+    if(u.type==='hover'&&moved>.05&&hAt(x,z)<-.1&&Math.random()<dt*22){const sd=(Math.random()<.5?-1:1)*.3,ca=Math.cos(u.angle),sa=Math.sin(u.angle);emit(R.smoke,x-ca*.3-sa*sd,-.12,z-sa*.3+ca*sd,-ca*.4+rnd(-.3,.3),rnd(.4,.9),-sa*.4+rnd(-.3,.3),rnd(.5,.9),.08,.35,[.88,.94,.97],[.72,.8,.85],.6,4,.85)}
+    if(SNOW()&&moved>.1&&!alt&&!ud.ship&&u.d.armor!=='inf'&&quality<2&&Math.random()<dt*10){const sd=(Math.random()<.5?-1:1)*u.d.r/T*.42,ca=Math.cos(u.angle),sa=Math.sin(u.angle);emit(R.smoke,x-ca*.45-sa*sd,y+.06,z-sa*.45+ca*sd,-ca*.5+rnd(-.2,.2),rnd(.5,1),-sa*.5+rnd(-.2,.2),rnd(.4,.7),.05,.12,[.95,.97,1],[.85,.9,.96],.8,5,.9)}
     if(ud.turret){const tg=-(u.tAngle-u.angle),cr=ud.turret.rotation.y;let d=tg-cr;d=Math.atan2(Math.sin(d),Math.cos(d));ud.turret.rotation.y=Math.abs(d)<.002||dt>.2?tg:cr+d*Math.min(1,dt*7)}
     if(ud.t2)ud.t2.rotation.y=-(u.tAngle-u.angle)*.7;
     if(ud.radar)ud.radar.rotation.y=t*2.5;
