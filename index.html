@@ -1304,17 +1304,21 @@ function los(ax,ay,bx,by,nav){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),n=Math
   for(let i=1;i<n;i++){const x=ax+dx*i/n,y=ay+dy*i/n;if(!passableP(x+7,y+7,nav)||!passableP(x-7,y-7,nav)||!passableP(x+7,y-7,nav)||!passableP(x-7,y+7,nav))return false}return true}
 function pathTo(u,tx,ty){u.fpend=0;u.path=findPath(tf(u.x),tf(u.y),tx,ty,u.x,u.y,u.d.nav,G.units.length>300?30000:90000);u.pi=0}
 // ---------- healers (Sanitäter, Mechaniker, Werkstattwagen) work on their own ----------
+// point on a building's wall facing (px,py): repair beams hit the wall instead of vanishing inside
+function bEdge(b,px,py){const x0=b.tx*T+3,x1=(b.tx+b.w)*T-3,y0=b.ty*T+3,y1=(b.ty+b.h)*T-3;let x=Math.max(x0,Math.min(x1,px)),y=Math.max(y0,Math.min(y1,py));
+  if(x>x0&&x<x1&&y>y0&&y<y1){const d=[x-x0,x1-x,y-y0,y1-y],m=Math.min(...d);if(m===d[0])x=x0;else if(m===d[1])x=x1;else if(m===d[2])y=y0;else y=y1}
+  return[x+(Math.random()-.5)*6,y+(Math.random()-.5)*6]}
 const HEAL_R=3.6,HEAL_SEEK=10,HEAL_LEASH=12;
 function healFits(d,o){return (d.heal==='inf')===(o.d.armor==='inf')}
 function healUnit(u,dt){const d=u.d;
   // a new order from the player (any fresh dest) ends the automatic work
   if(u.hAuto&&u.dest!==u.hDest){u.hAuto=false;u.hPost=null;u.hTg=null}
   u.healT-=dt;
-  if(u.healT<=0){u.healT=.5;let any=false;const R2=HEAL_R*T;
+  if(u.healT<=0){u.healT=.5;let any=false,nb=0;const R2=HEAL_R*T,rp=d.heal!=='inf'?1:0;
     for(const o of G.units){if(o===u||o.team!==u.team||o.dead||o.hp>=o.maxHp||!healFits(d,o))continue;
-      if(Math.hypot(o.x-u.x,o.y-u.y)<R2){o.hp=Math.min(o.maxHp,o.hp+o.maxHp*.05);any=true;if(isVis(o))fx('spark',o.x,o.y,{life:.3,green:1,h:altOf(o)+.3})}}
+      if(Math.hypot(o.x-u.x,o.y-u.y)<R2){o.hp=Math.min(o.maxHp,o.hp+o.maxHp*.05);any=true;if(isVis(o)){fx('heal',u.x,u.y,{x2:o.x,y2:o.y,h1:altOf(u)+.45,h2:altOf(o)+.3,rep:rp,nb:nb++>=4?1:0,life:.5});if(o.hp>=o.maxHp&&!altOf(o))fx('ping',o.x,o.y,{r:T*.8,col:rp?'#ffb21e':'#2cf05e',life:.8})}}}
     if(d.fixB)for(const b of G.buildings){if(b.team!==u.team||b.dead||!b.done||b.hp>=b.maxHp)continue;
-      if(Math.hypot(b.x-u.x,b.y-u.y)<R2+b.d.w*T*.5){b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.02);any=true;if(isVis(b))fx('spark',b.x+(Math.random()-.5)*b.d.w*T*.6,b.y+(Math.random()-.5)*b.d.h*T*.6,{life:.3,green:1,h:.6})}}
+      if(Math.hypot(b.x-u.x,b.y-u.y)<R2+b.d.w*T*.5){b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.02);any=true;if(isVis(b)){const e=bEdge(b,u.x,u.y);fx('heal',u.x,u.y,{x2:e[0],y2:e[1],h1:altOf(u)+.45,h2:rnd(.25,.9),rep:1,big:1,nb:nb++>=4?1:0,life:.5})}}}
     if(any&&Math.random()<.3)tT(u.team,'sfx','repair',u.x,u.y);
     if(u.order==='idle'||u.hAuto)healSeek(u)}
   if(u.order!=='idle'&&moveAlong(u,dt)){u.order='idle';u.gx=u.x;u.gy=u.y;u.path=null;
@@ -1640,15 +1644,15 @@ function updateBuilding(b,dt){
   if(b.hp<b.maxHp*.5&&Math.random()<dt*3)fx('smoke',b.x+(Math.random()-.5)*b.w*T*.6,b.y+(Math.random()-.5)*b.h*T*.6,{life:1.6,r:6});
   if(b.hp<b.maxHp*.28&&Math.random()<dt*4)fx('flame',b.x+(Math.random()-.5)*b.w*T*.5,b.y+(Math.random()-.5)*b.h*T*.5,{life:.5});
   if(b.rep){const need=b.maxHp-b.hp;if(need<=0)b.rep=false;else{const amt=Math.min(need,b.maxHp*.04*dt),c=amt/b.maxHp*b.d.cost*.4;
-    if(tm.credits>=c){tm.credits-=c;b.hp+=amt;if(Math.random()<dt*4)fx('spark',b.x+(Math.random()-.5)*b.w*T*.6,b.y+(Math.random()-.5)*b.h*T*.6,{life:.25,green:1,h:.6})}}}
+    if(tm.credits>=c){tm.credits-=c;b.hp+=amt;if(Math.random()<dt*3){const a=Math.random()*6.28,e=bEdge(b,b.x+Math.cos(a)*T*9,b.y+Math.sin(a)*T*9);fx('heal',e[0],e[1],{x2:e[0],y2:e[1],h2:rnd(.25,1),rep:1,big:1,life:.5})}}}}
   if(b.stunT>G.time){if(Math.random()<dt*3)fx('spark',b.x,b.y,{life:.3,blue:1,h:.8});return}
   if(b.d.income){const inc=b.d.income*(hasR(b.team,'erz')?1.5:1)*(tm.lowPow?.5:1)*(!tm.human?AD(tm.id).aiSpeed+.2:1);tm.credits+=inc*dt;
     if(tm.human){b.acc+=inc*dt;if(b.acc>=50){b.acc-=50;tm.stats.ore+=50;tT(b.team,'fx','text',b.x,b.y-20,{life:1.3,txt:'+50'})}}}
   if(b.d.heal==='inf'){b.healT-=dt;if(b.healT<=0){b.healT=.5;let any=false;
-    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp)continue;if(Math.hypot(u.x-b.x,u.y-b.y)<4.5*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.d.armor==='inf'?.08:.03));any=true;fx('spark',u.x,u.y,{life:.3,green:1,h:altOf(u)+.4})}}
+    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp)continue;if(Math.hypot(u.x-b.x,u.y-b.y)<4.5*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.d.armor==='inf'?.08:.03));any=true;if(isVis(u))fx('heal',b.x,b.y,{x2:u.x,y2:u.y,h1:1.1,h2:altOf(u)+.3,rep:0,life:.5})}}
     if(any)tT(b.team,'sfx','repair',b.x,b.y)}}
   if(b.type==='repair'){b.healT-=dt;if(b.healT<=0){b.healT=.5;let any=false;
-    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp)continue;if(Math.hypot(u.x-b.x,u.y-b.y)<3.6*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.d.armor==='inf'?.03:.06));any=true;fx('spark',u.x,u.y,{life:.3,green:1,h:altOf(u)+.4})}}
+    for(const u of G.units){if(u.team!==b.team||u.dead||u.hp>=u.maxHp)continue;if(Math.hypot(u.x-b.x,u.y-b.y)<3.6*T){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*(u.d.armor==='inf'?.03:.06));any=true;if(isVis(u))fx('heal',b.x,b.y,{x2:u.x,y2:u.y,h1:.9,h2:altOf(u)+.3,rep:1,life:.5})}}
     if(any)tT(b.team,'sfx','repair',b.x,b.y)}}
   const w=b.d.weapon;if(!w||G.time-b.born<1.2)return;
   if((b.type==='laser'||b.d.needPow)&&tm.lowPow)return;
@@ -2235,6 +2239,11 @@ function init3D(){
   for(let i=0;i<260;i++){const m=new THREE.Mesh(bGeo,new THREE.MeshBasicMaterial({color:'#8ff5ff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.visible=false;scene.add(m);R.beams.push({m,t:0,life:0,w:.05})}
   const rGeo=new THREE.RingGeometry(.82,1,48);rGeo.rotateX(-Math.PI/2);
   for(let i=0;i<20;i++){const m=new THREE.Mesh(rGeo,new THREE.MeshBasicMaterial({color:'#6fd36a',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.visible=false;scene.add(m);R.rings.push({m,t:0,life:0,r:1,grow:false})}
+  {const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.lineJoin='round';
+    const P=()=>{x.beginPath();x.moveTo(25,8);x.lineTo(39,8);x.lineTo(39,25);x.lineTo(56,25);x.lineTo(56,39);x.lineTo(39,39);x.lineTo(39,56);x.lineTo(25,56);x.lineTo(25,39);x.lineTo(8,39);x.lineTo(8,25);x.lineTo(25,25);x.closePath()};
+    P();x.strokeStyle='rgba(0,30,10,.85)';x.lineWidth=8;x.stroke();P();x.fillStyle='#fff';x.fill();
+    const tx=new THREE.CanvasTexture(c);R.plus=[];
+    for(let i=0;i<70;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:'#6dff86',transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));s.visible=false;s.renderOrder=6;scene.add(s);R.plus.push({s,t:0,life:0,vy:0,sz:.3})}}
   const dGeo=new THREE.PlaneGeometry(1,1);dGeo.rotateX(-Math.PI/2);const dTex=radialTex('rgba(20,14,8,0.85)','rgba(20,14,8,0)');
   for(let i=0;i<56;i++){const m=new THREE.Mesh(dGeo,fogify(new THREE.MeshBasicMaterial({map:dTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));m.visible=false;m.renderOrder=1;scene.add(m);R.decals.push({m,t:0,life:0})}
   const pGeo=new THREE.CylinderGeometry(.035,.035,.32,6);pGeo.rotateZ(Math.PI/2);
@@ -2343,6 +2352,7 @@ function bolt(x0,y0,z0,x1,y1,z1,life,fork){const n=6,len=Math.hypot(x1-x0,z1-z0,
   for(let i=1;i<=n;i++){const k=i/n,e=i<n?1:0,nx=x0+(x1-x0)*k+rnd(-j,j)*e,ny=y0+(y1-y0)*k+rnd(-j,j)*.6*e,nz=z0+(z1-z0)*k+rnd(-j,j)*e;
     beam(px,py,pz,nx,ny,nz,'#4f9dff',.09,life*1.2);beam(px,py,pz,nx,ny,nz,'#f2f8ff',.026,life);
     if(fork&&i===3&&Math.random()<.7){const fx2=nx+rnd(-.9,.9),fz2=nz+rnd(-.9,.9);beam(nx,ny,nz,fx2,ny-rnd(.1,.5),fz2,'#7fb8ff',.03,life*.8)}px=nx;py=ny;pz=nz}}
+function plusFx(x,y,z,col,sz){const p=R.plus.find(p=>p.t>=p.life)||R.plus[0];p.s.position.set(x,y,z);p.s.material.color.set(col);p.s.material.opacity=0;p.s.scale.setScalar(sz*.7);p.sz=sz;p.t=0;p.life=1.1;p.vy=rnd(.7,1);p.s.visible=true}
 function ring(x,z,r,color,life,grow,y){const g=R.rings.find(g=>g.t>=g.life)||R.rings[0];g.m.position.set(x,(y!==undefined?y:gY(x,z))+.06,z);g.m.material.color.set(color);g.r=r;g.t=0;g.life=life;g.grow=!!grow;g.m.visible=true}
 const DUST=(x,z)=>{if(BIO&&x!==undefined){const b=bioXY(x,z);if(b==='city')return[[.5,.49,.47],[.62,.61,.58]];if(b==='volcano')return[[.24,.23,.23],[.36,.35,.34]];if(b==='canyon')return[[.6,.36,.24],[.72,.46,.32]];if(b!=='desert')return b==='snow'?[[.86,.89,.94],[.95,.97,1]]:b==='tropic'?[[.62,.55,.42],[.75,.7,.58]]:[[.48,.44,.34],[.6,.56,.46]]}return DUST0()};
 const DUST0=()=>SNOW()?[[.86,.89,.94],[.95,.97,1]]:THEME()==='tropic'?[[.62,.55,.42],[.75,.7,.58]]:THEME()==='alpine'?[[.48,.44,.34],[.6,.56,.46]]:[[.6,.5,.36],[.72,.62,.48]];
@@ -3156,6 +3166,15 @@ function spawnFx3D(f){
     case 'flak':for(let i=0;i<3;i++)emit(R.smoke,x+rnd(-.2,.2),y+h+.2+rnd(-.1,.2),z+rnd(-.2,.2),rnd(-.2,.2),.1,rnd(-.2,.2),1.1,.25,.6,[.12,.11,.1],[.25,.24,.22],.8,0,.6);emit(R.fire,x,y+h+.25,z,0,0,0,.12,.5,.2,[2,1.6,.9],[1.4,.5,.1],1);break;
     case 'flamejet':{const x2=f.x2/T,z2=f.y2/T,dx=x2-x,dz=z2-z;for(let i=0;i<14;i++){const k=rnd(.7,1.1);emit(R.fire,x,y+.25,z,dx*k*2.4+rnd(-.3,.3),rnd(.2,.8),dz*k*2.4+rnd(-.3,.3),rnd(.35,.5),.12,.45,[1.8,1.1,.3],[1,.25,.02],.9,-.3,.8)}break}
     case 'spark':for(let i=0;i<6;i++){const a=Math.random()*6.28,c0=f.blue?[.8,1.4,2.2]:f.green?[.6,2,.8]:[1.2,2,2.2],c1=f.blue?[.2,.5,1.4]:f.green?[.1,.8,.2]:[.3,.9,1.4];emit(R.fire,x,y+.3+h,z,Math.cos(a)*2,rnd(.5,2.5),Math.sin(a)*2,.3,.12,.04,c0,c1,1,6,.9)}break;
+    case 'heal':{const x2=f.x2/T,z2=f.y2/T,y0=y+(f.h1||.45),y2=gY(x2,z2)+(f.h2||.3),rp=f.rep,far=Math.hypot(x2-x,z2-z)>.25;
+      const cA=rp?'#ffa52e':'#46ff6a',cB=rp?'#fff0c4':'#e6ffe8',m0=rp?[2,1.5,.5]:[.7,2,.9],m1=rp?[1.4,.6,.1]:[.15,.9,.25];
+      if(far&&!f.nb){beam(x,y0,z,x2,y2,z2,cA,.055,.55);beam(x,y0,z,x2,y2,z2,cB,.022,.45);
+        for(let i=0;i<4;i++){const k=Math.random()*.8;emit(R.fire,x+(x2-x)*k,y0+(y2-y0)*k,z+(z2-z)*k,(x2-x)*1.6,(y2-y0)*1.6,(z2-z)*1.6,.3,.09,.04,m0,m1,1,0,.9)}
+        emit(R.fire,x,y0,z,0,0,0,.25,.22,.08,m0,m1,.8)}
+      if(!f.nb||Math.random()<.5)plusFx(x2+rnd(-.18,.18),y2+.2,z2+rnd(-.18,.18),rp?'#ffb21e':'#2cf05e',f.big?.42:.3);
+      if(rp)for(let i=0;i<5;i++){const a=Math.random()*6.28;emit(R.fire,x2,y2,z2,Math.cos(a)*1.5,rnd(.6,2.2),Math.sin(a)*1.5,.35,.08,.03,[2,1.8,1.1],[1.6,.6,.1],1,7,.9)}
+      else for(let i=0;i<4;i++)emit(R.fire,x2+rnd(-.2,.2),y2-.1,z2+rnd(-.2,.2),0,rnd(.4,.9),0,.6,.1,.04,[.8,2.2,1],[.2,1,.3],.9,0,.95);
+      break}
     case 'weld':for(let i=0;i<5;i++){const a=Math.random()*6.28;emit(R.fire,x,y+h,z,Math.cos(a)*1.4,rnd(.5,2),Math.sin(a)*1.4,.35,.08,.03,[2,1.8,1.2],[1.6,.6,.1],1,7,.9)}emit(R.fire,x,y+h,z,0,0,0,.08,.35,.1,[1.4,1.8,2.2],[.6,.9,1.5],1);break;
     case 'smoke':emit(R.smoke,x,y+.6,z,rnd(-.1,.1),rnd(.5,.9),rnd(-.1,.1),rnd(1.6,2.4),.4,1.3,[.12,.11,.1],[.3,.29,.27],.6,-.05,.8);break;
     case 'trail':if(f.torp)emit(R.smoke,x,-.12,z,0,.05,0,.9,.1,.35,[.85,.92,.95],[.7,.8,.85],.5);else emit(R.smoke,x,y+.45+(f.h||0),z,0,.15,0,.7,.12,.45,[.75,.7,.65],[.55,.52,.5],.55);break;
@@ -3342,6 +3361,8 @@ function render(){
     if(ib.t>=ib.life)ib.m.visible=false}}
   for(const f of G.fx){if(f.s3||f.delay>0)continue;f.s3=1;spawnFx3D(f)}
   for(const b of R.beams){if(b.t>=b.life){b.m.visible=false;continue}b.t+=dt;const k=b.t/b.life;b.m.material.opacity=1-k;b.m.scale.y=b.m.scale.z=b.w*(1-k*.6);if(b.t>=b.life)b.m.visible=false}
+  for(const p of R.plus){if(p.t>=p.life){p.s.visible=false;continue}p.t+=dt;const k=Math.min(1,p.t/p.life);p.s.position.y+=p.vy*dt*(1-k*.6);
+    p.s.material.opacity=k<.15?k/.15:1-(k-.15)/.85;p.s.scale.setScalar(p.sz*(.7+.4*Math.min(1,k*5)));if(p.t>=p.life)p.s.visible=false}
   for(const g of R.rings){if(g.t>=g.life){g.m.visible=false;continue}g.t+=dt;const k=g.t/g.life;g.m.scale.setScalar(g.grow?g.r*(.1+k*.9):g.r*(1-k*.6));g.m.material.opacity=1-k;if(g.t>=g.life)g.m.visible=false}
   for(const d of R.decals){if(d.t>=d.life){d.m.visible=false;continue}d.t+=dt;d.m.material.opacity=Math.min(1,(1-d.t/d.life)*3);if(d.t>=d.life)d.m.visible=false}
   for(const L of R.lights){if(L.t>=L.life){L.l.intensity=0;continue}L.t+=dt;L.l.intensity=L.max*Math.max(0,1-L.t/L.life)}
