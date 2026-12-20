@@ -1288,7 +1288,7 @@ function moveAlong(u,dt){
   if(u.d.nav!=='air'&&dist>2){const ux=dx/dist,uy=dy/dist;u.hx=ux;u.hy=uy;
     u.avT=(u.avT||0)-dt;if(u.avT<=0){u.avT=.12+Math.random()*.08;u.avS=0;const b=blockerOf(u,ux,uy);
       if(b){const bm=isMov(b),hd=bm&&b.hx!=null?b.hx*ux+b.hy*uy:0,jam=u.unjam>G.time;
-        if(bm&&hd>.6){if(jam)u.avS=u.jside*.7}                       // same direction: queue up (unless stuck)
+        if(bm&&hd>.6){if(jam)u.avS=u.jside*.7;else if((b.cs||0)<u.spd*.62&&u.spd>15){u.avS=(Math.abs(b._lat)<2?((u.id&1)?1:-1):(b._lat>0?-1:1))*.55}}                       // same direction: queue up (unless stuck)
         else if(bm&&hd<-.2){u.avS=-.75}                                // head-on: both keep to their right
         else{const own=ally(b.team,u.team);u.avS=(Math.abs(b._lat)<2?((u.id&1)?1:-1):(b._lat>0?-1:1))*(jam?.85:.6);
           if(own&&!b.d.mcv&&!(b.target&&!b.target.dead&&edist(b,b.target)<=((b.d.weapon&&b.d.weapon.range)||0)*T)){b.yv=-Math.sign(u.avS)*.9;b.yx=-uy;b.yy=ux;b.yT=G.time+.35}}}}
@@ -1409,7 +1409,7 @@ function updateProj(dt){
   G.proj=G.proj.filter(p=>!p.dead);
 }
 // small grid (48 px) of ground units for look-ahead avoidance in moveAlong
-function buildAG(){const m=new Map();for(const u of G.units){if(u.dead||u.d.nav==='air')continue;const k=((u.x/48)|0)+((u.y/48)|0)*4096;let a=m.get(k);if(!a){a=[];m.set(k,a)}a.push(u)}G.ag=m}
+function buildAG(dt){const m=new Map();for(const u of G.units){if(u.dead||u.d.nav==='air')continue;if(dt>0){const v=u.ax==null?0:Math.hypot(u.x-u.ax,u.y-u.ay)/dt;u.cs=u.cs==null?v:u.cs*.8+v*.2}u.ax=u.x;u.ay=u.y;const k=((u.x/48)|0)+((u.y/48)|0)*4096;let a=m.get(k);if(!a){a=[];m.set(k,a)}a.push(u)}G.ag=m}
 const isMov=v=>!!(v.path&&v.pi<v.path.length);
 // who stands in my way? nearest unit in front within my width
 function blockerOf(u,ux,uy){const A=G.ag;if(!A)return null;const r=u.d.r,look=r+12,px=u.x+ux*look*.6,py=u.y+uy*look*.6,cx=(px/48)|0,cy=(py/48)|0,na=u.d.nav;let best=null,bf=1e9;
@@ -1781,7 +1781,7 @@ function newGame(o){
 
 // ---------- update loop ----------
 function update(dt){
-  G.time+=dt;G.pathB=6;G.pathMs=0;buildUG();buildAG();
+  G.time+=dt;G.pathB=6;G.pathMs=0;buildUG();buildAG(dt);
   for(const tm of G.teams){if(!tm.alive)continue;updateProduction(tm,dt);updateResearch(tm,dt);updatePowers(tm,dt)}
   for(const tm of G.teams)if(tm.ai)updateAI(tm.id,dt);
   for(const u of G.units)if(!u.dead)updateUnit(u,dt);
