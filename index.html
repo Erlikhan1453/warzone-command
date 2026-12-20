@@ -3284,9 +3284,15 @@ function render(){
     if(ud.ship){body.rotation.x=Math.sin(t*1.3+u.id)*.03;body.rotation.z=Math.sin(t*1.1+u.id*2)*.025}
     else if(!alt&&u.d.armor!=='inf'){const sp=moved/Math.max(dt,.001),ac=sp-(ud.sp||0);ud.sp=(ud.sp||0)+ac*Math.min(1,dt*5);ud.pt=(ud.pt||0)+(clamp(ac*.0007,-.05,.05)-(ud.pt||0))*Math.min(1,dt*4);
       let rk=0,th=0;if(ud.turret){rk=Math.max(0,1-(G.time-(u.fireT??-99))/.32);rk*=rk;th=ud.turret.rotation.y;ud.turret.position.x=ud.tx0-Math.cos(th)*rk*.04;ud.turret.position.z=Math.sin(th)*rk*.04}
-      body.rotation.z=ud.pt+rk*.035*Math.cos(th);body.rotation.x=-rk*.02*Math.sin(th);body.position.y=moved>.05?Math.sin(t*21+u.id)*.005:0;
+      if(!ud.ro){body.rotation.order='YZX';ud.ro=1}const ca=Math.cos(u.angle),sa=Math.sin(u.angle),Lh=u.d.r/T*.8,Wh=Lh*.62;
+      const tp=Math.atan2(hAt(x+ca*Lh,z+sa*Lh)-hAt(x-ca*Lh,z-sa*Lh),2*Lh),tr=Math.atan2(hAt(x+sa*Wh,z-ca*Wh)-hAt(x-sa*Wh,z+ca*Wh),2*Wh);
+      let da=u.angle-(ud.la??u.angle);da=Math.atan2(Math.sin(da),Math.cos(da));ud.la=u.angle;const w=da/Math.max(dt,.001);ud.yr=(ud.yr||0)+(w-(ud.yr||0))*Math.min(1,dt*6);
+      const lean=clamp(-ud.yr*(ud.sp||0)/T*.025,-.06,.06),k8=Math.min(1,dt*8);ud.tp=(ud.tp??tp)+(tp-(ud.tp??tp))*k8;ud.tr=(ud.tr??tr)+(tr-(ud.tr??tr))*k8;
+      body.rotation.z=ud.pt+ud.tp+rk*.035*Math.cos(th);body.rotation.x=ud.tr+lean-rk*.02*Math.sin(th);
+      body.position.y=u.type==='hover'?.02+Math.sin(t*3.1+u.id)*.018:moved>.05?Math.sin(t*21+u.id)*.005*(ud.turret?1:1.6):0;
+      if(quality<2&&ac>25&&(R.exN|0)<14&&Math.random()<.5){R.exN=(R.exN|0)+1;const bk=u.d.r/T*.85;emit(R.smoke,x-ca*bk,y+.3*body.scale.y,z-sa*bk,rnd(-.08,.08),.5,rnd(-.08,.08),1.3,.08,.42,[.06,.06,.06],[.24,.23,.22],.45,-.05,.8)}
       if(quality<2&&u.type!=='hover'&&(R.exN|0)<10&&Math.random()<dt*(moved>.05?2.2:.5)){R.exN=(R.exN|0)+1;const bk=u.d.r/T*.85,sc=body.scale.y;emit(R.smoke,x-Math.cos(u.angle)*bk,y+.3*sc,z-Math.sin(u.angle)*bk,rnd(-.05,.05),.3,rnd(-.05,.05),1.1,.05,.28,[.1,.1,.1],[.32,.31,.3],.3,-.05,.8)}}
-    if(ud.turret)ud.turret.rotation.y=-(u.tAngle-u.angle);
+    if(ud.turret){const tg=-(u.tAngle-u.angle),cr=ud.turret.rotation.y;let d=tg-cr;d=Math.atan2(Math.sin(d),Math.cos(d));ud.turret.rotation.y=Math.abs(d)<.002||dt>.2?tg:cr+d*Math.min(1,dt*7)}
     if(ud.t2)ud.t2.rotation.y=-(u.tAngle-u.angle)*.7;
     if(ud.radar)ud.radar.rotation.y=t*2.5;
     if(ud.rotor){ud.rotor.rotation.y+=dt*28;ud.tail.rotation.z+=dt*40;if(Math.random()<dt*4)sfx('rotor',u.x,u.y)}
@@ -3304,7 +3310,7 @@ function render(){
       if(un&&ud.bin.rotation.z>.4&&Math.random()<dt*18){const bk=.55*(body.scale.x||1),bx=x-Math.cos(u.angle)*bk,bz=z-Math.sin(u.angle)*bk;emit(R.fire,bx+rnd(-.12,.12),y+.25,bz+rnd(-.12,.12),rnd(-.2,.2)-Math.cos(u.angle)*.4,rnd(.2,.6),rnd(-.2,.2)-Math.sin(u.angle)*.4,rnd(.4,.7),.07,.03,u.harv.val>u.harv.load*1.3?[.8,.4,1.6]:[.2,1.4,1.1],[.1,.5,.4],1,6,.9)}}
     if(ud.drill&&u.harv.state==='mine'){ud.drill.rotation[ud.bin?'z':'y']+=dt*(ud.bin?-14:14);if(Math.random()<dt*10)emit(R.smoke,x+Math.cos(u.angle)*.6,y+.15,z+Math.sin(u.angle)*.6,rnd(-.3,.3),.5,rnd(-.3,.3),.8,.15,.5,[.55,.45,.32],[.7,.6,.45],.5)}
     if(ud.ship&&moved>.05&&Math.random()<dt*(14+u.d.r*.6)){const bx=x-Math.cos(u.angle)*u.d.r/T*1.1,bz=z-Math.sin(u.angle)*u.d.r/T*1.1;emit(R.smoke,bx+rnd(-.08,.08),-.12,bz+rnd(-.08,.08),rnd(-.25,.25),.05,rnd(-.25,.25),1.4,.15,.6,[.9,.95,.97],[.75,.82,.86],.6,0,.6)}
-    else if(moved>.05&&u.d.armor!=='inf'&&!alt&&!ud.ship&&Math.random()<dt*8){const D=DUST(x,z);emit(R.smoke,x-Math.cos(u.angle)*.4,y+.08,z-Math.sin(u.angle)*.4,rnd(-.2,.2),.25,rnd(-.2,.2),1,.18,.7,D[0],D[1],SNOW()?.5:.35,-.02,.7)}
+    else if(moved>.05&&u.d.armor!=='inf'&&!alt&&!ud.ship&&Math.random()<dt*8){const D=DUST(x,z),sd=(Math.random()<.5?-1:1)*u.d.r/T*(u.type==='hover'?.7:.42);emit(R.smoke,x-Math.cos(u.angle)*.4-Math.sin(u.angle)*sd,y+.08,z-Math.sin(u.angle)*.4+Math.cos(u.angle)*sd,rnd(-.2,.2),.25,rnd(-.2,.2),1,.18,.7,D[0],D[1],SNOW()?.5:.35,-.02,.7)}
     if(!alt&&!ud.ship&&u.d.armor!=='inf'&&u.type!=='hover'&&quality<2&&!window.LR_NO_TRACKS){ud.trkD=(ud.trkD||0)+moved/T;if(ud.trkD>.32){const n=Math.min(3,Math.floor(ud.trkD/.32));const L=Math.min(ud.trkD,1);ud.trkD=0;if(moved<T*1.5)trackMark(x-Math.cos(u.angle)*L*.5,z-Math.sin(u.angle)*L*.5,u.angle,u.d.r/T*(u.type==='titan'?1.25:1.45),L+.05)}}
     if(alt&&u.type!=='drone'&&y-gY(x,z)<2.5&&Math.random()<dt*3){const D=DUST(x,z);emit(R.smoke,x+rnd(-.4,.4),gY(x,z)+.1,z+rnd(-.4,.4),rnd(-1,1),.1,rnd(-1,1),.8,.3,.8,D[0],D[1],.25,0,.7)}
     if(u.stunT>G.time&&Math.random()<dt*6)emit(R.fire,x,y+.3,z,rnd(-1,1),rnd(0,1),rnd(-1,1),.25,.1,.04,[.8,1.4,2.4],[.2,.5,1.6],1,0,.8);
