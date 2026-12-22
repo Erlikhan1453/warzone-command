@@ -1428,7 +1428,11 @@ function areaPick(u){const A=u.area;if(G.time-A.scanT>1.2)areaScan(A);const w=u.
   return best}
 function areaStep(u){const A=u.area;if(!A){u.order='idle';return}
   if(u.target&&!u.target.dead)return;if(!areaPick(u)){u.order='idle';u.area=null;u.target=null;u.path=null;u.gx=u.x;u.gy=u.y}}
-const rankMult=e=>e.kind==='u'?1+.15*e.rank:1;
+// veterans: kills needed per rank; every rank gives +6 % damage and -4 % damage taken
+const RANKK=[0,2,5,10,20,35],RANKMAX=5;
+const rankOf=k=>{let r=0;while(r<RANKMAX&&k>=RANKK[r+1])r++;return r};
+const rankMult=e=>e.kind!=='u'?1:e.d.elite?1.45+.06*(e.rank-3):1+.06*e.rank;
+const rankDef=u=>u.d.elite?.76-.04*(u.rank-3):1-.04*u.rank;
 function resMult(team,type){let m=1;if(type==='tesla'&&hasR(team,'hochvolt'))m*=1.25;if(type==='cannon'&&hasR(team,'uran'))m*=1.3;if((type==='rocket'||type==='shell'||type==='torpedo')&&hasR(team,'plasma'))m*=1.3;return m}
 function fire(src,t,w,mult=1){
   const m=MULT[w.type][armorOf(t)]*(.85+Math.random()*.3)*mult*rankMult(src)*resMult(src.team,w.type);
@@ -1463,7 +1467,7 @@ function fire(src,t,w,mult=1){
 }
 function shielded(b){if(b.kind!=='b')return false;for(const s of G.buildings)if(s.type==='shield'&&s.team===b.team&&s.done&&!s.dead&&!G.teams[s.team].lowPow&&Math.hypot(s.x-b.x,s.y-b.y)<6.5*T){s.shT=G.time;return true}return false}
 function damage(t,d,src){
-  if(t.dead)return;if(t.kind==='u'){d*=1-.08*t.rank;if(G.shc&&G.shc.length)for(const s of G.shc)if(s.team===t.team&&Math.hypot(s.x-t.x,s.y-t.y)<3.6*T){d*=.6;s.shT=G.time;break}}else if(shielded(t))d*=.5;t.hp-=d;t.hitT=G.time;
+  if(t.dead)return;if(t.kind==='u'){d*=rankDef(t);if(G.shc&&G.shc.length)for(const s of G.shc)if(s.team===t.team&&Math.hypot(s.x-t.x,s.y-t.y)<3.6*T){d*=.6;s.shT=G.time;break}}else if(shielded(t))d*=.5;t.hp-=d;t.hitT=G.time;
   const tmT=G.teams[t.team];
   if(tmT.human&&t.kind==='b'&&G.time-(tmT.lastAlert||-99)>12){tmT.lastAlert=G.time;tT(t.team,'toast','Deine Basis wird angegriffen!',true);tT(t.team,'sfx','alert');tT(t.team,'say','baseattack')}
   if(tmT.human&&t.type==='harvester'&&G.time-(tmT.lastHAlert||-99)>15){tmT.lastHAlert=G.time;tT(t.team,'toast','Erzsammler wird angegriffen!',true);tT(t.team,'sfx','alert')}
@@ -1476,7 +1480,7 @@ function damage(t,d,src){
 }
 function kill(e,src){
   e.dead=true;
-  if(src&&src.kind==='u'&&!src.dead&&!ally(src.team,e.team)){src.killT=G.time;if(Math.random()<.45)tT(src.team,'say','kill',src);src.kills+=e.kind==='b'?2:1;const r=src.kills>=10?3:src.kills>=5?2:src.kills>=2?1:0;
+  if(src&&src.kind==='u'&&!src.dead&&!ally(src.team,e.team)){src.killT=G.time;if(Math.random()<.45)tT(src.team,'say','kill',src);src.kills+=e.kind==='b'?(e.d.wall?0:2):1;const r=rankOf(src.kills);
     if(r>src.rank){src.rank=r;src.hp=Math.min(src.maxHp,src.hp+src.maxHp*.25);if(isHuman(src.team)){tT(src.team,'fx','text',src.x,src.y-20,{life:1.6,txt:'Rang '+'★'.repeat(r)});tT(src.team,'sfx','ready');tT(src.team,'say','promo',src)}}}
   const foeK=src&&!ally(src.team,e.team)?G.teams[src.team]:null,te=G.teams[e.team];
   if(e.kind==='b'){
@@ -1822,7 +1826,7 @@ function openCrate(c,u){const tm=G.teams[u.team];let r=Math.random(),txt;
   if(r<.22){const k=discover(u.team,u.x,u.y);if(k){txt='Bauplan: '+(UDEF[k]||BDEF[k]).name;tT(u.team,'toast','Versorgungskiste: '+txt);return}r=Math.random()}
   if(r<.38){const v=500+((Math.random()*5)|0)*250;tm.credits+=v;txt='+'+v+' Credits'}
   else if(r<.55){for(const v of G.units)if(v.team===u.team&&Math.hypot(v.x-u.x,v.y-u.y)<5*T)v.hp=v.maxHp;txt='Feldlazarett: Truppen geheilt'}
-  else if(r<.7){if(u.rank<3){u.rank++;u.kills=Math.max(u.kills,[0,2,5,10][u.rank]);u.hp=u.maxHp}txt='Beförderung!'}
+  else if(r<.7){if(u.rank<RANKMAX){u.rank++;u.kills=Math.max(u.kills,RANKK[u.rank]);u.hp=u.maxHp}txt='Beförderung!'}
   else if(r<.84){tT(u.team,'reveal',tf(u.x),tf(u.y));txt='Aufklärungsdaten: Gebiet aufgedeckt'}
   else{const t=['tank','arty','ifv','mlrs'][(Math.random()*4)|0],f=nearestFree(c.x,c.y,5);if(f){const v=spawnUnit(u.team,t,f[0]*T+T/2,f[1]*T+T/2);v.gx=v.x;v.gy=v.y}txt='Bonus-Fahrzeug: '+UDEF[t].name}
   fx('ping',u.x,u.y,{life:.6,r:24,col:'#ffd34a'});
@@ -3142,7 +3146,23 @@ function updateCamera(){
 }
 const octx=ctx;
 function hpBar2(x,y,w,f,col,ed){if(ed){octx.fillStyle=ed;octx.fillRect(x-2,y-2,w+4,7)}octx.fillStyle='rgba(0,0,0,.65)';octx.fillRect(x-1,y-1,w+2,5);octx.fillStyle=col||(f>.6?'#6fd36a':f>.3?'#f0c03a':'#ef5b4b');octx.fillRect(x,y,w*f,3)}
-function chevrons(x,y,n){octx.fillStyle='#f0c03a';for(let i=0;i<n;i++){const cx=x+i*6;octx.beginPath();octx.moveTo(cx,y);octx.lineTo(cx+2.5,y-3);octx.lineTo(cx+5,y);octx.lineTo(cx+5,y+1.5);octx.lineTo(cx+2.5,y-1.5);octx.lineTo(cx,y+1.5);octx.fill()}}
+const BADGE=[];
+function badgeImg(n){if(BADGE[n])return BADGE[n];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const col=['','#d98a4e','#dfe6ee','#ffc93c','#ffc93c','#ffd95a'][n],rim=['','#8a4d22','#8794a3','#b07a10','#ffc93c','#fff0b0'][n];
+  g.beginPath();g.moveTo(32,3);g.lineTo(57,11);g.lineTo(57,33);g.quadraticCurveTo(55,51,32,61);g.quadraticCurveTo(9,51,7,33);g.lineTo(7,11);g.closePath();
+  const bg=g.createLinearGradient(0,0,0,64);bg.addColorStop(0,n===5?'#a3201c':n===4?'#24406e':'#39423a');bg.addColorStop(1,n===5?'#4f0c0c':n===4?'#101d38':'#151a16');
+  g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=6;g.stroke();g.fillStyle=bg;g.fill();g.strokeStyle=rim;g.lineWidth=3.5;g.stroke();
+  g.fillStyle=col;
+  if(n<=3){const h=11,y0=32-(n-1)*6.5;for(let i=0;i<n;i++){const y=y0+i*13;g.beginPath();g.moveTo(16,y+5);g.lineTo(32,y-6);g.lineTo(48,y+5);g.lineTo(48,y+5+h*.7);g.lineTo(32,y-6+h*.7);g.lineTo(16,y+5+h*.7);g.closePath();g.fill()}}
+  else{const R0=n===5?13:18,cy=n===5?27:31;g.beginPath();for(let i=0;i<10;i++){const r=i&1?R0*.44:R0,a=-Math.PI/2+i*Math.PI/5;g.lineTo(32+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath();g.fill();
+    if(n===5)for(const d of[-1,1])for(let i=0;i<4;i++){const a=Math.PI/2-d*(.35+i*.48);g.save();g.translate(32+Math.cos(a)*19,30+Math.sin(a)*19);g.rotate(a+Math.PI/2+d*.5);g.beginPath();g.ellipse(0,0,5.6,2.6,0,0,7);g.fill();g.restore()}}
+  return BADGE[n]=c}
+function badge(u,p,w,t,bar){const k=u.prT?Math.min(1,(t-u.prT)/1.3):1,sz=clamp(270/cam.z,11,24)*(1+1.3*Math.sin(Math.PI*Math.min(1,k*1.15))*(k<.87?1:0));
+  const side=bar||G.hero&&G.hero.u===u; // centred above the unit, beside the health bar or hero star
+  octx.drawImage(badgeImg(u.rank),side?p.x-w/2-2-sz*(k<1?.75:1):p.x-sz/2,side?p.y+1.5-sz/2:p.y+4-sz,sz,sz)}
+// promotion seen on this screen (also works for multiplayer guests): gold ring + sparks, badge pops up
+function rankSeen(u,t){if(u.rkS===undefined||u.rank<=u.rkS){u.rkS=u.rank;return}u.rkS=u.rank;if(!ally(u.team,ME)&&!isVis(u))return;u.prT=t;
+  if(!altOf(u)){fxL('ping',u.x,u.y,{r:T*1.1,col:'#ffd34a',life:.9});fxL('spark',u.x,u.y,{life:.35,h:.6,gold:1})}}
 function spawnFx3D(f){
   const x=f.x/T,z=f.y/T,tx=clamp(tf(f.x),0,MW-1),ty=clamp(tf(f.y),0,MH-1),seen=visible[ty*MW+tx];
   if(f.type==='scorch'){if(explored[ty*MW+tx])decal(x,z,f.r/T,f.life);return}
@@ -3165,7 +3185,7 @@ function spawnFx3D(f){
     case 'impact':for(let i=0;i<5;i++){const a=Math.random()*6.28;emit(R.fire,x,y+.25+h,z,Math.cos(a)*1.6,rnd(.5,2),Math.sin(a)*1.6,.25,.1,.04,[2,1.5,.8],[1.2,.4,.1],1,6,.9)}emit(R.smoke,x,y+.3+h,z,0,.4,0,.9,.25,.7,[.35,.32,.3],[.5,.48,.45],.5,-.05,.8);break;
     case 'flak':for(let i=0;i<3;i++)emit(R.smoke,x+rnd(-.2,.2),y+h+.2+rnd(-.1,.2),z+rnd(-.2,.2),rnd(-.2,.2),.1,rnd(-.2,.2),1.1,.25,.6,[.12,.11,.1],[.25,.24,.22],.8,0,.6);emit(R.fire,x,y+h+.25,z,0,0,0,.12,.5,.2,[2,1.6,.9],[1.4,.5,.1],1);break;
     case 'flamejet':{const x2=f.x2/T,z2=f.y2/T,dx=x2-x,dz=z2-z;for(let i=0;i<14;i++){const k=rnd(.7,1.1);emit(R.fire,x,y+.25,z,dx*k*2.4+rnd(-.3,.3),rnd(.2,.8),dz*k*2.4+rnd(-.3,.3),rnd(.35,.5),.12,.45,[1.8,1.1,.3],[1,.25,.02],.9,-.3,.8)}break}
-    case 'spark':for(let i=0;i<6;i++){const a=Math.random()*6.28,c0=f.blue?[.8,1.4,2.2]:f.green?[.6,2,.8]:[1.2,2,2.2],c1=f.blue?[.2,.5,1.4]:f.green?[.1,.8,.2]:[.3,.9,1.4];emit(R.fire,x,y+.3+h,z,Math.cos(a)*2,rnd(.5,2.5),Math.sin(a)*2,.3,.12,.04,c0,c1,1,6,.9)}break;
+    case 'spark':for(let i=0;i<6;i++){const a=Math.random()*6.28,c0=f.gold?[2.4,1.7,.4]:f.blue?[.8,1.4,2.2]:f.green?[.6,2,.8]:[1.2,2,2.2],c1=f.gold?[1.4,.7,.1]:f.blue?[.2,.5,1.4]:f.green?[.1,.8,.2]:[.3,.9,1.4];emit(R.fire,x,y+.3+h,z,Math.cos(a)*2,rnd(.5,2.5),Math.sin(a)*2,.3,.12,.04,c0,c1,1,6,.9)}break;
     case 'heal':{const x2=f.x2/T,z2=f.y2/T,y0=y+(f.h1||.45),y2=gY(x2,z2)+(f.h2||.3),rp=f.rep,far=Math.hypot(x2-x,z2-z)>.25;
       const cA=rp?'#ffa52e':'#46ff6a',cB=rp?'#fff0c4':'#e6ffe8',m0=rp?[2,1.5,.5]:[.7,2,.9],m1=rp?[1.4,.6,.1]:[.15,.9,.25];
       if(far&&!f.nb){beam(x,y0,z,x2,y2,z2,cA,.055,.55);beam(x,y0,z,x2,y2,z2,cB,.022,.45);
@@ -3384,9 +3404,9 @@ function render(){
     const p=toScreen(b.x,b.y,(b.o3?b.o3.position.y:0)+1.5);if(!p.ok)continue;const w=Math.max(30,b.w*22);
     if(!b.done){if(b.team===ME||s){hpBar2(p.x-w/2,p.y,w,b.bp,'#f2a93b');octx.fillStyle='#f2a93b';octx.font='700 10px "JetBrains Mono",monospace';octx.textAlign='center';octx.fillText(Math.floor(b.bp*100)+'%',p.x,p.y-4)}}
     else hpBar2(p.x-w/2,p.y,w,b.hp/b.maxHp,null,b.team!==ME?TC[b.team].main:null);if(b.rep&&blink){octx.fillStyle='#6fd36a';octx.font='700 12px sans-serif';octx.textAlign='center';octx.fillText('🔧',p.x,p.y-6)}}
-  for(const u of G.units){const s=R.selS.has(u);if(!s&&(u.hp>=u.maxHp||G.time-u.hitT>4)&&!(u.rank&&u.team===ME&&cam.z<16))continue;if(!ally(u.team,ME)&&!isVis(u))continue;
+  const bT=now*.001;for(const u of G.units){if(u.rank!==u.rkS)rankSeen(u,bT);const s=R.selS.has(u),bd=u.rank&&(s||cam.z<(u.rank>2?40:24)||u.prT&&bT-u.prT<1.3);if(!s&&(u.hp>=u.maxHp||G.time-u.hitT>4)&&!bd)continue;if(!ally(u.team,ME)&&!isVis(u))continue;
     const p=toScreen(u.x,u.y,gY(u.x/T,u.y/T)+airAlt(u)+(u.d.nav==='sea'?.9:u.type==='titan'?1.2:.75));if(!p.ok)continue;const w=Math.max(16,u.d.r*2);
-    if(s||u.hp<u.maxHp&&G.time-u.hitT<4)hpBar2(p.x-w/2,p.y,w,u.hp/u.maxHp,null,u.team!==ME?TC[u.team].main:null);if(u.rank)chevrons(p.x-w/2,p.y-4,u.rank);
+    if(s||u.hp<u.maxHp&&G.time-u.hitT<4)hpBar2(p.x-w/2,p.y,w,u.hp/u.maxHp,null,u.team!==ME?TC[u.team].main:null);if(bd)badge(u,p,w,bT,s||u.hp<u.maxHp&&G.time-u.hitT<4);
     }
   heroMark();misMark();
   if(0)for(const f of G.fx){if(f.type!=='text')continue;const k=f.t/f.life,p=toScreen(f.x,f.y,gY(f.x/T,f.y/T)+1+k*.8);if(!p.ok)continue;
@@ -3959,7 +3979,7 @@ const CHARS=[
     die:['Herrgott nomol!','Ade mitenand…'],kill:['Dä isch erledigt!','Merci vielmal!'],hurt:['Mir wärded beschosse!','Mir bruched Hilf!']},
 ];
 const CHW=CHARS.reduce((a,c)=>a+c.w,0);
-const RANKN=['Gefr.','Uffz.','Fw.','Lt.'];
+const RANKN=['Gefr.','Uffz.','Fw.','Lt.','Hptm.','Maj.'];
 function assignChar(u){let r=Math.random()*CHW,c=CHARS[0];for(const k of CHARS){r-=k.w;if(r<=0){c=k;break}}
   u.ch=c;u.nm=c.names[(Math.random()*c.names.length)|0];u.vseed=(Math.random()*997)|0;u.vp=(Math.random()-.5)*.16}
 // voice profile per unit type: pitch, rate, volume (troops higher and quicker, heavy armour deep and slow)
