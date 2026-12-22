@@ -337,6 +337,8 @@ body.cine #zoomBar{display:none!important}
 .ov .seg button[aria-pressed="true"]{background:#1fd8ff;color:#00202c;border-color:#7feaff;box-shadow:0 0 10px #1fd8ff66}
 .ov input{background:#fff;color:#1c2633;border-color:#b8c7d8}
 .ov .map{color:#1c2633}.ov .map *:not(b):not(strong):not(canvas){color:#5a6b80}
+.bb .nm .fn{display:block;font-style:normal;font-weight:500;font-size:8.5px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb canvas{background:radial-gradient(90% 90% at 50% 40%,#f4f8fc,#b9c7d8)}
 </style>
 </head>
 <body>
@@ -375,7 +377,7 @@ body.cine #zoomBar{display:none!important}
         <button type="button" class="siteBack lobbyMus" id="lobbyMusBtn" aria-pressed="true">♪ Musik an</button>
         <div class="eyebrow">Neues Spiel · Version 0.1 · Neon-Fantasy-Echtzeit-Strategie</div>
         <h1>Licht<em>reich</em></h1>
-        <p>Jahr 2187. Die Welt ist ein leuchtendes Raster geworden. Aus Code wurden Golems, Drachen und Irrlichter, und bis zu sechs Fraktionen ringen um die Energiekristalle. Baue deine Zitadelle, ernte Kristalle, erforsche arkane Technik, rufe Lichtkrieger, Lichtrenner und Datendrachen herbei und lösche alle gegnerischen Bauten aus dem Raster.</p>
+        <p>Jahr 2187. Die Welt ist ein leuchtendes Raster geworden. Aus Code wurden Golems, Drachen und Irrlichter, und bis zu sechs Fraktionen ringen um die Energiekristalle. Baue deine Zitadelle, ernte Kristalle, erforsche arkane Technik, rufe Lichtkrieger, Sturmräder und Drachen herbei und lösche alle gegnerischen Bauten aus dem Raster.</p>
         <div class="host-only"><div class="lbl">Karte</div><div class="maps" id="mapSel"></div></div>
         <div class="row2 host-only">
           <div><div class="lbl" id="foeLbl">Gegner</div><div class="seg" id="foeSeg">
@@ -408,7 +410,7 @@ body.cine #zoomBar{display:none!important}
           <div><b>iPhone / Touch</b>Einheit antippen, dann Ziel antippen. Ein Finger schiebt die Karte (mit Schwung), zwei Finger zoomen, kräftig drehen dreht die Ansicht. Neue Gebäude erscheinen als Vorschau: mit dem Finger an den Platz ziehen, dann „Bauen“ tippen. „Angriff“ einschalten, damit Truppen unterwegs alles bekämpfen. Gebäude wählen und auf die Karte tippen setzt den Sammelpunkt. G1 bis G3 lange drücken speichert eine Gruppe.</div>
           <div><b>Maus und Tastatur</b>Klicken wählt und befiehlt, Rahmen ziehen wählt mehrere. A + Klick = Angriffsbefehl. Strg + 1 bis 3 speichert Gruppen, 1 bis 3 ruft sie ab. Mausrad zoomt, WASD scrollt, Q/E oder mittlere Maustaste dreht, F wählt alle Truppen.</div>
         </div>
-        <div class="note">Lichtreich ist ein eigenes Spiel aus der Werkstatt von Lichtreich: gleiche Steuerung, gleicher Mehrspieler, ganz neue Welt. Lichtrenner ziehen leuchtende Spuren, Datendrachen fliegen, Irrlichter spähen. Am iPhone quer halten. Kein Ton? Lautlos-Schalter prüfen.</div>
+        <div class="note">Lichtreich ist ein eigenes Spiel aus der Werkstatt von Lichtreich: gleiche Steuerung, gleicher Mehrspieler, ganz neue Welt. Sturmräder ziehen leuchtende Spuren, Drachen fliegen, Irrlichter spähen. Am iPhone quer halten. Kein Ton? Lautlos-Schalter prüfen.</div>
       </div>
     </div>
 
@@ -476,68 +478,68 @@ const DPR=Math.min(2,window.devicePixelRatio||1);
 
 // Buildings. tech = research needed, oil = must stand on an oil well, wall = cheap barrier
 const BDEF={
-  hq:{name:'Zitadelle',w:3,h:3,hp:2000,cost:2500,time:24,power:20,sight:8,req:['factory']},
-  drill:{name:'Tiefenbohrer',w:2,h:2,hp:750,cost:1400,time:12,power:-25,sight:5,req:['refinery'],disc:true,model:'derrick',income:4},
-  railgun:{name:'Railgun-Geschütz',w:1,h:1,hp:900,cost:1300,time:12,power:-40,sight:9,req:['barracks'],disc:true,model:'turret',weapon:{dmg:150,type:'rail',snd:'laser',range:9,rof:3.4}},
-  power:{name:'Energiekern',w:2,h:2,hp:650,cost:300,time:7,power:100,sight:4,req:[]},
-  refinery:{name:'Kristallschmiede',w:3,h:2,hp:900,cost:800,time:12,power:-30,sight:5,req:['power']},
-  derrick:{name:'Datenquelle',w:2,h:2,hp:600,cost:600,time:10,power:-10,sight:5,req:['refinery'],oil:true,income:5},
-  barracks:{name:'Kriegerhalle',w:2,h:2,hp:700,cost:300,time:8,power:-20,sight:5,req:['power']},
-  factory:{name:'Golemschmiede',w:3,h:2,hp:1100,cost:1000,time:15,power:-40,sight:5,req:['refinery']},
-  radar:{name:'Sehender Turm',w:2,h:2,hp:700,cost:700,time:10,power:-30,sight:15,req:['barracks']},
-  repair:{name:'Runenwerkstatt',w:2,h:2,hp:800,cost:600,time:9,power:-20,sight:5,req:['factory']},
-  airfield:{name:'Drachenhorst',w:3,h:3,hp:1000,cost:1100,time:14,power:-40,sight:7,req:['radar']},
-  shipyard:{name:'Tiefenhafen',w:3,h:3,hp:1000,cost:900,time:14,power:-30,sight:7,req:['refinery'],naval:true},
-  tech:{name:'Arkanum',w:2,h:2,hp:800,cost:1200,time:16,power:-60,sight:5,req:['factory']},
-  wall:{name:'Lichtwall',w:1,h:1,hp:450,cost:50,time:2,power:0,sight:1,req:['barracks'],wall:true},
-  turret:{name:'Prismenturm',w:1,h:1,hp:650,cost:500,time:9,power:-20,sight:7,req:['barracks'],weapon:{dmg:40,type:'cannon',range:6.5,rof:1.6}},
-  flak:{name:'Sternenspeer',w:1,h:1,hp:550,cost:600,time:9,power:-20,sight:9,req:['radar'],weapon:{dmg:26,type:'flak',range:8.5,rof:.45,aa:true,ground:false}},
-  missile:{name:'Funkenbatterie',w:1,h:1,hp:520,cost:750,time:11,power:-30,sight:8,req:['tech'],weapon:{dmg:46,type:'rocket',range:8.5,rof:2.4,salvo:2,aa:true}},
-  laser:{name:'Blitzobelisk',w:1,h:1,hp:700,cost:1100,time:13,power:-60,sight:7,req:['tech'],tech:'laser',weapon:{dmg:60,type:'laser',range:6,rof:1.2,chain:3}},
-  shield:{name:'Schildkristall',w:2,h:2,hp:700,cost:1500,time:16,power:-80,sight:5,req:['tech'],tech:'schild'},
-  bunker:{name:'Wachbastion',w:1,h:1,hp:950,cost:400,time:8,power:-10,sight:7,req:['barracks'],weapon:{dmg:13,type:'bullet',range:5.5,rof:.22,aa:true}},
-  tower:{name:'Späherturm',w:1,h:1,hp:420,cost:250,time:5,power:-5,sight:13,req:['barracks'],weapon:{dmg:7,type:'bullet',range:6,rof:.45,aa:true}},
-  howitzer:{name:'Donnerkatapult',w:2,h:2,hp:900,cost:1400,time:16,power:-40,sight:8,req:['radar'],weapon:{dmg:120,type:'shell',range:15,rof:5.5,splash:1.5}},
-  hospital:{name:'Heilquelle',w:2,h:2,hp:650,cost:700,time:9,power:-20,sight:5,req:['barracks'],heal:'inf'},
-  silo:{name:'Kristallspeicher',w:2,h:2,hp:700,cost:600,time:9,power:-10,sight:4,req:['refinery']},
-  ion:{name:'Himmelsauge',w:3,h:3,hp:1400,cost:3500,time:30,power:-150,sight:6,req:['tech'],tech:'orbit'},
+  hq:{name:'Zitadelle',fn:'Hauptgebäude',w:3,h:3,hp:2000,cost:2500,time:24,power:20,sight:8,req:['factory']},
+  drill:{name:'Erdbohrer',fn:'Kristalle aus der Tiefe',w:2,h:2,hp:750,cost:1400,time:12,power:-25,sight:5,req:['refinery'],disc:true,model:'derrick',income:4},
+  railgun:{name:'Magnetkanone',fn:'Schwere Abwehr, weit',w:1,h:1,hp:900,cost:1300,time:12,power:-40,sight:9,req:['barracks'],disc:true,model:'turret',weapon:{dmg:150,type:'rail',snd:'laser',range:9,rof:3.4}},
+  power:{name:'Reaktor',fn:'Liefert Energie',w:2,h:2,hp:650,cost:300,time:7,power:100,sight:4,req:[]},
+  refinery:{name:'Kristallmühle',fn:'Kristalle abliefern',w:3,h:2,hp:900,cost:800,time:12,power:-30,sight:5,req:['power']},
+  derrick:{name:'Datenbrunnen',fn:'Dauereinkommen',w:2,h:2,hp:600,cost:600,time:10,power:-10,sight:5,req:['refinery'],oil:true,income:5},
+  barracks:{name:'Arena',fn:'Bildet Krieger aus',w:2,h:2,hp:700,cost:300,time:8,power:-20,sight:5,req:['power']},
+  factory:{name:'Golemfabrik',fn:'Baut Fahrzeuge',w:3,h:2,hp:1100,cost:1000,time:15,power:-40,sight:5,req:['refinery']},
+  radar:{name:'Orakel',fn:'Weite Sicht',w:2,h:2,hp:700,cost:700,time:10,power:-30,sight:15,req:['barracks']},
+  repair:{name:'Runenwerkstatt',fn:'Heilt Fahrzeuge',w:2,h:2,hp:800,cost:600,time:9,power:-20,sight:5,req:['factory']},
+  airfield:{name:'Drachenhorst',fn:'Baut Flieger',w:3,h:3,hp:1000,cost:1100,time:14,power:-40,sight:7,req:['radar']},
+  shipyard:{name:'Korallenhafen',fn:'Baut Schiffe',w:3,h:3,hp:1000,cost:900,time:14,power:-30,sight:7,req:['refinery'],naval:true},
+  tech:{name:'Arkanum',fn:'Forschung',w:2,h:2,hp:800,cost:1200,time:16,power:-60,sight:5,req:['factory']},
+  wall:{name:'Schutzmauer',fn:'Hält Gegner auf',w:1,h:1,hp:450,cost:50,time:2,power:0,sight:1,req:['barracks'],wall:true},
+  turret:{name:'Kanonenturm',fn:'Gegen Fahrzeuge',w:1,h:1,hp:650,cost:500,time:9,power:-20,sight:7,req:['barracks'],weapon:{dmg:40,type:'cannon',range:6.5,rof:1.6}},
+  flak:{name:'Luftharpune',fn:'Nur gegen Flieger',w:1,h:1,hp:550,cost:600,time:9,power:-20,sight:9,req:['radar'],weapon:{dmg:26,type:'flak',range:8.5,rof:.45,aa:true,ground:false}},
+  missile:{name:'Raketennest',fn:'Boden und Luft',w:1,h:1,hp:520,cost:750,time:11,power:-30,sight:8,req:['tech'],weapon:{dmg:46,type:'rocket',range:8.5,rof:2.4,salvo:2,aa:true}},
+  laser:{name:'Blitzobelisk',fn:'Springt auf 3 Ziele',w:1,h:1,hp:700,cost:1100,time:13,power:-60,sight:7,req:['tech'],tech:'laser',weapon:{dmg:60,type:'laser',range:6,rof:1.2,chain:3}},
+  shield:{name:'Schildkuppel',fn:'Halbiert Schaden',w:2,h:2,hp:700,cost:1500,time:16,power:-80,sight:5,req:['tech'],tech:'schild'},
+  bunker:{name:'Igelbunker',fn:'Krieger und Luft',w:1,h:1,hp:950,cost:400,time:8,power:-10,sight:7,req:['barracks'],weapon:{dmg:13,type:'bullet',range:5.5,rof:.22,aa:true}},
+  tower:{name:'Ausguck',fn:'Sieht sehr weit',w:1,h:1,hp:420,cost:250,time:5,power:-5,sight:13,req:['barracks'],weapon:{dmg:7,type:'bullet',range:6,rof:.45,aa:true}},
+  howitzer:{name:'Vulkanmörser',fn:'Schiesst weit',w:2,h:2,hp:900,cost:1400,time:16,power:-40,sight:8,req:['radar'],weapon:{dmg:120,type:'shell',range:15,rof:5.5,splash:1.5}},
+  hospital:{name:'Heilquelle',fn:'Heilt Krieger',w:2,h:2,hp:650,cost:700,time:9,power:-20,sight:5,req:['barracks'],heal:'inf'},
+  silo:{name:'Schatzkammer',fn:'+10 % Kristallertrag',w:2,h:2,hp:700,cost:600,time:9,power:-10,sight:4,req:['refinery']},
+  ion:{name:'Himmelstor',fn:'Strahl vom Himmel',w:3,h:3,hp:1400,cost:3500,time:30,power:-150,sight:6,req:['tech'],tech:'orbit'},
 };
 const BORDER=['power','refinery','derrick','drill','silo','barracks','factory','hq','radar','repair','hospital','airfield','shipyard','tech','wall','tower','bunker','turret','flak','missile','howitzer','laser','railgun','shield','ion'];
 const UDEF={
-  rifle:{name:'Lichtkrieger',from:'barracks',cost:100,time:4,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:9,type:'bullet',range:4,rof:.8,aa:true}},
-  rocket:{name:'Blitzspeer',from:'barracks',cost:250,time:6,hp:55,speed:36,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:34,type:'rocket',range:5.5,rof:2.4,aa:true}},
-  flamer:{name:'Glutmagier',from:'barracks',cost:300,time:6,hp:80,speed:34,armor:'inf',r:6,sight:5,nav:'land',req:[],weapon:{dmg:24,type:'flame',range:2.6,rof:.5,splash:.9}},
-  engineer:{name:'Codeweber',from:'barracks',cost:500,time:6,hp:50,speed:38,armor:'inf',r:6,sight:5,nav:'land',req:[],engineer:true},
-  sniper:{name:'Lichtbogner',from:'barracks',cost:450,time:8,hp:50,speed:38,armor:'inf',r:6,sight:9,nav:'land',req:['tech'],weapon:{dmg:70,type:'snipe',range:8,rof:2.6}},
-  medic:{name:'Heiler',from:'barracks',cost:300,time:5,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],heal:'inf'},
-  commando:{name:'Klingenmeister',from:'barracks',cost:1000,time:11,hp:140,speed:46,armor:'inf',r:6,sight:8,nav:'land',req:['tech'],weapon:{dmg:26,type:'demo',snd:'bullet',range:4.5,rof:.4,aa:true}},
-  elite:{name:'Elite-Soldat',from:'barracks',cost:2000,time:16,hp:480,speed:52,armor:'inf',r:7,sight:10,nav:'land',req:['tech'],elite:true,limit:3,model:'commando',ms:1.3,gold:true,weapon:{dmg:42,type:'demo',snd:'bullet',range:6.5,rof:.45,salvo:2,aa:true}},
-  exo:{name:'Exo-Soldat',from:'barracks',cost:900,time:9,hp:260,speed:44,armor:'inf',r:7,sight:7,nav:'land',req:[],disc:true,model:'commando',ms:1.15,weapon:{dmg:20,type:'bullet',range:5,rof:.3,aa:true}},
-  buggy:{name:'Raketenbuggy',from:'factory',cost:750,time:7,hp:210,speed:104,armor:'light',r:10,sight:9,nav:'land',req:[],disc:true,model:'scout',ms:1.08,weapon:{dmg:30,type:'rocket',range:6,rof:1.5,aa:true}},
-  lasertank:{name:'Laserpanzer',from:'factory',cost:1500,time:14,hp:560,speed:52,armor:'heavy',r:13,sight:7,nav:'land',req:[],disc:true,model:'tank',ms:1.06,weapon:{dmg:58,type:'laser',range:6,rof:1.5,chain:2}},
-  gunheli:{name:'Sturmhubschrauber',from:'airfield',cost:1800,time:15,hp:820,speed:76,armor:'heavy',r:17,sight:8,nav:'air',req:[],disc:true,model:'heli',ms:1.22,weapon:{dmg:40,type:'rocket',range:6,rof:1.5,salvo:3,aa:true}},
-  scout:{name:'Lichtrenner',from:'factory',cost:400,time:6,hp:170,speed:96,armor:'light',r:10,sight:9,nav:'land',req:[],weapon:{dmg:11,type:'bullet',range:4.5,rof:.4,aa:true}},
-  ifv:{name:'Gleitläufer',from:'factory',cost:650,time:9,hp:320,speed:62,armor:'light',r:12,sight:7,nav:'amph',req:[],weapon:{dmg:16,type:'bullet',range:5,rof:.35,aa:true}},
-  aa:{name:'Sternfänger',from:'factory',cost:700,time:9,hp:280,speed:56,armor:'light',r:12,sight:9,nav:'land',req:['radar'],weapon:{dmg:24,type:'flak',range:8,rof:.4,aa:true,ground:false}},
-  tank:{name:'Lichtgolem',from:'factory',cost:800,time:11,hp:460,speed:50,armor:'heavy',r:13,sight:6,nav:'land',req:[],weapon:{dmg:60,type:'cannon',range:5,rof:2.1}},
-  stealth:{name:'Schattengolem',from:'factory',cost:1100,time:12,hp:380,speed:62,armor:'heavy',r:13,sight:7,nav:'land',req:['tech'],tech:'tarn',stealth:true,weapon:{dmg:52,type:'cannon',range:5,rof:1.8}},
-  flametank:{name:'Glutgolem',from:'factory',cost:950,time:11,hp:480,speed:48,armor:'heavy',r:13,sight:6,nav:'land',req:['barracks'],weapon:{dmg:38,type:'flame',range:3.2,rof:.4,splash:1.1}},
-  railtank:{name:'Prismenlanze',from:'factory',cost:1700,time:17,hp:520,speed:46,armor:'heavy',r:14,sight:8,nav:'land',req:['tech'],tech:'plasma',weapon:{dmg:160,type:'rail',snd:'laser',range:8.5,rof:3.4}},
-  mechanic:{name:'Runenschmied',from:'factory',cost:700,time:9,hp:320,speed:60,armor:'light',r:12,sight:6,nav:'land',req:['repair'],heal:'veh'},
-  hover:{name:'Schwebegleiter',from:'factory',cost:800,time:9,hp:280,speed:104,armor:'light',r:12,sight:8,nav:'amph',req:['radar'],weapon:{dmg:28,type:'rocket',range:5.5,rof:1.6,aa:true}},
-  arty:{name:'Lichtkatapult',from:'factory',cost:950,time:13,hp:220,speed:38,armor:'light',r:13,sight:7,nav:'land',req:[],weapon:{dmg:85,type:'shell',range:10,rof:3.4,splash:1.4}},
-  mlrs:{name:'Funkenschleuder',from:'factory',cost:1400,time:15,hp:300,speed:42,armor:'light',r:14,sight:7,nav:'land',req:['tech'],weapon:{dmg:40,type:'rocket',range:11,rof:5,salvo:6,aa:true}},
-  titan:{name:'Datentitan',from:'factory',cost:3000,time:28,hp:3200,speed:24,armor:'heavy',r:20,sight:8,nav:'land',req:['tech'],tech:'titan',weapon:{dmg:110,type:'cannon',range:7,rof:2,salvo:2}},
-  mcv:{name:'Mobile Zentrale',from:'factory',cost:2500,time:20,hp:1000,speed:34,armor:'heavy',r:16,sight:8,nav:'land',req:[],mcv:true},
-  harvester:{name:'Kristallsammler',from:'factory',cost:1200,time:12,hp:650,speed:42,armor:'heavy',r:14,sight:4,nav:'land',req:[],harvester:true},
-  drone:{name:'Irrlicht',from:'airfield',cost:450,time:6,hp:120,speed:120,armor:'light',r:9,sight:9,nav:'air',req:[],weapon:{dmg:10,type:'bullet',range:4,rof:.3,aa:true}},
-  heli:{name:'Lichtgreif',from:'airfield',cost:1100,time:12,hp:440,speed:82,armor:'light',r:15,sight:8,nav:'air',req:[],weapon:{dmg:36,type:'rocket',range:5.5,rof:1.6,salvo:2,aa:true}},
-  jet:{name:'Neonfalke',from:'airfield',cost:1300,time:12,hp:340,speed:165,armor:'light',r:12,sight:10,nav:'air',req:['radar'],weapon:{dmg:42,type:'rocket',range:6.5,rof:1.3,salvo:2,aa:true,ground:false}},
-  bomber:{name:'Datendrache',from:'airfield',cost:1800,time:18,hp:700,speed:54,armor:'heavy',r:18,sight:7,nav:'air',req:['tech'],weapon:{dmg:140,type:'shell',range:1.6,rof:2.6,splash:1.6}},
-  boat:{name:'Lichtgleiter',from:'shipyard',cost:500,time:8,hp:280,speed:88,armor:'light',r:13,sight:8,nav:'sea',req:[],weapon:{dmg:15,type:'bullet',range:5,rof:.35,aa:true}},
-  sub:{name:'Tiefenschlange',from:'shipyard',cost:1200,time:14,hp:520,speed:60,armor:'heavy',r:16,sight:7,nav:'sea',req:[],stealth:true,weapon:{dmg:95,type:'torpedo',range:6.5,rof:2.4,seaOnly:true}},
-  gunship:{name:'Leviathan',from:'shipyard',cost:1000,time:13,hp:650,speed:56,armor:'heavy',r:17,sight:8,nav:'sea',req:[],weapon:{dmg:70,type:'shell',range:8.5,rof:2.6,splash:1.1}},
-  frigate:{name:'Sternkraken',from:'shipyard',cost:1400,time:16,hp:900,speed:44,armor:'heavy',r:20,sight:9,nav:'sea',req:['tech'],weapon:{dmg:52,type:'rocket',range:10,rof:2.8,salvo:2,aa:true}},
+  rifle:{name:'Lichtkrieger',fn:'Günstig, Allrounder',from:'barracks',cost:100,time:4,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:9,type:'bullet',range:4,rof:.8,aa:true}},
+  rocket:{name:'Speerwerfer',fn:'Gegen Fahrzeuge',from:'barracks',cost:250,time:6,hp:55,speed:36,armor:'inf',r:6,sight:6,nav:'land',req:[],weapon:{dmg:34,type:'rocket',range:5.5,rof:2.4,aa:true}},
+  flamer:{name:'Feuermagier',fn:'Feuer, ganz nah',from:'barracks',cost:300,time:6,hp:80,speed:34,armor:'inf',r:6,sight:5,nav:'land',req:[],weapon:{dmg:24,type:'flame',range:2.6,rof:.5,splash:.9}},
+  engineer:{name:'Baumeister',fn:'Erobert Gebäude',from:'barracks',cost:500,time:6,hp:50,speed:38,armor:'inf',r:6,sight:5,nav:'land',req:[],engineer:true},
+  sniper:{name:'Bogenschütze',fn:'Weit, gegen Krieger',from:'barracks',cost:450,time:8,hp:50,speed:38,armor:'inf',r:6,sight:9,nav:'land',req:['tech'],weapon:{dmg:70,type:'snipe',range:8,rof:2.6}},
+  medic:{name:'Druide',fn:'Heilt Krieger',from:'barracks',cost:300,time:5,hp:60,speed:40,armor:'inf',r:6,sight:6,nav:'land',req:[],heal:'inf'},
+  commando:{name:'Klingenmeister',fn:'Zerstört Gebäude',from:'barracks',cost:1000,time:11,hp:140,speed:46,armor:'inf',r:6,sight:8,nav:'land',req:['tech'],weapon:{dmg:26,type:'demo',snd:'bullet',range:4.5,rof:.4,aa:true}},
+  elite:{name:'Paladin',fn:'Elite, max. 3',from:'barracks',cost:2000,time:16,hp:480,speed:52,armor:'inf',r:7,sight:10,nav:'land',req:['tech'],elite:true,limit:3,model:'commando',ms:1.3,gold:true,weapon:{dmg:42,type:'demo',snd:'bullet',range:6.5,rof:.45,salvo:2,aa:true}},
+  exo:{name:'Berserker',fn:'Zäh, schnelles Feuer',from:'barracks',cost:900,time:9,hp:260,speed:44,armor:'inf',r:7,sight:7,nav:'land',req:[],disc:true,model:'commando',ms:1.15,weapon:{dmg:20,type:'bullet',range:5,rof:.3,aa:true}},
+  buggy:{name:'Skorpion',fn:'Schnell, Raketen',from:'factory',cost:750,time:7,hp:210,speed:104,armor:'light',r:10,sight:9,nav:'land',req:[],disc:true,model:'scout',ms:1.08,weapon:{dmg:30,type:'rocket',range:6,rof:1.5,aa:true}},
+  lasertank:{name:'Basilisk',fn:'Laser trifft 2 Ziele',from:'factory',cost:1500,time:14,hp:560,speed:52,armor:'heavy',r:13,sight:7,nav:'land',req:[],disc:true,model:'tank',ms:1.06,weapon:{dmg:58,type:'laser',range:6,rof:1.5,chain:2}},
+  gunheli:{name:'Donnervogel',fn:'Schwere Raketen',from:'airfield',cost:1800,time:15,hp:820,speed:76,armor:'heavy',r:17,sight:8,nav:'air',req:[],disc:true,model:'heli',ms:1.22,weapon:{dmg:40,type:'rocket',range:6,rof:1.5,salvo:3,aa:true}},
+  scout:{name:'Sturmrad',fn:'Schnell, erkundet',from:'factory',cost:400,time:6,hp:170,speed:96,armor:'light',r:10,sight:9,nav:'land',req:[],weapon:{dmg:11,type:'bullet',range:4.5,rof:.4,aa:true}},
+  ifv:{name:'Panzerkrabbe',fn:'Land und Wasser',from:'factory',cost:650,time:9,hp:320,speed:62,armor:'light',r:12,sight:7,nav:'amph',req:[],weapon:{dmg:16,type:'bullet',range:5,rof:.35,aa:true}},
+  aa:{name:'Sternfänger',fn:'Nur gegen Flieger',from:'factory',cost:700,time:9,hp:280,speed:56,armor:'light',r:12,sight:9,nav:'land',req:['radar'],weapon:{dmg:24,type:'flak',range:8,rof:.4,aa:true,ground:false}},
+  tank:{name:'Golem',fn:'Starker Allrounder',from:'factory',cost:800,time:11,hp:460,speed:50,armor:'heavy',r:13,sight:6,nav:'land',req:[],weapon:{dmg:60,type:'cannon',range:5,rof:2.1}},
+  stealth:{name:'Nachtpanther',fn:'Unsichtbar',from:'factory',cost:1100,time:12,hp:380,speed:62,armor:'heavy',r:13,sight:7,nav:'land',req:['tech'],tech:'tarn',stealth:true,weapon:{dmg:52,type:'cannon',range:5,rof:1.8}},
+  flametank:{name:'Lavawalze',fn:'Feuer, ganz nah',from:'factory',cost:950,time:11,hp:480,speed:48,armor:'heavy',r:13,sight:6,nav:'land',req:['barracks'],weapon:{dmg:38,type:'flame',range:3.2,rof:.4,splash:1.1}},
+  railtank:{name:'Prismenlanze',fn:'Durchschlag, weit',from:'factory',cost:1700,time:17,hp:520,speed:46,armor:'heavy',r:14,sight:8,nav:'land',req:['tech'],tech:'plasma',weapon:{dmg:160,type:'rail',snd:'laser',range:8.5,rof:3.4}},
+  mechanic:{name:'Hammerwagen',fn:'Heilt Fahrzeuge',from:'factory',cost:700,time:9,hp:320,speed:60,armor:'light',r:12,sight:6,nav:'land',req:['repair'],heal:'veh'},
+  hover:{name:'Mantarochen',fn:'Land und Wasser',from:'factory',cost:800,time:9,hp:280,speed:104,armor:'light',r:12,sight:8,nav:'amph',req:['radar'],weapon:{dmg:28,type:'rocket',range:5.5,rof:1.6,aa:true}},
+  arty:{name:'Katapult',fn:'Schiesst weit',from:'factory',cost:950,time:13,hp:220,speed:38,armor:'light',r:13,sight:7,nav:'land',req:[],weapon:{dmg:85,type:'shell',range:10,rof:3.4,splash:1.4}},
+  mlrs:{name:'Kometenwerfer',fn:'6 Raketen, weit',from:'factory',cost:1400,time:15,hp:300,speed:42,armor:'light',r:14,sight:7,nav:'land',req:['tech'],weapon:{dmg:40,type:'rocket',range:11,rof:5,salvo:6,aa:true}},
+  titan:{name:'Titan',fn:'Riesig und zäh',from:'factory',cost:3000,time:28,hp:3200,speed:24,armor:'heavy',r:20,sight:8,nav:'land',req:['tech'],tech:'titan',weapon:{dmg:110,type:'cannon',range:7,rof:2,salvo:2}},
+  mcv:{name:'Wanderburg',fn:'Wird zur Zitadelle',from:'factory',cost:2500,time:20,hp:1000,speed:34,armor:'heavy',r:16,sight:8,nav:'land',req:[],mcv:true},
+  harvester:{name:'Erntekäfer',fn:'Sammelt Kristalle',from:'factory',cost:1200,time:12,hp:650,speed:42,armor:'heavy',r:14,sight:4,nav:'land',req:[],harvester:true},
+  drone:{name:'Irrlicht',fn:'Schneller Späher',from:'airfield',cost:450,time:6,hp:120,speed:120,armor:'light',r:9,sight:9,nav:'air',req:[],weapon:{dmg:10,type:'bullet',range:4,rof:.3,aa:true}},
+  heli:{name:'Greif',fn:'Raketen, Luft',from:'airfield',cost:1100,time:12,hp:440,speed:82,armor:'light',r:15,sight:8,nav:'air',req:[],weapon:{dmg:36,type:'rocket',range:5.5,rof:1.6,salvo:2,aa:true}},
+  jet:{name:'Neonfalke',fn:'Jagt Flieger',from:'airfield',cost:1300,time:12,hp:340,speed:165,armor:'light',r:12,sight:10,nav:'air',req:['radar'],weapon:{dmg:42,type:'rocket',range:6.5,rof:1.3,salvo:2,aa:true,ground:false}},
+  bomber:{name:'Drache',fn:'Wirft Bomben',from:'airfield',cost:1800,time:18,hp:700,speed:54,armor:'heavy',r:18,sight:7,nav:'air',req:['tech'],weapon:{dmg:140,type:'shell',range:1.6,rof:2.6,splash:1.6}},
+  boat:{name:'Wellenreiter',fn:'Schnelles Boot',from:'shipyard',cost:500,time:8,hp:280,speed:88,armor:'light',r:13,sight:8,nav:'sea',req:[],weapon:{dmg:15,type:'bullet',range:5,rof:.35,aa:true}},
+  sub:{name:'Seeschlange',fn:'Gegen Schiffe',from:'shipyard',cost:1200,time:14,hp:520,speed:60,armor:'heavy',r:16,sight:7,nav:'sea',req:[],stealth:true,weapon:{dmg:95,type:'torpedo',range:6.5,rof:2.4,seaOnly:true}},
+  gunship:{name:'Leviathan',fn:'Beschuss, weit',from:'shipyard',cost:1000,time:13,hp:650,speed:56,armor:'heavy',r:17,sight:8,nav:'sea',req:[],weapon:{dmg:70,type:'shell',range:8.5,rof:2.6,splash:1.1}},
+  frigate:{name:'Kraken',fn:'Raketen, sehr weit',from:'shipyard',cost:1400,time:16,hp:900,speed:44,armor:'heavy',r:20,sight:9,nav:'sea',req:['tech'],weapon:{dmg:52,type:'rocket',range:10,rof:2.8,salvo:2,aa:true}},
 };
 const UORDER_A=['rifle','rocket','flamer','medic','engineer','sniper','commando','elite','exo','scout','buggy','ifv','hover','aa','tank','flametank','mechanic','stealth','railtank','lasertank','arty','mlrs','titan','mcv','harvester'];
 const UORDER_L=['drone','heli','gunheli','jet','bomber'];
@@ -550,19 +552,19 @@ for(const[k,v]of Object.entries(UDEF))v.key=k;for(const[k,v]of Object.entries(BD
 const RDEF={
   panzer:{name:'Prismenpanzer',desc:'+25 % Panzerung für Golems, Gleiter und Flieger',cost:1200,time:30,req:[],ico:'shield'},
   bau:{name:'Baurunen',desc:'Bauten entstehen 40 % schneller, ein Bauplatz mehr',cost:1000,time:25,req:[],ico:'gear'},
-  erz:{name:'Kristallveredelung',desc:'Kristalle +30 % wert, Datenquellen +50 %',cost:1300,time:30,req:[],ico:'gem'},
+  erz:{name:'Kristallveredelung',desc:'Kristalle +30 % wert, Datenbrunnen +50 %',cost:1300,time:30,req:[],ico:'gem'},
   uran:{name:'Sternenstahl',desc:'Golemkanonen +30 % Schaden',cost:1600,time:35,req:['panzer'],ico:'bolt'},
   plasma:{name:'Glutkerne',desc:'Speere, Katapulte, Drachenfeuer, Tiefenschüsse +30 %, schaltet die Prismenlanze frei',cost:1600,time:35,req:['erz'],ico:'fire'},
-  fusion:{name:'Sonnenherz',desc:'Energiekerne liefern 60 % mehr Energie',cost:1100,time:28,req:['bau'],ico:'atom'},
+  fusion:{name:'Sonnenherz',desc:'Reaktoren liefern 60 % mehr Energie',cost:1100,time:28,req:['bau'],ico:'atom'},
   nano:{name:'Selbstheilender Code',desc:'Alle Einheiten reparieren sich langsam selbst',cost:1500,time:35,req:['panzer'],ico:'plus'},
-  laser:{name:'Blitzmagie',desc:'Schaltet die Laserabwehr frei (springt auf 3 Ziele)',cost:1800,time:35,req:['fusion'],ico:'beam'},
-  tarn:{name:'Schattencode',desc:'Schaltet Schattengolems frei',cost:2000,time:40,req:['uran'],ico:'eye'},
+  laser:{name:'Blitzmagie',desc:'Schaltet den Blitzobelisk frei (springt auf 3 Ziele)',cost:1800,time:35,req:['fusion'],ico:'beam'},
+  tarn:{name:'Schattencode',desc:'Schaltet den Nachtpanther frei',cost:2000,time:40,req:['uran'],ico:'eye'},
   schwarm:{name:'Irrlicht-Schwarm',desc:'Irrlichter kommen doppelt und fliegen 25 % schneller',cost:1800,time:35,req:['nano'],ico:'swarm'},
   sat:{name:'Allsehendes Auge',desc:'Deckt die ganze Karte auf, zeigt Datenkisten',cost:2500,time:45,req:['bau'],ico:'sat'},
-  schild:{name:'Schildzauber',desc:'Schaltet den Schildgenerator frei (halber Schaden)',cost:2000,time:40,req:['laser'],ico:'dome'},
+  schild:{name:'Schildzauber',desc:'Schaltet die Schildkuppel frei (halber Schaden)',cost:2000,time:40,req:['laser'],ico:'dome'},
   emp:{name:'Stillezauber',desc:'Fähigkeit: lähmt alle Feinde in einem Gebiet 12 s lang',cost:2500,time:45,req:['schild'],ico:'emp'},
-  titan:{name:'Projekt Titan',desc:'Schaltet den Datentitan frei',cost:3000,time:55,req:['uran','fusion'],ico:'tank'},
-  orbit:{name:'Himmelslanze',desc:'Schaltet das Himmelsauge frei: Lichtlanzen aus dem Himmel',cost:3500,time:60,req:['sat','plasma'],ico:'orbit'},
+  titan:{name:'Projekt Titan',desc:'Schaltet den Titan frei',cost:3000,time:55,req:['uran','fusion'],ico:'tank'},
+  orbit:{name:'Himmelslanze',desc:'Schaltet das Himmelstor frei: Lichtlanzen aus dem Himmel',cost:3500,time:60,req:['sat','plasma'],ico:'orbit'},
 };
 const RORDER=['panzer','bau','erz','uran','plasma','fusion','nano','laser','tarn','schwarm','sat','schild','emp','titan','orbit'];
 const MULT={bullet:{inf:1,light:.7,heavy:.25,bld:.3},rocket:{inf:.35,light:1.2,heavy:1.15,bld:.85},cannon:{inf:.55,light:1,heavy:1,bld:1},
@@ -593,12 +595,12 @@ const MAPS=[
   {id:'see',name:'Leuchtsee',desc:'Grosser Datensee, gut für Flotten',w:96,h:80,water:'lake',rocks:20},
   {id:'fluesse',name:'Zwei Ströme',desc:'Datenströme mit Furten',w:112,h:80,water:'rivers',rocks:24},
   {id:'ebene',name:'Weites Raster',desc:'Schluchten, viele Kristalle',w:128,h:96,water:'none',rocks:46},
-  {id:'front',name:'Grosses Gitter',desc:'See, Ströme, Kristallketten, Datenquellen',w:192,h:160,water:'mixed',rocks:120,ridges:8,big:true},
+  {id:'front',name:'Grosses Gitter',desc:'See, Ströme, Kristallketten, Datenbrunnen',w:192,h:160,water:'mixed',rocks:120,ridges:8,big:true},
   {id:'kontinent',name:'Hauptplatine',desc:'Riesig: 10× die Startkarte, Meer, Ströme, Gebirge',w:256,h:208,water:'mixed',rocks:210,ridges:13,big:true,huge:true},
   {id:'gletscher',name:'Frostcode',desc:'Eisblaues Raster, Kristallwälle mit engen Pässen',w:112,h:100,water:'lakes',layout:'walls',theme:'snow',rocks:22},
   {id:'fjord',name:'Fraktalfjord',desc:'Eisraster, Fjorde zwingen auf Umwege',w:128,h:116,water:'fjords',layout:'fjords',theme:'snow',rocks:26},
   {id:'inseln',name:'Lichtbrücken',desc:'Inseln, nur schmale Lichtbrücken verbinden sie',w:112,h:112,water:'islands',layout:'islands',rocks:18},
-  {id:'erzland',name:'Kristallreich',desc:'Sehr viele Kristalle und Datenquellen, Tafelberge',w:144,h:120,water:'ponds',layout:'mesas',rocks:14,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2},
+  {id:'erzland',name:'Kristallreich',desc:'Sehr viele Kristalle und Datenbrunnen, Tafelberge',w:144,h:120,water:'ponds',layout:'mesas',rocks:14,oreMul:3,oreRich:1.6,gemP:.5,oilMul:1.8,homeOre:2},
   {id:'gebirge',name:'Violettgipfel',desc:'Violettes Gebirge, Kämpfe in den Tälern',w:144,h:128,water:'valleys',layout:'valleys',theme:'alpine',rocks:6},
   {id:'stadt',name:'Neonstadt',desc:'Lichtstrassen zwischen leuchtenden Türmen',w:128,h:112,water:'none',layout:'roads',rocks:0},
   {id:'tropen',name:'Smaragdinseln',desc:'Grüne Leuchtinseln, Sandbänke als Übergänge',w:128,h:112,water:'tropic',layout:'tropic',theme:'tropic',rocks:10},
@@ -992,7 +994,7 @@ function mkTeam(id){return{id,credits:0,pprod:0,puse:0,uq:{barracks:[],factory:[
 const hasR=(team,k)=>!!(G&&G.teams[team]&&G.teams[team].res[k]);
 function recalcPower(team){const t=G.teams[team];t.pprod=0;t.puse=0;const fm=hasR(team,'fusion')?1.6:1;
   for(const b of G.buildings)if(b.team===team&&!b.dead&&b.done){const p=b.d.power;if(p>0)t.pprod+=Math.round(p*fm);else t.puse-=p}
-  const low=t.pprod<t.puse;if(t.human&&low&&!t.lowPow){tT(team,'toast','Zu wenig Strom! Baue ein Kraftwerk.',true);tT(team,'sfx','lowpow');tT(team,'say','lowpow')}t.lowPow=low}
+  const low=t.pprod<t.puse;if(t.human&&low&&!t.lowPow){tT(team,'toast','Zu wenig Strom! Baue einen Reaktor.',true);tT(team,'sfx','lowpow');tT(team,'say','lowpow')}t.lowPow=low}
 function addBuilding(team,type,tx,ty,initial,site){
   const d=BDEF[type];
   const b={id:nextId++,kind:'b',team,type,d,tx,ty,w:d.w,h:d.h,x:(tx+d.w/2)*T,y:(ty+d.h/2)*T,hp:site?d.hp*.1:d.hp,maxHp:d.hp,r:Math.max(d.w,d.h)*T*.45,
@@ -1008,7 +1010,7 @@ function onComplete(b,quiet){
   if(b.type==='refinery'){const[dx,dy]=dockTile(b);const u=spawnUnit(b.team,'harvester',dx*T+T/2,dy*T+T/2);u.angle=Math.PI/2}
   if(quiet)return;b.born=G.time;
   if(isHuman(b.team)){tT(b.team,'toast',b.d.name+' fertig.');tT(b.team,'sfx','done');tT(b.team,'fx','ping',b.x,b.y,{life:.6,r:b.w*T*.7,col:'#22e8ff'});if(!b.d.wall)tT(b.team,'say','built')}
-  if(b.type==='ion'&&!G.teams[b.team].ionWarned){G.teams[b.team].ionWarned=true;forHum(h=>{if(!ally(h,b.team)&&G.teams[h].alive){tT(h,'toast','Warnung: '+TC[b.team].name+' hat einen Orbital-Uplink gebaut!',true);tT(h,'sfx','alert')}})}
+  if(b.type==='ion'&&!G.teams[b.team].ionWarned){G.teams[b.team].ionWarned=true;forHum(h=>{if(!ally(h,b.team)&&G.teams[h].alive){tT(h,'toast','Warnung: '+TC[b.team].name+' hat ein Himmelstor gebaut!',true);tT(h,'sfx','alert')}})}
 }
 function spawnUnit(team,type,x,y){
   const d=UDEF[type],hm=hasR(team,'panzer')&&d.armor!=='inf'?1.25:1;
@@ -1315,7 +1317,7 @@ function capture(b,team){
   const old=b.team;b.team=team;b.rally=null;b.target=null;if(b.o3&&R){R.world.remove(b.o3);R.ents.delete(b);b.o3=null}
   recalcPower(old);recalcPower(team);fx('ping',b.x,b.y,{life:.8,r:b.w*T*.8,col:TC[team].main});
   tT(team,'toast','Gebäude erobert: '+b.d.name);tT(team,'sfx','capture');tT(team,'say','capture');
-  tT(old,'toast','Feindliche Pioniere haben '+b.d.name+' übernommen!',true);tT(old,'sfx','alert');if(G.selB===b)G.selB=null;
+  tT(old,'toast','Feindliche Baumeister haben '+b.d.name+' übernommen!',true);tT(old,'sfx','alert');if(G.selB===b)G.selB=null;
 }
 function findOre(u,maxR){
   let best=-1,bs=1e9;const ux=tf(u.x),uy=tf(u.y);
@@ -1594,14 +1596,14 @@ function placeAt(wx,wy){
   const type=G.placeType;if(!type){stopPlacing();return}
   const d=BDEF[type],tx=Math.round(wx/T-d.w/2),ty=Math.round(wy/T-d.h/2);
   const e=buildCheck(ME,type);if(e){toast(e==='locked'?'Nicht verfügbar.':e,true);stopPlacing();return}
-  if(!canPlace(ME,type,tx,ty)){G.ghost={tx,ty};toast(d.naval?'Die Werft muss am Ufer stehen, nahe deiner Gebäude.':d.oil?'Der Bohrturm muss auf einer erkundeten Ölquelle (dunkler Fleck) stehen.':'Hier nicht möglich. Freie Fläche nahe deiner Gebäude wählen.',true);sfx('error');return}
+  if(!canPlace(ME,type,tx,ty)){G.ghost={tx,ty};toast(d.naval?'Der Korallenhafen muss am Ufer stehen, nahe deiner Gebäude.':d.oil?'Der Datenbrunnen muss auf einer erkundeten Datenquelle (dunkler Fleck) stehen.':'Hier nicht möglich. Freie Fläche nahe deiner Gebäude wählen.',true);sfx('error');return}
   act('pl',type,tx,ty);sfx('place');fxL('ping',(tx+d.w/2)*T,(ty+d.h/2)*T,{life:.6,r:d.w*T*.7,col:'#18c8f0'});
   if(d.wall&&(NET.mode==='guest'?G.teams[ME].credits>=d.cost*2:!buildCheck(ME,type))){G.ghost=null;refreshUI(true);return}
   stopPlacing();refreshUI(true);
 }
 function startPlacing(type){G.placing=true;G.placeType=type;G.ghost=null;$('#placebar').hidden=false;const d=BDEF[type];
-  const tp=touchPlace();$('#placeOk').hidden=!tp;if(tp){firstGhost();$('#placeTxt').textContent=d.name+(d.oil?': auf Ölquelle ziehen':d.naval?': ans Ufer ziehen':': hinziehen, dann Bauen');return}
-  $('#placeTxt').textContent=d.name+(d.naval?': Tippe auf ein Ufer nahe deiner Basis.':d.oil?': Tippe auf eine Ölquelle (dunkler Fleck), auch weit weg.':d.wall?': Tippe mehrmals, um eine Linie zu bauen.':': Tippe auf ein freies Feld nahe deiner Basis.')}
+  const tp=touchPlace();$('#placeOk').hidden=!tp;if(tp){firstGhost();$('#placeTxt').textContent=d.name+(d.oil?': auf Datenquelle ziehen':d.naval?': ans Ufer ziehen':': hinziehen, dann Bauen');return}
+  $('#placeTxt').textContent=d.name+(d.naval?': Tippe auf ein Ufer nahe deiner Basis.':d.oil?': Tippe auf eine Datenquelle (dunkler Fleck), auch weit weg.':d.wall?': Tippe mehrmals, um eine Linie zu bauen.':': Tippe auf ein freies Feld nahe deiner Basis.')}
 function stopPlacing(){if(!G)return;G.placing=false;G.placeType=null;G.ghost=null;$('#placebar').hidden=true}
 // ---------- AI ----------
 const AIPLAN=['power','refinery','barracks','factory','power','turret','refinery','bunker','derrick','hq','tech','radar','drill','railgun','tower','turret','power','derrick','silo','airfield','flak','shipyard','repair','hospital','missile','power',
@@ -2310,8 +2312,8 @@ function lrDomeTurret(t,m,k,r=.2){addM(t,geo('ldt'+k,()=>{const s=new THREE.Sphe
   const J=jpMats();for(const s of[-1,1]){const h=addM(t,box(.018,r*.75,.03),J.gold,r*.55,r*.5,s*r*.16,false);h.rotation.x=s*.5;h.rotation.z=-.25}addM(t,sph(.03,8),J.gold,r*.62,r*.22,0,false)}
 function lrBarrel(t,m,len,r,x,y,z=0){const b=addM(t,geo('lrbar'+len+'_'+r,()=>{const c=new THREE.CylinderGeometry(r*.85,r,len,12);c.rotateZ(-Math.PI/2);return c}),m.dk,x+len/2,y,z);
   const mz=addM(t,lring(r*1.25,.01),m.bl,x+len,y,z,false);mz.rotation.y=Math.PI/2;mz.userData.noEdge=1;return b}
-function makeUnitLR(type,team,g,body){
-  const m=lrM(team),tg=m.gl;let turret=null;const ud=g.userData;
+function makeUnitLR(type,team,g,body,m){
+  const tg=m.gl;let turret=null;const ud=g.userData;
   const T_=(x,y,z)=>{turret=new THREE.Group();turret.position.set(x,y,z);body.add(turret);return turret};
   if(['rifle','rocket','flamer','engineer','sniper','medic','commando'].includes(type)){lrSoldier(body,m,type);body.scale.setScalar(type==='commando'?1.3:1.2)}
   else if(type==='scout')lrCycle(body,m,g);
@@ -2422,9 +2424,187 @@ function makeBuildingLR(type,team,over,g){
   else return false;
   return true;
 }
+// ===================== VIELFALT: every building and unit gets its own silhouette and its own signature colours =====================
+// Team colour stays on rims, roofs, flags and light lines (m.bl); the painted surfaces say WHAT it is.
+const PAL={ivory:['#f4e7cb',.55],sand:['#e6cd9c',.8],gold:['#f0b429',.3,.55],copper:['#c8703a',.35,.45],rust:['#b5532a',.6],terra:['#c96a48',.75],brick:['#a83c34',.6],crimson:['#c4242f',.4],
+  lava:['#6b2a2a',.8],steel:['#7f9ab8',.35,.35],graph:['#545f73',.45,.3],coal:['#3a4152',.5,.2],navy:['#356bb5',.4,.1],sky:['#6db7ee',.4],ice:['#bfe6fa',.2,.1],indigo:['#4a4fb5',.4,.1],violet:['#8a5cc9',.4],plum:['#6d4699',.45],
+  teal:['#1f9c94',.45],mint:['#7fd8ae',.5],green:['#4f9a4a',.6],olive:['#7d8a4a',.75],lime:['#a5c83a',.45],wood:['#a8713f',.8],white:['#f7f9fc',.4],stone:['#a9b0ba',.85],coral:['#ef7a63',.5],yellow:['#f5c62c',.45]};
+const GLO={fire:['#ffb23d','#ff7a14',1.7],lavaG:['#ff8a3a','#ff4a10',1.6],aqua:['#5ff0e0','#12cfc4',.9],mag:['#ff8af0','#f02ad0',1.1],vio:['#cfa8ff','#8a3cff',1.2],heal:['#7dffb0','#17d96a',1],zap:['#fff6a0','#ffe02a',1.6],red:['#ff8a8a','#ff2a2a',1.4],water:['#6fd6ff','#2a9ce8',.5]};
+// a little lighter than true sRGB, so the world stays bright
+const vCol=(h,g=1.6)=>{const c=new THREE.Color(h);return c.setRGB(Math.pow(c.r,g),Math.pow(c.g,g),Math.pow(c.b,g))};
+function lrT(t){const c=TC[t]||TC[0];return smat('vfT'+t,{color:vCol(c.main,1.8),emissive:c.main,emissiveIntensity:.22,roughness:.35})}
+function lrP(n){const p=PAL[n],c=vCol(p[0]).lerp(new THREE.Color('#b8bfca'),.1);return smat('vfP'+n,{color:c,emissive:c.clone(),emissiveIntensity:.32,roughness:p[1],metalness:p[2]||.05})}
+function lrG(n){const p=GLO[n];return smat('vfG'+n,{color:new THREE.Color(p[0]).convertSRGBToLinear(),emissive:p[1],emissiveIntensity:p[2]*.6,roughness:.3})}
+const vlathe=(k,pts,s=24)=>geo('vfl'+k,()=>{const l=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),s);l.computeVertexNormals();return l});
+const hdome=(r,sy=1,s=20)=>geo('vfd'+r+'_'+sy+'_'+s,()=>{const o=new THREE.SphereGeometry(r,s,8,0,Math.PI*2,0,Math.PI/2);o.scale(1,sy,1);return o});
+// gear / spiked wheel lying in the x-y plane (axis z)
+const gearG=(r,n,t)=>geo('vfg'+r+'_'+n+'_'+t,()=>{const s=new THREE.Shape(),st=Math.PI*2/n;for(let i=0;i<n;i++){const a=i*st;for(const[f,q]of[[0,.84],[.16,1],[.44,1],[.6,.84]]){const x=Math.cos(a+f*st)*r*q,y=Math.sin(a+f*st)*r*q;i||f?s.lineTo(x,y):s.moveTo(x,y)}}s.closePath();
+  const h=new THREE.Path();h.absarc(0,0,r*.4,0,Math.PI*2,true);s.holes.push(h);const e=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:14});e.translate(0,0,-t/2);return e});
+const noE=o=>{o.userData.noEdge=1;return o};
+function makeBuildingV(type,team,over,g){
+  const m=lrM(team,over),d=BDEF[type],W=d.w,D=d.h,cx=W/2,cz=D/2,ud=g.userData,P=n=>over||lrP(n),L=n=>over||lrG(n),A=(gg,mt,x,y,z,c)=>addM(g,gg,mt,x,y,z,c),T=over||lrT(team);
+  const grp=(x,y,z,p=g)=>{const h=new THREE.Group();h.position.set(x,y,z);p.add(h);return h};
+  // floor plates: square or round, always with a team-coloured rim
+  const plate=(w,dd,mt)=>{trSlab(g,m.dk,w,dd,.1,cx,0,cz,.12);noE(trSlab(g,T,w-.04,dd-.04,.04,cx,.1,cz,.12)).castShadow=false;trSlab(g,mt,w-.16,dd-.16,.07,cx,.1,cz,.08)};
+  const disc=(r,mt)=>{A(cyl(r,r+.04,.1,32),m.dk,cx,.05,cz);noE(A(cyl(r-.02,r-.02,.04,32),T,cx,.12,cz,false));A(cyl(r-.09,r-.09,.07,32),mt,cx,.135,cz)};
+  const flag=(x,y,z,h=.5)=>{A(cyl(.015,.015,h,6),P('graph'),x,y+h/2,z,false);noE(A(box(.24,.15,.015),T,x+.13,y+h-.08,z,false))};
+  const head=y=>{const h=grp(.5,y,.5);ud.head=h;return h};
+  const barrel=(p,mt,len,r,x,y,z,rz=0)=>{const o=addM(p,geo('vfb'+len+'_'+r,()=>{const c=new THREE.CylinderGeometry(r*.85,r,len,14);c.rotateZ(-Math.PI/2);c.translate(len/2,0,0);return c}),mt,x,y,z);o.rotation.z=rz;return o};
+  if(type==='hq'){ // castle: ivory walls, four round towers, team-coloured roofs
+    plate(2.94,2.94,P('sand'));A(box(1.95,.62,1.95),P('ivory'),cx,.48,cz);
+    for(const s of[-1,1])for(let i=-2;i<=2;i++){A(box(.2,.14,.12),P('ivory'),cx+i*.36,.86,cz+s*.92);A(box(.12,.14,.2),P('ivory'),cx+s*.92,.86,cz+i*.36)}
+    for(const x of[.5,2.5])for(const z of[.5,2.5]){A(cyl(.25,.3,1.05,16),P('ivory'),x,.68,z);A(cyl(.31,.27,.1,16),P('gold'),x,1.23,z);A(cone(.33,.5,16),T,x,1.53,z)}
+    A(cyl(.48,.58,1.15,8),P('ivory'),cx,1.3,cz);A(cyl(.58,.5,.12,8),P('gold'),cx,1.9,cz);A(cone(.6,.8,8),T,cx,2.36,cz);
+    A(box(.56,.44,.06),P('gold'),cx,.4,2.49);noE(A(box(.4,.36,.08),P('wood'),cx,.36,2.5,false));for(let i=0;i<4;i++)noE(A(box(.1,.2,.03),L('fire'),cx+Math.cos(i*1.571+.785)*.44,1.45,cz+Math.sin(i*1.571+.785)*.44,false)).rotation.y=-(i*1.571+.785)+1.571}
+  else if(type==='power'){ // small sun held by three claws
+    disc(.94,P('graph'));A(cyl(.34,.5,.22,20),P('copper'),cx,.28,cz);noE(A(sph(.44,24),L('fire'),cx,.95,cz));
+    for(let i=0;i<3;i++){const a=i*2.094+.5,k=grp(cx,0,cz);k.rotation.y=a;addM(k,sleek('vfclaw',[[.5,.1],[.74,.1],[.92,.6,.8,1.05],[.7,1.35,.42,1.5],[.62,1.2,.66,.95],[.72,.55,.5,.1]],.16,.02),P('coal'),0,0,0)}
+    const sp=grp(cx,.95,cz);ud.spin=sp;const r=noE(addM(sp,lring(.6,.03),P('gold'),0,0,0));r.rotation.x=1.25}
+  else if(type==='refinery'){ // crystal mill: big turning wheel, copper roof, crystal tub
+    plate(2.94,1.94,P('stone'));A(box(1.15,.75,1.1),P('teal'),1.55,.54,.8);const rf=A(profGeo('vfroof',[[-.72,0],[.72,0],[0,.52]],1.25),P('copper'),1.55,.91,.8);rf.castShadow=true;
+    A(cyl(.09,.11,.75,10),P('graph'),1.85,1.35,.5);ud.chimney=[1.85,1.75,.5];
+    const w=grp(.72,.86,1.5);ud.wheel=w;addM(w,torus(.62,.06),P('wood'),0,0,0);addM(w,torus(.62,.06),P('wood'),0,0,-.22);for(let i=0;i<8;i++){const a=i*.785,q=grp(0,0,0,w);q.rotation.z=a;addM(q,box(.05,.6,.05),P('wood'),0,.3,-.11);addM(q,box(.24,.03,.26),P('copper'),0,.62,-.11)}addM(w,cyl(.09,.09,.1,12),P('gold'),0,0,0).rotation.x=1.571;
+    A(cyl(.42,.32,.36,8),P('copper'),2.45,.35,1.25);for(const[x,z,h,r]of[[0,0,2.6,.17],[.17,.1,1.7,.12],[-.17,.08,1.9,.12],[.03,-.18,1.7,.12],[-.02,.2,1.4,.11]])A(octa(r,h),L('aqua'),2.45+x,.6,1.25+z)}
+  else if(type==='derrick'){ // data well: violet basin, magenta liquid, spiral of data cubes
+    disc(.95,P('plum'));A(vlathe('well',[[.42,0],[.66,0],[.7,.34],[.58,.38],[.5,.3],[.46,.1]],28),P('violet'),cx,.16,cz);noE(A(cyl(.52,.52,.03,28),L('mag'),cx,.4,cz,false));
+    const h=grp(cx,.5,cz);ud.holo=h;for(let i=0;i<9;i++){const a=i*1.1,s=.2-i*.012;addM(h,box(.17,.17,.17),i%2?L('mag'):P('white'),Math.cos(a)*(.26-i*.012),i*.16,Math.sin(a)*(.26-i*.012)).rotation.y=a}}
+  else if(type==='drill'){ // deep drill: rust scaffold with a huge rotating drill bit
+    plate(1.92,1.92,P('graph'));for(const x of[-1,1])for(const z of[-1,1]){const l=A(box(.11,1.75,.11),P('rust'),cx+x*.52,1,cz+z*.52);l.rotation.z=x*.2;l.rotation.x=-z*.2}
+    A(box(.9,.24,.9),P('yellow'),cx,1.75,cz);A(cyl(.18,.24,.3,12),P('graph'),cx,2,cz);for(const y of[.75])for(const s of[-1,1]){A(box(1.15,.07,.07),P('rust'),cx,y,cz+s*.56);A(box(.07,.07,1.15),P('rust'),cx+s*.56,y,cz)}
+    const s=grp(cx,0,cz);ud.spin=s;addM(s,geo('vfbit',()=>{const c=new THREE.ConeGeometry(.34,1.3,16);c.rotateX(Math.PI);return c}),P('steel'),0,.95,0);
+    const pts=[];for(let i=0;i<=40;i++){const t=i/40,a=t*18;pts.push([Math.cos(a)*(.05+.31*t),.34+t*1.24,Math.sin(a)*(.05+.31*t)])}addSeam(s,'vfhel',pts,L('fire'),.035)}
+  else if(type==='barracks'){ // arena: round colosseum with arches, sand floor and banners
+    disc(.96,P('sand'));A(vlathe('aren',[[.6,0],[.86,0],[.86,.62],[.8,.66],[.74,.6],[.6,.2]],36),P('terra'),cx,.16,cz);A(cyl(.58,.58,.02,30),P('sand'),cx,.2,cz);
+    for(let i=0;i<14;i++){const a=i*.4488;const o=noE(A(box(.03,.3,.17),P('coal'),cx+Math.cos(a)*.855,.42,cz+Math.sin(a)*.855,false));o.rotation.y=-a}noE(A(lring(.83,.025),T,cx,.82,cz,false)).rotation.x=1.571;
+    for(let i=0;i<4;i++){const a=i*1.571+.785;flag(cx+Math.cos(a)*.78,.75,cz+Math.sin(a)*.78,.62)}A(box(.05,.34,.05),P('steel'),cx-.1,.36,cz).rotation.z=.6;A(box(.05,.34,.05),P('steel'),cx+.1,.36,cz).rotation.z=-.6}
+  else if(type==='factory'){ // heavy hall: steel blue, hazard-yellow gate, chimneys, crane
+    plate(2.94,1.94,P('graph'));A(box(2.6,.85,1.3),P('navy'),1.5,.58,.85);for(let i=0;i<4;i++){A(profGeo('vfsaw',[[-.31,0],[.31,0],[.31,.34]],1.26),P('steel'),.55+i*.63,1,.85);noE(A(box(.02,.22,1.1),L('zap'),.55+i*.63+.315,1.15,.85,false))}
+    for(const x of[.95,2.05]){A(box(.82,.7,.06),P('yellow'),x,.5,1.52);noE(A(box(.64,.56,.08),P('coal'),x,.46,1.53,false));noE(A(box(.64,.1,.1),L('fire'),x,.23,1.53,false))}
+    for(const x of[.35,.62]){A(cyl(.1,.12,.85,12),P('brick'),x,1.6,.35);A(cyl(.12,.12,.08,12),P('white'),x,1.95,.35)}ud.chimney=[.35,2.1,.35];
+    const gn=grp(1,0,.95);ud.gantry=gn;for(const z of[-.82,.84])addM(gn,box(.09,1.62,.09),P('yellow'),0,.86,z);addM(gn,box(.12,.12,1.8),P('yellow'),0,1.68,0);noE(addM(gn,box(.13,.05,1.6),T,0,1.76,0,false))}
+  else if(type==='radar'){ // oracle: indigo tower with a big turning dish and an eye
+    disc(.9,P('indigo'));A(cyl(.2,.46,1.1,8),P('indigo'),cx,.7,cz);for(const y of[.5,.85])noE(A(cyl(.4-(y-.35)*.24,.42-(y-.35)*.24,.05,8),P('gold'),cx,y,cz));A(sph(.22,14),P('graph'),cx,1.3,cz);
+    const s=grp(cx,1.45,cz);ud.spin=s;const t=grp(0,.1,0,s);t.rotation.z=-.95;addM(t,vlathe('dish',[[.02,0],[.3,.05],[.55,.17],[.74,.36],[.7,.38],[.5,.23],[.28,.11],[.02,.07]],28),P('white'),0,0,0);noE(addM(t,lring(.72,.03),T,0,.37,0,false)).rotation.x=1.571;addM(t,cyl(.02,.02,.5,6),P('graph'),0,.3,0);noE(addM(t,sph(.11,14),L('vio'),0,.56,0,false))}
+  else if(type==='repair'){ // workshop: yellow pad, giant gear, robot arm
+    plate(1.94,1.94,P('yellow'));A(box(1.3,.03,1.05),P('graph'),cx,.185,1.2);for(let i=0;i<4;i++)noE(A(box(.12,.035,1.05),P('yellow'),.58+i*.28,.19,1.2,false));
+    const w=grp(.72,.88,.36);ud.wheel=w;addM(w,gearG(.62,10,.18),P('steel'),0,0,0);noE(addM(w,lring(.32,.03),T,0,0,.1,false));A(cyl(.12,.12,.4,12),P('graph'),.72,.88,.36).rotation.x=1.571;A(box(.3,.6,.22),P('graph'),.72,.45,.36);
+    A(cyl(.18,.24,.24,12),P('graph'),1.6,.28,.4);const h=grp(1.6,.4,.4);const a1=addM(h,box(.12,.75,.12),P('rust'),-.12,.34,.05);a1.rotation.z=.35;const a2=addM(h,box(.6,.1,.1),P('rust'),-.48,.66,.2);a2.rotation.z=.25;a2.rotation.y=.5;noE(addM(h,sph(.07,10),L('fire'),-.74,.56,.34,false))}
+  else if(type==='airfield'){ // dragon's roost: dark runway plus red vaulted hangar with horns
+    plate(2.94,2.94,P('coal'));for(let i=0;i<5;i++)noE(A(box(.34,.02,.07),P('white'),.45+i*.52,.18,2.2,false));for(const z of[1.72,2.68])noE(A(box(2.6,.02,.05),T,cx,.18,z,false));
+    noE(A(lring(.3,.025),L('zap'),2.3,.19,2.2,false)).rotation.x=1.571;
+    const hg=A(geo('vfhang',()=>{const c=new THREE.CylinderGeometry(.78,.78,1.2,24,1,false,0,Math.PI);c.rotateZ(Math.PI/2);c.rotateY(Math.PI/2);c.rotateZ(0);return c}),P('crimson'),1,.16,.85);hg.scale.y=1;
+    noE(A(geo('vfhgate',()=>{const s=new THREE.Shape();s.absarc(0,0,.62,0,Math.PI,false);s.closePath();return new THREE.ShapeGeometry(s,18)}),P('coal'),1,.17,1.46,false));for(let i=0;i<4;i++){const h=A(cone(.09,.36,8),P('ivory'),1,1.06,.38+i*.32);h.rotation.x=-.45}
+    A(cyl(.13,.18,1.5,10),P('white'),2.45,.9,.55);A(cyl(.36,.26,.28,8),P('sky'),2.45,1.75,.55);A(cone(.4,.22,8),P('crimson'),2.45,2,.55);flag(2.45,2.08,.55,.4)}
+  else if(type==='shipyard'){ // harbour: timber piers, red-white lighthouse, coral crane
+    for(const[w,dd,x,z]of[[2.9,.55,1.5,.35],[.5,2.4,.33,1.7],[.5,2.4,2.67,1.7]]){A(box(w,.2,dd),P('wood'),x,.2,z);noE(A(box(w-.06,.03,.05),T,x,.31,z+dd/2-.05,false))}
+    for(const x of[.14,.52,2.48,2.86])for(const z of[1.1,1.9,2.75])A(cyl(.05,.05,.55,8),P('graph'),x,.12,z);noE(A(box(1.85,.02,2.3),L('water'),1.5,-.05,1.75,false));
+    for(let i=0;i<4;i++)A(cyl(.27-i*.035,.3-i*.035,.36,16),i%2?P('white'):P('crimson'),.45,.48+i*.36,.42);A(cyl(.24,.24,.05,16),P('graph'),.45,1.76,.42);noE(A(cyl(.13,.13,.2,12),L('zap'),.45,1.88,.42,false));A(cone(.22,.2,16),P('crimson'),.45,2.08,.42);
+    A(box(.17,1.3,.17),P('coral'),2.6,.95,.4);const arm=grp(2.6,1.62,.4);ud.spin=arm;addM(arm,box(1.45,.1,.12),P('coral'),-.45,0,0);addM(arm,box(.24,.2,.22),P('graph'),.32,0,0);addM(arm,cyl(.012,.012,.55,4),P('graph'),-1.05,-.28,0,false);addM(arm,box(.18,.14,.18),P('yellow'),-1.05,-.58,0)}
+  else if(type==='tech'){ // arcanum: violet observatory with orrery and spires
+    plate(1.94,1.94,P('plum'));A(G6(.68,.76,.5,8),P('violet'),cx,.42,cz);noE(A(G6(.71,.71,.06,8),P('gold'),cx,.68,cz));A(hdome(.6,1,24),P('plum'),cx,.7,cz);
+    for(const[x,z,h]of[[.28,.28,1.3],[1.72,.28,1],[.28,1.72,.8]]){A(cyl(.09,.13,h,8),P('violet'),x,.16+h/2,z);A(cone(.16,.42,8),T,x,.36+h,z)}
+    const h=grp(cx,1.72,cz);ud.holo=h;noE(addM(h,sph(.16,14),L('zap'),0,0,0,false));for(const[r,rx,n]of[[.32,1.3,'sky'],[.46,1.75,'coral'],[.6,1.45,'mint']]){const q=grp(0,0,0,h);q.rotation.x=rx;noE(addM(q,lring(r,.014),P('gold'),0,0,0,false));addM(q,sph(.075,10),P(n),r*Math.cos(r*9),r*Math.sin(r*9),0)}}
+  else if(type==='silo'){ // vault: gold strongroom with round door
+    plate(1.94,1.94,P('stone'));A(box(1.4,1,1.2),P('gold'),cx,.66,.92);for(const x of[.3,1.7])for(const z of[.32,1.52])A(box(.2,1.12,.2),P('graph'),x,.72,z);A(box(1.56,.12,1.36),P('graph'),cx,1.2,.92);noE(A(box(1.58,.05,1.38),T,cx,1.28,.92,false));
+    const dr=A(cyl(.42,.42,.1,28),P('steel'),cx,.66,1.56);dr.rotation.x=1.571;noE(A(lring(.42,.04),P('graph'),cx,.66,1.6));for(let i=0;i<3;i++){noE(A(box(.44,.05,.05),P('gold'),cx,.66,1.64,false)).rotation.z=i*1.047}
+    for(const[x,z,r]of[[0,0,.2],[.3,.12,.14],[-.28,.1,.15],[.1,-.28,.14],[-.15,-.22,.12]])A(octa(r,1.7),L('aqua'),cx+x,1.4+r*.6,.92+z)}
+  else if(type==='wall'){ // battlement block, closes in every direction
+    A(box(.96,.46,.96),P('stone'),.5,.23,.5);noE(A(box(.98,.05,.98),T,.5,.36,.5,false));for(const x of[.16,.84])for(const z of[.16,.84])A(box(.28,.2,.28),P('stone'),x,.56,z);noE(A(box(.4,.03,.4),m.gl,.5,.47,.5,false))}
+  else if(type==='turret'){ // cannon tower: square stone tower, fat gun
+    A(profGeo('vftb',[[-.46,0],[.46,0],[.36,.5],[-.36,.5]],.8),P('stone'),.5,0,.5);A(box(.8,.08,.8),P('steel'),.5,.53,.5);noE(A(box(.84,.04,.84),T,.5,.47,.5,false));
+    const h=head(.58);addM(h,hdome(.3,.9,18),P('steel'),0,0,0);barrel(h,P('graph'),.62,.085,.16,.13,0);addM(h,cyl(.11,.11,.12,14),P('graph'),.74,.13,0).rotation.z=1.571;noE(addM(h,box(.12,.04,.12),T,-.05,.27,0,false))}
+  else if(type==='railgun'){ // magnet cannon: long rails inside copper coils
+    A(cyl(.4,.47,.26,6),P('coal'),.5,.13,.5);noE(A(cyl(.42,.42,.04,6),T,.5,.27,.5,false));A(cyl(.14,.2,.34,10),P('graph'),.5,.44,.5);const h=head(.66);addM(h,box(.42,.24,.3),P('coal'),-.14,.04,0);for(const z of[-.07,.07])addM(h,box(.95,.09,.045),P('steel'),.42,.06,z);
+    noE(addM(h,box(.95,.03,.07),L('vio'),.42,.06,0,false));for(let i=0;i<4;i++)addM(h,torus(.14,.035),P('copper'),.16+i*.2,.06,0).rotation.y=1.571}
+  else if(type==='flak'){ // air harpoon: blue ring mount, four harpoons to the sky
+    A(cyl(.3,.46,.2,24),P('sky'),.5,.1,.5);noE(A(lring(.42,.035),T,.5,.17,.5,false)).rotation.x=1.571;A(cyl(.09,.13,.3,12),P('white'),.5,.34,.5);const h=head(.5);const q=new THREE.Group();q.rotation.z=.95;h.add(q);addM(h,torus(.2,.05),P('sky'),0,.04,0);addM(q,box(.24,.2,.4),P('navy'),0,0,0);
+    for(const y of[-.07,.07])for(const z of[-.14,.14]){barrel(q,P('white'),.62,.025,.05,y,z);const t=addM(q,cone(.06,.17,8),P('crimson'),.72,y,z);t.rotation.z=-1.571}}
+  else if(type==='missile'){ // rocket nest: red box launcher with visible rockets
+    A(box(.92,.14,.36),P('graph'),.5,.07,.5);A(box(.36,.14,.92),P('graph'),.5,.07,.5);noE(A(cyl(.3,.3,.05,20),T,.5,.17,.5,false));A(cyl(.13,.2,.26,12),P('graph'),.5,.3,.5);const h=head(.46);const q=new THREE.Group();q.rotation.z=.42;h.add(q);addM(q,box(.5,.4,.66),P('crimson'),0,.1,0);
+    for(let i=0;i<2;i++)for(let j=0;j<3;j++){addM(q,cyl(.075,.075,.02,12),P('coal'),.255,.01+i*.18,-.2+j*.2,false).rotation.z=1.571;addM(q,cone(.06,.18,10),P('white'),.33,.01+i*.18,-.2+j*.2).rotation.z=-1.571}}
+  else if(type==='laser'){ // storm obelisk: black needle with lightning rings
+    A(box(.72,.14,.72),P('coal'),.5,.07,.5);noE(A(box(.76,.04,.76),T,.5,.15,.5,false));A(geo('vfobel',()=>{const c=new THREE.CylinderGeometry(.12,.27,1.25,4);c.rotateY(.785);return c}),P('coal'),.5,.78,.5);for(const[y,r]of[[.55,.31],[.85,.26],[1.12,.21]])noE(A(lring(r,.022),L('vio'),.5,y,.5,false)).rotation.x=1.571;
+    const h=head(1.5);noE(addM(h,sph(.17,14),L('zap'),0,0,0,false));for(let i=0;i<3;i++){const s=noE(addM(h,box(.42,.02,.02),L('zap'),0,0,0,false));s.rotation.set(i,i*1.05,.7-i*.6)}}
+  else if(type==='bunker'){ // hedgehog bunker: low olive dome full of spikes
+    A(cyl(.47,.49,.1,20),P('graph'),.5,.05,.5);noE(A(cyl(.475,.475,.03,20),T,.5,.11,.5,false));A(hdome(.44,.85,18),P('olive'),.5,.12,.5);const h=head(.3);addM(h,box(.3,.13,.44),P('coal'),.28,.02,0);for(const z of[-.11,.11])barrel(h,P('graph'),.24,.035,.36,.02,z);
+    for(let r=0;r<2;r++)for(let i=0;i<(r?4:7);i++){const n=r?4:7,a=r?i*1.571+.4:.75+i*(4.8/6),el=r?1.05:.5,s=addM(h,cone(.05,.24,6),P('ivory'),Math.cos(a)*Math.cos(el)*.46,-.16+Math.sin(el)*.42,-Math.sin(a)*Math.cos(el)*.46);s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(a)*Math.cos(el),Math.sin(el),-Math.sin(a)*Math.cos(el)))}}
+  else if(type==='tower'){ // lookout: wooden stilts, cabin with pointed roof
+    for(const x of[-1,1])for(const z of[-1,1]){const l=A(box(.06,1.15,.06),P('wood'),.5+x*.23,.57,.5+z*.23);l.rotation.z=x*.12;l.rotation.x=-z*.12}for(const y of[.35,.75])for(const s of[-1,1]){A(box(.5,.04,.04),P('wood'),.5,y,.5+s*.23);A(box(.04,.04,.5),P('wood'),.5+s*.23,y,.5)}
+    A(box(.6,.06,.6),P('wood'),.5,1.15,.5);A(box(.46,.18,.46),P('wood'),.5,1.27,.5);const h=head(1.42);barrel(h,P('graph'),.34,.03,.12,0,0);noE(addM(h,box(.05,.07,.2),L('zap'),.2,.08,0,false));for(const x of[-1,1])for(const z of[-1,1])A(box(.04,.3,.04),P('wood'),.5+x*.2,1.48,.5+z*.2);const rf=A(cone(.46,.4,4),T,.5,1.82,.5);rf.rotation.y=.785}
+  else if(type==='howitzer'){ // volcano mortar: rock cone with lava streams, huge short barrel
+    disc(.96,P('coal'));A(vlathe('vulk',[[.86,0],[.7,.22],[.56,.5],[.46,.72],[.36,.74],[.3,.6]],11),P('lava'),cx,.16,cz);for(let i=0;i<5;i++){const a=i*1.257+.3,pt=(r,y)=>[Math.cos(a+r*.35)*r,y,Math.sin(a+r*.35)*r];const o=addSeam(g,'vfl5'+i,[pt(.45,.74),pt(.58,.51),pt(.72,.23),pt(.88,.02)],L('lavaG'),.032);o.position.set(cx,.17,cz)}
+    noE(A(cyl(.34,.34,.03,16),L('lavaG'),cx,.82,cz,false));const h=grp(cx,.86,cz);ud.head=h;addM(h,sph(.28,14),P('graph'),0,.02,0);barrel(h,P('graph'),.85,.2,-.02,.05,0,.85);const r=addM(h,torus(.2,.05),P('copper'),.53,.67,0);r.rotation.set(0,1.571,0);r.rotation.order='ZYX';r.rotation.z=.85;noE(addM(h,sph(.13,12),L('lavaG'),.52,.66,0,false))}
+  else if(type==='hospital'){ // healing spring: white bowl, turquoise water, green cross and leaves
+    disc(.95,P('mint'));A(vlathe('pool',[[.5,0],[.78,0],[.82,.26],[.7,.3],[.62,.18]],30),P('white'),cx,.16,cz);noE(A(cyl(.67,.67,.03,30),L('water'),cx,.36,cz,false));for(let i=0;i<4;i++){const a=i*1.571+.785;const c=A(sph(.2,12),P('green'),cx+Math.cos(a)*.84,.34,cz+Math.sin(a)*.84);c.scale.y=1.25}
+    A(cyl(.07,.12,.7,10),P('white'),cx,.68,cz);const h=grp(cx,1.35,cz);ud.holo=h;addM(h,box(.72,.24,.2),L('heal'),0,0,0);addM(h,box(.24,.72,.2),L('heal'),0,0,0)}
+  else if(type==='shield'){ // shield dome: ice glass hemisphere with ribs around a crystal
+    plate(1.94,1.94,P('ice'));A(cyl(.74,.8,.18,24),P('navy'),cx,.26,cz);noE(A(hdome(.72,1.1,24),m.cr,cx,.35,cz,false));for(let i=0;i<3;i++){const o=noE(A(torus(.73,.03,Math.PI),P('white'),cx,.35,cz));o.rotation.y=i*1.047;o.scale.y=1.1}A(octa(.26,2),L('aqua'),cx,.8,cz);A(sph(.1,10),P('gold'),cx,1.18,cz);
+    if(!over){const dm=new THREE.Mesh(geo('dome65',()=>new THREE.SphereGeometry(6.5,32,12,0,Math.PI*2,0,Math.PI/2)),new THREE.MeshBasicMaterial({color:TC[team].light,transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));dm.position.set(1,0,1);g.add(dm);ud.dome=dm}}
+  else if(type==='ion'){ // sky gate: obsidian steps, huge golden ring, core in the middle
+    plate(2.94,2.94,P('coal'));A(box(2.1,.24,1.7),P('coal'),1.5,.28,1.5);A(box(1.6,.22,1.2),P('graph'),1.5,.5,1.5);for(const x of[.42,2.58])for(const z of[.42,2.58]){A(cone(.17,1.15,4),P('coal'),x,.72,z);noE(A(octa(.09,1.5),L('vio'),x,1.42,z,false))}
+    A(torus(.98,.13),P('gold'),1.5,1.55,1.5);for(let i=0;i<8;i++){const a=i*.785+.39;const o=A(box(.2,.17,.32),P('coal'),1.5+Math.cos(a)*.98,1.55+Math.sin(a)*.98,1.5);o.rotation.z=a}noE(A(lring(.83,.03),T,1.5,1.55,1.5,false));
+    noE(A(cyl(.82,.82,.02,32),m.cr,1.5,1.55,1.5,false)).rotation.x=1.571;ud.core=noE(A(sph(.3,16),over||R.mats.ion,1.5,1.55,1.5,false))}
+  else return false;
+  return true;
+}
+// ---------- units: body colours per type plus own shapes ----------
+const VBASE={elite:'commando',exo:'rifle',lasertank:'stealth',gunheli:'heli'};
+const VSKIN={rifle:['steel','graph'],rocket:['rust','coal'],flamer:['crimson','coal'],engineer:['yellow','graph'],sniper:['green','graph'],medic:['white','mint'],commando:['coal','coal'],elite:['gold','gold'],exo:['copper','graph'],
+  scout:['white','coal'],tank:['steel','graph'],stealth:['coal','plum'],lasertank:['green','olive'],flametank:['brick','coal'],railtank:['ice','indigo'],titan:['graph','gold'],mechanic:['yellow','graph'],ifv:['coral','graph'],aa:['sky','navy'],
+  hover:['navy','graph'],arty:['wood','graph'],mlrs:['crimson','graph'],harvester:['lime','graph'],mcv:['ivory','graph'],buggy:['sand','graph'],heli:['terra','gold'],gunheli:['indigo','coal'],jet:['white','coal'],bomber:['crimson','coal'],
+  boat:['white','crimson'],sub:['teal','graph'],gunship:['navy','graph'],frigate:['violet','plum']};
+function lrUM(team,k){const m=lrM(team),s=VSKIN[k];return s?Object.assign({},m,{bd:lrP(s[0]),dk:lrP(s[1])}):m}
+function makeUnitV(type,team,g,body){
+  const m=lrUM(team,type),P=lrP,L=lrG,T=lrT(team),ud=g.userData,A=(gg,mt,x,y,z,c)=>addM(body,gg,mt,x,y,z,c),D=UDEF[type];
+  const wheel=(x,z,r,p=body)=>{addM(p,geo('vfw'+r,()=>{const c=new THREE.CylinderGeometry(r,r,.09,16);c.rotateX(Math.PI/2);return c}),P('coal'),x,r,z);noE(addM(p,lring(r*.62,.014),T,x,r,z+Math.sign(z)*.05,false))};
+  if(type==='buggy'){ // scorpion: four wheels, claws in front, tail with the rocket
+    for(const x of[-.26,.28])for(const z of[-.24,.24])wheel(x,z,.13);A(sleek('vfsc',[[-.4,.14],[.36,.14],[.46,.2],[.3,.3],[-.3,.36],[-.42,.28]],.32,.03),m.bd,0,0,0);noE(A(sph(.08,12),m.cr,.14,.32,0,false)).scale.set(1.5,.8,1.2);
+    for(const s of[-1,1]){const c=A(torus(.1,.03,4.4),P('rust'),.54,.18,s*.17);c.rotation.x=1.571;c.rotation.z=.95}
+    const pts=[[-.36,.3],[-.52,.44],[-.55,.62],[-.42,.76],[-.24,.8]];pts.forEach((p,i)=>A(sph(+(.085-i*.007).toFixed(3),10),i%2?P('rust'):m.bd,p[0],p[1],0));const t=new THREE.Group();t.position.set(-.16,.8,0);body.add(t);ud.turret=t;addM(t,cyl(.05,.05,.26,10),P('white'),.05,0,0).rotation.z=1.571;addM(t,cone(.055,.13,10),P('crimson'),.24,0,0).rotation.z=-1.571;return true}
+  if(type==='mcv'){ // walking citadel: castle on tracks
+    for(const z of[-.3,.3])lrPod(body,m,1.15,.26,.2,z,.02,4);A(box(1.08,.2,.62),m.dk,0,.34,0);A(box(.72,.32,.6),m.bd,-.12,.58,0);for(const x of[-.44,.2])for(const z of[-.27,.27]){A(cyl(.1,.1,.44,12),m.bd,x,.66,z);A(cone(.13,.22,12),T,x,.99,z)}A(cyl(.16,.19,.36,8),m.bd,-.12,.9,0);A(cone(.22,.3,8),T,-.12,1.23,0);
+    A(box(.26,.24,.5),P('gold'),.42,.54,0);noE(A(box(.03,.1,.4),m.wh,.56,.58,0,false));return true}
+  if(!makeUnitLR(VBASE[type]||type,team,g,body,m))return false;
+  const t=ud.turret;
+  if(D.ms)body.scale.multiplyScalar(D.ms);
+  const hat=(gg,mt,y,x=0)=>A(gg,mt,x,y,0),robe=mt=>A(vlathe('robe',[[.13,0],[.115,.08],[.075,.24],[.06,.3]],12),mt,0,.01,0);
+  switch(type){
+    case'rifle':hat(hdome(.064,.9,12),T,.335);{const s=A(box(.03,.2,.15),T,.09,.2,-.1);s.rotation.y=.35;noE(A(sph(.025,8),P('gold'),.112,.2,-.092,false))}break;
+    case'rocket':hat(cone(.075,.09,8),P('coal'),.385);for(const z of[-.045,0,.045])A(cyl(.012,.012,.34,5),P('gold'),-.1,.32,z).rotation.z=.25;break;
+    case'flamer':robe(P('crimson'));hat(cone(.055,.22,10),P('crimson'),.46);A(cyl(.11,.11,.012,16),P('crimson'),0,.365,0);noE(A(lring(.055,.012),P('gold'),0,.375,0,false)).rotation.x=1.571;break;
+    case'engineer':hat(hdome(.07,.8,12),P('yellow'),.34);A(cyl(.02,.02,.26,6),P('wood'),.1,.25,-.09);A(box(.16,.07,.07),P('graph'),.1,.38,-.09);break;
+    case'sniper':robe(P('green'));hat(cone(.085,.16,10),P('green'),.385,-.015);{const b=A(torus(.17,.014,3.14),P('wood'),.12,.23,.085);b.rotation.z=-1.571;noE(A(box(.006,.34,.006),m.wh,.12,.23,.085,false))}break;
+    case'medic':robe(P('white'));A(cyl(.012,.014,.44,6),P('wood'),.1,.22,-.09);A(octa(.05,1.4),L('heal'),.1,.47,-.09);noE(A(box(.02,.1,.03),L('heal'),.085,.2,.02,false));noE(A(box(.02,.03,.1),L('heal'),.085,.2,.02,false));break;
+    case'commando':A(box(.02,.035,.13),L('red'),-.055,.29,0);{const s=A(box(.2,.025,.05),L('red'),-.15,.3,.03,false);s.rotation.z=.25}break;
+    case'elite':for(const s of[-1,1]){const w=A(sleek('vfwing',[[0,0],[-.08,.1],[-.17,.13],[-.14,.02],[-.05,-.07]],.02,.004),P('white'),-.05,.26,s*.05);w.rotation.y=s*.7}{const s=A(box(.03,.2,.16),P('white'),.1,.2,-.12);noE(A(box(.035,.14,.04),T,.102,.2,-.12,false))}break;
+    case'exo':for(const s of[-1,1]){A(sph(.075,10),m.bd,0,.3,s*.13);A(box(.08,.17,.08),P('graph'),.05,.17,s*.15);A(box(.1,.07,.1),P('yellow'),.07,.08,s*.15);A(box(.08,.12,.08),P('graph'),0,.06,s*.055)}A(box(.07,.13,.13),P('graph'),-.09,.25,0);noE(A(sph(.03,8),L('fire'),-.165,.27,0,false));break;
+    case'tank':for(const s of[-1,1])noE(addM(t,box(.03,.035,.055),L('zap'),.225,.045,s*.075,false));addM(t,box(.16,.1,.5),P('stone'),-.12,.03,0);break;
+    case'stealth':for(const s of[-1,1]){const e=addM(t,cone(.05,.18,4),m.dk,-.1,.17,s*.09);e.rotation.x=s*.2;noE(addM(t,box(.05,.02,.04),L('vio'),.13,.1,s*.05,false))}break;
+    case'lasertank':noE(addM(t,sph(.13,16),L('red'),.12,.16,0,false));addM(t,torus(.14,.035),P('gold'),.13,.16,0).rotation.y=1.571;for(let i=0;i<5;i++)A(cone(.045,.17-i*.012,4),P('yellow'),-.42+i*.09,.4,0);break;
+    case'flametank':{A(cyl(.15,.15,.6,18),P('coal'),.56,.16,0).rotation.x=1.571;for(let i=0;i<6;i++){const a=i*1.047;noE(A(box(.03,.03,.56),L('lavaG'),.56+Math.cos(a)*.145,.16+Math.sin(a)*.145,0,false)).rotation.z=a}for(const s of[-1,1])A(box(.2,.05,.04),P('yellow'),.44,.2,s*.32)}break;
+    case'railtank':for(const[x,y,r]of[[-.18,.2,.1],[-.3,.14,.07]])addM(t,octa(r,1.8),L('vio'),x,y,0);break;
+    case'titan':for(let i=0;i<5;i++){const a=i*1.257;addM(t,cone(.045,.15,5),P('gold'),Math.cos(a)*.16-.02,.2,Math.sin(a)*.14)}for(const s of[-1,1])A(box(.5,.12,.1),P('gold'),-.05,.44,s*.3);break;
+    case'mechanic':{for(const x of[-.24,.24])for(const z of[-.24,.24])wheel(x,z,.1);const b=ud.boom;addM(b,box(.34,.15,.15),P('steel'),0,.32,0);A(box(.24,.16,.34),P('white'),.24,.34,0);noE(A(box(.02,.08,.28),m.cr,.365,.36,0,false))}break;
+    case'ifv':for(const s of[-1,1]){for(let i=0;i<3;i++){const l=A(box(.05,.05,.24),P('coral'),-.18+i*.17,.14,s*.33);l.rotation.x=s*.6}A(box(.22,.05,.06),P('coral'),.38,.2,s*.2).rotation.y=-s*.5;const c=A(torus(.085,.032,4.6),P('crimson'),.54,.2,s*.24);c.rotation.x=1.571;c.rotation.z=.85;noE(A(sph(.032,8),P('white'),.32,.35,s*.08))}break;
+    case'aa':addM(t,vlathe('aad',[[.02,0],[.14,.03],[.24,.12],[.22,.13],[.12,.06],[.02,.03]],16),P('white'),-.12,.12,0).rotation.z=-.8;for(const z of[-.09,.09])for(const y of[.1,.3]){const o=addM(t,torus(.045,.012),P('yellow'),0+Math.sin(.55)*(y+.05),.06+Math.cos(.55)*(y+.05),z);o.rotation.x=1.571}break;
+    case'hover':{const l=addSeam(body,'vftail',[[-.36,.18,0],[-.6,.2,.03],[-.82,.24,-.03]],P('ice'),.018);for(const s of[-1,1]){A(cone(.035,.13,6),P('ice'),.5,.18,s*.06).rotation.z=-1.571;noE(A(cyl(.06,.06,.02,14),P('ice'),-.12,.23,s*.16,false))}}break;
+    case'arty':for(const s of[-1,1]){A(box(.6,.06,.05),P('wood'),-.12,.42,s*.17).rotation.z=.5;A(box(.05,.34,.05),P('wood'),.02,.48,s*.17)}A(sph(.09,10),P('stone'),-.4,.36,0);break;
+    case'mlrs':for(const s of[-1,1])A(box(.36,.07,.05),P('white'),-.1,.5,s*.19).rotation.z=.35;for(let j=0;j<3;j++)addM(t.children[0],cone(.045,.13,8),P('white'),.27,.19,-.1+j*.1).rotation.z=-1.571;break;
+    case'harvester':for(const s of[-1,1]){const w=A(hdome(.27,.85,14),P('lime'),-.14,.28,s*.13);w.scale.set(1.35,1,.62);for(const[x,y]of[[-.28,.4],[0,.42]])noE(A(sph(.045,8),P('coal'),x,y,s*.235,false));const c=A(torus(.13,.03,2.4),P('graph'),.6,.13,s*.1);c.rotation.x=1.571;c.rotation.z=s>0?-.5:-1.9;A(cyl(.01,.01,.24,5),P('graph'),.46,.52,s*.08).rotation.z=-.5;noE(A(sph(.028,8),L('zap'),.52,.63,s*.08,false))}break;
+    case'heli':case'gunheli':{const th=type==='gunheli',wg=P(th?'coal':'gold');for(const s of[-1,1]){const w=A(sleekTop('vfhw'+(s>0?'a':'b'),[[.14,0],[.02,s*.5],[-.2,s*.62],[-.12,s*.4],[-.3,s*.42],[-.18,s*.2],[-.26,0]],.045,.012),wg,.02,.13,s*.42);w.rotation.x=-s*.18}
+      A(sph(.13,12),P(th?'indigo':'white'),.4,.17,0);A(cone(.07,.2,8),P('yellow'),.57,.14,0).rotation.z=-1.75;for(const s of[-1,1])noE(A(sph(.025,8),th?L('zap'):P('coal'),.49,.22,s*.07,false));
+      if(th){for(const s of[-1,1]){A(cyl(.075,.075,.34,10),P('crimson'),.08,-.05,s*.62).rotation.z=1.571;noE(A(box(.3,.02,.05),L('zap'),0,.2,s*.62,false)).rotation.y=s*.5}}}break;
+    case'jet':{const n=A(cone(.055,.2,8),L('fire'),.62,0,0);n.rotation.z=-1.571;for(const s of[-1,1]){A(sleek('vfjf',[[0,0],[-.2,0],[-.26,.2],[-.14,.2]],.03,.006),P('coal'),-.16,.03,s*.13);noE(A(box(.24,.02,.12),T,-.16,.032,s*.29,false)).rotation.y=s*.55}}break;
+    case'boat':A(box(.56,.05,.42),P('crimson'),-.1,.0,0);{const f=A(sleek('vfsail',[[0,0],[-.26,0],[-.2,.46]],.02,.004),T,-.1,.24,0)}break;
+    case'sub':for(let i=0;i<4;i++){const c=A(cone(.04,.16-i*.02,4),L('aqua'),.36-i*.17,.13,0,false)}break;
+    case'gunship':for(const s of[-1,1])A(sleekTop('vfwt'+(s>0?'a':'b'),[[0,0],[-.2,s*.34],[-.32,s*.3],[-.16,0]],.05,.012),m.bd,-.68,.16,0);A(sph(.16,14),P('ice'),.52,.04,0).scale.set(1.5,.6,1.2);for(let i=0;i<4;i++)noE(A(sph(.03,8),L('water'),-.3-i*.12,.2,.2,false));break;
+    case'frigate':for(const s of[-1,1])for(let i=0;i<3;i++){const x=.35-i*.42;addSeam(body,'vfkt'+s+i,[[x,.1,s*.32],[x-.06,.24,s*.5],[x-.14,.14,s*.64],[x-.24,-.02,s*.66],[x-.32,.06,s*.58]],P('violet'),.045)}for(const s of[-1,1])noE(A(sph(.06,10),L('zap'),-.03,.42,s*.11,false));A(sph(.26,14),P('violet'),-.3,.62,0).scale.set(1,.85,.9);break;
+  }
+  return true;
+}
 function makeUnit0(type,team){
   const g=new THREE.Group(),body=new THREE.Group();g.add(body);g.userData.body=body;
-  if(!makeUnitLR(type,team,g,body))return makeUnitWZ(type,team);
+  if(!makeUnitV(type,team,g,body))return makeUnitWZ(type,team);
   const sel=new THREE.Mesh(R.selGeo,R.selMat);sel.scale.setScalar(UDEF[type].r/T+.12);sel.position.y=.03;sel.visible=false;g.add(sel);g.userData.sel=sel;
   return g;
 }
@@ -2488,7 +2668,7 @@ function makeBuildingJP_(type,team,over,g){
   else return false;
   return true;
 }
-function makeBuilding0(type,team,over,...a){const g=new THREE.Group();if(!makeBuildingTR(type,team,over,g)&&!makeBuildingLR(type,team,over,g))return makeBuildingWZ(type,team,over,...a);return g}
+function makeBuilding0(type,team,over,...a){const g=new THREE.Group();if(!makeBuildingV(type,team,over,g)&&!makeBuildingTR(type,team,over,g)&&!makeBuildingLR(type,team,over,g))return makeBuildingWZ(type,team,over,...a);return g}
 
 // ===================== TRON-LEGACY-STYLE (bright): pearl monoliths with chamfered edges, light bands, graphite insets =====================
 const trCham=(w,d,c)=>[[-w/2+c,-d/2],[w/2-c,-d/2],[w/2,-d/2+c],[w/2,d/2-c],[w/2-c,d/2],[-w/2+c,d/2],[-w/2,d/2-c],[-w/2,-d/2+c]];
@@ -3329,6 +3509,7 @@ function render(){
     if(ud.spin&&b.done)ud.spin.rotation.y=b.anim*(b.type==='shipyard'?.3:b.type==='radar'?.9:1.6);
     if(ud.holo&&b.done){ud.holo.rotation.y=b.anim*1.2}
     if(ud.crys){ud.crys.rotation.y=now*.0012+b.id;ud.crys.position.y+=Math.sin(now*.002+b.id)*.002}
+    if(ud.wheel&&b.done)ud.wheel.rotation.z=-b.anim*.7;
     if(ud.flag)ud.flag.rotation.y=Math.sin(b.anim*3)*.35;
     if(ud.pump&&b.done)ud.pump.rotation.z=Math.sin(b.anim*2)*.32;
     if(ud.gantry&&b.done)ud.gantry.position.x=1+Math.sin(b.anim*.7)*.6;
@@ -4150,9 +4331,9 @@ function buildButtons(){
   for(const[kind,type]of list){
     const d=kind==='b'?BDEF[type]:kind==='r'?RDEF[type]:UDEF[type];
     const b=document.createElement('button');b.type='button';b.className='bb';b.dataset.kind=kind;b.dataset.type=type;
-    b.setAttribute('aria-label',d.name+', '+d.cost+' Kristalle');b.title=kind==='r'?d.desc:d.name;
+    b.setAttribute('aria-label',d.name+(d.fn?' ('+d.fn+')':'')+', '+d.cost+' Kristalle');b.title=kind==='r'?d.desc:d.name+': '+d.fn;
     const cv=document.createElement('canvas');cv.width=176;cv.height=128;if(R)cv.getContext('2d').drawImage(iconFor(kind,type),0,0);b.appendChild(cv);
-    b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}</span><span class="cs">${d.cost}</span>${kind==='r'?`<span class="ds">${d.desc}</span>`:''}<span class="prog" hidden></span><span class="badge" hidden></span><span class="lock" hidden></span><span class="cx" hidden role="button" aria-label="Abbrechen">✕</span>`);
+    b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}${d.fn?`<i class="fn">${d.fn}</i>`:''}</span><span class="cs">${d.cost}</span>${kind==='r'?`<span class="ds">${d.desc}</span>`:''}<span class="prog" hidden></span><span class="badge" hidden></span><span class="lock" hidden></span><span class="cx" hidden role="button" aria-label="Abbrechen">✕</span>`);
     let lp=null,lpFired=false;
     b.querySelector('.cx').addEventListener('pointerdown',e=>{e.stopPropagation()});
     b.querySelector('.cx').addEventListener('click',e=>{e.stopPropagation();lpFired=false;cancelUI(kind,type)});
@@ -4167,7 +4348,7 @@ function buildButtons(){
 }
 function lockText(kind,type){
   if(kind==='r'){const tm=G.teams[ME];if(tm.res[type])return'✓ erforscht';if(!hasB(ME,'tech'))return'benötigt '+NAMES.tech;const miss=RDEF[type].req.find(r=>!tm.res[r]);return miss?'benötigt '+RDEF[miss].name:''}
-  if(kind==='b'){const d=BDEF[type];if(!hasB(ME,'hq')&&!G.buildings.some(b=>b.team===ME&&b.done))return'benötigt Kommandozentrale';if(d.naval&&!hasWater)return'kein Wasser auf dieser Karte';const miss=d.req.find(r=>!hasB(ME,r));if(miss)return'benötigt '+NAMES[miss];if(d.tech&&!hasR(ME,d.tech))return'Forschung: '+RDEF[d.tech].name;return''}
+  if(kind==='b'){const d=BDEF[type];if(!hasB(ME,'hq')&&!G.buildings.some(b=>b.team===ME&&b.done))return'benötigt '+NAMES.hq;if(d.naval&&!hasWater)return'kein Wasser auf dieser Karte';const miss=d.req.find(r=>!hasB(ME,r));if(miss)return'benötigt '+NAMES[miss];if(d.tech&&!hasR(ME,d.tech))return'Forschung: '+RDEF[d.tech].name;return''}
   const d=UDEF[type];if(!hasB(ME,d.from))return'benötigt '+NAMES[d.from];const miss=d.req.find(r=>!hasB(ME,r));if(miss)return'benötigt '+NAMES[miss];if(d.tech&&!hasR(ME,d.tech))return'Forschung: '+RDEF[d.tech].name;return'';
 }
 // selection panel: text refreshes live, buttons are only rebuilt when they change (so taps are never lost)
@@ -4256,7 +4437,7 @@ $('#amBtn').onclick=()=>{if(!G)return;if(!G.sel.length){toast('Erst Truppen wäh
 $('#boxBtn').onclick=()=>{boxMode=!boxMode;$('#boxBtn').setAttribute('aria-pressed',boxMode);toast(boxMode?'Rahmen an: Mit dem Finger ziehen wählt Einheiten aus.':'Rahmen aus: Mit dem Finger ziehen verschiebt die Karte.')};
 $('#speedBtn').onclick=()=>{if(!G)return;if(G.mp){act('sp');return}G.speed=G.speed===1?1.5:G.speed===1.5?2:1;$('#speedBtn').textContent='Tempo '+String(G.speed).replace('.',',')+'×'};
 $('#placeCancel').onclick=()=>stopPlacing();$('#placeOk').onclick=e=>{e.stopPropagation();confirmPlace()};
-$('#ionBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.ion<1){toast('Der Orbital-Uplink lädt noch.');return}G.target=G.target==='ion'?null:'ion';G.sel=[];G.selB=null;stopPlacing();if(G.target)toast('Himmelsstrahl: Tippe auf das Ziel. Trifft alles im Umkreis, ausser deinen Einheiten.',true);refreshUI(true)};
+$('#ionBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.ion<1){toast('Das Himmelstor lädt noch.');return}G.target=G.target==='ion'?null:'ion';G.sel=[];G.selB=null;stopPlacing();if(G.target)toast('Himmelsstrahl: Tippe auf das Ziel. Trifft alles im Umkreis, ausser deinen Einheiten.',true);refreshUI(true)};
 $('#empBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.emp<1){toast('Der EMP lädt noch.');return}G.target=G.target==='emp'?null:'emp';G.sel=[];G.selB=null;stopPlacing();if(G.target)toast('EMP: Tippe auf das Zielgebiet.');refreshUI(true)};
 $('#gfxBtn').onclick=()=>{quality=(quality+1)%3;qualUser=quality;try{localStorage.setItem('wzc-gfx',quality)}catch(e){}if(R)applyQuality();else $('#gfxBtn').textContent='Grafik: '+QUAL[quality];toast('Grafik: '+QUAL[quality]+(quality===0?' (Leuchteffekte, scharfe Schatten)':quality===1?' (Schatten, ohne Leuchteffekte)':' (schnellste Stufe)'))};
 $('#gfxBtn').textContent='Grafik: '+QUAL[quality];
