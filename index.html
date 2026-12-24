@@ -560,6 +560,7 @@ const MAPS=[
   {id:'orhan',name:'Imperium Orhan',desc:'Gigantisch: Gletscher, Hochgebirge, Wälder, Ruinen der Hauptstadt, Wüste und Tropenmeer auf einer Karte',w:320,h:256,water:'imperium',layout:'imperium',theme:'mixed',rocks:70,ridges:4,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
   {id:'chehan',name:'Che-Han World',desc:'Gigantisch, 3× Imperium Orhan: Vulkan mit Lavaströmen, rote Canyons, Gletscher, Gebirge, Oasen-Meer mit Inselhauptstadt, Wüste, Dschungel und Tropenmeer',w:554,h:443,water:'chehan',layout:'chehan',theme:'mixed',rocks:150,ridges:6,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
   {id:'marc',name:'Marc Universum',desc:'Sonnige Küste: Steilklippen, Strände mit Palmen, Hafenstädte, Küstenstrasse, grosse Bucht, Halbinsel und Inseln, offenes Meer für Flotten',w:288,h:224,water:'marc',layout:'marc',theme:'mixed',rocks:40,oreMul:1.4,oreRich:1.3,gemP:.45,oilMul:1.3,homeOre:2,big:true,neu:true},
+  {id:'thurgau',name:'Nignax',desc:'Thurgau und Bodensee: Obersee, Untersee und Überlinger See, Rhein und Thur mit Brücken, 23 Städte von Frauenfeld bis Bregenz, Apfelbäume, Säntis im Schnee',w:320,h:240,water:'thurgau',layout:'thurgau',theme:'mixed',rocks:16,oreMul:1.5,oreRich:1.3,gemP:.45,oilMul:1.2,homeOre:2,big:true,neu:true},
 ];
 // weather (storms) and day/night: off by default, they made the game hard to read
 let WX=false;try{WX=localStorage.getItem('wzc-wx')==='on'}catch(e){}
@@ -584,6 +585,9 @@ function genBio(seed){const n1=mkNoise(mulberry(seed^0x5bd1e995),8),n2=mkNoise(m
     else if(u<.24+n)b=2;else if(u>.7+n)b=2;else b=0;     // west forest, east green lakeland, steppe between
     BIO[y*MW+x]=b}}
 let CAUSE=[],ROADS=[],BARS=[];
+// Thurgau map: real coordinates (longitude, latitude) to tiles, place names, farmland parcels, land use per tile (1 forest, 2 field, 3 orchard)
+let PLACES=[],FIELDS=[],LUSE=null;
+const geoU=lon=>(lon-8.62)/1.18*MW,geoV=lat=>(47.84-lat)/.6*MH;
 
 // ---------- sound (Web Audio, generated, no files) ----------
 const SND={ctx:null,on:true,out:null,noise:null,last:{},amb:null,ambF:null};
@@ -734,12 +738,15 @@ function startPositions(def){
   const P=startBase(def);if(START_SS==null||!START_J)return P;
   const r=mulberry((START_SS^0x2c1b3a5)|0),W=def.w,H=def.h,m=def.big?11:8,J=START_J,cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
   if(def.water==='lake'){const cx=W/2,cy=H/2;return P.map(([x,y])=>{const a=Math.atan2(y-cy,x-cx)+(r()-.5)*.55*J,k=1+r()*.1*J,rx=(W*.26+12)*k,ry=(H*.22+12)*k;return[cl(cx+Math.cos(a)*rx,m,W-m-1),cl(cy+Math.sin(a)*ry,m,H-m-1)]})}
+  if(def.layout==='thurgau')return P.map(([x,y])=>[cl(x+(r()-.5)*14*J,m,W-m-1),cl(y+(r()-.5)*14*J,m,H-m-1)]); // small shifts only, or bases would land in the lake
   return P.map(([x,y])=>{const sx=x<W/3?1:x>W*2/3?-1:0,sy=y<H/2?1:-1,u=r(),v=r();
     if(!sx)return[cl(x+(u-.5)*.34*W*J,m,W-m-1),cl(y+sy*v*.07*H*J,m,H-m-1)];
     return r()<.5?[cl(x+sx*u*.24*W*J,m,W-m-1),cl(y+sy*v*.07*H*J,m,H-m-1)]:[cl(x+sx*v*.07*W*J,m,W-m-1),cl(y+sy*u*.26*H*J,m,H-m-1)]});
 }
 function startBase(def){
   const W=def.w,H=def.h,m=def.big?11:8;
+  // Weinland, Allgäu, Hegau, Rheintal, Linzgau, Toggenburg
+  if(def.layout==='thurgau')return[[.09,.5],[.935,.36],[.12,.09],[.93,.885],[.62,.09],[.3,.9]].map(([u,v])=>[Math.round(W*u),Math.round(H*v)]);
   if(def.water==='lake'){const cx=W/2,cy=H/2,rx=W*.26+12,ry=H*.22+12;
     return[225,45,315,135,270,90].map(a=>{const r=a*Math.PI/180;return[Math.round(cx+Math.cos(r)*rx),Math.round(cy+Math.sin(r)*ry)]})}
   if(def.layout==='marc')return[[Math.round(W*.07),Math.round(H*.09)],[Math.round(W*.88),Math.round(H*.86)],[Math.round(W*.92),Math.round(H*.1)],[Math.round(W*.08),Math.round(H*.86)],[Math.round(W*.5),Math.round(H*.08)],[Math.round(W*.5),Math.round(H*.87)]];
@@ -757,7 +764,7 @@ function pickSlots(nT,ss){
 }
 function genMap(def,seed){
   GEN_FB=false;
-  setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;LAVA=null;if(def.theme==='mixed')(def.layout==='chehan'?genBioCH:def.layout==='marc'?(()=>{BIO=new Uint8Array(N).fill(2)}):genBio)(seed);
+  setMapSize(def.w,def.h);MAP=def;STARTS=startPositions(def);hasWater=def.water!=='none';BIO=null;LAVA=null;PLACES=[];FIELDS=[];LUSE=null;if(def.theme==='mixed')(def.layout==='chehan'?genBioCH:def.layout==='marc'||def.layout==='thurgau'?(()=>{BIO=new Uint8Array(N).fill(2)}):genBio)(seed);
   for(let att=0;att<30;att++){
     rng=mulberry(seed+att*7919);
     rock=new Uint8Array(N);ore=new Uint16Array(N);gem=new Uint8Array(N);oil=new Uint8Array(N);water=new Uint8Array(N);
@@ -1014,6 +1021,60 @@ function genMap(def,seed){
       disc(pT[0]+2,pT[1]+8,1.4,i=>{wall[i]=1});
       // biomes: turquoise shallows and palm beaches along the shore, deep blue open sea, green hills and cypress woods inland, dry olive slopes here and there
       {const d=dist();for(let i=0;i<N;i++){if(BIO[i]===4)continue;const x=i%MW,y=(i/MW)|0;if(water[i]){BIO[i]=d[i]<=5?3:2;continue}if(d[i]<=3&&y>V(.27))BIO[i]=3;else if(hn(x/MW,y/MH)>.66&&y>V(.25))BIO[i]=0}}
+    }else if(def.layout==='thurgau'){
+      // Thurgau and Lake Constance after the real geography: lake outline, rivers, towns and roads sit at their true coordinates
+      BIO.fill(2);PLACES=[];FIELDS=[];LUSE=new Uint8Array(N);
+      const U=geoU,V=geoV,nearS=(x,y,r)=>STARTS.some(([a,b])=>Math.hypot(a-x,b-y)<r),fn=mkNoise(mulberry(seed^0x3c6ef372),24),cn=mkNoise(mulberry(seed^0x1b873593),60),lk=new Uint8Array(N);
+      const poly=(P,f)=>{const q=P.map(([a,b])=>[U(a),V(b)]);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const px=x+.5+(cn(x/MW,y/MH)-.5)*1.6,py=y+.5+(cn(y/MH,x/MW)-.5)*1.6;let c=false;
+        for(let i=0,j=q.length-1;i<q.length;j=i++)if((q[i][1]>py)!==(q[j][1]>py)&&px<(q[j][0]-q[i][0])*(py-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;if(c)f(y*MW+x)}};
+      const lakeT=i=>{water[i]=1;lk[i]=1},dry=i=>{water[i]=0;lk[i]=0;keep[i]=1};
+      // Obersee and Überlinger See
+      poly([[9.175,47.655],[9.21,47.64],[9.235,47.633],[9.26,47.622],[9.29,47.607],[9.32,47.597],[9.34,47.585],[9.375,47.572],[9.39,47.562],[9.385,47.55],[9.41,47.535],[9.44,47.522],[9.44,47.502],[9.465,47.495],[9.495,47.481],[9.53,47.484],[9.555,47.502],[9.58,47.495],[9.61,47.5],[9.64,47.488],[9.69,47.495],[9.735,47.503],[9.745,47.525],[9.71,47.55],[9.66,47.553],[9.625,47.565],[9.595,47.582],[9.545,47.595],[9.525,47.62],[9.48,47.65],[9.42,47.665],[9.365,47.663],[9.315,47.675],[9.27,47.692],[9.235,47.728],[9.195,47.757],[9.155,47.768],[9.1,47.797],[9.055,47.82],[9.025,47.806],[9.07,47.783],[9.13,47.752],[9.17,47.715],[9.195,47.695],[9.215,47.672],[9.18,47.664]],lakeT);
+      // Untersee with Gnadensee and Zeller See
+      poly([[9.14,47.66],[9.085,47.67],[9.02,47.673],[8.985,47.666],[8.915,47.646],[8.865,47.65],[8.87,47.662],[8.935,47.663],[8.96,47.677],[9.005,47.692],[8.985,47.707],[8.96,47.722],[8.965,47.737],[9.02,47.742],[9.075,47.73],[9.115,47.715],[9.14,47.695],[9.145,47.672]],lakeT);
+      // rivers: a winding line through true points, widened so ships and armies can use it
+      const river=(P,r)=>{const n=P.length;for(let k=1;k<n;k++){const[a,b]=P[k-1],[c,d]=P[k];line(U(a),V(b),U(c),V(d),r,i=>{water[i]=1})}};
+      river([[9.185,47.658],[9.16,47.664],[9.13,47.666]],2.4);
+      river([[8.875,47.656],[8.84,47.664],[8.8,47.681],[8.75,47.692],[8.7,47.688],[8.665,47.694],[8.635,47.688],[8.6,47.67]],2.2);
+      river([[9.56,47.2],[9.555,47.26],[9.6,47.31],[9.635,47.36],[9.67,47.41],[9.665,47.44],[9.63,47.46],[9.585,47.475],[9.565,47.505]],2.3);
+      river([[9.2,47.2],[9.17,47.25],[9.1,47.29],[9.08,47.33],[9.085,47.38],[9.07,47.43],[9.1,47.462],[9.17,47.48],[9.235,47.5],[9.2,47.522],[9.15,47.54],[9.1,47.552],[9.05,47.572],[9,47.59],[8.95,47.592],[8.89,47.572],[8.83,47.59],[8.76,47.598],[8.69,47.588],[8.6,47.592]],1.5);
+      river([[9.42,47.33],[9.38,47.36],[9.35,47.4],[9.3,47.43],[9.27,47.47],[9.24,47.5]],1.1);
+      // islands with their dams: Reichenau, Mainau, Lindau; the Mettnau peninsula
+      const isl=(lon,lat,rx,ry,rot)=>{const cx=U(lon),cy=V(lat),co=Math.cos(rot||0),si=Math.sin(rot||0);disc(cx,cy,Math.max(rx,ry)+1,i=>{const dx=i%MW+.5-cx,dy=((i/MW)|0)+.5-cy;if(Math.hypot((dx*co+dy*si)/rx,(dy*co-dx*si)/ry)<1)dry(i)})};
+      const dam=(a,b,c,d,r)=>{CAUSE.push([U(a)-.5,V(b)-.5,U(c)-.5,V(d)-.5]);line(U(a),V(b),U(c),V(d),r||1.7,dry)};
+      isl(9.055,47.695,6,2.2,.3);dam(9.078,47.692,9.145,47.688,1.5);isl(9.2,47.707,2,1.7);dam(9.2,47.707,9.17,47.7,1.3);isl(9.683,47.541,4.6,3.2);dam(9.683,47.541,9.7,47.562);line(U(8.955),V(47.728),U(9.005),V(47.722),1.2,dry);
+      // towns: small street grid with blocks of houses, never on the lake
+      const town=(name,lon,lat,w,h,lab)=>{const x0=Math.round(U(lon)-w/2),y0=Math.round(V(lat)-h/2),sp=6,sw=2;
+        for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){if(!inB(x,y))continue;const i=y*MW+x;if(water[i]||nearS(x,y,11))continue;BIO[i]=4;let sh=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inB(x+dx,y+dy)&&water[(y+dy)*MW+x+dx])sh=1;
+          if((x-x0)%sp>=sw&&(y-y0)%sp>=sw&&!sh)wall[i]=1;else keep[i]=1}
+        PLACES.push([name,x0+w/2,lab<0?y0-1.6:y0+h+1.6,x0+w/2,y0+h/2,w,h])};
+      for(const t of[['Frauenfeld',8.895,47.548,20,14,1],['Weinfelden',9.105,47.576,16,8,-1],['Kreuzlingen',9.17,47.635,18,8,1],['Konstanz',9.185,47.683,14,10,-1],['Romanshorn',9.36,47.562,12,8,1],['Amriswil',9.295,47.545,12,8,1],['Arbon',9.42,47.508,10,10,-1],['Bischofszell',9.255,47.483,10,8,1],['Wil',9.035,47.46,14,8,1],['St. Gallen',9.38,47.422,30,10,1],['Rorschach',9.49,47.466,14,8,1],['Steckborn',8.985,47.652,10,8,1],['Stein am Rhein',8.86,47.678,10,8,-1],['Diessenhofen',8.75,47.673,10,8,1],['Schaffhausen',8.67,47.715,18,8,-1],['Singen',8.84,47.757,14,8,-1],['Radolfzell',8.97,47.756,14,8,-1],['Überlingen',9.17,47.785,14,8,-1],['Meersburg',9.285,47.706,10,8,-1],['Friedrichshafen',9.475,47.667,22,8,-1],['Lindau',9.683,47.541,8,5,1],['Bregenz',9.765,47.5,10,14,1],['Ravensburg',9.6,47.75,14,12,1]])town(...t);
+      // roads: rivers get wide bridges, the lake stays water
+      const road=P=>{for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],x0=U(a),y0=V(b),x1=U(c),y1=V(d);ROADS.push([x0,y0,x1,y1,1]);line(x0,y0,x1,y1,1,i=>{if(BIO[i]===4){wall[i]=0;keep[i]=1}});line(x0,y0,x1,y1,2.1,i=>{if(lk[i]||BIO[i]===4)return;water[i]=0;wall[i]=0;keep[i]=1})}};
+      road([[8.6,47.71],[8.67,47.715],[8.75,47.735],[8.84,47.757],[8.97,47.756],[9.04,47.758],[9.1,47.74],[9.147,47.716],[9.185,47.683],[9.165,47.66],[9.17,47.635]]);
+      road([[8.67,47.715],[8.68,47.67],[8.75,47.673],[8.82,47.655],[8.9,47.632],[8.985,47.652],[9.08,47.656],[9.17,47.635],[9.23,47.616],[9.3,47.585],[9.36,47.562],[9.36,47.53],[9.42,47.508],[9.43,47.48],[9.49,47.466],[9.55,47.462],[9.6,47.455],[9.7,47.468],[9.765,47.5]]);
+      road([[8.75,47.673],[8.748,47.72],[8.84,47.757]]);road([[8.82,47.655],[8.86,47.678],[8.84,47.757]]);
+      road([[9.765,47.5],[9.775,47.545],[9.72,47.572],[9.63,47.59],[9.57,47.615],[9.53,47.65],[9.475,47.667],[9.38,47.683],[9.285,47.706],[9.24,47.745],[9.17,47.785],[9.08,47.828],[9.01,47.822],[8.985,47.79],[8.97,47.756]]);
+      road([[8.6,47.55],[8.72,47.56],[8.895,47.548],[8.99,47.565],[9.02,47.552],[9.08,47.535],[9.105,47.576],[9.2,47.558],[9.295,47.545],[9.36,47.562]]);
+      road([[8.895,47.548],[8.94,47.61],[8.985,47.652]]);road([[8.895,47.548],[8.96,47.5],[9.035,47.46],[9.14,47.45],[9.25,47.435],[9.38,47.422],[9.45,47.44],[9.49,47.466]]);
+      road([[9.17,47.635],[9.13,47.605],[9.105,47.576],[9.08,47.52],[9.035,47.46],[9.04,47.39],[9.03,47.32],[9,47.29]]);
+      road([[9.2,47.558],[9.255,47.483],[9.32,47.455],[9.38,47.422]]);road([[9.255,47.483],[9.295,47.545]]);
+      road([[8.72,47.56],[8.74,47.62],[8.75,47.673]]);road([[8.895,47.548],[8.87,47.46],[8.9,47.36],[9,47.29]]);
+      road([[9.55,47.462],[9.58,47.42],[9.56,47.35],[9.5,47.28],[9.49,47.24]]);road([[9.56,47.35],[9.66,47.345],[9.72,47.31]]);road([[9.7,47.468],[9.73,47.4],[9.72,47.31]]);
+      road([[9.475,47.667],[9.54,47.71],[9.6,47.75],[9.6,47.83]]);road([[9.6,47.75],[9.7,47.68],[9.72,47.572]]);road([[9.285,47.706],[9.33,47.75],[9.35,47.79],[9.6,47.75]]);road([[9.17,47.785],[9.35,47.79]]);road([[9,47.29],[9.13,47.255],[9.24,47.29],[9.3,47.36],[9.38,47.422]]);
+      // Alpstein: three snowy chains running south-west to north-east, the Säntis on the first one
+      {const cx=U(9.36),cy=V(47.27);for(let y=Math.floor(V(47.35));y<MH;y++)for(let x=Math.floor(U(9.2));x<U(9.53);x++){const i=y*MW+x;if(BIO[i]!==4&&Math.hypot((x-cx)/U(8.76),(y-cy)/V(47.755))<1+(cn(x/MW,y/MH)-.5)*.35)BIO[i]=1}
+        for(const[a,b,c,d,r]of[[9.27,47.262,9.4,47.312,2.6],[9.32,47.25,9.45,47.297,2.2],[9.37,47.243,9.49,47.282,1.9]]){const x0=U(a),y0=V(b),x1=U(c),y1=V(d);for(let k=0;k<=60;k++){const t=k/60;if(Math.abs(t-.62)<.05)continue;disc(x0+(x1-x0)*t,y0+(y1-y0)*t+Math.sin(k*.5+p1)*.8,r*(.75+.5*Math.abs(Math.sin(k*.9+p2))),i=>{if(!keep[i]&&!water[i])wall[i]=1})}}}
+      // hills: Hegau volcanoes, Seerücken, Ottenberg, Nollen, Hörnli, Pfänder, Gehrenberg, Bodanrück
+      const hill=(lon,lat,rx,ry,rot)=>{const cx=U(lon),cy=V(lat),a0=rng()*6,co=Math.cos(rot||0),si=Math.sin(rot||0);disc(cx,cy,Math.max(rx,ry)*1.3,i=>{const dx=i%MW+.5-cx,dy=((i/MW)|0)+.5-cy,p=(dx*co+dy*si)/rx,q=(dy*co-dx*si)/ry;if(Math.hypot(p,q)<1+.2*Math.sin(3*Math.atan2(q,p)+a0)&&!keep[i]&&!water[i]&&!nearS(i%MW,(i/MW)|0,14))wall[i]=1})};
+      for(const h of[[8.815,47.775,2.6,2.6],[8.79,47.81,2.2,2.4],[8.87,47.795,2.2,2],[8.83,47.622,5,1.8,-.2],[8.995,47.622,6,2,-.1],[9.075,47.627,5,1.7,.1],[9.15,47.592,4.5,1.8,.2],[9.04,47.515,3.2,2.4],[8.94,47.4,4,5],[8.97,47.345,3,4],[8.85,47.4,4,3],[8.78,47.34,5,4],[9.16,47.37,4,3],[9.21,47.33,3.4,4],[9.79,47.535,2.6,5],[9.78,47.4,3,6],[9.5,47.39,3,4,.5],[9.45,47.375,3,2.4],[9.38,47.73,5,2.4,.2],[9.44,47.79,4,3],[9.7,47.79,4,3],[9.07,47.765,4,1.5,.6],[8.74,47.43,4,3],[9.26,47.6,2.2,1.4],[8.72,47.63,2,2]])hill(...h);
+      // forest on the hills and in patches, farmland and orchards between the villages (scenery only, never blocks)
+      for(let i=0;i<N;i++){const x=i%MW,y=(i/MW)|0;if(water[i]||wall[i]||keep[i]||BIO[i]===4)continue;let nw=0;for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3]])if(inB(x+dx,y+dy)&&wall[(y+dy)*MW+x+dx]&&BIO[(y+dy)*MW+x+dx]!==4)nw=1;if(nw||fn(x/MW,y/MH)>.67)LUSE[i]=1}
+      for(let k=0,m=0;k<9000&&m<330;k++){const w=5+(rng()*5|0),h=4+(rng()*4|0),x=2+(rng()*(MW-w-4)|0),y=2+(rng()*(V(47.4)-h)|0);let ok=!nearS(x+w/2,y+h/2,15);
+        for(let yy=y-1;ok&&yy<=y+h;yy++)for(let xx=x-1;xx<=x+w;xx++){const i=yy*MW+xx;if(water[i]||wall[i]||keep[i]||LUSE[i]||BIO[i]!==2){ok=false;break}}
+        if(!ok)continue;m++;const must=x>U(9.12)&&x<U(9.47)&&y>V(47.63)&&y<V(47.46),r=rng(),kd=r<(must?.6:.2)?3:4+(rng()*5|0);FIELDS.push([x,y,w,h,kd]);for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)LUSE[yy*MW+xx]=kd===3?3:2}
+      // bright shallows along the shore, deep blue in the middle of the lake
+      for(let i=0;i<N;i++){if(!lk[i])continue;const x=i%MW,y=(i/MW)|0;let sh=0;for(let dy=-2;dy<=2&&!sh;dy++)for(let dx=-2;dx<=2;dx++)if(inB(x+dx,y+dy)&&!water[(y+dy)*MW+x+dx]){sh=1;break}if(sh)BIO[i]=3}
     }else if(def.layout==='tropic'){
       // archipelago: noisy islands around the bases and in between, linked by sandbars
       water.fill(1);const C=[MW/2,MH/2],all=STARTS.map(p=>[p[0],p[1]]);
@@ -1041,7 +1102,7 @@ function genMap(def,seed){
     for(const[sx,sy]of STARTS){const dx=MW/2-sx,dy=MH/2-sy,d=Math.hypot(dx,dy)||1;fields.push([sx+dx/d*11+(rng()-.5)*3,sy+dy/d*11+(rng()-.5)*3,3.1,0]);
       if(def.homeOre){const a=Math.atan2(dy,dx)+(rng()<.5?1:-1)*1.1;fields.push([sx+Math.cos(a)*11,sy+Math.sin(a)*11,2.8,0])}}
     const extra=Math.round((Math.round(N/1100)+2)*(def.oreMul||1));
-    for(let i=0;i<extra;i++){for(let k=0;k<20;k++){const x=6+rng()*(MW-12),y=6+rng()*(MH-12);if(water[(y|0)*MW+(x|0)]||wall[(y|0)*MW+(x|0)])continue;const md=Math.min(...STARTS.map(([a,b])=>Math.hypot(a-x,b-y)));if(md<14)continue;
+    for(let i=0;i<extra;i++){for(let k=0;k<20;k++){const x=6+rng()*(MW-12),y=6+rng()*(MH-12);if(water[(y|0)*MW+(x|0)]||wall[(y|0)*MW+(x|0)]||PLACES.some(p=>Math.abs(p[3]-x)<p[5]/2+3&&Math.abs(p[4]-y)<p[6]/2+3))continue;const md=Math.min(...STARTS.map(([a,b])=>Math.hypot(a-x,b-y)));if(md<14)continue;
       if(def.oreMul&&fields.some(([a,b])=>Math.hypot(a-x,b-y)<7))continue;fields.push([x,y,2.6+rng()*1.6,md>26&&rng()<(def.gemP||.35)?1:0]);break}}
     const oreA=def.oreRich||1;
     for(const[ox,oy,r,gm]of fields){
@@ -1118,9 +1179,13 @@ function buildTerrain(){
   if(THEME()==='alpine'||THEME()==='tropic'){const tp=THEME()==='tropic';c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='hue';c.fillStyle=tp?'rgb(70,160,40)':'rgb(90,140,60)';c.fillRect(0,0,terrain.width,terrain.height);
     c.globalCompositeOperation='saturation';c.fillStyle=tp?'rgb(110,150,80)':'rgb(105,125,90)';c.fillRect(0,0,terrain.width,terrain.height);c.restore()}
   if(BIO)paintBiomes(c);
+  // farmland parcels: rape, wheat, meadow, ploughed soil, vines, with furrows; orchards on mown grass
+  for(const[fx,fy,fw,fh,kd]of FIELDS){const col={3:'rgba(120,160,70,.55)',4:'rgba(226,196,40,.6)',5:'rgba(204,170,92,.6)',6:'rgba(110,158,62,.55)',7:'rgba(112,82,52,.6)',8:'rgba(84,124,52,.6)'}[kd],hz=(fx+fy)%2;
+    for(let y=fy;y<fy+fh;y++)for(let x=fx;x<fx+fw;x++){const i=y*MW+x;if(rock[i]||water[i]||ore[i])continue;c.fillStyle=col;c.fillRect(x*T,y*T,T,T);if(kd===3)continue;c.fillStyle=kd===8?'rgba(40,66,24,.6)':'rgba(50,38,16,.2)';for(let k=0;k<4;k++)if(hz)c.fillRect(x*T,(y+k/4)*T,T,T*.09);else c.fillRect((x+k/4)*T,y*T,T*.09,T)}}
   // city streets (asphalt with lane marks) and sandbars
-  for(const[x0,y0,x1,y1]of ROADS){c.lineCap='butt';c.strokeStyle='rgb(58,56,54)';c.lineWidth=T*3;c.beginPath();c.moveTo(x0*T,y0*T);c.lineTo(x1*T,y1*T);c.stroke();
-    c.strokeStyle='rgba(230,200,90,.55)';c.lineWidth=3;c.setLineDash([22,18]);c.stroke();c.setLineDash([])}
+  const TG=MAP.layout==='thurgau';
+  for(const[x0,y0,x1,y1]of ROADS){c.lineCap=TG?'round':'butt';c.strokeStyle=TG?'rgb(84,82,79)':'rgb(58,56,54)';c.lineWidth=T*(TG?2.1:3);c.beginPath();c.moveTo(x0*T,y0*T);c.lineTo(x1*T,y1*T);c.stroke();
+    c.strokeStyle=TG?'rgba(240,240,236,.6)':'rgba(230,200,90,.55)';c.lineWidth=TG?2:3;c.lineCap='butt';c.setLineDash([22,18]);c.stroke();c.setLineDash([])}
   for(const[x0,y0,x1,y1]of BARS){c.lineCap='round';c.strokeStyle='rgb(222,204,160)';c.lineWidth=T*2.6;c.beginPath();c.moveTo((x0+.5)*T,(y0+.5)*T);c.lineTo((x1+.5)*T,(y1+.5)*T);c.stroke()}
   if(SNOW()){c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='saturation';c.fillStyle='rgb(128,128,128)';c.fillRect(0,0,terrain.width,terrain.height);
     c.globalCompositeOperation='screen';c.fillStyle='rgb(84,90,106)';c.fillRect(0,0,terrain.width,terrain.height);c.restore();
@@ -1149,12 +1214,17 @@ function buildTerrain(){
       const x0=dx>0?(x+1)*T:dx<0?x*T:x*T,y0=dy>0?(y+1)*T:dy<0?y*T:y*T,hor=dy!==0;
       c.fillStyle=sn||BIO&&BIO[b*MW+a]===1?'rgba(245,250,255,.95)':'rgba(214,196,150,.95)';if(hor)c.fillRect(x0,y0-(dy>0?0:T*.22),T,T*.22);else c.fillRect(x0-(dx>0?0:T*.22),y0,T*.22,T);
       c.fillStyle='rgba(230,245,255,.75)';if(hor)c.fillRect(x0,dy>0?y0-T*.07:y0,T,T*.07);else c.fillRect(dx>0?x0-T*.07:x0,y0,T*.07,T)}}
+  if(TG){// place names painted on the ground
+    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+    const lab=(s,x,y,z,it,rot)=>{c.save();c.translate(x*T,y*T);c.rotate(rot||0);c.font=(it?'italic ':'')+'700 '+z*T+'px Inter,Arial,sans-serif';if(!it){c.strokeStyle='rgba(20,24,18,.75)';c.lineWidth=T*z*.16;c.strokeText(s,0,0)}c.fillStyle=it?'rgba(235,248,255,.8)':'rgba(255,252,240,.95)';c.fillText(s,0,0);c.restore()};
+    for(const[s,x,y]of PLACES)lab(s,Math.max(s.length*.75+1,Math.min(MW-s.length*.75-1,x)),y,2.1);
+    lab('Bodensee',geoU(9.44),geoV(47.59),6.5,1,.38);lab('Überlinger See',geoU(9.135),geoV(47.762),2.2,1,-.6);lab('Untersee',geoU(8.95),geoV(47.669),1.9,1,-.35);lab('Säntis',geoU(9.3),geoV(47.293),2.1)}
 }
 // mixed maps: re-colour the desert ground per biome; each tint is masked with a softly blurred biome mask
 function paintBiomes(c){const W=terrain.width,H=terrain.height,tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const t=tmp.getContext('2d');
   const mk=document.createElement('canvas');mk.width=MW;mk.height=MH;const mc=mk.getContext('2d'),im=mc.createImageData(MW,MH);let al=new Float32Array(N),bl=new Float32Array(N);
   const sr=mulberry(MW*7+MH*13+(BIO[0]|0)),A2=N/3072;
-  for(const id of[2,3,4,5,6,1]){let any=0;for(let i=0;i<N;i++)if(BIO[i]===id){any=1;break}if(!any)continue;for(let i=0;i<N;i++)al[i]=BIO[i]===id?1:0;
+  for(const id of[2,3,4,5,6,1]){let any=0;for(let i=0;i<N;i++)if(BIO[i]===id){any=1;break}if(!any)continue;for(let i=0;i<N;i++)al[i]=BIO[i]===id||id===2&&MAP.layout==='thurgau'?1:0;
     for(let p=0;p<2;p++){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let s=0,k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<MW&&b<MH){s+=al[b*MW+a];k++}}bl[y*MW+x]=s/k}const z=al;al=bl;bl=z}
     for(let i=0;i<N;i++){im.data[i*4+3]=al[i]*255|0}mc.putImageData(im,0,0);
     t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='copy';t.drawImage(terrain,0,0);t.globalCompositeOperation='source-over';
@@ -3017,7 +3087,7 @@ function build3D(){
     let h=(Math.sin(i*.23+ph)*Math.cos(j*.19+ph2)+.6*Math.sin(i*.11+j*.13+ph2))*.22+(MAP.big?Math.sin(i*.04+ph2)*Math.cos(j*.035+ph)*.25:0);
     let rk=0,wc=0;for(const[a,b]of[[i,j],[i-1,j],[i,j-1],[i-1,j-1]]){if(inB(a,b)){if(rock[b*MW+a]&&!(LAVA&&LAVA[b*MW+a]))rk++;if(water[b*MW+a])wc++}}
     const hb=BIO?BIO[Math.min(j,MH-1)*MW+Math.min(i,MW-1)]:-1;
-    h+=rk*(MAP.layout==='roads'||hb===4?0:MAP.layout==='valleys'||hb===2&&j<MH*.36||hb===5||MAP.layout==='marc'&&hb!==4?.3:hb===1||hb===6?.2:.14);h*=clamp((zoneD(i,j)-.5)/3,0,1);if(wc)h=h*(1-wc/4)-.75*wc/4;else h=Math.max(h,-.08);HGT[j*(MW+1)+i]=h;
+    h+=rk*(MAP.layout==='roads'||hb===4?0:MAP.layout==='valleys'||hb===2&&j<MH*.36||hb===5||MAP.layout==='thurgau'?(hb===1?.42:.26):MAP.layout==='marc'&&hb!==4?.3:hb===1||hb===6?.2:.14);h*=clamp((zoneD(i,j)-.5)/3,0,1);if(wc)h=h*(1-wc/4)-.75*wc/4;else h=Math.max(h,-.08);HGT[j*(MW+1)+i]=h;
   }
   const tg=new THREE.PlaneGeometry(MW,MH,MW,MH);tg.rotateX(-Math.PI/2);tg.translate(MW/2,0,MH/2);
   const p=tg.attributes.position;for(let k=0;k<p.count;k++){p.setY(k,hAt(p.getX(k),p.getZ(k)))}tg.computeVertexNormals();
@@ -3031,7 +3101,7 @@ function build3D(){
   const sk=new THREE.Mesh(new THREE.PlaneGeometry(900,900),fogify(new THREE.MeshStandardMaterial({color:sn?'#b9c3ce':BIO?'#2c6f94':th==='desert'?'#7a6446':'#4d6a3c',roughness:1})));sk.rotation.x=-Math.PI/2;sk.position.set(MW/2,-.2,MH/2);R.world.add(sk);
   R.water=null;
   if(hasWater){R.waterN=R.waterN||waterNormalTex();R.waterN.repeat.set(MW/5,MH/5);
-    R.waterMat=fogify(new THREE.MeshStandardMaterial({color:th==='tropic'?'#1fb0bf':MAP.layout==='marc'?'#27a9d4':sn?'#2a7fb0':'#1f78a8',roughness:.28,metalness:.15,transparent:true,opacity:MAP.layout==='marc'?.55:.62,normalMap:R.waterN,normalScale:new THREE.Vector2(.3,.3)}));
+    R.waterMat=fogify(new THREE.MeshStandardMaterial({color:th==='tropic'?'#1fb0bf':MAP.layout==='marc'?'#27a9d4':MAP.layout==='thurgau'?'#2390c4':sn?'#2a7fb0':'#1f78a8',roughness:.28,metalness:.15,transparent:true,opacity:MAP.layout==='marc'?.55:.62,normalMap:R.waterN,normalScale:new THREE.Vector2(.3,.3)}));
     const wg=new THREE.PlaneGeometry(MW,MH);wg.rotateX(-Math.PI/2);const wm=new THREE.Mesh(wg,R.waterMat);wm.position.set(MW/2,-.16,MH/2);wm.receiveShadow=true;wm.renderOrder=2;R.world.add(wm);R.water=wm}
   // rocks and ruins
   const rocks=[],ruins=[];const lavas=[];for(let i=0;i<N;i++)if(rock[i]){if(LAVA&&LAVA[i]){lavas.push(i);continue}if(city||BIO&&BIO[i]===4||hash(i,99)<.06)ruins.push(i);else rocks.push(i)}
@@ -3046,6 +3116,7 @@ function build3D(){
   if(lavas.length){if(!R.mats.lava)R.mats.lava=fogify(new THREE.MeshBasicMaterial({color:'#ffffff'}));const lg=new THREE.BoxGeometry(1,.06,1),lim=mkCI(lg,R.mats.lava,false,false);
     for(const i of lavas){const x=i%MW,z=(i/MW)|0;o.position.set(x+.5,-.1,z+.5);o.rotation.set(0,0,0);o.scale.set(1.02,1,1.02);o.updateMatrix();const v=hash(i,5);if(v<.22)c.setRGB(.32,.07,.02);else c.setRGB(.88,.2+v*.22,.03);ciAdd(lim,x,z,o.matrix,c)}ciBuild(lim)}
   const rug=new THREE.BoxGeometry(1,1,1),ruim=mkCI(rug,R.mats.ruin,true,true);let nr=0;
+  if(MAP.layout==='thurgau')thurgau3D(ruins);
   if(city||BIO){// city blocks: aligned buildings of 2x2 / 3x3 tiles with their own height and colour, some collapsed to rubble
     const rest=[];for(const i of ruins){if(!city&&BIO[i]!==4){rest.push(i);continue}const x=i%MW,z=(i/MW)|0,bk=hash((x/3|0)*977+(z/3|0),31),col=hash(i,33)<(MAP.chaos?.32:.14);
       const hh=col?.15+hash(i,34)*.35:.5+bk*bk*2.6;o.position.set(x+.5,hAt(x+.5,z+.5)+hh/2-.05,z+.5);o.rotation.set(col?(hash(i,35)-.5)*.4:0,col?hash(i,36):0,0);o.scale.set(col?.7:.96,hh,col?.6:.96);o.updateMatrix();
@@ -3056,7 +3127,7 @@ function build3D(){
   ciBuild(ruim);
   // scrub, cacti, dead trees
   const spots=[],cacti=[];for(let i=0;i<N;i++){if(rock[i]||water[i]||ore[i]||oil[i])continue;const x=i%MW,y=(i/MW)|0;if(G.teams.some(t=>Math.abs(t.start[0]-x)<8&&Math.abs(t.start[1]-y)<8))continue;
-    if(BIO&&(BIO[i]===4||BIO[i]===5&&hash(i,43)<.7))continue;let nr2=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(inB(a,b)&&(rock[b*MW+a]||water[b*MW+a]))nr2++}if((nr2&&hash(i,40)<.45)||hash(i,41)<(BIO&&BIO[i]===2&&y>MH*.3?.2:.025))spots.push(i);else if(hash(i,42)<.012)cacti.push(i)}
+    if(BIO&&(BIO[i]===4||BIO[i]===5&&hash(i,43)<.7))continue;let nr2=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(inB(a,b)&&(rock[b*MW+a]||water[b*MW+a]))nr2++}if(LUSE&&LUSE[i]>1)continue;if((nr2&&hash(i,40)<.45)||hash(i,41)<(LUSE?LUSE[i]===1?.42:.015:BIO&&BIO[i]===2&&y>MH*.3?.2:.025))spots.push(i);else if(hash(i,42)<.012)cacti.push(i)}
   const bg=new THREE.IcosahedronGeometry(.16,0);const bim=mkCI(bg,R.mats.bush,true,false);let nb=0;
   for(const i of spots){const x=i%MW,z=(i/MW)|0;for(let k=0;k<2;k++){const s=.6+hash(i,k+50)*.9;o.position.set(x+hash(i,k+51),hAt(x+.5,z+.5)+.05,z+hash(i,k+52));o.rotation.set(0,hash(i,k+53)*6,0);o.scale.set(s,s*.7,s);o.updateMatrix();
     const v=.7+hash(i,k+54)*.5,sb=BIO?BIO[i]:-1;if(sb===5)c.setRGB(.16*v,.15*v,.14*v);else if(sb===6)c.setRGB(.34*v,.24*v,.13*v);else if(sn||sb===1)c.setRGB(.42*v,.46*v,.5*v);else if(sb<0?th!=='desert':sb!==0)c.setRGB(.16*v,.32*v,.12*v);else c.setRGB(.33*v,.3*v,.15*v);ciAdd(bim,x,z,o.matrix,c);nb++}}
@@ -3092,6 +3163,32 @@ function build3D(){
   R.oreSum=-1;updateOre3D();
   if(R.ghost)R.scene.remove(R.ghost);R.ghost=null;R.ghostType=null;
 }
+// Thurgau map: gabled houses with windows, a church per town, apple orchards, the Säntis mast and the Lindau lighthouse
+function thurgau3D(ruins){
+  if(!R.mats.pine)R.mats.pine=fogify(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,flatShading:true}));
+  const M=R.mats.pine,o=new THREE.Object3D(),c=new THREE.Color(),rest=[],hs=[];for(const i of ruins)(BIO[i]===4?hs:rest).push(i);ruins.length=0;for(const i of rest)ruins.push(i);
+  const body=new THREE.BoxGeometry(1,1,1);body.translate(0,.5,0);
+  const sh=new THREE.Shape();sh.moveTo(-.6,0);sh.lineTo(.6,0);sh.lineTo(0,.62);sh.lineTo(-.6,0);const roof=new THREE.ExtrudeGeometry(sh,{depth:1.14,bevelEnabled:false});roof.translate(0,0,-.57);
+  const wins=[];for(const z of[-.28,.28])for(const s of[-1,1]){const w=new THREE.PlaneGeometry(.2,.26);w.rotateY(s*Math.PI/2);w.translate(s*.506,.55,z);wins.push(w);const w2=new THREE.PlaneGeometry(.2,.26);if(s<0)w2.rotateY(Math.PI);w2.translate(z,.55,s*.506);wins.push(w2)}
+  const cone=new THREE.ConeGeometry(.5,1,4);cone.rotateY(Math.PI/4);cone.translate(0,.5,0);
+  const tr=new THREE.CylinderGeometry(.04,.055,.3,5);tr.translate(0,.15,0);const cr=new THREE.IcosahedronGeometry(.27,0);cr.translate(0,.48,0);
+  const ap=[];for(let k=0;k<7;k++){const a=k*2.4,g=new THREE.OctahedronGeometry(.045,0);g.translate(Math.cos(a)*.24,.5+.12*Math.sin(k*1.9),Math.sin(a)*.24);ap.push(g)}
+  const B=mkCI(body,M,true,true),RF=mkCI(roof,M,true,false),W=mkCI(mergeG(wins),M,false,false),SP=mkCI(cone,M,true,false),TK=mkCI(tr,M,false,false),CR=mkCI(cr,M,true,false),AP=mkCI(mergeG(ap),M,false,false);
+  const put=(ci,x,y,z,ry,sx,sy,sz,r,g,b)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();c.setRGB(r,g,b);ciAdd(ci,x,z,o.matrix,c)};
+  const tree=(x,z,s,k)=>{const y=hAt(x,z),v=.8+hash(k,72)*.35;put(TK,x,y,z,0,s,s,s,.2,.13,.08);put(CR,x,y,z,hash(k,71)*6,s,s,s,.12*v,.27*v,.07*v);put(AP,x,y,z,hash(k,73)*6,s,s,s,.75,.06,.04)};
+  const church=new Set();for(const p of PLACES){let bi=-1,bd=1e9;for(const i of hs){const d=Math.hypot(i%MW+.5-p[3],((i/MW)|0)+.5-p[4]);if(d<bd){bd=d;bi=i}}if(bd<9)church.add(bi)}
+  for(const i of hs){const x=i%MW+.5,z=((i/MW)|0)+.5,y=hAt(x,z)-.04;
+    if(church.has(i)){put(B,x,y,z,0,.62,2.1,.62,.9,.88,.82);put(SP,x,y+2.1,z,0,1.05,1.5,1.05,...(hash(i,38)<.4?[.2,.42,.34]:[.42,.13,.07]));put(W,x,y+1.2,z,0,.63,.8,.63,.08,.07,.06);continue}
+    if(hash(i,33)<.13){tree(x,z,1.25,i);continue}
+    const h=.42+hash(i,31)*.5,ry=hash((i%MW/4|0)*977+((i/MW/4)|0),32)<.5?0:Math.PI/2,v=.85+hash(i,37)*.2,hc=hash(i,38),wc=hc<.5?[.86,.83,.76]:hc<.72?[.84,.7,.46]:hc<.86?[.42,.27,.16]:[.72,.5,.42],sx=.72+hash(i,34)*.12,rv=.8+hash(i,39)*.4;
+    put(B,x,y,z,ry,sx,h,.84,wc[0]*v,wc[1]*v,wc[2]*v);put(W,x,y,z,ry,sx,h,.84,.09,.1,.12);put(RF,x,y+h,z,ry,sx,.72,.84,.27*rv,.085*rv,.05*rv)}
+  // orchards: straight rows of apple trees
+  for(const[fx,fy,fw,fh,kd]of FIELDS){if(kd!==3)continue;for(let y=fy;y<fy+fh;y++)for(let x=fx;x<fx+fw;x++){const i=y*MW+x;if((x-fx)%2||rock[i]||water[i]||ore[i]||oil[i])continue;tree(x+.5,y+.5,1.15+hash(i,70)*.3,i)}}
+  // Säntis mast on the summit, lighthouse at the Lindau harbour entrance
+  const tower=(x,z,h,w,cols)=>{const y=hAt(x,z)-.1;for(let k=0;k<cols.length;k++)put(B,x,y+h*k/cols.length,z,0,w*(1-k*.1),h/cols.length,w*(1-k*.1),...cols[k])},RD=[.75,.07,.05],WH=[.92,.92,.9];
+  tower(geoU(9.335),geoV(47.287),4.6,.42,[WH,WH,RD,WH,RD,WH]);
+  {const x=geoU(9.672),z=geoV(47.539);tower(x,z,2,.5,[WH,WH,WH]);put(SP,x,hAt(x,z)+1.9,z,0,.6,.5,.6,.2,.36,.5)}
+  for(const ci of[B,RF,W,SP,TK,CR,AP])ciBuild(ci)}
 const MERGEC=new Map();
 function optimizeModel(g,key){
   const keep=new Set();const add=v=>{if(v&&v.isObject3D)keep.add(v);else if(Array.isArray(v))v.forEach(add)};for(const k in g.userData)add(g.userData[k]);
