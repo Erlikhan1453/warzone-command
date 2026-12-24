@@ -2419,7 +2419,11 @@ function envTex(){const r=R.renderer,pm=new THREE.PMREMGenerator(r),sc=new THREE
     vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec3 vP;void main(){vec3 d=normalize(vP);float h=d.y;vec3 top=vec3(.42,.56,.78),hor=vec3(.92,.82,.66),gr=vec3(.26,.21,.16);vec3 c=h>0.?mix(hor,top,pow(h,.55)):mix(hor,gr,pow(-h,.35));c+=vec3(4.,3.4,2.6)*pow(max(dot(d,normalize(vec3(-.6,.75,-.4))),0.),90.);gl_FragColor=vec4(c,1.);}'})));
   const rt=pm.fromScene(sc,.01);pm.dispose();return rt.texture}
-function smat(key,o){if(!MATS[key]){const m=new THREE.MeshStandardMaterial(o),n=nrmFor(key);if(n){m.userData.nrm=n;m.normalScale=new THREE.Vector2(.55,.55);if(quality<2)m.normalMap=n}const ei=envK(key);if(ei&&R&&R.envT){m.userData.env=ei;m.envMapIntensity=ei;if(quality<2)m.envMap=R.envT}MATS[key]=fogify(m)}return MATS[key]}
+// grime: lower parts of vehicles, soldiers and buildings pick up dust and mud (albedo only, no extra pass)
+const NODIRT=/^(glass|red|greenL|amber|whiteL|glow|oreGlow|gemGlow|laserR|ionM|hull|deck|oilM|teamg|crossG|railGlow|protoGlow|eliteGold)/;
+function dirtify(m){const ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float dg=(1.-smoothstep(.02,.34,vWPos.y))*.5;diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.64,.5),dg);}')};
+  m.customProgramCacheKey=()=>'fogifyDirt'}
+function smat(key,o){if(!MATS[key]){const m=new THREE.MeshStandardMaterial(o),n=nrmFor(key);if(n){m.userData.nrm=n;m.normalScale=new THREE.Vector2(.55,.55);if(quality<2)m.normalMap=n}const ei=envK(key);if(ei&&R&&R.envT){m.userData.env=ei;m.envMapIntensity=ei;if(quality<2)m.envMap=R.envT}MATS[key]=fogify(m);if(!NODIRT.test(key))dirtify(m)}return MATS[key]}
 function teamMat(t){const c=TC[t];return smat('team'+c.id,{color:c.main,roughness:.5,metalness:.3})}
 function teamDark(t){const c=TC[t];return smat('teamd'+c.id,{color:c.dark,roughness:.55,metalness:.35})}
 function teamGlow(t){const c=TC[t];return smat('teamg'+c.id,{color:c.light,emissive:c.main,emissiveIntensity:1.4,roughness:.3})}
@@ -3194,7 +3198,7 @@ function tintTex(src,t,k){const im=src.image,w=im.width,h=im.height,c=document.c
 function teamTint(g,t){if(!TC[t])return g;const sw=new Map();
   g.traverse(m=>{if(!m.isMesh||Array.isArray(m.material))return;const src=m.material;let key=null;for(const k in MATS)if(MATS[k]===src){key=k;break}
     if(!key||!(key in TTK))return;let nm=sw.get(src);if(!nm){const ck='tt'+key+TC[t].id;nm=MATS[ck];
-      if(!nm){nm=fogify(src.clone());const k=TTK[key];if(src.map)nm.map=tintTex(src.map,t,k);else{const a=src.color.clone(),b=new THREE.Color(TC[t].main).multiplyScalar(.82);nm.color.copy(a.lerp(b,k))}
+      if(!nm){nm=fogify(src.clone());if(!NODIRT.test(key))dirtify(nm);const k=TTK[key];if(src.map)nm.map=tintTex(src.map,t,k);else{const a=src.color.clone(),b=new THREE.Color(TC[t].main).multiplyScalar(.82);nm.color.copy(a.lerp(b,k))}
         if(nm.emissive&&!(src.emissiveIntensity>0&&src.emissive&&src.emissive.getHex())){nm.emissive=new THREE.Color(TC[t].main);nm.emissiveIntensity=.07}
         nm.userData=src.userData;MATS[ck]=nm}sw.set(src,nm)}m.material=nm});return g}
 function protoGlow(par,x,y,z,s=1){const gl=smat('protoGlow',{color:'#aef0ff',emissive:'#29c4ff',emissiveIntensity:2,roughness:.3});addM(par,box(.05*s,.05*s,.05*s),gl,x,y,z,false)}
@@ -3717,7 +3721,7 @@ function updateLighting(dt){
   R.scene.background.copy(c);R.scene.fog.color.copy(c);
   if(R.outPass)R.outPass.uniforms.grade.value.set(1+.08*dusk-.1*(1-day),1-.02*dusk-.04*(1-day),1-.12*dusk+.12*(1-day));
   R.renderer.toneMappingExposure=.9+.25*(1-day);
-  R.night=1-day;
+  R.night=1-day;{const gm=R.mats&&R.mats.glass;if(gm){const e=.5+R.night*1.5;if(Math.abs(gm.emissiveIntensity-e)>.02){gm.emissiveIntensity=e;gm.emissive.setRGB(.1+R.night*.9,.29+R.night*.5,.38-R.night*.1)}}}
   if(sk>.05&&quality<2){const n=Math.round(dt*90*sk);for(let i=0;i<n;i++){const a=cam.yaw,dx=rnd(-1,1)*cam.z*.9,dz=rnd(-1,1)*cam.z*.6,x=cam.x/T+dx,z=cam.y/T+dz;
     emit(R.smoke,x,gY(x,z)+rnd(.2,2.5),z,6+rnd(0,3),rnd(-.2,.3),2+rnd(0,2),rnd(1.2,2.2),rnd(.6,1.2),rnd(1.6,3),SNOW()?[.9,.93,.97]:[.62,.5,.33],SNOW()?[.95,.97,1]:[.7,.58,.4],.22*sk,0,1)}}
 }
