@@ -11,8 +11,8 @@ try{q=new URLSearchParams(location.search).get('fest')}catch(e){}
 if(q==='weihnachten'||q==='neujahr')fest=q;else if(q==='aus')fest=null;
 if(!fest)return;
 var TXT={
-  weihnachten:{t:'Frohe Weihnachten, <em>Orhan!</em>',p:'Danke, dass du als Testspieler immer an vorderster Front stehst. Heute gilt Waffenruhe: Die Panzer tragen Mütze, der Nachschub besteht aus Guetzli.',s:'Schöne Festtage auch an alle anderen Kommandanten!'},
-  neujahr:{t:'Gutes neues Jahr, <em>Orhan!</em>',p:'Danke für jede Testrunde. Auf volle Erzlager, kurze Bauzeiten und viele Siege im neuen Jahr.',s:'Alles Gute auch an alle anderen Kommandanten!'}
+  weihnachten:{t:'Frohe Weihnachten, <em>Orhan und Marc!</em>',p:'Danke, dass ihr als Testspieler an vorderster Front steht. Heute gilt Waffenruhe, und der Nachschub besteht aus Guetzli.',s:'Schöne Festtage auch an alle anderen Kommandanten!'},
+  neujahr:{t:'Gutes neues Jahr, <em>Orhan und Marc!</em>',p:'Danke für jede Testrunde. Auf volle Erzlager, kurze Bauzeiten und viele Siege im neuen Jahr.',s:'Alles Gute auch an alle anderen Kommandanten!'}
 }[fest];
 
 var css=document.createElement('style');
