@@ -2886,6 +2886,11 @@ function hqNat(g,id,mm,over,tm,td,tg,fm,team){const PI=Math.PI,tl=over||(id==='j
       for(const o of[.45,.75]){A(geo('cnLan',()=>{const q=new THREE.SphereGeometry(.055,10,8);q.scale(1,.8,1);return q}),lan,X+s*o,.92,Z+.82,false);A(cyl(.022,.022,.1,8),gold,X+s*o,.92,Z+.82,false)}}
     radar(.5,.32,.42,.62);gun(2.5,.32,.5);gun(2.52,.32,1.9);
   }}
+// national flag on a few large buildings (headquarters and barracks bring their own); troops carry none
+const FLAGB=new Set(['factory','airfield','shipyard','tech','alpfort']);
+function natFlagB(g,type,team){const d=BDEF[type];if(!FLAGB.has(type)||g.userData.flag)return g;const W=d.w,D=d.h,M=R.mats,sm=W<2,h=sm?.95:W<3?1.45:1.7,w=sm?.4:W<3?.62:.72,x=W-.09,z=D-.09;
+  addM(g,cyl(.045,.055,.05,8),M.concrete2,x,sm?.1:.17,z,false);addM(g,cyl(.012,.016,h,6),M.white,x,h/2+.08,z);addM(g,sph(.028,8),teamGlow(team),x,h+.09,z,false);
+  const f=new THREE.Group();f.position.set(x,h+.05-w/3,z);addM(f,clothG(w,+(w*2/3).toFixed(3)),flagMat(natOf(team)),0,0,0);g.add(f);g.userData.flag=f;return g}
 // units only one country can build
 function natUnit(type,team){const Mt=R.mats,box=vbox,tm=teamMat(team),tg=teamGlow(team),PI=Math.PI;
   const fin=g=>{g.userData.sel.scale.setScalar(UDEF[type].r/T+.12);return g};
@@ -3780,7 +3785,7 @@ function render(){
   if(!G.paused&&R.nmod.length)stepNatModels(dt*G.speed);
   const alive=new Set();R.selS=new Set(G.sel);
   for(const b of G.buildings){let o=b.o3;
-    if(!o){o=b.o3=optimizeModel(teamTint(makeBuilding(b.type,b.team),b.team),'b'+b.type+'|'+natOf(b.team));let y=-9;for(const[a,c]of[[b.tx,b.ty],[b.tx+b.w,b.ty],[b.tx,b.ty+b.h],[b.tx+b.w,b.ty+b.h]])y=Math.max(y,hAt(a,c));o.position.set(b.tx,Math.max(y,-.1),b.ty);o.userData.ent=b;R.world.add(o);R.ents.add(b)}
+    if(!o){o=b.o3=optimizeModel(teamTint(natFlagB(makeBuilding(b.type,b.team),b.type,b.team),b.team),'b'+b.type+'|'+natOf(b.team));let y=-9;for(const[a,c]of[[b.tx,b.ty],[b.tx+b.w,b.ty],[b.tx,b.ty+b.h],[b.tx+b.w,b.ty+b.h]])y=Math.max(y,hAt(a,c));o.position.set(b.tx,Math.max(y,-.1),b.ty);o.userData.ent=b;R.world.add(o);R.ents.add(b)}
     alive.add(b);o.visible=ally(b.team,ME)||bSeen(b);if(!o.visible)continue;const ud=o.userData;
     if(!b.done){o.scale.y=.08+.92*b.bp;
       if(!ud.scaf){const eg=new THREE.EdgesGeometry(new THREE.BoxGeometry(b.w-.1,1.5,b.h-.1));ud.scaf=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:'#e8b84a',transparent:true,opacity:.75}));ud.scaf.position.set(b.w/2,.75,b.h/2);o.add(ud.scaf);
