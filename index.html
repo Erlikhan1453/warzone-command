@@ -3672,7 +3672,7 @@ function render(){
     const x=u.x/T,z=u.y/T;let y=gY(x,z);const ud=o.userData,alt=airAlt(u);
     if(alt){y=Math.max(y,0)+alt+Math.sin(t*2+u.id)*.06}
     if(ud.ship)y=(ud.sub?-.22:-.17)+Math.sin(t*1.6+u.id)*.025;
-    o.position.set(x,y,z);const body=ud.body;body.rotation.y=-u.angle;
+    o.position.set(x,y,z);const body=ud.body;if(!ud.sl&&!alt&&!ud.ship)body.rotation.y=-u.angle;
     const moved=Math.hypot(u.x-ud.px,u.y-ud.py);
     if(alt||ud.ship){if(!ud.ro){body.rotation.order='YZX';ud.ro=1}   // bank into the turn, nose down when speeding up, nose up when braking
       const sp=moved/Math.max(dt,.001)/(G.speed||1),ac=clamp((sp-(ud.sp||0))/u.spd,-1,1);ud.sp=(ud.sp||0)+(sp-(ud.sp||0))*Math.min(1,dt*4);const f=Math.min(1.1,ud.sp/u.spd);
@@ -3681,7 +3681,7 @@ function render(){
       if(ud.ship){pz=.035*f*(u.d.speed>80?1.8:1)+ac*.05+Math.sin(t*1.1+u.id*2)*.025;px=clamp(-ud.yr*f*.09,-.14,.14)+Math.sin(t*1.3+u.id)*.03}
       else if(cp){pz=-.13*f-ac*.22;px=clamp(ud.yr*(.05+f*.12),-.4,.4)+Math.sin(t*1.3+u.id)*.03*(1.2-f)}
       else{pz=-.03*f-ac*(sl?.05:.1);px=clamp(ud.yr*f*(sl?.16:.32),sl?-.3:-.8,sl?.3:.8)+Math.sin(t*1.1+u.id)*.02}
-      const k=Math.min(1,dt*6);ud.bz=(ud.bz||0)+(pz-(ud.bz||0))*k;ud.bx=(ud.bx||0)+(px-(ud.bx||0))*k;body.rotation.z=ud.bz;body.rotation.x=ud.bx}
+      const k=Math.min(1,dt*6);ud.bz=(ud.bz||0)+(pz-(ud.bz||0))*k;ud.bx=(ud.bx||0)+(px-(ud.bx||0))*k;body.rotation.set(ud.bx,-u.angle,ud.bz)}
     else if(!alt&&u.d.armor!=='inf'){const sp=moved/Math.max(dt,.001),ac=sp-(ud.sp||0);ud.sp=(ud.sp||0)+ac*Math.min(1,dt*5);ud.pt=(ud.pt||0)+(clamp(ac*.0032,-.06,.06)-(ud.pt||0))*Math.min(1,dt*4);
       let rk=0,th=0;if(ud.turret){rk=Math.max(0,1-(G.time-(u.fireT??-99))/.32);rk*=rk;th=ud.turret.rotation.y;ud.turret.position.x=ud.tx0-Math.cos(th)*rk*.04;ud.turret.position.z=Math.sin(th)*rk*.04}
       if(!ud.ro){body.rotation.order='YZX';ud.ro=1}const ca=Math.cos(u.angle),sa=Math.sin(u.angle),Lh=u.d.r/T*.8,Wh=Lh*.62;
@@ -3711,8 +3711,11 @@ function render(){
     if(ud.sl){let fd=u.tAngle-(ud.fa??u.tAngle);fd=Math.atan2(Math.sin(fd),Math.cos(fd));ud.fa=(ud.fa??u.tAngle)+fd*Math.min(1,dt*13);   // turns round instead of flipping
       const sp=moved/Math.max(dt,.001);ud.sp=(ud.sp||0)+(sp-(ud.sp||0))*Math.min(1,dt*9);const f=clamp(ud.sp/28,0,1),ago=t-(u.fireT??-99),rc=ago<.2&&ago>=0?1-ago/.2:0,br=ago<1.6&&ago>=0?1-f:0;
       ud.gt=(ud.gt===undefined?u.id*1.7:ud.gt)+moved/T*10.5/body.scale.x*1.2;const s=Math.sin(ud.gt),a=s*.72*f;
-      ud.sl[0].rotation.z=a+br*.26;ud.sl[1].rotation.z=-a-br*.26;
-      body.rotation.y=-ud.fa+s*.07*f;body.rotation.z=-.13*f+rc*.1-br*.05+Math.sin(t*1.7+u.id)*.012*(1-f);body.position.y=Math.abs(Math.cos(ud.gt))*.028*f-.02*f-br*.006}
+      const lf=BAT.nu>220&&o.position.distanceToSquared(R.camera.position)>144;   // huge armies far away: one plain leg mesh instead of two striding ones
+      if(lf!==!!ud.lf){ud.lf=lf;if(!ud.lfm){const m=ud.lfm=new THREE.Mesh(geo('legFar',()=>{const p=[-1,1].map(q=>{const g=new THREE.BoxGeometry(.055,.15,.05);g.translate(0,.075,q*.04);return g});return mergeG(p)}),ud.sl[0].children.find(c=>c.position.x===0&&c.position.y<0).material);m.receiveShadow=true;m.updateMatrix();m.matrixAutoUpdate=false}
+        if(lf){body.remove(...ud.sl);body.add(ud.lfm)}else{body.remove(ud.lfm);body.add(...ud.sl)}}
+      if(!lf){ud.sl[0].rotation.z=a+br*.26;ud.sl[1].rotation.z=-a-br*.26}
+      if(lf)body.rotation.y=-ud.fa;else body.rotation.set(0,-ud.fa+s*.07*f,-.13*f+rc*.1-br*.05+Math.sin(t*1.7+u.id)*.012*(1-f));body.position.y=Math.abs(Math.cos(ud.gt))*.028*f-.02*f-br*.006}
     if(ud.ore){const lf=clamp(u.harv.load/HCAP,0,1);ud.ore.visible=lf>0;ud.ore.scale.y=Math.max(.01,lf);ud.ore.position.y=ud.oreY!==undefined?ud.oreY+ud.oreDy*(lf-1):.42+.1*lf;ud.ore.material=u.harv.val>u.harv.load*1.3?R.mats.gemGlow:R.mats.oreGlow}
     if(ud.conv){const on=u.harv.state==='mine';ud.cvT=((ud.cvT||0)+(on?dt*.9:0))%1;ud.conv.forEach((b,i)=>{b.visible=on;const k=(ud.cvT+i/3)%1;b.position.x=.32-k*.64;b.rotation.y+=dt*3})}
     if(ud.bin){const un=u.harv.state==='unload'&&u.harv.load>0,tg=un?.62:0;ud.bin.rotation.z+=(tg-ud.bin.rotation.z)*Math.min(1,dt*2.5);
