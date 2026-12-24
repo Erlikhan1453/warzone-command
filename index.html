@@ -5090,6 +5090,82 @@ $('#lobbyMusBtn').onclick=e=>{e.stopPropagation();LM.on=!LM.on;try{localStorage.
 // browsers only allow sound after a touch: the first tap on the start screen starts the music
 document.addEventListener('pointerdown',()=>{if(inLobby()){audioInit();try{clipInit()}catch(e){}}if(LM.on&&inLobby()&&!LM.playing){audioInit();setTimeout(()=>lobbyMusic(inLobby()),60)}},{passive:true});
 setInterval(()=>lobbyMusic(inLobby()&&!(G&&G.intro)),400);
+// ---------- quiet engine sounds: one looping voice per kind of vehicle, never one per vehicle ----------
+// A thousand tanks cost the same as one: all units of a kind share a loop (volume, side and pitch follow the group), at most ENGMAX loops run.
+const ENGMAX=6,ENGSR=22050,ENGL=ENGSR*2,ENGPCM={},ENGBUF={},ENG_ON=()=>G&&!G.intro&&!G.paused&&!G.over&&!G.fin&&SND.on&&!document.hidden;
+// type: [kind of engine, pitch, loudness]
+const ENGT={scout:['jeep',1.08,1],buggy:['jeep',.94,1.1],
+  ifv:['truck',1.1,1],mechanic:['truck',1.2,.85],caesar:['truck',.95,1.1],hyper:['truck',.86,1.15],mlrs:['truck',1,1.05],
+  tank:['tank',1,1],flametank:['tank',.94,1],aa:['tank',1.16,.85],arty:['tank',.9,1],shcar:['tank',1.08,.9],donner:['tank',.84,1.15],drache:['tank',.88,1.1],
+  titan:['heavy',.9,1.25],mcv:['heavy',1.12,1.05],harvester:['harv',1,1],
+  stealth:['volt',.82,.55],railtank:['volt',.92,.9],lasertank:['volt',1.06,.9],ttank:['volt',1.16,.95],tcar:['volt',.76,1.05],
+  mecha:['walk',1,1],hover:['fan',1,1],heli:['rotor',1.06,1],gunheli:['rotor',.88,1.2],
+  drone:['drone',1.1,.8],tdrone:['drone',.92,.85],uav:['prop',1.25,.8],bomber:['prop',.8,1.1],jet:['jet',1.05,1],raptor:['jet',.88,.8],
+  boat:['boat',1,1],gunship:['ship',1.08,1],frigate:['ship',.92,1.1],sub:['sub',1,.7]};
+// kind: [level, share of the level when standing still, pitch gained from standing to full speed]
+const ENGK={jeep:[.9,.2,.45],truck:[1,.22,.35],tank:[1,.24,.3],heavy:[1.1,.26,.25],harv:[.9,.24,.25],volt:[.75,.16,.5],walk:[.9,.08,.2],fan:[.9,.35,.25],
+  rotor:[1.05,.75,.08],drone:[.6,.7,.2],prop:[.85,.7,.12],jet:[.85,.6,.25],boat:[.95,.18,.45],ship:[1,.3,.2],sub:[.7,.4,.15]};
+// builds a seamless two-second loop (everything wraps around its end)
+function engBake(k){const L=ENGL,o=new Float32Array(L),W=2*Math.PI/ENGSR;let s=k.length*7919+k.charCodeAt(0)*131+k.charCodeAt(1);const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/2147483648-1};
+  // combustion strokes: short damped knocks, every cylinder a little different
+  const fire=(f,res,hiss,cyl)=>{const n=Math.round(f*2),cv=Array.from({length:cyl},()=>1+rnd()*.28);for(let i=0;i<n;i++){const at=Math.floor((i+rnd()*.03)*L/n)+L,a=cv[i%cyl]*(1+rnd()*.1);
+    for(const[fr,dc,am]of res){const len=Math.min(L,Math.floor(ENGSR*dc*5)),dk=Math.exp(-1/(ENGSR*dc));let e=am*a;for(let j=0;j<len;j++){o[(at+j)%L]+=Math.sin(fr*W*j)*e;e*=dk}}
+    if(hiss){let e=hiss*a,lp=0;for(let j=0;j<900;j++){lp+=(rnd()-lp)*.35;o[(at+j)%L]+=lp*e;e*=.994}}}};
+  const hum=(f,am,mf=0,md=0)=>{f=Math.round(f*2)/2;for(let i=0;i<L;i++)o[i]+=Math.sin(f*W*i)*am*(1+md*Math.sin(mf*W*i))};
+  // filtered air, optionally pulsing mf times per second (rotor blades, tracks, fans)
+  const air=(f,q,am,mf=0,sh=1)=>{const n=new Float32Array(L);for(let i=0;i<L;i++)n[i]=rnd();const w=f*W,al=Math.sin(w)/(2*q),a0=1+al,b=al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
+    for(let r=0;r<2;r++)for(let i=0;i<L;i++){const y=b*n[i]-b*x2-a1*y1-a2*y2;x2=x1;x1=n[i];y2=y1;y1=y;if(r)o[i]+=y*am*(mf?Math.pow(.5+.5*Math.cos(mf*W*i),sh):1)}};
+  switch(k){
+    case 'jeep':fire(76,[[190,.008,.8],[430,.005,.45],[900,.003,.2]],.25,4);air(1500,.7,.12);break;
+    case 'truck':fire(46,[[125,.013,1],[310,.007,.55],[820,.003,.25]],.4,6);hum(690,.035,3,.3);air(700,.7,.15);break;
+    case 'tank':fire(34,[[95,.018,1],[235,.011,.7],[520,.005,.3]],.45,12);air(1900,3,.5,11,6);air(420,.8,.35);break;
+    case 'heavy':fire(24,[[70,.026,1.1],[170,.016,.8],[390,.007,.35]],.55,12);air(1300,3,.6,6,7);air(300,.8,.45);break;
+    case 'harv':fire(30,[[110,.016,1],[270,.009,.6]],.35,6);air(950,2,.55,7,3);hum(415,.05,7,.5);break;
+    case 'volt':hum(210,.3);hum(420,.2,5,.2);hum(1260,.07,3,.4);hum(1267,.05);air(1900,3,.35,11,6);air(500,.7,.2);break;
+    case 'walk':hum(330,.12,2,.8);hum(660,.06,2,.8);air(260,1.2,1.6,3,14);air(1700,3,.4,3,20);break;
+    case 'fan':air(520,.8,1,31,.6);air(1400,.7,.4);hum(155,.16);hum(310,.1,31,.3);break;
+    case 'rotor':air(230,.9,1.7,11,4);air(800,.8,.6,11,5);hum(620,.035);air(2200,1,.08);break;
+    case 'drone':for(const[f,a]of[[196,.2],[203,.2],[392,.16],[407,.16],[790,.07],[812,.07]])hum(f,a);air(1800,1,.12);break;
+    case 'prop':fire(58,[[150,.01,.9],[360,.006,.5]],.2,3);hum(116,.25);hum(232,.16,2,.2);air(900,.8,.15,29,1);break;
+    case 'jet':air(480,.6,.9);air(1500,.8,.45);hum(1840,.03,1,.3);hum(1853,.025);break;
+    case 'boat':fire(66,[[165,.009,.9],[380,.006,.5]],.3,2);air(900,.6,.5,2,1);break;
+    case 'ship':fire(18,[[85,.03,1],[190,.018,.75],[340,.009,.3]],.35,8);air(600,.6,.45,.5,1);break;
+    case 'sub':hum(110,.3,1,.3);hum(220,.2,1,.3);hum(332,.07);air(300,1,.4,2,2);break}
+  // same loudness for every kind, judged the way ears and small speakers do (deep bass counts little)
+  let hp=0,x0=o[L-1],e=0;for(let i=0;i<L;i++){hp=.95*(hp+o[i]-x0);x0=o[i];e+=hp*hp}const g=.12/Math.sqrt(e/L+1e-9);for(let i=0;i<L;i++)o[i]=Math.tanh(o[i]*g*1.2)/1.2;return o}
+function engBuf(c,k){let b=ENGBUF[k];if(!b){const d=ENGPCM[k]||(ENGPCM[k]=engBake(k));b=ENGBUF[k]=c.createBuffer(1,ENGL,ENGSR);b.getChannelData(0).set(d)}return b}
+function engStop(E,v,now){try{v.g.gain.setTargetAtTime(0,now,.12);v.s.stop(now+.6)}catch(e){}v.s.onended=()=>{try{v.g.disconnect();v.p&&v.p.disconnect()}catch(e){}};E.v.delete(v.k)}
+function engOff(){const E=SND.eng;if(!E||!E.v.size)return;const n=E.c.currentTime;for(const v of[...E.v.values()])engStop(E,v,n)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)engOff()});
+const engAcc={};let engT=0,engN=0;
+function engTick(dt){engT+=dt;if(engT<.12)return;const span=engT;engT=0;
+  // loops are built one by one while the menu or the intro is showing, so nothing stutters in battle
+  if(!ENG_ON()){const k=Object.keys(ENGK).find(k=>!ENGPCM[k]);if(k&&SND.on&&!document.hidden)ENGPCM[k]=engBake(k)}
+  const c=SND.ctx;if(!c||c.state!=='running'||!SND.out)return;
+  if(!ENG_ON()){engOff();return}
+  // a rebuilt audio context starts here with a clean slate
+  let E=SND.eng;if(!E||E.c!==c){E=SND.eng={c,v:new Map(),out:c.createGain(),lp:c.createBiquadFilter()};E.lp.type='lowpass';E.lp.frequency.value=5000;E.out.gain.value=1;E.out.connect(E.lp);E.lp.connect(SND.out)}
+  engN++;for(const k in engAcc)engAcc[k].w=0;
+  const r=cam.z*.75,rm=r*1.9,cs=Math.cos(cam.yaw),sn=Math.sin(cam.yaw),px=span*(G.speed||1);
+  for(const u of G.units){const t=ENGT[u.type];if(!t||u.dead)continue;const dx=(u.x-cam.x)/T,dy=(u.y-cam.y)/T;if(dx>rm||dx<-rm||dy>rm||dy<-rm)continue;
+    const d=Math.hypot(dx,dy);if(d>rm)continue;const mv=u.egN===engN-1?Math.min(1,Math.hypot(u.x-u.egX,u.y-u.egY)/(px*u.spd+.01)):0;u.egN=engN;u.egX=u.x;u.egY=u.y;
+    if(u.stunT>G.time||!ally(u.team,ME)&&!isVis(u))continue;
+    const K=ENGK[t[0]],m=u.harv&&u.harv.state==='mine'?Math.max(mv,.7):mv,w=(d<r?1:1-(d-r)/(rm-r))*(K[1]+(1-K[1])*m)*t[2];
+    const a=engAcc[t[0]]||(engAcc[t[0]]={k:t[0],w:0,p:0,f:0,a:0});if(!a.w)a.p=a.f=0;a.w+=w;a.p+=w*(dx*cs-dy*sn)/r;a.f+=w*t[1]*(1+K[2]*(m-.6))}
+  // far zoom = high above the battlefield = quieter and duller
+  const zf=clamp(Math.pow(16/cam.z,.6),.4,1.15),L=[];let pw=0;
+  for(const k in engAcc){const a=engAcc[k];if(a.w<.03)continue;a.a=ENGK[k][0]*(a.w<1?a.w:Math.min(1.7,Math.pow(a.w,.2)))*zf*.17;L.push(a)}
+  L.sort((a,b)=>b.a*(E.v.has(b.k)?1.3:1)-a.a*(E.v.has(a.k)?1.3:1));L.length=Math.min(L.length,quality>1?4:ENGMAX);
+  for(const a of L)pw+=a.a*a.a;const cap=pw>.1?.316/Math.sqrt(pw):1,now=c.currentTime,keep=new Set(L.map(a=>a.k));
+  for(const v of[...E.v.values()])if(!keep.has(v.k))engStop(E,v,now);
+  const lf=clamp(5000*zf,1800,5500);if(Math.abs(lf-(E.lf||0))>200){E.lf=lf;E.lp.frequency.setTargetAtTime(lf,now,.2)}
+  let baked=0;for(const a of L){let v=E.v.get(a.k);const g=a.a*cap,f=clamp(a.f/a.w,.5,2),p=clamp(a.p/a.w,-1,1)*.6;
+    if(!v){if(!ENGPCM[a.k]&&baked++)continue; // build at most one new loop per step, so nothing stutters
+      v={k:a.k,s:c.createBufferSource(),g:c.createGain(),p:c.createStereoPanner?c.createStereoPanner():null,gv:0,fv:f,pv:p};v.s.buffer=engBuf(c,a.k);v.s.loop=true;v.s.playbackRate.value=f;v.g.gain.value=0;v.s.connect(v.g);
+      if(v.p){v.p.pan.value=p;v.g.connect(v.p);v.p.connect(E.out)}else v.g.connect(E.out);v.s.start(now,Math.random()*1.9);E.v.set(a.k,v)}
+    if(Math.abs(g-v.gv)>.02*(v.gv+.02)){v.gv=g;v.g.gain.setTargetAtTime(g,now,.18)}
+    if(Math.abs(f-v.fv)>.008){v.fv=f;v.s.playbackRate.setTargetAtTime(f,now,.22)}
+    if(v.p&&Math.abs(p-v.pv)>.03){v.pv=p;v.p.pan.setTargetAtTime(p,now,.2)}}}
 // ---------- main loop ----------
 let last=performance.now();
 // a broken unit, building or effect is reported once and skipped, the battle goes on
@@ -5100,7 +5176,7 @@ function safeE(w,f,e,dt){try{f(e,dt)}catch(x){oops(w+' '+e.type,x);e.target=null
 function frame(now){
   requestAnimationFrame(frame);
   const rdt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
-  if(R&&gfxLost(rdt)&&!(G&&G.mp))return;   // graphics gone: the battle waits (online games keep running)
+  if(R&&gfxLost(rdt)&&!(G&&G.mp)){engOff();return}   // graphics gone: the battle waits (online games keep running)
   if(G&&G.intro)safe('intro',introTick,rdt);
   else if(G&&NET.mode==='guest')safe('guest',guestStep,rdt);
   else if(G&&!G.paused&&!G.fin&&!(G.over&&!G.mp)){
@@ -5116,6 +5192,7 @@ function frame(now){
     safe('hero',heroTick,rdt);
   }
   if(!(R&&R.lost))safe('render',render);
+  safe('engine',engTick,rdt);
   if(G&&G.mouse&&(!gesture||gesture.type==='pending'))G.hover=groundAt(G.mouse.x,G.mouse.y);
   if(G&&!G.intro){G.miniT-=rdt;if(G.miniT<=0){G.miniT=N>150000?.4:MW>150?.2:.12;safe('mini',renderMini)}}
 }
