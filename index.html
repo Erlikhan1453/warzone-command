@@ -2421,8 +2421,9 @@ function envTex(){const r=R.renderer,pm=new THREE.PMREMGenerator(r),sc=new THREE
   const rt=pm.fromScene(sc,.01);pm.dispose();return rt.texture}
 // grime: lower parts of vehicles, soldiers and buildings pick up dust and mud (albedo only, no extra pass)
 const NODIRT=/^(glass|red|greenL|amber|whiteL|glow|oreGlow|gemGlow|laserR|ionM|hull|deck|oilM|teamg|crossG|railGlow|protoGlow|eliteGold)/;
-function dirtify(m){const ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float dg=(1.-smoothstep(.02,.34,vWPos.y))*.5;diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.64,.5),dg);}')};
-  m.customProgramCacheKey=()=>'fogifyDirt'}
+function dirtify(m){const ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float dg=(1.-smoothstep(.02,.34,vWPos.y))*.5;diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.64,.5),dg);}').replace('#include <output_fragment>','{float rf=1.-clamp(dot(normalize(vViewPosition),normalize(normal)),0.,1.);rf=rf*rf*rf*smoothstep(.04,.4,vWPos.y)*uRim;outgoingLight+=vec3(1.,.93,.8)*rf;}\n#include <output_fragment>');sh.uniforms.uRim=RIMU;sh.fragmentShader='uniform float uRim;\n'+sh.fragmentShader};
+  m.customProgramCacheKey=()=>'fogifyDirtR'}
+const RIMU={value:.22};
 function smat(key,o){if(!MATS[key]){const m=new THREE.MeshStandardMaterial(o),n=nrmFor(key);if(n){m.userData.nrm=n;m.normalScale=new THREE.Vector2(.55,.55);if(quality<2)m.normalMap=n}const ei=envK(key);if(ei&&R&&R.envT){m.userData.env=ei;m.envMapIntensity=ei;if(quality<2)m.envMap=R.envT}MATS[key]=fogify(m);if(!NODIRT.test(key))dirtify(m)}return MATS[key]}
 function teamMat(t){const c=TC[t];return smat('team'+c.id,{color:c.main,roughness:.5,metalness:.3})}
 function teamDark(t){const c=TC[t];return smat('teamd'+c.id,{color:c.dark,roughness:.55,metalness:.35})}
@@ -3508,7 +3509,7 @@ function build3D(){
   // rocks and ruins
   const rocks=[],ruins=[];const lavas=[];for(let i=0;i<N;i++)if(rock[i]){if(LAVA&&LAVA[i]){lavas.push(i);continue}if(city||BIO&&BIO[i]===4||hash(i,99)<.06)ruins.push(i);else rocks.push(i)}
   const big=N>12000,per=MAP.layout==='valleys'||BIO?1:big?2:3,vS=MAP.layout==='valleys'||BIO?1.3:1;
-  const rg=new THREE.IcosahedronGeometry(.5,big?0:1);const rp=rg.attributes.position;for(let k=0;k<rp.count;k++){const s=.82+hash(k,3)*.36;rp.setXYZ(k,rp.getX(k)*s,rp.getY(k)*s,rp.getZ(k)*s)}rg.computeVertexNormals();
+  const rg=new THREE.IcosahedronGeometry(.5,big?0:1);const rp=rg.attributes.position;for(let k=0;k<rp.count;k++){const hx=Math.sin(Math.round(rp.getX(k)*977)*12.9898+Math.round(rp.getY(k)*977)*78.233+Math.round(rp.getZ(k)*977)*37.719)*43758.5453,s=.8+(hx-Math.floor(hx))*.4;rp.setXYZ(k,rp.getX(k)*s,rp.getY(k)*s,rp.getZ(k)*s)}rg.computeVertexNormals();
   const rim=mkCI(rg,R.mats.rock,true,true);
   const o=new THREE.Object3D(),c=new THREE.Color();let n=0;
   for(const i of rocks){const x=i%MW,z=(i/MW)|0;for(let k=0;k<per;k++){const s=(.55+hash(i,k)*.5)*(big?1.15:1)*vS;o.position.set(x+.2+hash(i,k+3)*.6,hAt(x+.5,z+.5)-.12,z+.2+hash(i,k+6)*.6);
@@ -3721,7 +3722,7 @@ function updateLighting(dt){
   R.scene.background.copy(c);R.scene.fog.color.copy(c);
   if(R.outPass)R.outPass.uniforms.grade.value.set(1+.08*dusk-.1*(1-day),1-.02*dusk-.04*(1-day),1-.12*dusk+.12*(1-day));
   R.renderer.toneMappingExposure=.9+.25*(1-day);
-  R.night=1-day;{const gm=R.mats&&R.mats.glass;if(gm){const e=.5+R.night*1.5;if(Math.abs(gm.emissiveIntensity-e)>.02){gm.emissiveIntensity=e;gm.emissive.setRGB(.1+R.night*.9,.29+R.night*.5,.38-R.night*.1)}}}
+  R.night=1-day;RIMU.value=.22+R.night*.16;{const gm=R.mats&&R.mats.glass;if(gm){const e=.5+R.night*1.5;if(Math.abs(gm.emissiveIntensity-e)>.02){gm.emissiveIntensity=e;gm.emissive.setRGB(.1+R.night*.9,.29+R.night*.5,.38-R.night*.1)}}}
   if(sk>.05&&quality<2){const n=Math.round(dt*90*sk);for(let i=0;i<n;i++){const a=cam.yaw,dx=rnd(-1,1)*cam.z*.9,dz=rnd(-1,1)*cam.z*.6,x=cam.x/T+dx,z=cam.y/T+dz;
     emit(R.smoke,x,gY(x,z)+rnd(.2,2.5),z,6+rnd(0,3),rnd(-.2,.3),2+rnd(0,2),rnd(1.2,2.2),rnd(.6,1.2),rnd(1.6,3),SNOW()?[.9,.93,.97]:[.62,.5,.33],SNOW()?[.95,.97,1]:[.7,.58,.4],.22*sk,0,1)}}
 }
