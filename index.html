@@ -669,8 +669,9 @@ function sndBus(x,y,v,name){const c=SND.ctx;let pan=0,far=1-v;
 function audioInit(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   if(SND.ctx){if(SND.ctx.state!=='running')SND.ctx.resume();return}
-  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();SND.ctx=c;
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();SND.ctx=c;SND.last={};SND.pool={n:0};SND.tapT=0;SND.frozen=false;SND.ct=-1;SND.still=0;
     const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=5;comp.connect(c.destination);
+    try{SND.an=c.createAnalyser();SND.an.fftSize=256;comp.connect(SND.an)}catch(e){SND.an=null}
     SND.out=c.createGain();SND.out.gain.value=.55;
     // radio voices get their own bus; everything else ducks a little while someone talks
     SND.duck=c.createGain();SND.out.connect(SND.duck);SND.duck.connect(comp);SND.vo=c.createGain();SND.vo.gain.value=.55;SND.vo.connect(comp);
@@ -684,29 +685,44 @@ function audioInit(){
     const wg=c.createGain();wg.gain.value=0;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=220;lfo.connect(lg);lg.connect(wf.frequency);
     w.connect(wf);wf.connect(wg);wg.connect(SND.out);w.start();lfo.start();SND.amb=wg;SND.ambF=wf;
     if(c.state!=='running')c.resume();
-    c.onstatechange=()=>{if(c.state==='running')SND.stuckN=0;else if(c.state!=='closed')setTimeout(()=>sndWake(false),400)};
+    c.onstatechange=()=>{if(SND.ctx!==c)return;if(c.state==='running'){SND.tapT=0;try{if(inLobby())lobbyMusic(true)}catch(e){}}else if(c.state!=='closed'){if(c.state==='interrupted')SND.recheck=true;setTimeout(()=>sndWake(false),400)}};
   }catch(e){SND.ctx=null}
 }
 let ambLevel=.05;
 function setAmb(on){if(SND.amb&&SND.ctx)SND.amb.gain.setTargetAtTime(on&&SND.on?ambLevel:0,SND.ctx.currentTime,.8)}
-function sndWake(gest){const c=SND.ctx;if(!c||c.state==='running'||c.state==='closed')return;
+// tap = called from inside a real tap or key press; only there iOS lets a new audio context start
+function sndWake(tap){const c=SND.ctx;if(!c)return;const now=performance.now();
+  if(c.state==='closed'){if(tap)sndRebuild();return}
+  if(c.state==='running'){if(!tap)return;
+    if(SND.frozen)sndRebuild();
+    else if(SND.recheck){SND.recheck=false;sndCycle(c)} // back from a call or another app: reconnect to the speaker
+    return}
+  // still not running a moment after an earlier tap: the context is stuck, build a fresh one right inside this tap
+  if(tap&&SND.tapT&&now-SND.tapT>900&&now-(SND.builtT||-9e9)>2500){sndRebuild();return}
   try{const p=c.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
-  if(gest){try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}
-    // iOS sometimes leaves the context stuck after a phone call: build a fresh one on the next taps
-    clearTimeout(SND.stuckT);SND.stuckT=setTimeout(()=>{if(SND.ctx===c&&c.state!=='running'&&!document.hidden){SND.stuckN=(SND.stuckN||0)+1;if(SND.stuckN>=2)sndRebuild()}},900)}}
-function sndRebuild(){const old=SND.ctx;SND.stuckN=0;try{old&&old.close()}catch(e){}SND.ctx=null;SND.out=SND.rev=SND.amb=SND.ambF=SND.duck=SND.vo=null;
+  if(tap){if(!SND.tapT)SND.tapT=now;try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}}
+function sndCycle(c){try{const go=()=>{const p=c.resume();if(p&&p.catch)p.catch(()=>{})};c.suspend().then(go,go)}catch(e){}}
+// iOS can report "running" while the audio clock stands still; a broken number in the mixer would also mute everything for good
+function sndCheck(){const c=SND.ctx;if(!c||document.hidden)return;if(c.state!=='running'){SND.ct=-1;SND.still=0;sndWake(false);return}
+  if(c.currentTime===SND.ct){SND.still++;if(SND.still===2)sndCycle(c);if(SND.still>=3)SND.frozen=true}else{SND.still=0;SND.frozen=false}SND.ct=c.currentTime;
+  if(SND.an&&SND.an.getFloatTimeDomainData){const d=SND.anD||(SND.anD=new Float32Array(256));SND.an.getFloatTimeDomainData(d);if(!Number.isFinite(d[0]+d[255]))sndRebuild()}}
+function sndRebuild(){const old=SND.ctx;SND.builtT=performance.now();SND.recheck=false;try{old&&old.close()}catch(e){}SND.ctx=null;SND.out=SND.rev=SND.amb=SND.ambF=SND.duck=SND.vo=null;
   try{CLIP.chain=null;CLIP.src=null;CLIP.cur=null;CLIP.q=[];CLIP.until=0}catch(e){}
   try{if(LM.timer)clearInterval(LM.timer);LM.timer=null;LM.g=null;LM.nb=null;LM.playing=false}catch(e){}
   audioInit();try{if(window.onSndRebuild)window.onSndRebuild()}catch(e){}
   try{if(G&&!G.over)setAmb(true);else lobbyMusic(true)}catch(e){}}
-for(const ev of['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(ev,()=>sndWake(true),{passive:true,capture:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){sndWake(false);setTimeout(()=>sndWake(false),600)}});
-window.addEventListener('focus',()=>sndWake(false));window.addEventListener('pageshow',()=>sndWake(false));
-setInterval(()=>{if(!document.hidden)sndWake(false)},2000);
+for(const ev of['touchend','click','keydown'])document.addEventListener(ev,()=>sndWake(true),{passive:true,capture:true});
+document.addEventListener('pointerup',e=>sndWake(e.pointerType==='mouse'),{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.recheck=true;else{sndWake(false);setTimeout(()=>sndWake(false),600)}});
+window.addEventListener('focus',()=>sndWake(false));window.addEventListener('pageshow',e=>{if(e.persisted)SND.recheck=true;sndWake(false)});
+try{navigator.mediaDevices.addEventListener('devicechange',()=>{SND.recheck=true})}catch(e){} // headphones or car connected/removed
+setInterval(sndCheck,1000);
+// huge battles: count running sources so the phone's audio thread is never overloaded (that makes all sound drop out)
+const SNDMAX=72;function sndCount(n){const p=SND.pool;p.n++;n.onended=()=>{p.n--}}
 function tone(type,f0,f1,dur,vol,delay=0){const c=SND.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;f0*=PV;f1*=PV;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(SDST||SND.out);o.start(t);o.stop(t+dur+.02)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(SDST||SND.out);sndCount(o);o.start(t);o.stop(t+dur+.02)}
 function noise(filt,f0,f1,dur,vol,q=1,delay=0){const c=SND.ctx,t=c.currentTime+delay,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=SND.noise;fl.type=filt;fl.Q.value=q;f0*=PV;f1*=PV;fl.frequency.setValueAtTime(f0,t);if(f1!==f0)fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(SDST||SND.out);s.start(t,Math.random()*1.5);s.stop(t+dur+.02)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(SDST||SND.out);sndCount(s);s.start(t,Math.random()*1.5);s.stop(t+dur+.02)}
 const GAP={bullet:.06,cannon:.07,rocket:.08,shell:.1,snipe:.1,flak:.07,laser:.08,tesla:.1,flame:.12,torpedo:.15,hit:.06,shellhit:.08,splash:.1,boom:.08,die:.07,bigboom:.15,alert:2,click:.03,select:.05,ack:.08,attack:.08,cash:.2,done:.3,ready:.3,place:.2,error:.25,stomp:.18,build:.3,sell:.3,rally:.1,win:1,lose:1,horn:.5,lowpow:3,elim:1,
   weld:.35,rotor:.22,crate:.3,disc:.6,capture:.5,research:.6,cancel:.2,orbitwarn:.5,orbit:.3,emp:.5,repair:.6,storm:3,jet:.4,charged:1};
 // voice-like radio chirps, different per unit type
@@ -717,6 +733,7 @@ function sfx(name,x,y,v2){
   const now=SND.ctx.currentTime;if(now-(SND.last[name]||-9)<(GAP[name]||.05))return;
   let v=1;
   if(x!==undefined&&vw){const d=Math.hypot(x-cam.x,y-cam.y)/T,r=cam.z*.75;v=d<r?1:Math.max(0,1-(d-r)/(r*1.2));if(v<.05)return}
+  if(x!==undefined&&SND.pool.n>SNDMAX&&name!=='orbit'&&name!=='bigboom')return;
   SND.last[name]=now;PV=1+(Math.random()-.5)*.14;
   const k=v2||'';SDST=null;
   try{if(x!==undefined&&vw)SDST=sndBus(x,y,v,name);else if(SREV[name]&&SND.rev)SDST=sndBus(cam.x,cam.y,1,name)}catch(e){SDST=null}
@@ -4408,17 +4425,17 @@ const TYPEIDX={};function unitVoice(u){const g=VO.good&&VO.good.length?VO.good:n
   if(TYPEIDX[u.type]===undefined){let h=0;for(const ch of u.type)h=(h*31+ch.charCodeAt(0))>>>0;TYPEIDX[u.type]=h}return g[(TYPEIDX[u.type]+(u.d.armor==='inf'?(u.vseed||0):0))%g.length]}
 function voiceFor(c,seed){const list=VO.voices[c.lang]||(c.alt?VO.voices[c.alt]:null)||VO.voices[c.lang.slice(0,2)];if(!list||!list.length)return null;return list[seed%list.length]}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{VO.voice=pickVoice()}}
-function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis)return;VO.voice=pickVoice();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis||CLIP.meta)return;VO.voice=pickVoice();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 
 // ---------- pre-rendered voice clips (neural TTS, 8 unit voices m/f, announcer, narrator), played through a radio filter ----------
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
 function clipInit(){if(CLIP.req||!SND.ctx)return;CLIP.req=1;
-  fetch(CLIP.base+'vo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;for(const v of ['nar','ann',...UV,'e1','z1'])clipLoad(v)}).catch(()=>{CLIP.failed=true})}
+  fetch(CLIP.base+'vo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;for(const v of ['nar','ann',...UV,'e1','z1'])clipLoad(v)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
 function clipLoad(id,front){if(!CLIP.meta||!CLIP.meta.v[id]||CLIP.buf[id]||CLIP.bad[id]||CLIP.cur===id)return;const i=CLIP.q.indexOf(id);
   if(i>=0){if(!front)return;CLIP.q.splice(i,1)}if(front)CLIP.q.unshift(id);else CLIP.q.push(id);clipPump()}
 function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx)return;const id=CLIP.cur=CLIP.q.shift();
-  fetch(CLIP.base+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1}).then(()=>{CLIP.cur=null;clipPump()})}
+  fetch(CLIP.base+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
 // decode at 16 kHz where possible (a quarter of the memory of a 48 kHz decode)
 function clipDecode(a){const copy=a.slice(0);
   const dec=(c,buf)=>new Promise((res,rej)=>{let done=0;const ok=b=>{if(!done){done=1;res(b)}},no=e=>{if(!done){done=1;rej(e)}};try{const p=c.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}});
@@ -4817,7 +4834,7 @@ const LMP={A:{root:[73.42,58.27,65.41,55],ch:[[146.83,174.61,220,293.66],[116.54
 const LMSEC=[['A','A',1,1,0,0,0,0],['A2','A',1,1,1,0,0,1],['B','B',1,1,1,1,1,1],['A3','A',1,1,2,1,1,1],['BR','A',0,0,0,0,1,1]];
 const LMLEN=[64,64,64,64,32],LMLOOP=288;
 const LMOST=[1,0,1,1,1,0,1,1],LMSTR=[0,2,1,2,3,2,1,2];
-function lmTick(){const c=SND.ctx;if(!c||!LM.playing)return;const e=30/LMB;
+function lmTick(){const c=SND.ctx;if(!c||!LM.playing)return;const e=30/LMB;if(LM.next<c.currentTime-.3)LM.next=c.currentTime+.1;
   while(LM.next<c.currentTime+.6){const t=LM.next,s=LM.step,b=s&7,p=s&15;
     if(s<32){// intro: low brass swell, war drums, distant snare
       const ch=(s>>4)&1?3:0,P=LMP.A;if(p===0){for(const f of P.ch[ch])lmBrass(c,f/2,t,e*17.5,.016,500,1.2);lmNote(c,'sine',P.root[ch],t,e*18,.09)}
