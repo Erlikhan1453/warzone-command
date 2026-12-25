@@ -527,7 +527,7 @@ const RDEF={
   tarn:{name:'Adaptive Tarnung',desc:'Schaltet Tarnkappenpanzer frei',cost:2000,time:40,req:['uran'],ico:'eye'},
   schwarm:{name:'Schwarm-KI',desc:'Kampfdrohnen kommen doppelt und fliegen 25 % schneller',cost:1800,time:35,req:['nano'],ico:'swarm'},
   sat:{name:'Spionagesatellit',desc:'Deckt die ganze Karte auf, zeigt Kisten',cost:2500,time:45,req:['bau'],ico:'sat'},
-  schild:{name:'Energieschild',desc:'Schaltet den Schildgenerator frei (halber Schaden)',cost:2000,time:40,req:['laser'],ico:'dome'},
+  schild:{name:'Energieschild',desc:'Schaltet den Schildgenerator frei (30 % weniger Schaden)',cost:2000,time:40,req:['laser'],ico:'dome'},
   emp:{name:'EMP-Impuls',desc:'Fähigkeit: lähmt alle Feinde in einem Gebiet 12 s lang',cost:2500,time:45,req:['schild'],ico:'emp'},
   titan:{name:'Projekt Koloss',desc:'Schaltet den überschweren Panzer frei',cost:3000,time:55,req:['uran','fusion'],ico:'tank'},
   zielradar:{name:'Zielradar',desc:'Abwehranlagen +20 % Reichweite',cost:1200,time:28,req:[],ico:'radar'},
@@ -570,7 +570,7 @@ const NATS={
     {k:'barrage',name:'Feuerwalze',desc:'Schweres Artilleriefeuer rollt über das Zielgebiet.',r:4},
     {k:'repair',name:'Eilreparatur',desc:'Repariert eigene Truppen und Gebäude im Gebiet sofort.',r:5,own:1}]},
   ch:{off:true,main:'#2fc83a',dark:'#126318',light:'#aef5b1',rgb:[47,200,58],name:'Schweiz',bonus:'Gebäude halten 25 % mehr aus, Abwehr schiesst 10 % weiter',special:'Alpenfestung',weapons:[
-    {k:'dome',name:'Alpenschild',desc:'Eigene Truppen und Gebäude nehmen 15 Sekunden fast keinen Schaden.',r:4.5,own:1},
+    {k:'dome',name:'Alpenschild',desc:'Eigene Truppen und Gebäude nehmen 15 Sekunden deutlich weniger Schaden.',r:4.5,own:1},
     {k:'quake',name:'Bergsturz',desc:'Drei Erdstösse bringen feindliche Gebäude zum Einsturz.',r:4}]},
   jp:{main:'#9a4dff',dark:'#45188f',light:'#d8bdff',rgb:[154,77,255],name:'Japan',bonus:'Laser und Tesla mit 20 % mehr Schaden, Forschung 30 % schneller',special:'Kampfläufer',weapons:[
     {k:'beam',name:'Orbitallaser',desc:'Ein Laser aus dem All brennt sich durch das Zielgebiet.',r:3.4},
@@ -1598,7 +1598,9 @@ const RANKK=[0,2,5,10,20,35],RANKMAX=5;
 const rankOf=k=>{let r=0;while(r<RANKMAX&&k>=RANKK[r+1])r++;return r};
 const rankMult=e=>e.kind!=='u'?1:e.d.elite?1.45+.06*(e.rank-3):1+.06*e.rank;
 const rankDef=u=>u.d.elite?.76-.04*(u.rank-3):1-.04*u.rank;
-function resMult(team,type){let m=1;const na=natOf(team);if(na==='jp'&&(type==='tesla'||type==='laser'))m*=1.2;if(na==='ru'&&(type==='rocket'||type==='shell'||type==='torpedo'))m*=1.15;if(type==='tesla'&&hasR(team,'hochvolt'))m*=1.25;if(type==='cannon'&&hasR(team,'uran'))m*=1.3;if((type==='rocket'||type==='shell'||type==='torpedo')&&hasR(team,'plasma'))m*=1.3;return m}
+// global balance: DMGUP = weapon damage, PROTK = damage taken by everything, SH* = share of damage that passes a shield
+const DMGUP=1.3,PROTK=1.2,SHGEN=.7,SHCAR=.75,SHDOME=.4;
+function resMult(team,type){let m=DMGUP;const na=natOf(team);if(na==='jp'&&(type==='tesla'||type==='laser'))m*=1.2;if(na==='ru'&&(type==='rocket'||type==='shell'||type==='torpedo'))m*=1.15;if(type==='tesla'&&hasR(team,'hochvolt'))m*=1.25;if(type==='cannon'&&hasR(team,'uran'))m*=1.3;if((type==='rocket'||type==='shell'||type==='torpedo')&&hasR(team,'plasma'))m*=1.3;return m}
 const DRONES={drone:1,tdrone:1,uav:1};
 function fire(src,t,w,mult=1){
   const m=MULT[w.type][armorOf(t)]*(.85+Math.random()*.3)*mult*rankMult(src)*resMult(src.team,w.type)*(DRONES[src.type]&&natOf(src.team)==='tr'?1.25:1);
@@ -1615,7 +1617,7 @@ function fire(src,t,w,mult=1){
     else if(w.type==='snipe'){fx('tracer',mx,my,{x2:t.x+ox,y2:t.y+oy,life:.12,col:'#ff8a6a',h1,h2})}
     else if(w.type==='flak'){fx('tracer',mx,my,{x2:t.x+ox,y2:t.y+oy,life:.07,h1,h2});fx('flak',t.x+ox,t.y+oy,{life:.4,h:h2})}
     else if(w.type==='flame'){fx('flamejet',mx,my,{x2:t.x,y2:t.y,life:.5});
-      for(const u of G.units){if(u===t||ally(u.team,src.team)||u.dead||u.d.nav==='air')continue;if(Math.hypot(u.x-t.x,u.y-t.y)<w.splash*T+u.d.r)damage(u,w.dmg*.5*MULT.flame[u.d.armor],src)}}
+      for(const u of G.units){if(u===t||ally(u.team,src.team)||u.dead||u.d.nav==='air')continue;if(Math.hypot(u.x-t.x,u.y-t.y)<w.splash*T+u.d.r)damage(u,w.dmg*.5*DMGUP*MULT.flame[u.d.armor],src)}}
     else if(w.type==='tesla'){const bx=src.kind==='b'?src.x:mx,by=src.kind==='b'?src.y:my,th=src.kind==='b'?(src.d.w>1?2.35:1.45):h1+(src.type==='tcar'?.95:src.type==='ttank'?.6:.4);
       fx('tesla',bx,by,{x2:t.x+ox*.5,y2:t.y+oy*.5,life:.3,h1:th,h2});fx('spark',t.x,t.y,{life:.3,blue:1,h:h2+.2});
       const hv=hasR(src.team,'hochvolt'),zap=e=>{if(hv&&e.kind==='u'&&e.d.armor!=='inf'&&G.time-(e.tzT||-9)>2.5){e.tzT=G.time;e.stunT=Math.max(e.stunT,G.time+.6)}};zap(t);
@@ -1633,7 +1635,7 @@ function fire(src,t,w,mult=1){
 }
 function shielded(b){if(b.kind!=='b')return false;for(const s of G.buildings)if(s.type==='shield'&&s.team===b.team&&s.done&&!s.dead&&!G.teams[s.team].lowPow&&Math.hypot(s.x-b.x,s.y-b.y)<6.5*T){s.shT=G.time;return true}return false}
 function damage(t,d,src){
-  if(t.dead)return;if(G.doms.length&&domed(t))d*=.2;if(t.kind==='u'){d*=rankDef(t);if(G.shc&&G.shc.length)for(const s of G.shc)if(s.team===t.team&&Math.hypot(s.x-t.x,s.y-t.y)<3.6*T){d*=.6;s.shT=G.time;break}}else if(shielded(t))d*=.5;t.hp-=d;t.hitT=G.time;
+  if(t.dead)return;d*=PROTK;if(G.doms.length&&domed(t))d*=SHDOME;if(t.kind==='u'){d*=rankDef(t);if(G.shc&&G.shc.length)for(const s of G.shc)if(s.team===t.team&&Math.hypot(s.x-t.x,s.y-t.y)<3.6*T){d*=SHCAR;s.shT=G.time;break}}else if(shielded(t))d*=SHGEN;t.hp-=d;t.hitT=G.time;
   const tmT=G.teams[t.team];
   if(tmT.human&&t.kind==='b'&&G.time-(tmT.lastAlert||-99)>12){tmT.lastAlert=G.time;tT(t.team,'toast','Deine Basis wird angegriffen!',true);tT(t.team,'sfx','alert');tT(t.team,'say','baseattack')}
   if(tmT.human&&t.type==='harvester'&&G.time-(tmT.lastHAlert||-99)>15){tmT.lastHAlert=G.time;tT(t.team,'toast','Erzsammler wird angegriffen!',true);tT(t.team,'sfx','alert')}
