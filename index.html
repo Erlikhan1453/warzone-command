@@ -1376,6 +1376,15 @@ function spawnUnit(team,type,x,y){
   G.units.push(u);return u;
 }
 function dockTile(b){const f=nearestFree(b.tx+1,b.ty+b.h,6);return f||[b.tx+1,b.ty+b.h]}
+// unloading bays: free tiles right beside the refinery that are connected to its front, front row first
+function dockSlots(b){const s=dockTile(b),seen=new Set([s[1]*MW+s[0]]),q=[s],out=[];
+  for(let i=0;i<q.length&&i<60;i++){const[x,y]=q[i];
+    if(x>=b.tx-1&&x<=b.tx+b.w&&y>=b.ty&&y<=b.ty+b.h)out.push([x,y,(y===b.ty+b.h&&x>=b.tx&&x<b.tx+b.w?0:3)+Math.abs(x-b.tx-1)*.1+(b.ty+b.h-y)]);
+    for(let k=0;k<4;k++){const nx=x+DIRS[k][0],ny=y+DIRS[k][1],i2=ny*MW+nx;if(seen.has(i2)||nx<b.tx-2||nx>b.tx+b.w+1||ny<b.ty-1||ny>b.ty+b.h+2||!passN(nx,ny,'land'))continue;seen.add(i2);q.push([nx,ny])}}
+  out.sort((a,b)=>a[2]-b[2]);return out.length?out.slice(0,5):[s]}
+function freeDock(u,b){let best=null,bs=1e9;const S=dockSlots(b);
+  S.forEach((t,i)=>{let n=0;for(const v of G.units)if(v!==u&&!v.dead&&v.harv&&v.harv.dk&&v.harv.ref===b&&(v.harv.state==='toRef'||v.harv.state==='unload')&&v.harv.dk[0]===t[0]&&v.harv.dk[1]===t[1])n++;
+    const s=n*10+i;if(s<bs){bs=s;best=t}});return best}
 function nearestFree(tx,ty,maxR=12,nav='land'){
   if(passN(tx,ty,nav))return[tx,ty];
   for(let r=1;r<=maxR;r++){let best=null,bd=1e9;
@@ -1687,6 +1696,9 @@ function updateUnit(u,dt){
   u.stT+=dt;
   if(u.stT>1.2){const moved=Math.hypot(u.x-u.lx,u.y-u.ly);u.lx=u.x;u.ly=u.y;u.stT=0;
     if(moved>T*.8&&u.stuckN>0)u.stuckN--;
+    // several units want the same spot and circle around it: whoever gets no closer any more has arrived
+    if(u.path&&u.pi===u.path.length-1&&!u.target&&d.nav!=='air'){const e=u.path[u.pi],g=Math.hypot(e[0]-u.x,e[1]-u.y);
+      if(g<T*2&&u.gd!=null&&g>u.gd-3){if(++u.gn>=3){u.pi=u.path.length;u.gd=null}}else{u.gd=g;u.gn=0}}else u.gd=null;
     if(u.path&&u.pi<u.path.length&&moved<5&&!u.target){
       const last=u.path[u.path.length-1],dl=Math.hypot(last[0]-u.x,last[1]-u.y);
       if(dl<T*(1.7+Math.min(2.5,u.stuckN*.8)))u.pi=u.path.length;     // goal is packed with own troops: close enough
@@ -1750,7 +1762,7 @@ function moveAlong(u,dt){
         if(bm&&hd>.6){if(jam)u.avS=u.jside*.7;else if((b.cs||0)<u.spd*.62&&u.spd>15&&u.v>u.spd*.7){u.avS=(Math.abs(b._lat)<2?((u.id&1)?1:-1):(b._lat>0?-1:1))*.55}}                       // same direction: queue up (unless stuck)
         else if(bm&&hd<-.2){u.avS=-.75}                                // head-on: both keep to their right
         else{const own=ally(b.team,u.team);u.avS=(Math.abs(b._lat)<2?((u.id&1)?1:-1):(b._lat>0?-1:1))*(jam?.85:.6);
-          if(own&&!b.d.mcv&&!(b.target&&!b.target.dead&&edist(b,b.target)<=((b.d.weapon&&b.d.weapon.range)||0)*T)){b.yv=-Math.sign(u.avS)*.9;b.yx=-uy;b.yy=ux;b.yT=G.time+.35}}}}
+          if(own&&!b.d.mcv&&!harvBusy(b)&&!(b.target&&!b.target.dead&&edist(b,b.target)<=((b.d.weapon&&b.d.weapon.range)||0)*T)){b.yv=-Math.sign(u.avS)*.9;b.yx=-uy;b.yy=ux;b.yT=G.time+.35}}}}
     // own idle unit asked to step aside: it slides sideways out of the lane
     if(u.avS){const s=u.avS,rx=-uy*s,ry=ux*s,mx=ux*(1-Math.abs(s)*.45)+rx,my=uy*(1-Math.abs(s)*.45)+ry,ml=Math.hypot(mx,my),sp=runUp(u,tgt,dt)*dt,nx=u.x+mx/ml*sp,ny=u.y+my/ml*sp;
       u.angle=INF?want:rotT(u.angle,Math.atan2(my,mx),3.6*dt);
@@ -1786,13 +1798,17 @@ function capture(b,team){
 }
 function findOre(u,maxR){
   let best=-1,bs=1e9;const ux=tf(u.x),uy=tf(u.y);
-  const taken=new Set();for(const v of G.units)if(v!==u&&v.harv&&!v.dead)taken.add(v.harv.tile);
+  const taken=new Set();for(const v of G.units)if(v!==u&&v.harv&&!v.dead&&(v.harv.state==='toOre'||v.harv.state==='mine'))taken.add(v.harv.tile);
   const R0=maxR||40;const x0=Math.max(0,ux-R0),x1=Math.min(MW-1,ux+R0),y0=Math.max(0,uy-R0),y1=Math.min(MH-1,uy+R0);
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*MW+x;if(!ore[i]||occ[i])continue;let s=Math.hypot(x-ux,y-uy);if(taken.has(i))s+=4;if(gem[i])s-=3;if(s<bs){bs=s;best=i}}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*MW+x;if(!ore[i]||occ[i])continue;let s=Math.hypot(x-ux,y-uy);if(taken.has(i))s+=8;if(gem[i])s-=3;if(s<bs){bs=s;best=i}}
   if(best<0&&!maxR&&R0<Math.max(MW,MH)){for(let i=0;i<N;i++)if(ore[i]&&!occ[i]){const s=Math.hypot(i%MW-ux,((i/MW)|0)-uy);if(s<bs){bs=s;best=i}}}
   return best;
 }
-function nearestRef(u){let best=null,bd=1e9;for(const b of G.buildings)if(b.team===u.team&&b.type==='refinery'&&!b.dead&&b.done){const d=Math.hypot(b.x-u.x,b.y-u.y);if(d<bd){bd=d;best=b}}return best}
+function nearestRef(u){let best=null,bd=1e9;for(const b of G.buildings)if(b.team===u.team&&b.type==='refinery'&&!b.dead&&b.done){let d=Math.hypot(b.x-u.x,b.y-u.y);
+  // all bays in use: a refinery nearby with free bays is quicker
+  let n=0;for(const v of G.units)if(v!==u&&!v.dead&&v.harv&&v.harv.ref===b&&(v.harv.state==='toRef'||v.harv.state==='unload'))n++;d+=Math.max(0,n-2)*T*3;
+  if(d<bd){bd=d;best=b}}return best}
+const harvBusy=u=>!!u.harv&&(u.harv.state==='mine'||u.harv.state==='unload');
 function updateHarv(u,dt){
   const h=u.harv,tm=G.teams[u.team];
   switch(h.state){
@@ -1810,13 +1826,15 @@ function updateHarv(u,dt){
         if(h.load>=HCAP)h.state='return';
         else if(!ore[h.tile]){const t=findOre(u,3);if(t>=0){h.tile=t;setDest(u,t%MW,(t/MW)|0);h.state='toOre'}else h.state=h.load>0?'return':'seek'}}
       break;
-    case 'return':{const r=nearestRef(u);if(!r){h.state='wait';h.timer=4;break}h.ref=r;const[dx,dy]=dockTile(r);setDest(u,dx,dy);h.state='toRef';break}
+    case 'return':{const r=nearestRef(u);if(!r){h.state='wait';h.timer=4;break}h.ref=r;h.dk=freeDock(u,r);setDest(u,h.dk[0],h.dk[1]);h.state='toRef';break}
     case 'toRef':
       if(!h.ref||h.ref.dead||h.ref.team!==u.team){h.state='return';break}
-      if(moveAlong(u,dt)){const[dx,dy]=dockTile(h.ref);if(Math.hypot(dx*T+T/2-u.x,dy*T+T/2-u.y)<T*1.6){h.state='unload';h.timer=0}else h.state='return'}
+      {const b=h.ref,there=moveAlong(u,dt),ex=Math.max(b.tx*T-u.x,0,u.x-(b.tx+b.w)*T),ey=Math.max(b.ty*T-u.y,0,u.y-(b.ty+b.h)*T),e=Math.hypot(ex,ey);
+        // at the bay, or held up right beside the refinery: unload here
+        if(there?e<T*2.2||Math.hypot(h.dk[0]*T+T/2-u.x,h.dk[1]*T+T/2-u.y)<T*1.6:e<T*1.2&&u.stuckN>0){h.state='unload';h.timer=0;u.path=null}else if(there)h.state='return'}
       break;
     case 'unload':
-      h.timer+=dt;u.angle=rotT(u.angle,-Math.PI/2,3*dt);
+      h.timer+=dt;{const b=h.ref,a=b?Math.atan2(clamp(u.y,b.ty*T+8,(b.ty+b.h)*T-8)-u.y,clamp(u.x,b.tx*T+8,(b.tx+b.w)*T-8)-u.x):-Math.PI/2;u.angle=rotT(u.angle,a,3*dt)}
       if(h.timer>=1.4){const v=Math.round(h.val*(hasR(u.team,'erz')?1.3:1)*(1+.1*Math.min(3,bOf(u.team,'silo').length)));tm.credits+=v;tm.stats.ore+=v;tT(u.team,'fx','text',u.x,u.y-18,{life:1.4,txt:'+'+v});tT(u.team,'sfx','cash');h.load=0;h.val=0;h.state='seek'}
       break;
   }
@@ -1895,8 +1913,8 @@ function separate(dt){
         const na=u.d.nav,nb=v.d.nav;if((na==='air')!==(nb==='air'))continue;
         if(na!=='air'&&(na==='sea')!==(nb==='sea')&&na!=='amph'&&nb!=='amph')continue;
         const AIR=na==='air',mn=AIR?(u.d.r+v.d.r)*1.75+8:(u.d.r+v.d.r)*.9;if(q>=mn*mn)continue;let d=Math.sqrt(q);
-        {if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}const p=(mn-d)*(AIR?.35:.5)*f*(AIR&&d<mn*.6?1.8:1),nx=dx/d,ny=dy/d;
-          const um=u.path&&u.pi<u.path.length,vm=v.path&&v.pi<v.path.length;const wu=um&&!vm?.3:vm&&!um?1.7:1;
+        {if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}const p=(mn-d)*(AIR?.35:u.harv&&v.harv&&u.team===v.team&&(u.stuckN>1||v.stuckN>1)?.12:.5)*f*(AIR&&d<mn*.6?1.8:1),nx=dx/d,ny=dy/d;
+          const um=u.path&&u.pi<u.path.length,vm=v.path&&v.pi<v.path.length;let wu=um&&!vm?.3:vm&&!um?1.7:1;if(wu!==1&&harvBusy(um?v:u))wu=um?1.4:.6;
           shift(u,-nx*p*wu,-ny*p*wu);shift(v,nx*p*(2-wu),ny*p*(2-wu))}}}}
 }
 function shift(u,dx,dy){const nav=u.d.nav,nx=clamp(u.x+dx,4,WW-4),ny=clamp(u.y+dy,4,WH-4);if(passableP(nx,ny,nav)){u.x=nx;u.y=ny}else if(passableP(nx,u.y,nav))u.x=nx;else if(passableP(u.x,ny,nav))u.y=ny}
