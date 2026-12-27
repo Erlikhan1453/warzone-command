@@ -2006,6 +2006,7 @@ function step(dt) {
   // Aussenräder im Kiesbankett (Auto ist ~1.7 m breit, Mitte max. RAIL-1): vorher nie erreichbar
   const surf = Math.abs(P.d) > HW - 0.55 ? (Math.abs(P.d) > HW - 0.25 ? 0.74 : 0.86) : 1; const sPrev = P.surf || 1; P.surf = surf;
   if (state === "run" && P.vx > 6 && surf !== sPrev) {
+    P.rollV = (P.rollV || 0) + Math.sign(P.d) * (surf < sPrev ? -0.35 : 0.45) * Math.min(1, P.vx / 25); P.kerbT = 0.18; // ein Rad schlägt an der Kante an: Karosserie ruckt zur Seite
     if (surf < sPrev) { P.vx *= surf < 0.7 ? 0.9 : 0.95; P.r += (Math.random() - 0.5) * (surf < 0.7 ? 0.5 : 0.25); } // Rad gräbt sich in Kies/Wiese
     else if (surf === 1) { P.vx *= 0.97; P.r += (Math.random() - 0.5) * 0.35; } // hart über den Randstein zurück
   }
@@ -2015,7 +2016,9 @@ function step(dt) {
   const dmax = Math.min(0.58, WB * mu * G / Math.max(vx * vx, 1) + 0.16);
   let target = -steerIn * dmax; // Modell: links positiv
   if (AID.cs && !steerIn && spd > 6) target += Math.max(-0.25, Math.min(0.25, Math.atan2(vy, Math.abs(vx)))) * AID.cs;
-  const rate = (Math.abs(target) > Math.abs(P.dl) ? 2.4 : 4.2) * dt;
+  // Lenkkräfte: schwere Autos lenken träger ein, im Stand/langsam geht das Lenkrad schneller, bei Tempo wird es ruhiger; Rückstellen schneller als Einlenken
+  const rk = Math.pow(1450 / C.m, 0.3) * (1 + 0.5 * Math.max(0, 1 - spd / 22)) * (1 - 0.25 * Math.min(1, spd / 70));
+  const rate = (Math.abs(target) > Math.abs(P.dl) ? 2.4 : 4.6) * rk * dt;
   P.dl += Math.max(-rate, Math.min(rate, target - P.dl)); P.delta = -P.dl;
   const dl = P.dl;
   // Radlasten mit Längs-Lastverlagerung (gefiltert)
@@ -2838,6 +2841,11 @@ function loop(now) {
   { const E = car.eng, L = playerObj.userData.fl; // Fehlzündungen: kurze Flammen aus dem Auspuff beim Gaswegnehmen und Hochschalten
     if (E && state === "run") { const rx = (P.rpm || 0) / E.red; if (P.shUp > 0 && rx > 0.5) P.fireT = 0.07; else if (P.load <= 0 && rx > 0.5 && Math.random() < dt * 3 * rx) P.fireT = 0.04 + Math.random() * 0.05; }
     P.fireT = Math.max(0, (P.fireT || 0) - dt); for (const o of L) { o.visible = P.fireT > 0; if (o.visible) { const k = 0.6 + Math.random() * 0.7; o.scale.set(k, 0.7 + Math.random() * 0.8, k); o.material.color.setHSL(0.06 + Math.random() * 0.05, 1, 0.55); } } }
+  { const ud = playerObj.userData; // Federung je Rad: das Rad im Kies oder an der Kante federt einzeln ein und aus
+    if (!ud.piv) { ud.piv = []; for (const w of ud.wheels) { let o = w; while (o.parent && o.parent !== playerObj) o = o.parent; if (o.parent === playerObj && !ud.piv.includes(o)) { ud.piv.push(o); o.userData.py0 = o.position.y; } } }
+    if (ud.piv.length && state === "run") { const out = Math.abs(P.d) > HW - 0.55, kb = (P.kerbT = Math.max(0, (P.kerbT || 0) - dt)) > 0, f = frame(P.s), rr = rightOf(f.th), v = new THREE.Vector3(), c = playerObj.position, a = Math.min(1, P.v / 18);
+      for (const o of ud.piv) { v.copy(o.position); playerObj.localToWorld(v); const side = Math.sign((v.x - c.x) * rr[0] + (v.z - c.z) * rr[1]), hit = side === Math.sign(P.d) && (out || kb);
+        o.position.y = o.userData.py0 + (hit ? (out ? Math.random() * 0.022 : 0.03 * P.kerbT / 0.18) * a : 0); } } else for (const o of ud.piv) o.position.y = o.userData.py0; }
   const ud = playerObj.userData; ud.wheels.forEach((w) => { w.rotation.x += P.vx * dt / ud.r; }); ud.steer.forEach((p) => { p.rotation.y = -P.delta; });
   const braking = (keys.ArrowDown || keys.KeyS || touch.brake) && state === "run"; ud.tail.emissiveIntensity = braking ? 7 : MOODS[mood].wet ? 3.2 : 1.6;
   bolts.forEach((b) => { if (!b.got) { const p = worldAt(b.s, b.d, 1.2 + Math.sin(now / 300 + b.s) * 0.15); b.g.position.copy(p); b.g.children[0].rotation.y = now / 500; } });
