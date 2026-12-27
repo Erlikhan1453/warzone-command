@@ -740,6 +740,7 @@ function sndWake(tap){const c=SND.ctx;if(!c)return;const now=performance.now();
 function sndCycle(c){try{const go=()=>{const p=c.resume();if(p&&p.catch)p.catch(()=>{})};c.suspend().then(go,go)}catch(e){}}
 // iOS can report "running" while the audio clock stands still; a broken number in the mixer would also mute everything for good
 function sndCheck(){const c=SND.ctx;if(!c||document.hidden)return;if(c.state!=='running'){SND.ct=-1;SND.still=0;sndWake(false);return}
+  const ck=performance.now();if(ck-(SND.ckT||0)<700)return;SND.ckT=ck;
   if(c.currentTime===SND.ct){SND.still++;if(SND.still===2)sndCycle(c);if(SND.still>=3)SND.frozen=true}else{SND.still=0;SND.frozen=false}SND.ct=c.currentTime;
   if(SND.an&&SND.an.getFloatTimeDomainData){const d=SND.anD||(SND.anD=new Float32Array(256));SND.an.getFloatTimeDomainData(d);if(!Number.isFinite(d[0]+d[255]))sndRebuild()}}
 function sndRebuild(){const old=SND.ctx;SND.builtT=performance.now();SND.recheck=false;try{old&&old.close()}catch(e){}SND.ctx=null;SND.out=SND.rev=SND.amb=SND.ambF=SND.duck=SND.vo=null;
@@ -769,7 +770,7 @@ function sfx(name,x,y,v2){
   const now=SND.ctx.currentTime;if(now-(SND.last[name]||-9)<(GAP[name]||.05))return;
   let v=1;
   if(x!==undefined&&vw){const d=Math.hypot(x-cam.x,y-cam.y)/T,r=cam.z*.75;v=d<r?1:Math.max(0,1-(d-r)/(r*1.2));if(v<.05)return}
-  if(x!==undefined&&SND.pool.n>SNDMAX&&name!=='orbit'&&name!=='bigboom')return;
+  if(x!==undefined&&SND.pool.n>(clipBusy()?SNDMAX*.5:SNDMAX)&&name!=='orbit'&&name!=='bigboom')return;
   SND.last[name]=now;PV=1+(Math.random()-.5)*.14;
   const k=v2||'';SDST=null;
   try{if(x!==undefined&&vw)SDST=sndBus(x,y,v,name);else if(SREV[name]&&SND.rev)SDST=sndBus(cam.x,cam.y,1,name)}catch(e){SDST=null}
@@ -4747,14 +4748,14 @@ function clipDuck(dur){const d=SND.duck,c=SND.ctx;if(!d||!c)return;const t=c.cur
 const clipBusy=()=>performance.now()<CLIP.until;
 // level match: the radio chain (band-limited + drive) and the clean narrator end up equally loud
 const VOLVL={radio:1,dry:1};
-function clipStop(){if(CLIP.src){try{CLIP.src.stop()}catch(e){}CLIP.src=null}CLIP.until=0;if(SND.duck&&SND.ctx){const t=SND.ctx.currentTime;SND.duck.gain.cancelScheduledValues(t);SND.duck.gain.setTargetAtTime(1,t,.2)}}
+function clipStop(){if(CLIP.src){try{const t=SND.ctx.currentTime;CLIP.g.gain.setTargetAtTime(0,t,.012);CLIP.src.stop(t+.07)}catch(e){try{CLIP.src.stop()}catch(x){}}CLIP.src=null}CLIP.until=0;if(SND.duck&&SND.ctx){const t=SND.ctx.currentTime;SND.duck.gain.cancelScheduledValues(t);SND.duck.gain.setTargetAtTime(1,t,.2)}}
 // returns seconds played, 0 if the clip is not available (yet)
 function playClip(vid,k,i,rate=1,vol=1,dry=false){const c=SND.ctx;if(!c||c.state!=='running'||!CLIP.meta)return 0;const m=CLIP.meta.v[vid],a=m&&m.k[k];if(!a)return 0;
   const b=CLIP.buf[vid];if(!b){clipLoad(vid,true);return 0}const e=a[i]||a[0];if(!e)return 0;clipStop();
   const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol*(e[2]||1)*(dry?VOLVL.dry:VOLVL.radio);s.connect(g);
   try{if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel()}catch(x){}
   if(dry){const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;g.connect(hp);hp.connect(SND.vo||SND.out||c.destination)}else g.connect(clipChain());
-  const st=Math.max(0,e[0]-.02),d=e[1]+.07;try{s.start(c.currentTime+.04,st,d)}catch(x){return 0}CLIP.src=s;s.onended=()=>{if(CLIP.src===s)CLIP.src=null};
+  const st=Math.max(0,e[0]-.02),d=e[1]+.07;try{s.start(c.currentTime+.04,st,d)}catch(x){return 0}CLIP.src=s;CLIP.g=g;s.onended=()=>{if(CLIP.src===s)CLIP.src=null};
   const real=d/rate;CLIP.until=performance.now()+real*1000+120;clipDuck(real+.04);
   if(!dry){const pv=PV;PV=1;try{noise('bandpass',2600,2600,real+.04,.004,.6,.04);noise('bandpass',3200,1800,.08,.05,2,real+.06)}catch(x){}PV=pv}
   return real}
@@ -4781,7 +4782,14 @@ function resolveKey(key,u,emo){const c=uCls(u);
 // native phrase category for a resolved key
 const NATCAT={select:'sel',move:'ok',amove:'atk',attack:'atk',engineer:'ok',ready:'ok',kill:'kill',die:'die',hurt:'hurt',promo:'kill'};
 function speak(text,voice,lang,pitch,rate,vol){const ut=new SpeechSynthesisUtterance(text);ut.lang=lang;if(voice)ut.voice=voice;ut.pitch=clamp(pitch,0,2);ut.rate=clamp(rate,.5,2);ut.volume=vol;speechSynthesis.speak(ut);return text.length}
-function say(key,u){
+// one waiting radio line: important messages come right after the current one instead of cutting it off (battle ends used to stutter)
+let VQ=null;
+function vqPut(key,u,pr){const now=performance.now();if(VQ&&VQ.g===G&&VQ.pr>pr&&now<VQ.till)return;
+  VQ={key,u,pr,g:G,till:now+(key==='win'||key==='lose'?9000:pr>2?5000:3500)};if(!vqPut.t)vqPut.t=setInterval(vqPump,120)}
+function vqPump(){const q=VQ;if(q&&(q.g!==G||!VO.on||!SND.on||performance.now()>q.till))VQ=null;
+  if(!VQ){clearInterval(vqPut.t);vqPut.t=0;return}
+  if(clipBusy()||(window.speechSynthesis&&speechSynthesis.speaking))return;VQ=null;say(q.key,q.u,true)}
+function say(key,u,queued){
   if(!VO.on||!SND.on||!G)return;
   const useClip=!!(CLIP.meta||(CLIP.req&&!CLIP.failed));if(!useClip&&!window.speechSynthesis)return;
   if(u&&(u.team!==ME||!UNIT_KEYS.has(key)))u=null;
@@ -4789,9 +4797,11 @@ function say(key,u){
   const k=u?resolveKey(key,u,emo):key==='select'?'sel_inf':key;
   const L=LINES[k];if(!L)return;const now=performance.now(),pr=VPRIO[key]||VPRIO[k]||0;
   const busy=()=>clipBusy()||(!!window.speechSynthesis&&speechSynthesis.speaking);
+  if(pr>=2&&!queued&&busy()){if(key==='die'){if(now-VO.dieT<9000||Math.random()<.45)return;VO.dieT=now}if(key==='blost'){if(now-VO.bT<15000)return;VO.bT=now}vqPut(key,u,pr);return}
+  if(!queued){
   if(key==='die'){if(now-VO.dieT<9000||Math.random()<.45)return;VO.dieT=now}
   if(key==='kill'||key==='hurt'){if(now-VO.killT<15000||busy()||Math.random()<.5)return;VO.killT=now}
-  if(key==='blost'){if(now-VO.bT<15000)return;VO.bT=now}
+  if(key==='blost'){if(now-VO.bT<15000)return;VO.bT=now}}
   const CH={select:.55,move:.4,attack:.5,amove:.5,ready:.35,built:.6,crate:.6};if(CH[key]&&!/^annoyed/.test(k)&&Math.random()>CH[key])return;
   if(now<VO.busyTill&&pr<2)return;if(pr<2&&now-VO.last<(u?2600:1500))return;
   let pitch=1,rate=1.02,vol=.95;
