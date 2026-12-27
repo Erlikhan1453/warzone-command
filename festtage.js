@@ -11,8 +11,8 @@ try{q=new URLSearchParams(location.search).get('fest')}catch(e){}
 if(q==='weihnachten'||q==='neujahr')fest=q;else if(q==='aus')fest=null;
 if(!fest)return;
 var TXT={
-  weihnachten:{t:'Frohe Weihnachten, <em>Orhan und Marc!</em>',p:'Danke, dass ihr als Testspieler an vorderster Front steht. Heute gilt Waffenruhe, und der Nachschub besteht aus Guetzli.',s:'Schöne Festtage auch an alle anderen Kommandanten!'},
-  neujahr:{t:'Gutes neues Jahr, <em>Orhan und Marc!</em>',p:'Danke für jede Testrunde. Auf volle Erzlager, kurze Bauzeiten und viele Siege im neuen Jahr.',s:'Alles Gute auch an alle anderen Kommandanten!'}
+  weihnachten:{t:'Frohe Weihnachten, <em>liebe Testcrew!</em>',p:'Danke an Orhan, Marc und alle, die fleissig weitertesten. Ihr steht an vorderster Front, der Nachschub besteht aus Guetzli.',s:'Schöne Festtage an alle Kommandanten!'},
+  neujahr:{t:'Gutes neues Jahr, <em>liebe Testcrew!</em>',p:'Danke an Orhan, Marc und alle, die fleissig weitertesten. Auf volle Erzlager und viele Siege im neuen Jahr.',s:'Alles Gute an alle Kommandanten!'}
 }[fest];
 
 var css=document.createElement('style');
@@ -59,7 +59,7 @@ function burst(x,y,r,c,k){var s='<g class="bulb b'+k+'" stroke="'+c+'" stroke-wi
   return s+'</g>'}
 function scene(narrow){var W=narrow?360:720,H=narrow?306:186,o=narrow?-354:0,g=H,s='';
   for(var i=0;i<26;i++)s+='<circle cx="'+(i*137%W)+'" cy="'+(30+i*53%(H*.5))+'" r="'+(i%3?.8:1.300)+'" fill="#fff" opacity=".6"/>';
-  if(fest==='neujahr')s+=narrow?burst(60,176,22,COL[1],0)+burst(318,170,24,COL[0],1):burst(452,62,24,COL[1],0)+burst(668,58,26,COL[0],1)+burst(560,50,17,COL[3],2);
+  if(fest==='neujahr')s+=narrow?burst(46,194,19,COL[1],0)+burst(318,170,24,COL[0],1):burst(452,62,24,COL[1],0)+burst(668,58,26,COL[0],1)+burst(560,50,17,COL[3],2);
   // links bleibt der Hügel flach, damit die Schrift auf dunklem Himmel steht
   s+='<path d="'+(narrow?'M0 264 Q90 240 180 260 T360 250':'M0 180 Q300 178 430 146 T720 130')+' V'+g+' H0Z" fill="#7f9fbf"/>';
   s+=tree(455+o,g-40,.62)+tree(700+o,g-42,.7)+tree(490+o,g-34,.46);
