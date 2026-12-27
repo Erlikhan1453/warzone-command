@@ -15,21 +15,23 @@ window.__k3d = true;
 /* ---------- Figuren (eigene Entwürfe) ---------- */
 const CH = [
   { id: "kaito", name: "Kaito", tag: "Blitzläufer", sp: "Donner-Sprint", spx: "Extra-Schub, rempelt alle weg", sup: "sprint", hair: "#2F7BFF", hair2: "#9CC8FF", style: "spiky", eye: "#1E4FB8", kart: "#FFD23F", suit: "#1C2733", skin: "#F6D2B5", max: 1.0, acc: 1.0, hand: 1.0 },
-  { id: "mira", name: "Mira", tag: "Wirbelwind", sp: "Sakura-Wirbel", spx: "Blütensturm schleudert Gegner in der Nähe", sup: "wirbel", hair: "#FF6FB5", hair2: "#FFC2E0", style: "twin", eye: "#C2185B", kart: "#F4F7FA", suit: "#FF8FC6", skin: "#F8DCC6", max: 0.97, acc: 1.1, hand: 1.06 },
+  { id: "mira", name: "Mira", tag: "Blütenhase", ears: "hase", sp: "Sakura-Wirbel", spx: "Blütensturm schleudert Gegner in der Nähe", sup: "wirbel", hair: "#FF6FB5", hair2: "#FFC2E0", style: "twin", eye: "#C2185B", kart: "#F4F7FA", suit: "#FF8FC6", skin: "#F8DCC6", max: 0.97, acc: 1.1, hand: 1.06 },
   { id: "ren", name: "Ren", tag: "Schwertkämpfer", sp: "Wind-Klinge", spx: "Windklinge trifft den Fahrer vor dir", sup: "klinge", hair: "#2E8B57", hair2: "#7FD1A4", style: "band", eye: "#2E7D32", kart: "#E2483D", suit: "#F4F7FA", skin: "#EFC7A4", max: 1.04, acc: 0.95, hand: 1.0 },
-  { id: "yuki", name: "Yuki", tag: "Eisprinzessin", sp: "Frost-Spur", spx: "Eisspur bremst alle hinter dir", sup: "frost", hair: "#E8EEF5", hair2: "#AFC4DA", style: "long", eye: "#3FA9F5", kart: "#2BB3C0", suit: "#3E7CB1", skin: "#FBE4D6", max: 1.0, acc: 1.02, hand: 1.1 },
+  { id: "yuki", name: "Yuki", tag: "Schneefuchs", ears: "fuchs", sp: "Frost-Spur", spx: "Eisspur bremst alle hinter dir", sup: "frost", hair: "#E8EEF5", hair2: "#AFC4DA", style: "long", eye: "#3FA9F5", kart: "#2BB3C0", suit: "#3E7CB1", skin: "#FBE4D6", max: 1.0, acc: 1.02, hand: 1.1 },
   { id: "taro", name: "Taro", tag: "Mechaniker", sp: "Feuer-Turbo", spx: "Längster und stärkster Schub", sup: "feuer", hair: "#E2483D", hair2: "#FF9A7A", style: "goggles", eye: "#B23A1E", kart: "#33414F", suit: "#F2B33D", skin: "#E3B48E", max: 1.07, acc: 0.92, hand: 0.94 },
   { id: "hana", name: "Hana", tag: "Mondkatze", sp: "Mond-Sprung", spx: "Riesensprung mit Schwebe-Schub", sup: "mond", hair: "#8E5BD9", hair2: "#C6A8F0", style: "bob", eye: "#6A3FB5", kart: "#3DDC84", suit: "#2A2140", skin: "#F6D2B5", max: 0.98, acc: 1.06, hand: 1.05 },
-  { id: "momo", name: "Momo", tag: "Panda-Knuddel", sp: "Knuddel-Kugel", spx: "Rollt als Riesen-Pandaball los – unverwundbar", sup: "kugel", hair: "#F7F7F2", hair2: "#2B2B33", style: "panda", eye: "#6B3F2A", kart: "#7ED957", suit: "#2B2B33", skin: "#FBE0CF", max: 0.99, acc: 1.08, hand: 1.04 },
+  { id: "momo", name: "Momo", tag: "Pandabär", sp: "Knuddel-Kugel", spx: "Rollt als Riesen-Pandaball los – unverwundbar", sup: "kugel", hair: "#F7F7F2", hair2: "#2B2B33", style: "panda", eye: "#6B3F2A", kart: "#7ED957", suit: "#2B2B33", skin: "#FBE0CF", max: 0.99, acc: 1.08, hand: 1.04 },
   { id: "tobi", name: "Tobi", tag: "Tollpatsch-Erfinder", sp: "Raketen-Rucksack", spx: "Hebt mit Rakete ab und fliegt über alles hinweg", sup: "rakete", hair: "#E8641E", hair2: "#FFB067", style: "ahoge", eye: "#2E7D4F", kart: "#5B8DEF", suit: "#E8E2D0", skin: "#F3CFB0", max: 1.03, acc: 0.97, hand: 1.0 }
 ];
 const QUOTE = { kaito: "Blitzschnell!", mira: "Hihi, Blütenzeit!", ren: "Mein Weg ist frei!", yuki: "Cool bleiben!", taro: "Volle Kraft voraus!", hana: "Miau-mäßig!", momo: "Knuddel-Alarm!", tobi: "Das war… Absicht!" };
 const SUP = { sprint: { dur: 3.2, mul: 1.5 }, wirbel: { dur: 3.0, mul: 1.3 }, klinge: { dur: 3.0, mul: 1.3 }, frost: { dur: 3.0, mul: 1.35 }, feuer: { dur: 4.0, mul: 1.55 }, mond: { dur: 3.2, mul: 1.4 }, kugel: { dur: 3.4, mul: 1.42 }, rakete: { dur: 3.0, mul: 1.5 } };
 const ITEM = { turbo: { n: "Turbo", i: "🚀" }, schild: { n: "Schild", i: "🛡️" }, donner: { n: "Donnerball", i: "⚡" }, falle: { n: "Glitzerfalle", i: "✨" }, tripel: { n: "Dreifach-Turbo", i: "🍬" }, blase: { n: "Seifenblase", i: "🫧" }, magnet: { n: "Magnet", i: "🧲" } };
 const chOf = (id) => CH.find((c) => c.id === id) || CH[0];
-let save = { sel: "kaito", best: {}, cups: {} };
+const TEAM = ["hana", "mira", "yuki", "momo"];
+let save = { sel: "hana", best: {}, cups: {} };
 try { const o = JSON.parse(localStorage.getItem("evc24-kart") || "null"); if (o && o.sel) save.sel = o.sel; } catch (e) {}
 try { const o = JSON.parse(localStorage.getItem("evc24-kart3d") || "null"); if (o && o.sel) save = Object.assign(save, o); } catch (e) {}
+if (!TEAM.includes(save.sel)) save.sel = "hana";
 const store = () => { try { localStorage.setItem("evc24-kart3d", JSON.stringify(save)); } catch (e) {} };
 
 /* ---------- Renderer, Himmel, Licht ---------- */
@@ -789,6 +791,24 @@ function makeDriver(ch) {
   if (ch.style === "bob") {
     for (const sd of [-1, 1]) { const ear = new THREE.Mesh(cg("ear", () => new THREE.ConeGeometry(0.09, 0.17, 4)), hair2M); ear.position.set(sd * R * 0.6, R * 1.05, 0); ear.rotation.z = -sd * 0.45; head.add(ear); }
   }
+  if (ch.ears === "hase") { // lange Hasenohren, eines knickt fröhlich ab
+    const inM = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    for (const sd of [-1, 1]) {
+      const ear = new THREE.Group(); ear.position.set(sd * R * 0.42, R * 0.92, -R * 0.05); ear.rotation.z = -sd * 0.2; head.add(ear);
+      const o = new THREE.Mesh(cg("bun", () => new THREE.SphereGeometry(1, 16, 14).scale(0.07, 0.2, 0.045).translate(0, 0.17, 0)), hairM); o.castShadow = true; ear.add(o);
+      const i = new THREE.Mesh(cg("bunI", () => new THREE.SphereGeometry(1, 12, 10).scale(0.04, 0.14, 0.03).translate(0, 0.17, 0.026)), inM); i.userData.noOl = true; ear.add(i);
+      if (sd > 0) { ear.rotation.z = -0.75; ear.rotation.x = 0.15; }
+    }
+  }
+  if (ch.ears === "fuchs") { // grosse Fuchsohren mit blauen Spitzen
+    const tipM = new THREE.MeshStandardMaterial({ color: 0x3fa9f5 }), inM = new THREE.MeshStandardMaterial({ color: 0xffd9e6 });
+    for (const sd of [-1, 1]) {
+      const ear = new THREE.Group(); ear.position.set(sd * R * 0.6, R * 0.98, 0); ear.rotation.z = -sd * 0.38; head.add(ear);
+      const o = new THREE.Mesh(cg("fox", () => new THREE.ConeGeometry(0.115, 0.26, 4).rotateY(Math.PI / 4).scale(1, 1, 0.6).translate(0, 0.08, 0)), hairM); o.castShadow = true; ear.add(o);
+      const t = new THREE.Mesh(cg("foxT", () => new THREE.ConeGeometry(0.05, 0.11, 4).rotateY(Math.PI / 4).scale(1, 1, 0.65).translate(0, 0.165, 0)), tipM); t.userData.noOl = true; ear.add(t);
+      const i = new THREE.Mesh(cg("foxI", () => new THREE.ConeGeometry(0.065, 0.14, 4).rotateY(Math.PI / 4).scale(1, 1, 0.5).translate(0, 0.04, 0.035)), inM); i.userData.noOl = true; ear.add(i);
+    }
+  }
   g.userData = { head, tails: tails.filter((t) => !t.isFake), face, faces, arms, ex: "n" };
   return g;
 }
@@ -808,6 +828,9 @@ function kartTheme(ch, body, paint, accent, wing) {
   } else if (id === "mira") { // Sakura-Blüten und flatternde Bänder
     const ft = flowerTex("#ff8cc6", "#ffe14a"), fl = new THREE.Mesh(cg("flw", () => new THREE.CircleGeometry(0.3, 24)), new THREE.MeshStandardMaterial({ map: ft, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })); fl.userData.noOl = true; add(fl, 0, 0.66, 0.62, -1.2);
     for (const sd of [-1, 1]) { const f2 = fl.clone(); add(f2, sd * 0.52, 0.42, -0.2, 0, sd * Math.PI / 2, 0, 0.7); }
+    const bun = M_(0xff8fc6), bunI = M_(0xffffff);
+    for (const sd of [-1, 1]) { add(new THREE.Mesh(cg("kbun", () => new THREE.SphereGeometry(1, 14, 12).scale(0.08, 0.24, 0.05).translate(0, 0.18, 0)), bun), sd * 0.24, 0.58, 0.4, -0.35, 0, -sd * 0.25); const i = new THREE.Mesh(cg("kbunI", () => new THREE.SphereGeometry(1, 12, 10).scale(0.045, 0.16, 0.03).translate(0, 0.18, 0.03)), bunI); i.userData.noOl = true; add(i, sd * 0.24, 0.58, 0.4, -0.35, 0, -sd * 0.25); }
+    const puff = add(new THREE.Mesh(cg("kpuff", () => new THREE.SphereGeometry(0.17, 16, 12)), bunI), 0, 0.62, -1.14); A.push((now) => { puff.position.x = Math.sin(now / 110) * 0.03; });
     const rib = M_(0xff6fb5); const bands = [];
     for (const sd of [-1, 1]) { const b = add(new THREE.Mesh(cg("rib", () => new THREE.BoxGeometry(0.06, 0.02, 0.55).translate(0, 0, -0.27)), rib), sd * 0.3, 0.98, -1.0, 0.2); bands.push(b); }
     A.push((now, v) => bands.forEach((b, i) => { b.rotation.x = 0.25 + Math.sin(now / 90 + i) * 0.25 * Math.min(1, v / 10); b.rotation.y = Math.sin(now / 130 + i * 2) * 0.3; }));
@@ -825,6 +848,12 @@ function kartTheme(ch, body, paint, accent, wing) {
     const st = canvasTex(128, 128, (g) => { g.translate(64, 64); g.strokeStyle = "#fff"; g.lineWidth = 9; g.lineCap = "round"; for (let k = 0; k < 6; k++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -54); g.moveTo(0, -30); g.lineTo(-14, -44); g.moveTo(0, -30); g.lineTo(14, -44); g.stroke(); } });
     const sf = new THREE.Mesh(cg("snf", () => new THREE.CircleGeometry(0.26, 6)), new THREE.MeshStandardMaterial({ map: st, transparent: true, alphaTest: 0.4, emissive: 0x9fe7ff, emissiveMap: st, emissiveIntensity: 0.6 })); sf.userData.noOl = true; add(sf, 0, 0.665, 0.6, -1.2);
     wing.material = ice;
+    const fur = M_(0xf4f8fd), blue = M_(0x3fa9f5);
+    for (const sd of [-1, 1]) { add(new THREE.Mesh(cg("kfox", () => new THREE.ConeGeometry(0.15, 0.3, 4)), fur), sd * 0.24, 0.68, 0.34, -0.2, Math.PI / 4); const i = new THREE.Mesh(cg("kfoxI", () => new THREE.ConeGeometry(0.08, 0.16, 4)), blue); i.userData.noOl = true; add(i, sd * 0.24, 0.67, 0.385, -0.2, Math.PI / 4); }
+    const ft = new THREE.Group(); ft.position.set(0, 0.5, -1.0); body.add(ft);
+    const f1 = new THREE.Mesh(cg("ftail", () => new THREE.SphereGeometry(1, 18, 14).scale(0.17, 0.42, 0.17).translate(0, 0.4, 0)), fur); f1.castShadow = true; ft.add(f1);
+    const f2 = new THREE.Mesh(cg("ftip", () => new THREE.SphereGeometry(1, 14, 12).scale(0.115, 0.2, 0.115).translate(0, 0.7, 0)), blue); f2.userData.noOl = true; ft.add(f2);
+    A.push((now, v) => { ft.rotation.z = Math.sin(now / 300) * 0.3; ft.rotation.x = -0.55 - Math.min(0.35, v / 70) + Math.sin(now / 430) * 0.08; });
     A.push((now) => { sf.rotation.z = now / 900; });
   } else if (id === "taro") { // dicke Auspuffrohre, Warnstreifen, Schraubenschlüssel
     const chrome = M_(0xdfe4ea, { metalness: 0.9, roughness: 0.2 }); chrome.userData.pbr = true;
@@ -968,9 +997,9 @@ function funBody(vehId, body, shell, ch, paint, accent, eyes, anim, blob, boosts
   return fun;
 }
 const VEH_IDS = Object.keys(VEH);
-// Im Menü nur sechs Fahrzeuge; was jemand schon besitzt, bleibt wählbar. Gegner fahren weiterhin alle neun.
-const VEH_MENU = ["kart", "bike", "buggy", "schuh", "sushi", "rakete"];
-const vehMenu = () => VEH_IDS.filter((v) => VEH_MENU.includes(v) || save.veh === v || !!save.own.veh[v]);
+// Im Menü nur vier Fahrzeuge; was jemand schon besitzt, bleibt wählbar. Gegner fahren weiterhin alle neun.
+const VEH_MENU = ["kart", "bike", "sushi", "rakete"];
+const vehMenu = () => VEH_IDS.filter((v) => VEH_MENU.includes(v) || save.veh === v || (v !== "buggy" && !!save.own.veh[v]));
 function vehBody(vehId, body, ch, paint, accent, eyes, anim, blob, steer, boosts) {
   if (vehId === "kart") return null;
   const shell = new THREE.Group(); const keepOut = (c) => c.userData.wheel || ((vehId === "bike" || FUN[vehId]) && c.userData.isDriver);
@@ -1159,7 +1188,7 @@ const racers = [];
 let me = null;
 function newRacer(ch, isMe, idx) {
   const vehId = isMe ? save.veh : VEH_IDS[(idx * 4 + 1) % VEH_IDS.length];
-  const r = { ch, isMe, vehId, vt: VEH[vehId], obj: makeKart(isMe ? paintCh(ch) : ch, idx + 1, vehId), s: 0, d: 0, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, itemNext: null, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0,
+  const r = { ch, isMe, vehId, vt: VEH[vehId], obj: makeKart(isMe ? ch : ch, idx + 1, vehId), s: 0, d: 0, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, itemNext: null, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0,
     lap: 1, fin: 0, place: 0, lane: 0, phase: rnd() * 6, skill: 1, aiItemT: 0, aiSupT: 0, steerVis: 0, spinA: 0, hop: 0, rb: 1, lapStart: 0, bestLap: 0, startBoost: 0, joy: 0, trick: 0, trickOk: false, trickDone: false, pDrift: false, blinkT: 2 + rnd() * 3 };
   scene.add(r.obj); return r;
 }
@@ -1350,7 +1379,7 @@ function soundTick() {
 // Ton erst nach der ersten Berührung (Browser-Regel), dann spielt im Menü die Lobby-Musik
 const wake = () => { try { initSound(); if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} };
 addEventListener("pointerdown", wake, { passive: true }); addEventListener("keydown", wake);
-const sb = $("snd"); if (sb) { sb.textContent = soundOn ? "🔊" : "🔇"; sb.addEventListener("click", () => { initSound(); toggleSound(); }); }
+const sb = $("snd"); if (sb) { sb.textContent = soundOn ? "🔊" : "🔇"; sb.addEventListener("click", () => { initSound(); toggleSound(); if (soundOn && !musicOn) toggleMusic(); }); }
 const mb = $("mus"); if (mb) { mb.style.opacity = musicOn ? 1 : 0.45; mb.addEventListener("click", () => { if (!AC) { initSound(); if (AC && AC.state === "suspended") AC.resume(); if (!musicOn) toggleMusic(); return; } if (AC.state === "suspended") AC.resume(); toggleMusic(); }); }
 const cb = $("cam"); if (cb) cb.addEventListener("click", () => { camMode = (camMode + 1) % 3; say(["Verfolger-Kamera", "Weite Kamera", "Fahrersicht"][camMode]); });
 
@@ -1965,6 +1994,8 @@ function headFront(c, x, y, r, ch) {
   c.fillStyle = ch.hair2; ell(c, x - r * 0.35, y - r * 0.75, r * 0.28, r * 0.08, -0.4);
   if (ch.style === "band") { c.fillStyle = "#1C2733"; c.fillRect(x - r * 1.02, y - r * 0.5, r * 2.04, r * 0.18); c.fillStyle = "#C9D1D9"; c.fillRect(x - r * 0.2, y - r * 0.5, r * 0.4, r * 0.18); }
   if (ch.style === "goggles") { c.fillStyle = "#5a3b1e"; c.fillRect(x - r * 1.02, y - r * 0.72, r * 2.04, r * 0.14); [-1, 1].forEach((s) => { c.fillStyle = "#3a2a1a"; c.beginPath(); c.arc(x + s * r * 0.38, y - r * 0.66, r * 0.26, 0, Math.PI * 2); c.fill(); c.fillStyle = "#8ED8F8"; c.beginPath(); c.arc(x + s * r * 0.38, y - r * 0.66, r * 0.18, 0, Math.PI * 2); c.fill(); }); }
+  if (ch.ears === "hase") [-1, 1].forEach((s) => { c.save(); c.translate(x + s * r * 0.42, y - r * 0.8); c.rotate(s * (s > 0 ? 0.6 : 0.2)); c.fillStyle = ch.hair; ell(c, 0, -r * 0.42, r * 0.22, r * 0.58); c.fillStyle = "#fff"; ell(c, 0, -r * 0.42, r * 0.11, r * 0.4); c.restore(); });
+  if (ch.ears === "fuchs") [-1, 1].forEach((s) => { const T = (p, col) => { c.fillStyle = col; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(x + s * r * q[0], y - r * q[1]) : c.moveTo(x + s * r * q[0], y - r * q[1])); c.fill(); }; T([[0.25, 0.92], [0.85, 1.65], [1.02, 0.6]], ch.hair); T([[0.65, 1.4], [0.85, 1.65], [0.91, 1.3]], "#3FA9F5"); T([[0.5, 0.92], [0.79, 1.28], [0.87, 0.75]], "#ffd9e6"); });
   if (ch.style === "bob") { c.fillStyle = ch.hair2; [-1, 1].forEach((s) => { c.beginPath(); c.moveTo(x + s * r * 0.45, y - r * 0.95); c.lineTo(x + s * r * 0.85, y - r * 1.45); c.lineTo(x + s * r * 0.95, y - r * 0.8); c.fill(); }); }
   if (ch.style === "twin") { c.fillStyle = "#FFD23F"; [-1, 1].forEach((s) => { c.beginPath(); c.arc(x + s * r * 0.98, y - r * 0.25, r * 0.13, 0, Math.PI * 2); c.fill(); }); }
   if (ch.style === "panda") { c.fillStyle = "#3a3340"; c.beginPath(); c.moveTo(x - r * 0.85, y - r * 0.2); for (let i = 0; i <= 6; i++) c.lineTo(x - r * 0.85 + i * r * 0.283, y - r * (i % 2 ? 0.28 : 0.45)); c.lineTo(x + r * 0.85, y - r * 0.62); c.lineTo(x - r * 0.85, y - r * 0.62); c.fill(); }
@@ -1976,8 +2007,8 @@ const pk = $("chars"), tk = $("tracks");
 const bestKey = (cid) => trackId === "sakura" ? cid : trackId + ":" + cid;
 function trackPicker() {
   if (!tk) return;
-  tk.innerHTML = Object.keys(TRACKS).map((id) => { const t = TRACKS[id], b = save.best[id === "sakura" ? save.sel : id + ":" + save.sel];
-    return '<button type="button" class="tc tc-' + id + (id === trackId ? ' on' : '') + (trOpen(id) ? '' : ' lk') + '" data-tr="' + id + '"><canvas width="200" height="120" data-map="' + id + '" aria-hidden="true"></canvas><b>' + t.name + '</b>' + (trOpen(id) ? '' : '<span class="lkb">🔒 ab ' + UNL_TR[id] + ' ⭐</span>') + '<span class="kt">' + [0, 1, 2].map((i) => (save.st[id] || [])[i] ? "⭐" : "☆").join("") + (b ? " · " + fmt(b) : "") + '</span></button>'; }).join("");
+  tk.innerHTML = Object.keys(TRACKS).map((id) => { const t = TRACKS[id], b = Math.min(...Object.keys(save.best).filter((k) => id === "sakura" ? !k.includes(":") : k.startsWith(id + ":")).map((k) => save.best[k]));
+    return '<button type="button" class="tc tc-' + id + (id === trackId ? ' on' : '') + (trOpen(id) ? '' : ' lk') + '" data-tr="' + id + '"><canvas width="200" height="120" data-map="' + id + '" aria-hidden="true"></canvas><b>' + t.name + '</b>' + (trOpen(id) ? '' : '<span class="lkb">🔒 ab ' + UNL_TR[id] + ' ⭐</span>') + '<span class="kt">' + [0, 1, 2].map((i) => (save.st[id] || [])[i] ? "⭐" : "☆").join("") + (isFinite(b) ? " · " + fmt(b) : "") + '</span></button>'; }).join("");
   tk.querySelectorAll("canvas[data-map]").forEach((cnv) => {
     const g = cnv.getContext("2d"), t = TRACKS[cnv.getAttribute("data-map")], P = [];
     for (let i = 0; i <= 200; i++) P.push(t.C(i / 200 * Math.PI * 2));
@@ -1992,8 +2023,8 @@ if (tk) tk.addEventListener("click", (e) => { const b = e.target.closest("[data-
 const stb = (l, v) => { v = Math.max(0.08, Math.min(1, v)); return '<span class="kb"><em>' + l + '</em><i><u style="width:' + Math.round(v * 100) + '%"></u></i></span>'; };
 function picker() {
   if (!pk) return;
-  pk.innerHTML = CH.map((c) => {
-    return '<button type="button" class="kc' + (c.id === save.sel ? ' on' : '') + (drvOpen(c.id) ? '' : ' lk') + '" data-ch="' + c.id + '"><canvas width="160" height="160" data-face="' + c.id + '" aria-hidden="true"></canvas><b>' + c.name + '</b>' + (drvOpen(c.id) ? '' : '<span class="lkb">🔒 ab ' + UNL_DRV[c.id] + ' ⭐</span>') + '</button>'; }).join("");
+  pk.innerHTML = TEAM.map(chOf).map((c) => {
+    return '<button type="button" class="kc' + (c.id === save.sel ? ' on' : '') + (drvOpen(c.id) ? '' : ' lk') + '" data-ch="' + c.id + '"><canvas width="160" height="160" data-face="' + c.id + '" aria-hidden="true"></canvas><b>' + c.name + '</b><small>' + c.tag + '</small>' + (drvOpen(c.id) ? '' : '<span class="lkb">🔒 ab ' + UNL_DRV[c.id] + ' ⭐</span>') + '</button>'; }).join("");
   pk.querySelectorAll("canvas[data-face]").forEach((cnv) => { const x = cnv.getContext("2d"), ch = chOf(cnv.getAttribute("data-face")), g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, ch.hair2); g.addColorStop(1, "#ffffff"); x.fillStyle = g; x.fillRect(0, 0, 160, 160); x.fillStyle = ch.kart; x.fillRect(30, 138, 100, 22); headFront(x, 80, 84, 44, ch); });
 }
 /* ---------- Showroom: Fahrer und Kart vor dem Bestätigen begutachten ---------- */
@@ -2022,27 +2053,27 @@ function kShowCss() {
     ".ks-arr{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:3px solid #2a1830;background:#fff;color:#2a1830;font:900 26px/1 system-ui;cursor:pointer;box-shadow:0 4px 0 #2a1830;display:flex;align-items:center;justify-content:center}.ks-arr.l{left:10px}.ks-arr.r{right:10px}.ks-arr:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 #2a1830}" +
     ".kshow.small{padding:6px}.kshow.small .ks-card{max-width:56%;padding:4px 9px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #2a1830}.kshow.small .ks-card h3{font-size:16px}.kshow.small .ks-card p,.kshow.small .ks-card .kb,.kshow.small .ks-hint{display:none}.kshow.small .ks-sp{font-size:10px;padding:0 6px;margin:2px 0 0}.kshow.small .ks-arr{width:36px;height:36px;font-size:19px;border-width:2px}.kshow.small .ks-act button{padding:6px 11px;font-size:13px;border-width:2px;border-radius:12px}.kshow.small .ks-bot{justify-content:center}" +
     ".ks-veh{position:absolute;top:14px;right:14px;max-width:min(250px,34%);background:rgba(255,255,255,.88);border:3px solid #2a1830;border-radius:18px;padding:8px 10px;box-shadow:0 5px 0 #2a1830;text-align:center}.ks-veh b{display:block;font-size:15px;font-style:italic}.ks-vt{display:block;font-size:11px;font-weight:500;margin:2px 0 6px}.ks-vb{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.ks-vb button{width:40px;height:40px;border-radius:12px;border:2px solid #2a1830;background:#fff;font-size:20px;cursor:pointer;padding:0}.ks-vb button.on{background:#ffd23f;box-shadow:0 0 0 2px #ff6fb5}" +
-    ".kshow.small .ks-veh{top:6px;right:6px;padding:3px 5px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #2a1830}.kshow.small .ks-veh b,.kshow.small .ks-vt{display:none}.kshow.small .ks-vb{gap:4px;width:auto}.ks-vb{display:grid;grid-template-columns:repeat(3,auto)}.ks-vb button{position:relative}.ks-vb button small{position:absolute;right:-3px;bottom:-4px;line-height:1}.kshow.small .ks-veh{max-width:none}.kshow.small .ks-vb button{width:28px;height:28px;font-size:15px;border-radius:7px}" +
-    ".ks-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.ks-hint{font-size:12px;background:rgba(255,255,255,.75);border-radius:10px;padding:4px 9px}.ks-act{display:flex;gap:8px}" +
+    ".kshow.small .ks-veh{top:6px;right:6px;padding:3px 5px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #2a1830}.kshow.small .ks-veh b,.kshow.small .ks-vt{display:none}.kshow.small .ks-vb{gap:4px;width:auto}.ks-vb{display:grid;grid-template-columns:repeat(2,auto)}.ks-vb button{position:relative}.ks-vb button small{position:absolute;right:-3px;bottom:-4px;line-height:1}.kshow.small .ks-veh{max-width:none}.kshow.small .ks-vb button{width:28px;height:28px;font-size:15px;border-radius:7px}" +
+    ".ks-bot{display:flex;align-items:flex-end;justify-content:center;gap:10px}.ks-hint{font-size:12px;background:rgba(255,255,255,.75);border-radius:10px;padding:4px 9px}.ks-act{display:flex;gap:8px}" +
     ".ks-act button{font:800 16px system-ui,sans-serif;font-style:italic;border-radius:16px;padding:11px 18px;border:3px solid #2a1830;background:#fff;color:#2a1830;cursor:pointer;box-shadow:0 4px 0 #2a1830}.ks-act .go{background:#ffd23f}.ks-act button:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1830}" +
     ".stage.kshowing .tools,.stage.kshowing .pad{display:none!important}.stage.ksfull{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}.stage.ksfull .kshow{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}" +
     "";
   document.head.appendChild(st);
 }
-function kShowStep(k) { const i = CH.findIndex((c) => c.id === KS.id); openKShow(CH[(i + k + CH.length) % CH.length].id, true); }
+function chooseChar(id) { save.sel = id; store(); progUI(); picker(); trackPicker(); openKShow(id, true); } // Antippen genügt, das Startfeld entsteht erst beim Start
+function kShowStep(k) { const i = TEAM.indexOf(KS.id); chooseChar(TEAM[(i + k + TEAM.length) % TEAM.length]); }
 function openKShow(id, user) {
   const ch = chOf(id); if (!ch) return; kShowCss();
   if (KS.obj) { kShow.remove(KS.obj); }
   if (!KS.veh) KS.veh = save.veh; const vh = VEH[KS.veh];
-  KS.id = id; KS.obj = makeKart(paintCh(ch), CH.findIndex((c) => c.id === id) + 1, KS.veh); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
+  KS.id = id; KS.obj = makeKart(ch, CH.findIndex((c) => c.id === id) + 1, KS.veh); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
   (KS.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.3; });
   if (state !== "show") { KS.prev = state; KS.panelHidden = panel.hidden; KS.yaw = 0.6; KS.pitch = 0.22; KS.zoom = 1; }
   state = "show"; KS.t0 = performance.now(); KS.idle = 0; stage.classList.add("kshowing"); panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
   if (!KS.ui) { KS.ui = document.createElement("div"); KS.ui.className = "kshow"; stage.appendChild(KS.ui); KS.ui.addEventListener("click", kShowClick); }
-  KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p>' + stb("Tempo", (ch.max * vh.max - 0.88) / 0.26) + stb("Kurven", (ch.hand * vh.hand - 0.8) / 0.5) + '</div>' +
+  KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p>' + '</div>' +
     '<div class="ks-veh"><b>' + vh.i + ' ' + vh.n + '</b><div class="ks-vb">' + vehMenu().map((v) => '<button type="button" data-veh="' + v + '" class="' + (v === KS.veh ? "on" : "") + '" title="' + VEH[v].n + '">' + VEH[v].i + (vehOpen(v) ? '' : '<small style="font-size:9px">🔒</small>') + '</button>').join("") + '</div></div>' +
-    '<button type="button" class="ks-arr l" data-ks="prev" aria-label="Vorheriger Fahrer">‹</button><button type="button" class="ks-arr r" data-ks="next" aria-label="Nächster Fahrer">›</button>' +
-    '<div class="ks-bot"><span class="ks-hint">' + (coarse ? "Wischen: nächster Fahrer" : "Pfeile: nächster Fahrer") + '</span><div class="ks-act">' +
+    '<div class="ks-bot"><div class="ks-act">' +
     (!drvOpen(id) ? '<button type="button" class="go" disabled>🔒 ' + UNL_DRV[id] + ' ⭐ nötig</button>' : !vehOpen(KS.veh) ? '<button type="button" class="go" data-ks="buy">' + VEH[KS.veh].n + ' kaufen · ' + VEH_PRICE[KS.veh] + ' 🪙</button>' : id === save.sel && KS.veh === save.veh ? '<button type="button" class="go" data-ks="gp">Rennen starten ▶</button><button type="button" data-ks="tt">Zeitfahren 👻</button>' : '<button type="button" class="go" data-ks="go">' + (id === save.sel ? vh.n + " nehmen!" : "Mit " + ch.name + " fahren!") + '</button>') + '</div></div>';
   KS.ui.hidden = false;
   if (user) try { initSound(); if (AC && AC.state === "suspended") AC.resume(); voice(ch, "go", true); } catch (e) {}
@@ -2059,9 +2090,9 @@ function closeKShow() {
 function kShowClick(e) {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.ks === "back") return closeKShow();
-  if (b.dataset.veh) { KS.veh = b.dataset.veh; const y = KS.yaw; openKShow(KS.id); KS.yaw = y; try { sfx("item"); } catch (er) {} return; }
+  if (b.dataset.veh) { KS.veh = b.dataset.veh; if (vehOpen(KS.veh)) { save.veh = KS.veh; store(); } const y = KS.yaw; openKShow(KS.id); KS.yaw = y; try { sfx("item"); } catch (er) {} return; }
   if (b.dataset.ks === "prev" || b.dataset.ks === "next") return kShowStep(b.dataset.ks === "next" ? 1 : -1);
-  if (b.dataset.ks === "buy") { const v = KS.veh; if (save.coins < VEH_PRICE[v]) { tip("Noch " + (VEH_PRICE[v] - save.coins) + " 🪙 sammeln – fahr Rennen!"); return; } save.coins -= VEH_PRICE[v]; save.own.veh[v] = 1; store(); progUI(); openKShow(KS.id); try { sfx("super"); } catch (er) {} return; }
+  if (b.dataset.ks === "buy") { const v = KS.veh; if (save.coins < VEH_PRICE[v]) { tip("Noch " + (VEH_PRICE[v] - save.coins) + " 🪙 sammeln – fahr Rennen!"); return; } save.coins -= VEH_PRICE[v]; save.own.veh[v] = 1; save.veh = v; store(); progUI(); openKShow(KS.id); try { sfx("super"); } catch (er) {} return; }
   if (b.dataset.ks === "gp" || b.dataset.ks === "tt") { mode = b.dataset.ks; CUP = null; start(); return; }
   if (b.dataset.ks === "go") { const id = KS.id; save.veh = KS.veh; pickChar(id); openKShow(id); }
 }
@@ -2088,18 +2119,17 @@ const kPtrUp = (e) => { const was = KS.ptr.size; KS.ptr.delete(e.pointerId); KS.
   if (state === "show" && was === 1 && KS.down) { const dx = e.clientX - KS.down.x, dy = e.clientY - KS.down.y; if (performance.now() - KS.down.t < 300 && Math.abs(dx) > 55 && Math.abs(dy) < 45) { KS.yaw = KS.down.yaw; kShowStep(dx < 0 ? 1 : -1); } } KS.down = null; }; cv.addEventListener("pointerup", kPtrUp); cv.addEventListener("pointercancel", kPtrUp);
 cv.addEventListener("wheel", (e) => { if (state !== "show") return; e.preventDefault(); KS.idle = 0; KS.zoom = clamp(KS.zoom * Math.exp(e.deltaY * 0.0012), 0.55, 1.7); }, { passive: false });
 addEventListener("keydown", (e) => { if (state !== "show" || e.repeat) return; if (e.code === "ArrowLeft") { e.preventDefault(); kShowStep(-1); } if (e.code === "ArrowRight") { e.preventDefault(); kShowStep(1); }
-  if (e.code === "ArrowUp" || e.code === "ArrowDown") { e.preventDefault(); const L = vehMenu(), i = L.indexOf(KS.veh); KS.veh = L[(i + (e.code === "ArrowDown" ? 1 : -1) + L.length) % L.length]; const y = KS.yaw; openKShow(KS.id); KS.yaw = y; } if (e.code === "Enter") { const g = KS.ui && KS.ui.querySelector(".ks-act .go"); if (g) g.click(); } });
+  if (e.code === "ArrowUp" || e.code === "ArrowDown") { e.preventDefault(); const L = vehMenu(), i = L.indexOf(KS.veh); KS.veh = L[(i + (e.code === "ArrowDown" ? 1 : -1) + L.length) % L.length]; if (vehOpen(KS.veh)) { save.veh = KS.veh; store(); } const y = KS.yaw; openKShow(KS.id); KS.yaw = y; } if (e.code === "Enter") { const g = KS.ui && KS.ui.querySelector(".ks-act .go"); if (g) g.click(); } });
 function pickChar(id) { save.sel = id; store(); progUI(); picker(); trackPicker(); setupRacers(); seedCam = true; if (state === "show") return; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
-if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin") return; openKShow(b.getAttribute("data-ch"), true); return; save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin") return; if (state === "show") return chooseChar(b.getAttribute("data-ch")); save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
 
 
 /* ---------- Fortschritt: Sterne, Freischaltungen, Münzen, Werkstatt, Cups, Tagesaufgaben ---------- */
 const TR_IDS = Object.keys(TRACKS), CUP_ORDER = ["sakura", "candy", "glacier", "neon"];
 const CHIPN = 15; // Stern 2: so viele Chips in einem Rennen einsammeln
 const TTT = { sakura: 126.5, neon: 144, glacier: 132.5, candy: 139 }; // Stern 3: Zielzeit im Zeitfahren (Testfahrer + 3 %)
-const UNL_DRV = { ren: 1, hana: 3, taro: 6, tobi: 9 }, UNL_TR = { glacier: 2, neon: 4 };
+const UNL_DRV = {}, UNL_TR = { glacier: 2, neon: 4 };
 const VEH_PRICE = { glider: 150, kanne: 200, schuh: 250, sushi: 300, wanne: 350, rakete: 450 };
-const PAINT_PRICE = 80, PAINT_MENU = 6, PAINTS = ["#FF4D6D", "#FFD23F", "#3DDC84", "#2BB3C0", "#5B8DEF", "#8E5BD9", "#FF8A3D", "#F4F7FA", "#1C2733"];
 const CLS = [{ n: "Mini-Cup", k: 0.93, i: "🌱" }, { n: "Turbo-Cup", k: 1.0, i: "🔥" }, { n: "Hyper-Cup", k: 1.045, i: "⚡" }];
 const PTS = [15, 12, 10, 8, 6, 4, 2, 1], PLACE_COIN = [40, 30, 24, 18, 14, 10, 8, 6];
 const TASKS = [
@@ -2107,10 +2137,12 @@ const TASKS = [
   { id: "drift", n: "Zünde 8 Drift-Turbos", g: 8 }, { id: "trick", n: "Lande 4 Sprung-Tricks", g: 4 }, { id: "hit", n: "Triff 5 Gegner mit Items", g: 5 },
   { id: "podium", n: "Fahre 2× aufs Podest", g: 2 }, { id: "tt", n: "Fahre ein Zeitfahren", g: 1 }, { id: "loop", n: "Fahre 3 Loopings", g: 3 }
 ];
+if (save.pown) { save.coins = (save.coins || 0) + 80 * Object.keys(save.pown).length; delete save.pown; } // Lack gibt es nicht mehr: Münzen zurück
+delete save.paint;
 (function migrate() {
   if (save.pv) return;
   const had = Object.keys(save.best || {}).length || Object.keys(save.cups || {}).length || save.tt;
-  save.pv = 1; save.coins = save.coins || 0; save.st = save.st || {}; save.own = { drv: {}, tr: {}, veh: { kart: 1, bike: 1, buggy: 1 } };
+  save.pv = 1; save.coins = save.coins || 0; save.st = save.st || {}; save.own = { drv: {}, tr: {}, veh: { kart: 1, bike: 1 } };
   if (had) { // wer schon gespielt hat, behält alles, was er schon benutzt hat
     save.own.drv[save.sel] = 1; Object.keys(save.cups || {}).forEach((c) => { save.own.drv[c] = 1; });
     Object.keys(save.best || {}).forEach((k) => { const p = k.split(":"); if (p.length > 1) { save.own.tr[p[0]] = 1; save.own.drv[p[1]] = 1; } else { save.own.tr.sakura = 1; save.own.drv[p[0]] = 1; } });
@@ -2126,7 +2158,7 @@ const clsOpen = (c) => c === 0 || ((save.cupB || {})[c - 1] || 9) <= 3;
 const today = (o = 0) => { const d = new Date(Date.now() + o * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const kh = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 function dayTasks() {
-  const d = today(); if (!save.day || save.day.d !== d) { const h = kh("k" + d), L = TASKS.slice(), pick = []; for (let i = 0; i < 2; i++) pick.push(L.splice((h >>> (i * 5)) % L.length, 1)[0].id); save.day = { d, ids: pick, p: {}, all: 0 }; store(); }
+  const d = today(); if (!save.day || save.day.d !== d) { const h = kh("k" + d), L = TASKS.slice(), pick = []; for (let i = 0; i < 1; i++) pick.push(L.splice((h >>> (i * 5)) % L.length, 1)[0].id); save.day = { d, ids: pick, p: {}, all: 0 }; store(); }
   return save.day;
 }
 let progNote = []; // Meldungen für das Ergebnis-Panel
@@ -2134,7 +2166,7 @@ function dayEv(id, n = 1) {
   if (!me) return; const D = dayTasks(); if (!D.ids.includes(id)) return; const T = TASKS.find((q) => q.id === id), was = D.p[id] || 0; if (was >= T.g) return;
   D.p[id] = Math.min(T.g, was + n);
   if (D.p[id] >= T.g) { save.coins += 60; progNote.push("✅ Tagesaufgabe „" + T.n + "“ +60 🪙"); if (state === "run") say("Tagesaufgabe geschafft! +60 🪙", "#7dffb0");
-    if (!D.all && D.ids.every((q) => (D.p[q] || 0) >= TASKS.find((x) => x.id === q).g)) { D.all = 1; const L = save.streak, s = L && L.d === today(-1) ? L.s + 1 : L && L.d === today() ? L.s : 1; save.streak = { d: today(), s }; const b = 100 + 25 * Math.min(s - 1, 8); save.coins += b; progNote.push("🎁 Alle Tagesaufgaben: +" + b + " 🪙 (Serie " + s + " Tag" + (s > 1 ? "e" : "") + ")"); } }
+    if (!D.all && D.ids.every((q) => (D.p[q] || 0) >= TASKS.find((x) => x.id === q).g)) { D.all = 1; const L = save.streak, s = L && L.d === today(-1) ? L.s + 1 : L && L.d === today() ? L.s : 1; save.streak = { d: today(), s }; const b = 100 + 25 * Math.min(s - 1, 8); save.coins += b; progNote.push("🎁 Tagesbonus: +" + b + " 🪙 (Serie " + s + " Tag" + (s > 1 ? "e" : "") + ")"); } }
   store();
 }
 let CUP = null; // { cls, i, pts: {chId: n}, done }
@@ -2196,26 +2228,20 @@ const pgEl = (() => { const anchor = tk && tk.previousElementSibling && tk.previ
     ".pg-tr{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:3px 0;border-bottom:1px dashed #f0d5e6}.pg-tr:last-child{border:0}.pg-tr em{font-style:normal;letter-spacing:1px}.pg-small{font-size:12px;color:#6b7785;margin:6px 0 0}" +
     ".pg-veh{display:flex;flex-wrap:wrap;gap:6px}.pg-veh button,.pg-pt button{border:2px solid #e6eaef;background:#fff;border-radius:12px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer}.pg-veh button.on{border-color:#ff5fb0}.pg-veh button b{font-size:18px;margin-right:4px}" +
     ".pg-pt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pg-pt button{width:30px;height:30px;border-radius:50%;padding:0}.pg-pt button.on{outline:3px solid #ff5fb0;outline-offset:1px}" +
-    ".pg-res{margin:6px auto 0;font-size:13.5px;max-width:60ch}.pg-res ul{margin:4px 0 0;padding:0;list-style:none}.pg-res li{margin:2px 0}@media (max-width:600px){.pg-cls button{font-size:13px;min-width:0;padding:8px 4px}.pg-top h2{font-size:19px}}.kc.lk,.tc.lk{opacity:.55;filter:grayscale(.6)}.lkb{display:block;font-weight:800;color:#d43d8c}#prog .pg-cls{margin-top:12px}#prog .pg-pt button{width:36px;height:36px}#ks-tip{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:2147483600;background:#2a1830;color:#fff;font:800 16px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:16px;border:3px solid #ffd23f;opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center}#ks-tip.on{opacity:1;transform:translate(-50%,0)}";
+    ".pg-res{margin:6px auto 0;font-size:13.5px;max-width:60ch}.pg-res ul{margin:4px 0 0;padding:0;list-style:none}.pg-res li{margin:2px 0}@media (max-width:600px){.pg-cls button{font-size:13px;min-width:0;padding:8px 4px}.pg-top h2{font-size:19px}}.kc.lk,.tc.lk{opacity:.55;filter:grayscale(.6)}.lkb{display:block;font-weight:800;color:#d43d8c}#prog .pg-cls{margin:12px 0}#prog .pg-cls button{font-size:18px;padding:14px}#prog .pg-cls small{font-size:12px}#prog .pg-pt button{width:36px;height:36px}#ks-tip{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:2147483600;background:#2a1830;color:#fff;font:800 16px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:16px;border:3px solid #ffd23f;opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center}#ks-tip.on{opacity:1;transform:translate(-50%,0)}";
   document.head.appendChild(st);
 })();
 function progUI() {
-  if (!pgEl) return; const D = dayTasks(), s = stars(), ch = chOf(save.sel), cur = (save.paint || {})[ch.id] || ch.kart;
-  const paints = PAINTS.filter((p, i) => i < PAINT_MENU || cur === p || (save.pown || {})[p]);
-  pgEl.innerHTML = '<div class="pg-top"><h2>🏆 Cups</h2><div class="pg-pills"><span>⭐ ' + s + ' / ' + TR_IDS.length * 3 + '</span><span>🪙 ' + save.coins + '</span></div></div>' +
-    '<div class="pg-cls">' + CLS.map((c, i) => '<button type="button" data-cup="' + i + '"' + (clsOpen(i) ? "" : " disabled") + '>' + c.i + ' ' + c.n + '<small>' + (clsOpen(i) ? ((save.cupB || {})[i] ? "Bestes: Platz " + save.cupB[i] : ["Leicht", "Mittel", "Schwer"][i]) : "🔒 Podest im " + CLS[i - 1].n) + '</small></button>').join("") + '</div>' +
-    '<div class="pg-grid"><div class="pg-box"><h3>📅 Heute</h3>' + D.ids.map((id) => { const T = TASKS.find((q) => q.id === id), p = D.p[id] || 0; return '<div class="pg-task"><span>' + (p >= T.g ? "✅ " : "") + T.n + '</span><span>' + p + '/' + T.g + '</span><i><u style="width:' + Math.round(p / T.g * 100) + '%"></u></i></div>'; }).join("") + '</div>' +
-    '<div class="pg-box"><h3>🎨 Farbe für ' + ch.name + '</h3><div class="pg-pt">' + paints.map((p) => { const own = (save.pown || {})[p]; return '<button type="button" data-paint="' + p + '" class="' + (cur === p ? "on" : "") + '" style="background:' + p + '" title="' + (own ? "Farbe wählen" : "Farbe kaufen: " + PAINT_PRICE + " 🪙") + '" aria-label="Farbe ' + p + '"></button>'; }).join("") + '<button type="button" data-paint="std" title="Original-Farbe" aria-label="Original-Farbe" style="background:' + ch.kart + '">↺</button></div><p class="pg-small">Neue Farbe: ' + PAINT_PRICE + ' 🪙</p></div></div>' +
-    '<p class="pg-small">⭐ Hol auf jeder Strecke drei Sterne: Podest, ' + CHIPN + ' Chips, schnelles Zeitfahren.</p>';
+  if (!pgEl) return; const D = dayTasks(), i = clsOpen(2) ? 2 : clsOpen(1) ? 1 : 0, best = (save.cupB || {})[i];
+  pgEl.innerHTML = '<div class="pg-top"><h2>🏆 Cup</h2><div class="pg-pills"><span>⭐ ' + stars() + ' / ' + TR_IDS.length * 3 + '</span><span>🪙 ' + save.coins + '</span></div></div>' +
+    '<div class="pg-cls"><button type="button" data-cup="' + i + '">' + CLS[i].i + ' ' + CLS[i].n + ' starten<small>' + (best ? "Bestes: Platz " + best : "Vier Strecken, ein Pokal") + (i < 2 ? " · Podest öffnet den " + CLS[i + 1].n : "") + '</small></button></div>' +
+    D.ids.slice(0, 1).map((id) => { const T = TASKS.find((q) => q.id === id), p = D.p[id] || 0; return '<div class="pg-task"><span>' + (p >= T.g ? "✅ " : "📅 ") + "Heute: " + T.n + '</span><span>' + p + '/' + T.g + '</span><i><u style="width:' + Math.round(p / T.g * 100) + '%"></u></i></div>'; }).join("") +
+    '<p class="pg-small">⭐ Drei Sterne pro Strecke: Podest, ' + CHIPN + ' Chips, schnelles Zeitfahren.</p>';
 }
 if (pgEl) pgEl.addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b || b.disabled || state === "run" || state === "count" || state === "fin") return;
-  if (b.dataset.cup) return cupStart(+b.dataset.cup);
-  if (b.dataset.paint) { const p = b.dataset.paint; save.paint = save.paint || {}; save.pown = save.pown || {};
-    if (p === "std") delete save.paint[save.sel]; else { if (!save.pown[p]) { if (save.coins < PAINT_PRICE) { tip("Noch " + (PAINT_PRICE - save.coins) + " 🪙 sammeln – fahr Rennen!"); return; } save.coins -= PAINT_PRICE; save.pown[p] = 1; } save.paint[save.sel] = p; }
-    store(); setupRacers(); seedCam = true; progUI(); if (state === "show") openKShow(save.sel); }
+  const b = e.target.closest("button"); if (!b || state === "run" || state === "count" || state === "fin") return;
+  if (b.dataset.cup) cupStart(+b.dataset.cup);
 });
-const paintCh = (ch) => save.paint && save.paint[ch.id] ? Object.assign({}, ch, { kart: save.paint[ch.id] }) : ch;
 /* ---------- Pause, Rennen abbrechen und zurück zum Menü ---------- */
 const kpBtn = document.createElement("button"); kpBtn.type = "button"; kpBtn.className = "kpz"; kpBtn.textContent = "❚❚"; kpBtn.setAttribute("aria-label", "Pause und Menü"); kpBtn.title = "Pause (Esc oder P)"; stage.appendChild(kpBtn);
 const kpEl = document.createElement("div"); kpEl.className = "kpzm"; kpEl.hidden = true;
