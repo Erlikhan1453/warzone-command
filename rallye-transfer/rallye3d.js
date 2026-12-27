@@ -65,6 +65,18 @@ const RIMS = ["#C9D1D9", "#111111", "#F2B33D", "#2BB3C0"];
 const REAL = [{"id":"velatto-alpa-e-1","b":"Velatto","m":"Alpa E","v":"Allrad · 400 kW · 113 kWh","body":"SUV","drv":"AWD","kw":400,"t":3.8,"vmax":250,"bat":113,"batT":"brutto","rng":653,"cyc":"WLTP (bis zu)","cons":null,"ver":"30.10.2026","shape":"suv"},{"id":"lumio-dot-1","b":"Lumio","m":"Dot","v":"Frontantrieb · 150 kW · 60 kWh","body":"Kompaktwagen","drv":"FWD","kw":150,"t":7.3,"vmax":160,"bat":60,"batT":"netto","rng":430,"cyc":"WLTP kombiniert","cons":16.4,"ver":"23.10.2026","shape":"city"},{"id":"lumio-dot-2","b":"Lumio","m":"Dot","v":"Frontantrieb · 150 kW · 60 kWh","body":"Kompaktwagen","drv":"FWD","kw":150,"t":7.3,"vmax":160,"bat":60,"batT":"netto","rng":430,"cyc":"WLTP kombiniert","cons":16.4,"ver":"23.10.2026","shape":"city"},{"id":"kronvik-blitz-1","b":"Kronvik","m":"Blitz","v":"Allrad · 1408 kW · 120 kWh","body":"Hypercar","drv":"AWD","kw":1408,"t":1.81,"vmax":412,"bat":120,"batT":"brutto","rng":489,"cyc":"WLTP","cons":null,"ver":"10.10.2026","shape":"hyper"},{"id":"ardent-vento-spyder-1","b":"Ardent","m":"Vento Spyder","v":"Allrad · 375 kW · 77 kWh","body":"Hypercar","drv":"AWD","kw":375,"t":3.2,"vmax":200,"bat":77,"batT":"brutto","rng":443,"cyc":"WLTP (GT)","cons":null,"ver":"10.10.2026","shape":"hyper"},{"id":"nordal-n40-1","b":"Nordal","m":"N40","v":"Allrad · 325 kW · 82 kWh","body":"SUV","drv":"AWD","kw":325,"t":4.6,"vmax":180,"bat":82,"batT":"brutto","rng":534,"cyc":"WLTP (bis)","cons":17.7,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n40-coupe-1","b":"Nordal","m":"N40 Coupé","v":"185 kW · 82 kWh","body":"SUV-Coupé","drv":"","kw":185,"t":7.3,"vmax":180,"bat":82,"batT":"brutto","rng":582,"cyc":"WLTP (bis)","cons":16.3,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n40-coupe-2","b":"Nordal","m":"N40 Coupé","v":"Allrad · 300 kW · 82 kWh","body":"SUV-Coupé","drv":"AWD","kw":300,"t":4.7,"vmax":180,"bat":82,"batT":"brutto","rng":550,"cyc":"WLTP (bis)","cons":17.3,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n40-coupe-3","b":"Nordal","m":"N40 Coupé","v":"Allrad · 325 kW · 82 kWh","body":"SUV-Coupé","drv":"AWD","kw":325,"t":4.6,"vmax":180,"bat":82,"batT":"brutto","rng":550,"cyc":"WLTP (bis)","cons":17.4,"ver":"09.10.2026","shape":"suv"},{"id":"velatto-alpa-e-2","b":"Velatto","m":"Alpa E","v":"Allrad · 300 kW · 113 kWh","body":"SUV","drv":"AWD","kw":300,"t":4.8,"vmax":230,"bat":113,"batT":"brutto","rng":643,"cyc":"WLTP (bis)","cons":19.7,"ver":"09.10.2026","shape":"suv"},{"id":"sorai-tourer-7-1","b":"Sorai","m":"Tourer 7","v":"Heckantrieb · 310 kW · 75 kWh","body":"Shooting Brake","drv":"RWD","kw":310,"t":5.3,"vmax":210,"bat":75,"batT":"brutto","rng":519,"cyc":"WLTP (Zielwert, Homologation ausstehend)","cons":null,"ver":"23.10.2026","shape":"sedan"},{"id":"sorai-tourer-7-2","b":"Sorai","m":"Tourer 7","v":"Heckantrieb · 310 kW · 100 kWh","body":"Shooting Brake","drv":"RWD","kw":310,"t":5.3,"vmax":210,"bat":100,"batT":"brutto","rng":655,"cyc":"WLTP (Zielwert, Homologation ausstehend)","cons":null,"ver":"23.10.2026","shape":"sedan"},{"id":"sorai-tourer-7-3","b":"Sorai","m":"Tourer 7","v":"Allrad · 475 kW · 100 kWh","body":"Shooting Brake","drv":"AWD","kw":475,"t":3.3,"vmax":210,"bat":100,"batT":"brutto","rng":558,"cyc":"WLTP (Zielwert, Homologation ausstehend)","cons":null,"ver":"23.10.2026","shape":"sedan"},{"id":"qiro-strata-1","b":"Qiro","m":"Strata","v":"Heckantrieb · 180 kW · 61.7 kWh","body":"Limousine","drv":"RWD","kw":180,"t":6.9,"vmax":200,"bat":61.7,"batT":"brutto","rng":455,"cyc":"WLTP","cons":15.2,"ver":"09.10.2026","shape":"sedan"},{"id":"qiro-strata-2","b":"Qiro","m":"Strata","v":"Heckantrieb · 230 kW · 74.9 kWh","body":"Limousine","drv":"RWD","kw":230,"t":6.2,"vmax":200,"bat":74.9,"batT":"brutto","rng":530,"cyc":"WLTP","cons":16.4,"ver":"09.10.2026","shape":"sedan"},{"id":"qiro-strata-3","b":"Qiro","m":"Strata","v":"Allrad · 370 kW · 74.9 kWh","body":"Limousine","drv":"AWD","kw":370,"t":4.3,"vmax":200,"bat":74.9,"batT":"brutto","rng":500,"cyc":"WLTP","cons":17.4,"ver":"09.10.2026","shape":"sedan"},{"id":"aldor-vantis-1","b":"Aldor","m":"Vantis","v":"Heckantrieb · 260 kW · 85 kWh","body":"SUV","drv":"RWD","kw":260,"t":5.9,"vmax":210,"bat":85,"batT":"netto","rng":650,"cyc":"WLTP (bis)","cons":15,"ver":"09.10.2026","shape":"suv"},{"id":"aldor-vantis-2","b":"Aldor","m":"Vantis","v":"Allrad · 310 kW · 85 kWh","body":"SUV","drv":"AWD","kw":310,"t":4.7,"vmax":210,"bat":85,"batT":"netto","rng":616,"cyc":"WLTP (bis)","cons":15.9,"ver":"09.10.2026","shape":"suv"},{"id":"aldor-vantis-3","b":"Aldor","m":"Vantis","v":"Allrad · 360 kW · 94 kWh","body":"SUV","drv":"AWD","kw":360,"t":4.3,"vmax":210,"bat":94,"batT":"netto","rng":715,"cyc":"WLTP (bis)","cons":14.9,"ver":"09.10.2026","shape":"suv"},{"id":"aldor-line-1","b":"Aldor","m":"Liné","v":"Heckantrieb · 165 kW · 58 kWh","body":"Limousine","drv":"RWD","kw":165,"t":7.5,"vmax":210,"bat":58,"batT":"netto","rng":541,"cyc":"WLTP","cons":12.3,"ver":"09.10.2026","shape":"sedan"},{"id":"aldor-line-2","b":"Aldor","m":"Liné","v":"Heckantrieb · 200 kW · 71 kWh","body":"Limousine","drv":"RWD","kw":200,"t":6.7,"vmax":210,"bat":71,"batT":"netto","rng":673,"cyc":"WLTP","cons":12.4,"ver":"09.10.2026","shape":"sedan"},{"id":"aldor-line-3","b":"Aldor","m":"Liné","v":"Heckantrieb · 200 kW · 85 kWh","body":"Limousine","drv":"RWD","kw":200,"t":6.7,"vmax":210,"bat":85,"batT":"netto","rng":791,"cyc":"WLTP","cons":12.3,"ver":"09.10.2026","shape":"sedan"},{"id":"aldor-line-4","b":"Aldor","m":"Liné","v":"Allrad · 260 kW · 85 kWh","body":"Limousine","drv":"AWD","kw":260,"t":4.9,"vmax":210,"bat":85,"batT":"netto","rng":770,"cyc":"WLTP","cons":12.7,"ver":"09.10.2026","shape":"sedan"},{"id":"nordal-n30-1","b":"Nordal","m":"N30","v":"Heckantrieb · 200 kW · 51 kWh","body":"SUV","drv":"RWD","kw":200,"t":5.7,"vmax":180,"bat":51,"batT":"brutto","rng":337,"cyc":"WLTP (bis)","cons":17.1,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n30-2","b":"Nordal","m":"N30","v":"Heckantrieb · 200 kW · 69 kWh","body":"SUV","drv":"RWD","kw":200,"t":5.3,"vmax":180,"bat":69,"batT":"brutto","rng":475,"cyc":"WLTP (bis)","cons":17,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n30-3","b":"Nordal","m":"N30","v":"Allrad · 315 kW · 69 kWh","body":"SUV","drv":"AWD","kw":315,"t":3.6,"vmax":180,"bat":69,"batT":"brutto","rng":450,"cyc":"WLTP (bis)","cons":17.5,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n40-2","b":"Nordal","m":"N40","v":"175 kW · 70 kWh","body":"SUV","drv":"","kw":175,"t":7.3,"vmax":180,"bat":70,"batT":"brutto","rng":477,"cyc":"WLTP","cons":17.2,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n40-3","b":"Nordal","m":"N40","v":"185 kW · 82 kWh","body":"SUV","drv":"","kw":185,"t":7.3,"vmax":180,"bat":82,"batT":"brutto","rng":575,"cyc":"WLTP","cons":16.6,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n40-4","b":"Nordal","m":"N40","v":"Allrad · 300 kW · 82 kWh","body":"SUV","drv":"AWD","kw":300,"t":4.8,"vmax":180,"bat":82,"batT":"brutto","rng":540,"cyc":"WLTP","cons":17.5,"ver":"09.10.2026","shape":"suv"},{"id":"nordal-n40-coupe-4","b":"Nordal","m":"N40 Coupé","v":"175 kW · 70 kWh","body":"SUV-Coupé","drv":"","kw":175,"t":7.3,"vmax":180,"bat":70,"batT":"brutto","rng":486,"cyc":"WLTP","cons":16.7,"ver":"09.10.2026","shape":"suv"},{"id":"velatto-lince-e-1","b":"Velatto","m":"Lince E","v":"265 kW · 100 kWh","body":"SUV-Coupé","drv":"","kw":265,"t":5.7,"vmax":220,"bat":100,"batT":"brutto","rng":638,"cyc":"WLTP","cons":16.8,"ver":"09.10.2026","shape":"suv"},{"id":"velatto-lince-e-2","b":"Velatto","m":"Lince E","v":"300 kW · 100 kWh","body":"SUV-Coupé","drv":"","kw":300,"t":5.2,"vmax":220,"bat":100,"batT":"brutto","rng":608,"cyc":"WLTP","cons":17.8,"ver":"09.10.2026","shape":"suv"},{"id":"velatto-lince-e-3","b":"Velatto","m":"Lince E","v":"380 kW · 100 kWh","body":"SUV-Coupé","drv":"","kw":380,"t":4.1,"vmax":240,"bat":100,"batT":"brutto","rng":609,"cyc":"WLTP","cons":17.7,"ver":"09.10.2026","shape":"suv"},{"id":"velatto-lince-e-4","b":"Velatto","m":"Lince E","v":"420 kW · 100 kWh","body":"SUV-Coupé","drv":"","kw":420,"t":3.8,"vmax":250,"bat":100,"batT":"brutto","rng":583,"cyc":"WLTP","cons":18.6,"ver":"09.10.2026","shape":"suv"},{"id":"velatto-lince-e-5","b":"Velatto","m":"Lince E","v":"470 kW · 100 kWh","body":"SUV-Coupé","drv":"","kw":470,"t":3.3,"vmax":260,"bat":100,"batT":"brutto","rng":586,"cyc":"WLTP","cons":18.4,"ver":"09.10.2026","shape":"suv"},{"id":"halden-h6-1","b":"Halden","m":"H6","v":"340 kW · 75.8 kWh","body":"SUV","drv":"","kw":340,"t":5.1,"vmax":210,"bat":75.8,"batT":"netto","rng":662,"cyc":"WLTP","cons":null,"ver":"15.09.2026","shape":"suv"},{"id":"halden-h6-coupe-1","b":"Halden","m":"H6 Coupé","v":"340 kW · 75.8 kWh","body":"SUV-Coupé","drv":"","kw":340,"t":5.1,"vmax":210,"bat":75.8,"batT":"netto","rng":683,"cyc":"WLTP","cons":null,"ver":"15.09.2026","shape":"suv"},{"id":"qiro-strata-cross-1","b":"Qiro","m":"Strata Cross","v":"Heckantrieb · 190 kW · 66 kWh","body":"SUV-Coupé","drv":"RWD","kw":190,"t":6.6,"vmax":200,"bat":66,"batT":"brutto","rng":435,"cyc":"WLTP","cons":17.5,"ver":"09.10.2026","shape":"suv"},{"id":"mingtai-comet-ultra-1","b":"Mingtai","m":"Comet Ultra","v":"","body":"Limousine","drv":"","kw":null,"t":1.98,"vmax":350,"bat":null,"batT":"","rng":630,"cyc":"CLTC (nicht WLTP)","cons":null,"ver":"10.10.2026","shape":"sedan"}];
 const accCache = {};
 /* E-Motor: konstantes Drehmoment bis zur Eckdrehzahl, danach konstante Leistung, Abregelung bei vmax */
+/* Verbrennungsmotoren: Autos, deren Vorbilder Benziner sind (Wunsch Iskender 2026-12-27) – Zylinder, Höchstdrehzahl, Gänge, Schaltzeit s, Bauart */
+const ENG = {
+  "i-b4": { n: "Reihen-4 Turbo", cyl: 4, red: 8000, idle: 950, g: 5, sh: 0.28, turbo: 1 }, "i-wrc": { n: "Reihen-4 Turbo", cyl: 4, red: 7500, idle: 900, g: 6, sh: 0.2, turbo: 1 },
+  "i-wedge": { n: "V6", cyl: 6, red: 7800, idle: 900, g: 5, sh: 0.3 }, "s-saetta": { n: "V10", cyl: 10, red: 8700, idle: 1000, g: 7, sh: 0.1 },
+  "s-gtnord": { n: "V8", cyl: 8, red: 7200, idle: 750, g: 8, sh: 0.14, burble: 1 }, "s-kaze": { n: "V6 Biturbo", cyl: 6, red: 7100, idle: 850, g: 7, sh: 0.1, turbo: 1 },
+  "h-tempesta": { n: "V12", cyl: 12, red: 9200, idle: 1000, g: 7, sh: 0.08 }, "h-arco": { n: "W16 Quad-Turbo", cyl: 16, red: 6800, idle: 800, g: 7, sh: 0.1, turbo: 1 },
+  "h-jarl": { n: "V8 Biturbo", cyl: 8, red: 8500, idle: 1000, g: 9, sh: 0.06, turbo: 1, burble: 1 }, "h-freccia": { n: "V8 Hybrid", cyl: 8, red: 8300, idle: 900, g: 7, sh: 0.08, turbo: 1 }
+};
+const gearTop = (E, g, vmax) => vmax * Math.pow(0.26, (E.g - g) / Math.max(1, E.g - 1)); // Geschwindigkeit bei Höchstdrehzahl im Gang g
+const rpmAt = (E, g, v, vmax) => Math.max(E.idle, Math.min(E.red * 1.02, E.red * Math.max(0, v) / gearTop(E, g, vmax)));
+const torqueK = (E, rpm) => { const x = rpm / E.red; return E.turbo ? (x < 0.3 ? 0.55 + x * 1.2 : x < 0.85 ? 0.95 + 0.05 * Math.sin((x - 0.3) * 5.7) : 1 - (x - 0.85) * 1.6) : 0.62 + 0.38 * Math.sin(Math.min(1, x / 0.82) * Math.PI / 2) - Math.max(0, x - 0.88) * 1.4; };
+const driveK = (st, v) => { const E = st.eng; if (!E) return motorK(v, st.vmax); let g = 1; while (g < E.g && rpmAt(E, g, v, st.vmax) > E.red * 0.965) g++; return Math.min(1.15, motorK(v, st.vmax) * 1.08) * torqueK(E, rpmAt(E, g, v, st.vmax)) * (1 - E.sh * 0.35); }; // gemittelt fürs Zeitziel und 0–100
 const motorK = (v, vmax) => { const vb = vmax * 0.33, u = Math.max(0, v) / vmax; return (v < vb ? 1 : vb / v) * Math.max(0, 1 - Math.pow(Math.min(1, u), 14)); };
 const CDA = { gravel: 0.98, suv: 0.82, city: 0.64, erally: 0.7, rally: 0.68, sedan: 0.56, kamm: 0.55, hyper: 0.5, retro: 0.66, velo: 0.52, aurora: 0.42, blade: 0.48, proto: 0.46, torpedo: 0.6, b4: 0.72, wrc: 0.7, wedge: 0.66, saetta: 0.56, gtnord: 0.6, kaze: 0.56, vortex: 0.54, zenit: 0.5, tempesta: 0.66, nova: 0.5, venturi: 0.58, arco: 0.6, jarl: 0.68, freccia: 0.38 };
 const aeroK = (shape, m) => 0.5 * 1.2 * (CDA[shape] || 0.65) / m;
@@ -103,7 +115,7 @@ function tune(id) {
 function stats(base, stock) {
   const u = stock ? Object.assign({}, tune(base.id), { motor: 0, batt: 0, light: 0, wide: 0, wing: 0, split: 0, low: 0, rims20: 0, rimw: 0 }) : tune(base.id);
   return {
-    id: base.id, vid: base.vid || base.id, name: base.name, look: u, shape: base.shape || base.id, real: base.real || null, legend: base.legend || null,
+    id: base.id, vid: base.vid || base.id, name: base.name, look: u, eng: ENG[base.id] || null, shape: base.shape || base.id, real: base.real || null, legend: base.legend || null,
     vmax: base.vmax * (1 + 0.06 * u.motor) * (1 - 0.02 * u.wing),
     acc: base.acc * (1 + 0.12 * u.motor + 0.1 * u.light),
     use: base.use * (1 + 0.1 * u.motor) * (1 - 0.06 * u.light) / (1 + 0.25 * u.batt),
@@ -817,7 +829,7 @@ const seatMat = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.9
 const grilleMat = new THREE.MeshStandardMaterial({ map: canvasTex(128, 64, (g, w, h) => { g.fillStyle = "#08090b"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2e3238"; g.lineWidth = 2; for (let y = 0; y < h + 8; y += 8) for (let x = (y / 8) % 2 * 7; x < w + 14; x += 14) { g.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 6 * Math.PI * 2; g[k ? "lineTo" : "moveTo"](x + Math.cos(a) * 6, y + Math.sin(a) * 4); } g.stroke(); } }, true), roughness: 0.6, metalness: 0.4 });
 const shadowTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(0.6, "rgba(0,0,0,0.45)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
 const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f2ff, emissiveIntensity: 2.2 });
-const plateMat = new THREE.MeshStandardMaterial({ map: canvasTex(256, 64, (g, w, h) => { g.fillStyle = "#f4f6f8"; g.fillRect(0, 0, w, h); g.fillStyle = "#c8323a"; g.fillRect(4, 4, 30, h - 8); g.fillStyle = "#111"; g.font = "bold 40px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("ZH · EV 24", w / 2 + 14, h / 2 + 2); }), roughness: 0.4 });
+const plateMat = new THREE.MeshStandardMaterial({ map: canvasTex(256, 64, (g, w, h) => { g.fillStyle = "#f4f6f8"; g.fillRect(0, 0, w, h); g.fillStyle = "#c8323a"; g.fillRect(4, 4, 30, h - 8); g.fillStyle = "#111"; g.font = "bold 40px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("ZH · 24 724", w / 2 + 14, h / 2 + 2); }), roughness: 0.4 });
 const glowSprite = glowTex("rgba(43,179,192,0.9)");
 const glowBar = new THREE.MeshBasicMaterial({ color: 0x7ff2ff, toneMapped: false });
 const underGlowTex = canvasTex(256, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.shadowColor = "#14b8cc"; g.fillStyle = "#000"; g.shadowOffsetX = w * 2; for (const b of [60, 35]) { g.shadowBlur = b; g.globalAlpha = 0.75; g.fillRect(w * 0.27 - w * 2, h * 0.19, w * 0.46, h * 0.62); } });
@@ -1021,9 +1033,14 @@ function drawDash(ck) {
   const pw = Math.max(-1, Math.min(1, P.load || 0)); g.lineCap = "round"; g.lineWidth = 9; g.strokeStyle = "#16242c"; g.beginPath(); g.arc(60, 70, 40, Math.PI * 0.8, Math.PI * 2.2); g.stroke();
   g.strokeStyle = pw >= 0 ? "#3DDC84" : "#4aa3ff"; g.beginPath(); const a0 = Math.PI * 1.25; g.arc(60, 70, 40, pw >= 0 ? a0 : a0 + pw * Math.PI * 0.45, pw >= 0 ? a0 + pw * Math.PI * 0.95 : a0); g.stroke();
   g.fillStyle = "#8fb3bd"; g.font = "600 13px system-ui"; g.textAlign = "center"; g.fillText(pw >= 0 ? "kW" : "REKU", 60, 76);
+  if (car.eng) { // Drehzahlmesser mit rotem Bereich und Gang statt Leistungsbogen
+    g.fillStyle = "#04090d"; g.fillRect(8, 20, 110, 92); const E = car.eng, x = Math.min(1.02, (P.rpm || E.idle) / E.red); g.lineWidth = 9; g.strokeStyle = "#16242c"; g.beginPath(); g.arc(60, 70, 40, Math.PI * 0.8, Math.PI * 2.2); g.stroke();
+    g.strokeStyle = "#6a1c1c"; g.beginPath(); g.arc(60, 70, 40, Math.PI * (0.8 + 1.4 * 0.86), Math.PI * 2.2); g.stroke();
+    g.strokeStyle = x > 0.9 ? "#FF4D4D" : "#e9f6f8"; g.beginPath(); g.arc(60, 70, 40, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * Math.min(1, x))); g.stroke();
+    g.fillStyle = "#e9f6f8"; g.font = "800 26px system-ui"; g.fillText(String(P.gear || 1), 60, 72); g.fillStyle = "#8fb3bd"; g.font = "600 11px system-ui"; g.fillText(Math.round((P.rpm || E.idle) / 100) * 100 + " U/min", 60, 104); }
   g.fillStyle = "#e9f6f8"; g.font = "800 56px system-ui"; g.textBaseline = "middle"; g.fillText(Math.round(P.v * 3.6), 165, 52);
   g.font = "600 14px system-ui"; g.fillStyle = "#8fb3bd"; g.fillText("km/h", 165, 92);
-  g.textAlign = "left"; g.fillStyle = "#8fb3bd"; g.font = "600 13px system-ui"; g.fillText("D", 232, 24); g.fillStyle = "#1b2a33"; g.fillRect(232, 46, 74, 12);
+  g.textAlign = "left"; g.fillStyle = "#8fb3bd"; g.font = "600 13px system-ui"; g.fillText(car.eng ? "⛽" : "D", 232, 24); g.fillStyle = "#1b2a33"; g.fillRect(232, 46, 74, 12);
   g.fillStyle = P.bat > 30 ? "#3DDC84" : P.bat > 12 ? "#FFC23D" : "#FF4D4D"; g.fillRect(232, 46, 0.74 * Math.max(0, P.bat), 12);
   g.fillStyle = "#e9f6f8"; g.font = "700 15px system-ui"; g.fillText(Math.round(P.bat) + " %", 232, 76); g.fillStyle = "#8fb3bd"; g.font = "600 12px system-ui"; g.fillText(fmt(t), 232, 98);
   ck.tex.needsUpdate = true;
@@ -1315,7 +1332,7 @@ function carKit(id, body, S, paint, uppers, tail, look) {
     const sc = box(0.32, 0.12, 0.5, paint, 0, S.H + 0.05, D.xrt + 0.05); uppers.push(sc); const sm = box(0.24, 0.07, 0.02, grilleMat, 0, S.H + 0.06, D.xrt + 0.31); uppers.push(sm);
     sideIntake(D.zr + D.Ra + 0.4, 0.26, 0.62); louvers(D.xb - 0.1, -hL + 0.5, 5, S.W * 0.42);
     wing(S.b + 0.42, -hL + 0.22, S.W * 0.94, 0.32, true, carbonMat); canards(); diffuser(6, 0.2); splitter(0.98);
-    for (const s of [-1, 1]) box(0.03, 0.14, 0.04, tailM, s * S.W * 0.4, S.b - 0.14, -hL - 0.01);
+    for (const s of [-1, 1]) { const x = s * Math.min(S.W * 0.4, effHalf(-hL + 0.3, S.b - 0.14) * 0.92); box(0.03, 0.14, 0.04, tailM, x, S.b - 0.14, rearZ(x, S.b - 0.14) - 0.01); }
     tailBar(S.b - 0.07, S.W * 0.7, 0.025);
   }
   if (id === "zenit") { // Aerodynamischer Elektro-Hypercar: Haubenkanal, Strebepfeiler, Aktivspoiler
@@ -1389,7 +1406,7 @@ function carKit(id, body, S, paint, uppers, tail, look) {
       for (const s of [-1, 1]) { const half = box(sp / 2 + 0.02, 0.045, ch, carbonMat, s * sp / 4, wy - 0.035, wz, -0.1, 0, -s * 0.13); uppers.push(half);
         box(0.022, 0.22, ch + 0.1, carbonMat, s * sp / 2, wy - 0.1, wz);
         const hx = s * sp * 0.2; box(0.03, 0.05, 0.16, carbonMat, hx, wy + 0.03, wz + 0.02); box(0.03, wy + 0.03 - S.b, 0.08, carbonMat, hx, (wy + 0.03 + S.b) / 2, wz + 0.15, 0.32); } }
-    tailBar(S.b - 0.08, S.W * 0.78, 0.022); for (const s of [-1, 1]) box(0.03, 0.12, 0.03, tailM, s * S.W * 0.42, S.b - 0.15, -hL - 0.01);
+    tailBar(S.b - 0.08, S.W * 0.78, 0.022); for (const s of [-1, 1]) { const x = s * Math.min(S.W * 0.42, effHalf(-hL + 0.3, S.b - 0.15) * 0.92); box(0.03, 0.12, 0.03, tailM, x, S.b - 0.15, rearZ(x, S.b - 0.15) - 0.008); }
     diffuser(7, 0.26); splitter(1.04);
   }
   if (id === "freccia") { // Langheck-Hyper-GT: Tropfenform, schmale Lichter, kleine Nasenöffnung, biegsame Heckklappen, Lichtband am Heckende
@@ -1400,6 +1417,14 @@ function carKit(id, body, S, paint, uppers, tail, look) {
     tailBar(Math.min(ty - 0.06, S.b - (S.rd || 0.1) - 0.04), bodyHalf(S, D, -hL + 0.05) * 1.75, 0.022);
     diffuser(4, 0.12); splitter(0.86);
   }
+  // Auspuff-Endrohre nur bei den Verbrennern (Elektroautos haben keine)
+  const EX = { b4: [2, 0.36, 0.05], wrc: [1, 0.3, 0.05], wedge: [2, 0.3, 0.045], saetta: [2, 0.12, 0.05, 1], gtnord: [4, 0.36, 0.045], kaze: [2, 0.34, 0.05], tempesta: [2, 0.1, 0.055, 1], arco: [4, 0.2, 0.05], jarl: [2, 0.24, 0.055], freccia: [2, 0.12, 0.045, 1] }[id];
+  if (EX) { const [n, xo, r, hi] = EX, y = hi ? S.c + 0.3 : S.c + 0.13, inner = new THREE.MeshBasicMaterial({ color: 0x050505 }), pipeM = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 1, roughness: 0.22, side: THREE.DoubleSide });
+    const xs = n === 1 ? [S.W * xo] : n === 2 ? [-S.W * xo, S.W * xo] : [-S.W * xo - r * 1.15, -S.W * xo + r * 1.15, S.W * xo - r * 1.15, S.W * xo + r * 1.15];
+    for (const x of xs) { const z = rearZ(x, y) + 0.04, t = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.92, 0.16, 20, 1, true), pipeM); t.rotation.x = Math.PI / 2; t.position.set(x, y, z - 0.08); body.add(t);
+      const d = new THREE.Mesh(new THREE.CircleGeometry(r * 0.86, 18), inner); d.rotation.y = Math.PI; d.position.set(x, y, z - 0.1); body.add(d);
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(r * 1.05, 0.26, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      fl.rotation.x = -Math.PI / 2; fl.position.set(x, y, z - 0.23); fl.visible = false; fl.userData.flame = 1; body.add(fl); } }
 }
 /* Aussenmasse (L, B, H in m) und Grundform je Modell nach dem realen Vorbild – Name und Karosserie sind eigene Entwürfe */
 const REALDIM = {"Velatto Alpa E": [4.99, 1.98, 1.67, "suv"], "Lumio Dot": [4.27, 1.85, 1.58, "hatch"], "Kronvik Blitz": [4.75, 1.99, 1.21, "hyper"], "Ardent Vento Spyder": [4.54, 1.91, 1.33, "hyper"], "Nordal N40": [4.44, 1.87, 1.65, "suv"], "Nordal N40 Coupé": [4.44, 1.87, 1.6, "suvc"], "Sorai Tourer 7": [4.79, 1.9, 1.44, "wagon"], "Qiro Strata": [5.06, 1.94, 1.51, "sedan"], "Aldor Vantis": [4.85, 1.91, 1.64, "suv"], "Aldor Liné": [4.72, 1.86, 1.47, "sedan"], "Nordal N30": [4.23, 1.84, 1.55, "suv"], "Velatto Lince E": [4.78, 1.94, 1.62, "suvc"], "Halden H6": [4.77, 1.94, 1.69, "suv"], "Halden H6 Coupé": [4.77, 1.94, 1.68, "suvc"], "Qiro Strata Cross": [4.75, 1.92, 1.65, "suvc"], "Mingtai Comet Ultra": [5.0, 1.96, 1.37, "sedan"]};
@@ -1747,7 +1772,10 @@ function initSound() {
     sq1: osc("sawtooth", 900, mlp), sq2: osc("sawtooth", 950, mlp), scrape: noise("bandpass", 2400, 5), pass: noise("bandpass", 700, 0.7), last: 0 };
   const sqf = AC.createBiquadFilter(); sqf.type = "bandpass"; sqf.frequency.value = 1050; sqf.Q.value = 3; const sqg = AC.createGain(); sqg.gain.value = 0;
   snd.sq1.g.disconnect(); snd.sq2.g.disconnect(); snd.sq1.g.gain.value = snd.sq2.g.gain.value = 0.5; snd.sq1.g.connect(sqf); snd.sq2.g.connect(sqf); sqf.connect(sqg); sqg.connect(bus); snd.sqg = sqg; snd.sqf = sqf;
-  snd.vib = vib; snd.vibG = vg; snd.wh = osc("sine", 400, mlp); snd.wh.g.gain.value = 0; snd.whG = snd.wh.g; applyVoice();
+  snd.vib = vib; snd.vibG = vg; snd.wh = osc("sine", 400, mlp); snd.wh.g.gain.value = 0; snd.whG = snd.wh.g;
+  // Verbrenner: Auspuff-Rauschen auf der Zündfrequenz (verzerrt), Turbo-Pfeifen, Abblasen und Fehlzündungs-Knallen beim Gaswegnehmen
+  const shp = AC.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 2.6); } shp.curve = cv; shp.connect(mlp);
+  snd.exh = noise("bandpass", 200, 2.2, shp); snd.exh2 = noise("bandpass", 400, 3, shp); snd.turbo = osc("sine", 3000, bus); snd.bov = noise("highpass", 2200, 0.7); snd.pop = noise("bandpass", 420, 0.9); snd.popF = 0; applyVoice();
   startMusic();
 }
 // Unfallgeräusche: jede Art hat einen eigenen, auch auf Handy-Lautsprechern klar erkennbaren Charakter.
@@ -1882,12 +1910,21 @@ function soundTick(thr) {
   if (!snd) return; const now = AC.currentTime, run = state === "run", vx = Math.abs(P.vx), sp = vx / car.vmax;
   const set = (p, v, tc) => p.setTargetAtTime(v, now, tc || 0.05);
   // Motor: Frequenzen proportional zur Drehzahl (fixe Untersetzung), Lautstärke nach Last
-  const V = snd.vox || VOX.city, f = V.f0 + vx * V.k;
+  const V = snd.vox || VOX.city, E = car.eng, f = E && V.ice ? Math.max(E.idle, P.rpm || E.idle) / 60 * E.cyl / 2 : V.f0 + vx * V.k;
+  if (E && V.ice) { // Verbrenner: Zündfrequenz aus der Drehzahl, Auspuff-Rasseln nach Last, Turbo, Knallen beim Gaswegnehmen
+    const rx = (P.rpm || E.idle) / E.red, lo = run && !P.shT ? Math.max(0, P.load) : 0;
+    set(snd.exh.fl.frequency, f, 0.03); set(snd.exh2.fl.frequency, f * 2, 0.03); set(snd.exh.g.gain, soundOn ? (0.05 + lo * 0.3) * V.ex * (0.5 + rx) : 0, 0.05); set(snd.exh2.g.gain, soundOn ? (0.02 + lo * 0.16) * V.ex * rx : 0, 0.05);
+    set(snd.turbo.o.frequency, 1500 + rx * 4200, 0.25); set(snd.turbo.g.gain, soundOn && E.turbo && run ? lo * rx * 0.016 : 0, 0.3);
+    if (snd.lastThr && !thr && rx > 0.55 && E.turbo && run) { snd.bov.g.gain.cancelScheduledValues(now); snd.bov.g.gain.setValueAtTime(soundOn ? 0.09 : 0, now); snd.bov.g.gain.setTargetAtTime(0, now + 0.05, 0.12); }
+    if (run && !thr && rx > 0.45 && Math.random() < 0.09 * rx) { snd.pop.fl.frequency.setValueAtTime(260 + Math.random() * 500, now); snd.pop.g.gain.cancelScheduledValues(now); snd.pop.g.gain.setValueAtTime(soundOn ? 0.18 + Math.random() * 0.22 : 0, now); snd.pop.g.gain.setTargetAtTime(0, now + 0.012, 0.025); }
+    if (P.shUp && run) { if (P.shUp > 0 && rx > 0.5) { snd.pop.g.gain.setValueAtTime(soundOn ? 0.16 : 0, now); snd.pop.g.gain.setTargetAtTime(0, now + 0.015, 0.03); } P.shUp = 0; }
+  } else if (snd.exh) { set(snd.exh.g.gain, 0); set(snd.exh2.g.gain, 0); set(snd.turbo.g.gain, 0); }
+  snd.lastThr = thr;
   set(snd.m1.o.frequency, f); set(snd.m2.o.frequency, f * V.h2); set(snd.wh.o.frequency, f * V.hw); set(snd.wh.g.gain, run ? V.wh * (0.25 + Math.min(1, sp * 1.4)) * (P.load > 0 ? 1 : 0.55) : 0, 0.08); set(snd.m3.o.frequency, f * 0.5); set(snd.m4.o.frequency, f * 0.25);
   const step = vx < 9 ? [620, 830, 1100, 1450][Math.min(3, Math.floor(vx / 2.3))] : 3900 + vx * 8; set(snd.inv.o.frequency, step, 0.01);
   set(snd.inv.g.gain, run ? (vx < 9 ? 0.09 : 0.025) * Math.abs(P.load) * V.inv : 0);
-  const ld = run ? (P.load > 0 ? 0.05 + P.load * 0.11 : P.load < 0 ? 0.04 : 0.018) * (0.4 + Math.min(1, sp * 1.6)) : 0.006;
-  set(snd.mg.gain, soundOn ? ld * V.vol : 0, 0.08); set(snd.mlp.frequency, Math.max(300, 900 + V.lp) + vx * 45 + (P.load > 0 ? 900 : 0), 0.1);
+  const ld = E && V.ice ? (run ? (P.shT ? 0.035 : P.load > 0 ? 0.06 + P.load * 0.1 : 0.04) * (0.55 + 0.6 * (P.rpm || E.idle) / E.red) : 0.03) : run ? (P.load > 0 ? 0.05 + P.load * 0.11 : P.load < 0 ? 0.04 : 0.018) * (0.4 + Math.min(1, sp * 1.6)) : 0.006;
+  set(snd.mg.gain, soundOn ? ld * V.vol : 0, 0.06); set(snd.mlp.frequency, E && V.ice ? 600 + 3600 * (P.rpm || E.idle) / E.red + (P.load > 0 ? 1100 : 0) : Math.max(300, 900 + V.lp) + vx * 45 + (P.load > 0 ? 900 : 0), 0.06);
   // Reifen, Fahrbahn, Wind
   const surf = P.surf || 1, inG = inR(P.s, GAL, 6);
   set(snd.tyre.g.gain, run ? Math.min(0.2, vx * 0.0045) * (surf < 1 ? 0.6 : 1) : 0, 0.1); set(snd.tyre.fl.frequency, 380 + vx * 9, 0.2);
@@ -1936,7 +1973,7 @@ function hudTick() {
   if (!H.kmh) return;
   H.kmh.textContent = Math.round(P.v * 3.6);
   H.bar.style.width = Math.max(0, P.bat) + "%"; H.bar.style.background = P.bat > 30 ? "#3DDC84" : P.bat > 12 ? "#FFC23D" : "#FF4D4D";
-  H.bat.textContent = Math.round(P.bat) + " %"; if (H.aid) H.aid.textContent = ["Fahrhilfen voll", "Fahrhilfen sportlich", "Fahrhilfen aus"][aidLvl];
+  H.bat.textContent = Math.round(P.bat) + " %" + (car.eng ? " · " + (P.shT && P.shUp > 0 ? "↑" : "") + (P.gear || 1) + ". Gang" : ""); { const ln = H.bat.parentNode && H.bat.parentNode.firstChild; if (ln && ln.nodeType === 3) ln.nodeValue = car.eng ? "Tank " : "Batterie "; } if (H.aid) H.aid.textContent = ["Fahrhilfen voll", "Fahrhilfen sportlich", "Fahrhilfen aus"][aidLvl];
   H.time.textContent = fmt(t); H.best.textContent = best[car.id] ? "Bestzeit " + fmt(best[car.id]) : "Noch keine Bestzeit";
   H.prog.style.width = (Math.max(0, Math.min(1, (P.s - sA) / (sB - sA))) * 100) + "%";
   H.cnt.textContent = state === "count" ? (count > 0 ? Math.ceil(count) : "LOS!") : ""; H.cnt.classList.toggle("on", state === "count");
@@ -1990,9 +2027,18 @@ function step(dt) {
   const muF = axleMu(Fzf, C.kf, 1), muR = axleMu(Fzr, 1 - C.kf, 1.03);
   // Antrieb (E-Motor: Kraft fällt mit Drehzahl), Rekuperation beim Gaswegnehmen, Bremse mit ABS
   let Fdrive = 0;
-  if (P.bat > 0 && thr) Fdrive = m * car.acc * motorK(vx, car.vmax) * (P.bat < 4 ? 0.5 + P.bat / 8 : 1);
+  const E = car.eng;
+  if (E) { // Getriebe: automatisch hoch- und runterschalten, beim Schalten kurz keine Kraft
+    P.gear = P.gear || 1; P.shT = Math.max(0, (P.shT || 0) - dt);
+    let rpm = rpmAt(E, P.gear, vx, car.vmax);
+    if (!P.shT && P.gear < E.g && rpm > E.red * 0.965 && thr) { P.gear++; P.shT = E.sh; P.shUp = 1; P.pitchV = (P.pitchV || 0) + 0.04 + E.sh * 0.2; } // Schaltruck: Zugkraft fällt kurz weg, die Nase nickt
+    else if (!P.shT && P.gear > 1 && rpmAt(E, P.gear - 1, vx, car.vmax) < E.red * (thr ? 0.82 : 0.68)) { P.gear--; P.shT = E.sh * 0.7; P.shUp = -1; }
+    rpm = rpmAt(E, P.gear, vx, car.vmax); P.rpm = P.rpm ? P.rpm + (rpm + (thr && vx < 1.5 ? E.red * 0.25 : 0) - P.rpm) * Math.min(1, dt * 14) : rpm;
+    // Kraft am Rad = Drehmoment × Übersetzung: im kleinen Gang viel, oben wenig; Kurve auf die Fahrwerte des Autos skaliert
+    if (P.bat > 0 && thr) Fdrive = m * car.acc * Math.min(1.15, motorK(vx, car.vmax) * 1.08) * torqueK(E, rpm) * (P.shT ? 0.12 : 1) * (P.bat < 4 ? 0.5 + P.bat / 8 : 1) * (rpm >= E.red * 1.01 ? 0.2 : 1);
+  } else if (P.bat > 0 && thr) Fdrive = m * car.acc * motorK(vx, car.vmax) * (P.bat < 4 ? 0.5 + P.bat / 8 : 1);
   if (brk && vx < 0.6) Fdrive = -m * 2.6 * (vx > -5 ? 1 : 0); // Rückwärtsgang
-  const regen = !thr && !brk && vx > 3 ? m * 1.1 : 0;
+  const regen = !thr && !brk && vx > 3 ? m * (E ? 0.5 + 0.9 * (P.rpm || 0) / E.red : 1.1) : 0; // Verbrenner: Motorbremse statt Rekuperation
   const Fbrk = brk && vx > 0.6 ? m * 11.5 : 0;
   let Fxf = Fdrive * C.fd - Fbrk * 0.64 - regen * C.fd;
   let Fxr = Fdrive * (1 - C.fd) - Fbrk * 0.36 - regen * (1 - C.fd);
@@ -2041,8 +2087,8 @@ function step(dt) {
   P.v = Math.hypot(P.vx, P.vy);
   // Akku: Leistung raus, Rekuperation rein
   const pw = Math.max(0, (Fxf + Fxr) * P.vx) / (m * car.acc * Math.max(car.vmax, 1) * 0.5);
-  if (P.bat > 0) P.bat -= car.use * dt * 0.56 * (0.25 + thr * (0.8 + 2.2 * sp) * Math.min(1.2, pw + 0.4) + Math.max(0, slope) * thr * 7);
-  if ((brk || regen) && P.vx > 3) P.bat = Math.min(100, P.bat + dt * (brk ? 1.3 : 0.45) * sp);
+  if (P.bat > 0) P.bat -= (E ? 0.7 : 1) * car.use * dt * 0.56 * (0.25 + thr * (0.8 + 2.2 * sp) * Math.min(1.2, pw + 0.4) + Math.max(0, slope) * thr * 7);
+  if (!E && (brk || regen) && P.vx > 3) P.bat = Math.min(100, P.bat + dt * (brk ? 1.3 : 0.45) * sp);
   // Karosserie: Wanken/Nicken aus den echten Beschleunigungen
   // Federung als gedämpftes Feder-Masse-System (Wanken ~1,4 Hz, Nicken ~1,7 Hz), Fahrbahnunebenheiten und Schotter rütteln
   { const w = C.rollW, rT = Math.max(-0.09, Math.min(0.09, (FY / m) * 0.0105 * (car.look.low ? 0.6 : 1) * (9 / w) ** 0.8)), pT = Math.max(-0.05, Math.min(0.05, -(FX / m) * 0.0042 * (9 / w)));
@@ -2093,7 +2139,7 @@ function step(dt) {
   }
   // Dreher: nach kurzem Stillstand quer zur Fahrbahn zurück auf die Strasse setzen
   if (Math.abs(P.psi) > 1.6 && P.v < 2.5) { P.stuck = (P.stuck || 0) + dt; if (P.stuck > 1.4) { P.psi = 0; P.vx = P.vy = P.r = 0; P.d = Math.max(-HW + 1, Math.min(HW - 1, P.d)); P.stuck = 0; say("Zurück auf die Strasse"); } } else P.stuck = 0;
-  for (const b of bolts) if (!b.got && Math.abs(b.s - P.s) < 2.6 && Math.abs(b.d - P.d) < 1.7) { b.got = true; b.g.visible = false; bolted++; P.bat = Math.min(100, P.bat + 12); say("+12 % Schnellladung ⚡"); }
+  for (const b of bolts) if (!b.got && Math.abs(b.s - P.s) < 2.6 && Math.abs(b.d - P.d) < 1.7) { b.got = true; b.g.visible = false; bolted++; P.bat = Math.min(100, P.bat + 12); say(car.eng ? "+12 % Tank ⛽" : "+12 % Schnellladung ⚡"); }
   if (P.bat <= 0 && P.v < 0.3) return finish(false);
   if (EV && EV.lim && t > EV.lim) return finish(false);
   if (P.s >= sB) return finish(true);
@@ -2114,7 +2160,7 @@ function aiStep(dt) {
 const panel = $("panel");
 function showPanel(title, text, again) { panel.hidden = false; panel.querySelector("h2").textContent = title; panel.querySelector("p").textContent = text; $("start").textContent = again ? "Nochmals fahren" : "Los geht's"; }
 function resetRace() {
-  Object.assign(P, { s: sA, d: LANE, psi: 0, v: 0, delta: 0, bat: EV && EV.bat0 ? EV.bat0 : 100, roll: 0, pitch: 0, slip: 0, vx: 0, vy: 0, r: 0, dl: 0, axf: 0, ayf: 0, ch: null, surf: 1, load: 0, beta: 0, hit: 0, scrape: 0, af: 0, ar: 0, rollV: 0, pitchV: 0, heave: 0, heaveV: 0 });
+  Object.assign(P, { gear: 1, rpm: 0, shT: 0, s: sA, d: LANE, psi: 0, v: 0, delta: 0, bat: EV && EV.bat0 ? EV.bat0 : 100, roll: 0, pitch: 0, slip: 0, vx: 0, vy: 0, r: 0, dl: 0, axf: 0, ayf: 0, ch: null, surf: 1, load: 0, beta: 0, hit: 0, scrape: 0, af: 0, ar: 0, rollV: 0, pitchV: 0, heave: 0, heaveV: 0 });
   t = 0; bolted = 0; shake = 0; clearSkids(); bolts.forEach((b) => { b.got = false; b.g.visible = true; }); spawnAI(); seedCam = true;
 }
 function start() {
@@ -2133,8 +2179,8 @@ function finish(ok) {
     if (!best[car.id] || t < best[car.id]) { best[car.id] = t; nb = true; earned += 150; try { localStorage.setItem("evc24-rallye3d", JSON.stringify(best)); } catch (e) {} }
   } else earned = Math.round((P.s - S_START) / (S_END - S_START) * 120);
   const rkUp = grantXp(ok ? 80 : 20); prof.credits += earned; saveProf(); garage(); career();
-  showPanel(ok ? (nb ? "Neue Bestzeit!" : "Ziel erreicht!") : "Batterie leer",
-    (ok ? "Zeit " + fmt(t) + " mit " + Math.round(P.bat) + " % Restakku. " : "Tipp: Gas weg vor Kurven lädt per Rekuperation nach, Blitze bringen Schnellladung. ") + "", true);
+  showPanel(ok ? (nb ? "Neue Bestzeit!" : "Ziel erreicht!") : car.eng ? "Tank leer" : "Batterie leer",
+    (ok ? "Zeit " + fmt(t) + " mit " + Math.round(P.bat) + (car.eng ? " % im Tank. " : " % Restakku. ") : car.eng ? "Tipp: Gleichmässig fahren spart Benzin, Blitze füllen den Tank. " : "Tipp: Gas weg vor Kurven lädt per Rekuperation nach, Blitze bringen Schnellladung. ") + "", true);
 }
 $("start").addEventListener("click", start);
 
@@ -2181,6 +2227,7 @@ function updateCamera(dt) {
   if (state === "run" && P.v > 3) camera.position.y += (Math.random() - 0.5) * 0.006 * Math.min(1, sp * 2) * (P.surf < 1 ? 5 : 1);
   camera.lookAt(camLook);
   if (snap) camera.rotateZ(-P.roll * (inCock ? 0.3 : 0.6));
+  if (snap && state === "run") { const E = car.eng, rx = E ? (P.rpm || 0) / E.red : 0, j = (rx > 0.85 ? (rx - 0.85) * 0.012 : 0) + (P.surf < 1 ? 0.0025 : 0) * Math.min(1, P.v / 20); if (j) camera.rotateX((Math.random() - 0.5) * j * (inCock ? 1.4 : 0.6)); } // Vibration im Drehzahlbegrenzer und auf Schotter
   const asp = camera.aspect; camera.fov = asp < 1.2 ? Math.min(100, camFov * (1 + (1.2 - asp) * 0.75)) : camFov;
   camera.updateProjectionMatrix();
   sun.position.copy(o.position).addScaledVector(sunDir, 120); sun.target.position.copy(o.position);
@@ -2297,17 +2344,17 @@ function garage() {
   const pick = gTab === "legend"
     ? '<div class="gcars">' + LEGENDS.map((l) => '<button type="button" class="gcar' + ("l:" + l.id === base.id ? ' on' : '') + '" data-legend="' + l.id + '"><b>' + esc(l.name) + '</b><small>Erstes Auto über 100 km/h – elektrisch!</small><span>' + nf(l.vmax) + ' km/h · ' + l.kw + ' kW</span></button>').join("") + '</div>'
     : gTab === "icon"
-    ? '<p class="gtip" style="margin-top:12px">Eigene, seriennahe Entwürfe mit erfundenen Namen – Rallye-Ikonen im Stil von drei Jahrzehnten, Supersportwagen und Hypercars, alle elektrisch. Keine echten Marken oder Modelle.</p>' + Object.keys(GRPN).map((g) => '<h3 class="ggrp">' + GRPN[g] + '</h3><div class="gcars">' + CARS.filter((c) => c.grp === g).map(carBtn).join("") + '</div>').join("")
+    ? '<p class="gtip" style="margin-top:12px">Eigene, seriennahe Entwürfe mit erfundenen Namen – Rallye-Ikonen im Stil von drei Jahrzehnten, Supersportwagen und Hypercars – mit Benzinmotor wie ihre Vorbilder, ein Teil elektrisch. Keine echten Marken oder Modelle.</p>' + Object.keys(GRPN).map((g) => '<h3 class="ggrp">' + GRPN[g] + '</h3><div class="gcars">' + CARS.filter((c) => c.grp === g).map(carBtn).join("") + '</div>').join("")
     : gTab === "volta" || gTab === "fut"
     ? (gTab === "fut" ? '<p class="gtip" style="margin-top:12px">Eigene Designs von EVCar24 – Zukunft, Retro und Hyper-Limousine. Reine Fantasie, keine echten Modelle.</p>' : '') + '<div class="gcars">' + CARS.filter((c) => carCat(c) === gTab).map(carBtn).join("") + '</div>'
     : '<div class="rsel"><label>Marke <select data-brand="1">' + brands.map((b) => '<option' + (b === gBrand ? ' selected' : '') + '>' + esc(b) + '</option>').join("") + '</select></label><span class="rcount">' + REAL.length + ' Varianten mit echten Fahrwerten</span></div>' +
       '<div class="gcars">' + REAL.filter((r) => r.b === gBrand).map((r) => '<button type="button" class="gcar' + ("r:" + r.id === base.id ? ' on' : '') + '" data-real="' + r.id + '"><b>' + esc(r.m) + '</b><small>' + esc(r.v || r.body) + '</small><span>' + (r.kw ? nf(r.kw) + ' kW · ' : '') + nf(r.t) + ' s · ' + nf(r.vmax) + ' km/h</span></button>').join("") + '</div>';
   gEl.innerHTML = '<div class="gh"><h2>Garage</h2><span class="cr">Alle Autos und Tuning frei</span></div>' +
-    '<div class="gmain"><div class="gprev"><p class="gtip">' + (base.id === prof.sel ? 'Dein Auto' : 'Du bearbeitest') + ': <b>' + esc(base.name) + '</b>. Es steht oben im Spielfeld – jede Änderung siehst du dort sofort in 3D.</p>' +
+    '<div class="gmain"><div class="gprev"><p class="gtip">' + (base.id === prof.sel ? 'Dein Auto' : 'Du bearbeitest') + ': <b>' + esc(base.name) + '</b>' + (ENG[base.id] ? ' (⛽ ' + ENG[base.id].n + ')' : base.legend ? '' : ' (⚡ Elektro)') + '. Es steht oben im Spielfeld – jede Änderung siehst du dort sofort in 3D.</p>' +
     '<div class="gstat">' + bar("Spitze " + Math.round(st.vmax * 3.6) + " km/h", st.vmax * 3.6 / 420) + bar("Beschleunigung", st.acc / 30) + bar("Grip", (st.grip + st.down) / 1.6) + bar("Effizienz", 0.45 / st.use) + '</div>' +
     (base.legend ? '' : '<div class="gsw"><span>Lack</span>' + paintList(base.id).map((p, i) => '<button type="button" class="sw' + (u.paint.toLowerCase() === p.toLowerCase() ? ' on' : '') + '" data-paint="' + p + '" style="background:' + p + '" aria-label="' + (i ? 'Lack ' + p : 'Werkslack') + '"' + (i ? '' : ' title="Werkslack"') + '></button>').join("") + '</div>' +
     '<div class="gsw"><span>Felgen</span>' + RIMS.map((p) => '<button type="button" class="sw' + (u.rim === p ? ' on' : '') + '" data-rim="' + p + '" style="background:' + p + '" aria-label="Felgen ' + p + '"></button>').join("") + '</div>') + '</div>' +
-    '<div class="gparts">' + (base.fut ? '<p class="gtip">Konzeptauto: Leistung, Batterie, Leichtbau und Felgen lassen sich tunen, die Karosserie ist bereits ab Werk extrem.</p>' : '') + (base.legend ? '<p class="gtip">Die Legende fährt im Originalzustand – Tuning ist für moderne Autos.</p>' : '') + (base.legend ? [] : base.fut ? PARTS.filter((p) => ["motor", "batt", "light", "rimw"].includes(p.id)) : PARTS).map((p) => { const lvl = u[p.id] || 0, maxed = lvl >= p.max, price = maxed ? 0 : p.price[lvl]; return '<div class="gpart"><div><b>' + esc(p.name) + (p.max > 1 ? ' <i>Stufe ' + lvl + '/' + p.max + '</i>' : '') + '</b><small>' + esc(p.note) + '</small></div>' + '<span class="tb" style="display:flex;gap:6px;align-items:center;flex-shrink:0">' + (lvl ? '<button type="button" class="btn ghost sm" data-down="' + p.id + '">' + (p.max > 1 ? '−' : 'Ausbauen') + '</button>' : '') + (maxed ? '<span class="ok">Eingebaut</span>' : '<button type="button" class="btn sm" data-buy="' + p.id + '">' + (p.max > 1 ? (lvl ? '+ Stufe ' + (lvl + 1) : 'Einbauen') : 'Einbauen') + '</button>') + '</span>' + '</div>'; }).join("") +
+    '<div class="gparts">' + (base.fut ? '<p class="gtip">Konzeptauto: Leistung, Batterie, Leichtbau und Felgen lassen sich tunen, die Karosserie ist bereits ab Werk extrem.</p>' : '') + (base.legend ? '<p class="gtip">Die Legende fährt im Originalzustand – Tuning ist für moderne Autos.</p>' : '') + (base.legend ? [] : base.fut ? PARTS.filter((p) => ["motor", "batt", "light", "rimw"].includes(p.id)) : PARTS).map((p) => { const lvl = u[p.id] || 0, maxed = lvl >= p.max, price = maxed ? 0 : p.price[lvl]; return '<div class="gpart"><div><b>' + esc(p.id === "batt" && ENG[base.id] ? "Grösserer Tank" : p.name) + (p.max > 1 ? ' <i>Stufe ' + lvl + '/' + p.max + '</i>' : '') + '</b><small>' + esc(p.note) + '</small></div>' + '<span class="tb" style="display:flex;gap:6px;align-items:center;flex-shrink:0">' + (lvl ? '<button type="button" class="btn ghost sm" data-down="' + p.id + '">' + (p.max > 1 ? '−' : 'Ausbauen') + '</button>' : '') + (maxed ? '<span class="ok">Eingebaut</span>' : '<button type="button" class="btn sm" data-buy="' + p.id + '">' + (p.max > 1 ? (lvl ? '+ Stufe ' + (lvl + 1) : 'Einbauen') : 'Einbauen') + '</button>') + '</span>' + '</div>'; }).join("") +
     (base.legend ? '' : '<button type="button" class="btn ghost sm" data-reset="1">Tuning zurücksetzen</button>') + '</div></div>' +
     '<h3 class="gpick">Auto wählen</h3>' + '<div class="gtabs"><button type="button" data-tab="volta" class="' + (gTab === "volta" ? "on" : "") + '">Startautos</button><button type="button" data-tab="icon" class="' + (gTab === "icon" ? "on" : "") + '">Ikonen & Hypercars</button><button type="button" data-tab="real" class="' + (gTab === "real" ? "on" : "") + '">Serien-Elektroautos</button><button type="button" data-tab="legend" class="' + (gTab === "legend" ? "on" : "") + '">Elektro-Legende 1899</button></div>' + pick +
     (base.real ? realCard(base.real) : '') + (base.legend ? legendCard(base.legend) : '');
@@ -2359,12 +2406,12 @@ function showCss() {
     "";
   document.head.appendChild(st);
 }
-function t100Of(st) { const k = aeroK(st.shape, MASS[st.shape] || 1600); let v = 0, tt = 0; while (v < 27.78 && tt < 30) { v += Math.max(0.01, st.acc * motorK(v, st.vmax) - k * v * v - 0.12) * 0.005; tt += 0.005; } return tt; }
+function t100Of(st) { const k = aeroK(st.shape, MASS[st.shape] || 1600); let v = 0, tt = 0; while (v < 27.78 && tt < 30) { v += Math.max(0.01, st.acc * driveK(st, v) - k * v * v - 0.12) * 0.005; tt += 0.005; } return tt; }
 function showInfo(base) {
   const st = stats(base), owned = !base.price || prof.cars[base.id] || base.real || base.legend, price = owned ? 0 : base.price, drv = (base.real && base.real.drv) || DRV[st.shape] || "RWD";
   const chips = base.real ? [base.real.kw ? nf(base.real.kw) + " kW" : null, "0–100 in " + nf(base.real.t) + " s", nf(base.real.vmax) + " km/h", base.real.bat ? nf(base.real.bat) + " kWh" : null, nf(base.real.rng) + " km " + base.real.cyc, drv || null]
     : base.legend ? [nf(base.legend.vmax) + " km/h Rekord", base.legend.kw + " kW", base.legend.mass + " kg", base.legend.len + " × " + base.legend.wid + " × " + base.legend.hei + " m"]
-    : ["0–100 in " + nf(t100Of(st).toFixed(1)) + " s", Math.round(st.vmax * 3.6) + " km/h Spitze", { AWD: "Allrad", RWD: "Heckantrieb", FWD: "Frontantrieb" }[drv] || drv, (MASS[st.shape] || 1600) + " kg"];
+    : ["0–100 in " + nf(t100Of(st).toFixed(1)) + " s", Math.round(st.vmax * 3.6) + " km/h Spitze", { AWD: "Allrad", RWD: "Heckantrieb", FWD: "Frontantrieb" }[drv] || drv, (MASS[st.shape] || 1600) + " kg", st.eng ? "⛽ " + st.eng.n + " · " + st.eng.g + " Gänge" : "⚡ Elektro"];
   const note = base.real ? (base.real.body || "Elektroauto") + " · echte Fahrwerte, eigener Entwurf" : base.legend ? "Historisches Elektroauto von 1899" : base.note || "";
   return '<div class="sh-card"><h3>' + esc(base.name) + '</h3><p>' + esc(note) + '</p><div class="sh-chips">' + chips.filter(Boolean).map((c) => '<span>' + esc(c) + '</span>').join("") + '</div>' +
     bar("Spitze " + Math.round(st.vmax * 3.6) + " km/h", st.vmax * 3.6 / 420) + bar("Beschleunigung", st.acc / 30) + bar("Grip", (st.grip + st.down) / 1.6) + bar("Effizienz", 0.45 / st.use) + '</div>' +
@@ -2508,7 +2555,7 @@ function profile(st, a, b, pace = 1) {
   const n = Math.max(2, Math.round(b - a)), v = new Float32Array(n + 1), mu = (st.grip + 0.5 * (st.down || 0)) * 0.9 * pace;
   for (let i = 0; i <= n; i++) { const k = Math.abs(frame(a + i).k) + 1e-4; v[i] = Math.min(st.vmax * 0.985, Math.sqrt(mu * G / k)); }
   for (let i = n - 1; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * 7.5 * pace));
-  v[0] = 0; for (let i = 1; i <= n; i++) { const p = v[i - 1], ac = Math.max(0.3, Math.min(st.acc * motorK(p, st.vmax), mu * G) - aeroK(st.shape, MASS[st.shape] || 1600) * p * p - 0.12); v[i] = Math.min(v[i], Math.sqrt(p * p + 2 * ac)); }
+  v[0] = 0; for (let i = 1; i <= n; i++) { const p = v[i - 1], ac = Math.max(0.3, Math.min(st.acc * driveK(st, p), mu * G) - aeroK(st.shape, MASS[st.shape] || 1600) * p * p - 0.12); v[i] = Math.min(v[i], Math.sqrt(p * p + 2 * ac)); }
   let tt = 0; const T = new Float32Array(n + 1); for (let i = 1; i <= n; i++) { tt += 2 / Math.max(0.5, v[i] + v[i - 1]); T[i] = tt; }
   return { v, T, t: tt, a, n };
 }
@@ -2600,7 +2647,7 @@ function evFinish(ok) {
   if (EV.e.ty === "gp" && GPR) return gpFinish(ok);
   const x = EV, e = x.e, k = K(); let med = 0, line = "";
   if (ok) {
-    if (e.ty === "eco") { med = P.bat >= x.eco[0] ? 3 : P.bat >= x.eco[1] ? 2 : P.bat >= x.eco[2] ? 1 : 0; line = Math.round(P.bat) + " % Restakku in " + fmt(t); }
+    if (e.ty === "eco") { med = P.bat >= x.eco[0] ? 3 : P.bat >= x.eco[1] ? 2 : P.bat >= x.eco[2] ? 1 : 0; line = Math.round(P.bat) + (car.eng ? " % im Tank in " : " % Restakku in ") + fmt(t); }
     else if (e.ty === "bolts" && bolted < x.nb) { line = "Nur " + bolted + " von " + x.nb + " Blitzen – Zeit " + fmt(t); }
     else { med = t <= x.tg[0] ? 3 : t <= x.tg[1] ? 2 : t <= x.tg[2] ? 1 : 0; line = e.ty === "duell" ? (t <= x.rvT ? "Sieg! " + (x.rvT - t).toFixed(2) + " s vor " + e.rv : (t - x.rvT).toFixed(2) + " s hinter " + e.rv) + " · " + fmt(t) : "Zeit " + fmt(t) + (e.ty === "clean" ? " ohne Berührung" : ""); }
   } else line = x.fail ? x.fail + " – nicht geschafft." : x.lim && t > x.lim ? "Zeitlimit überschritten." : "Batterie leer.";
@@ -2715,7 +2762,10 @@ const VOX = {
   torpedo: { f0: 16, k: 13, h2: 2.0, w2: "sawtooth", g: [0.4, 0.1, 0.35, 0.32], wh: 0, hw: 4, inv: 0, lp: -500, vr: 9, vd: 7, vol: 1.1 }
 };
 const VOX_REAL = { suv: "suv", suvc: "city", hatch: "city", wagon: "kamm", sedan: "velo", hyper: "hyper" };
+const ICEV = { 4: { g: [0.5, 0.26, 0.1, 0.06], w2: "sawtooth", h2: 2, vol: 1.5, vr: 0, vd: 0, ex: 0.5 }, 6: { g: [0.48, 0.3, 0.14, 0.05], w2: "square", h2: 2, vol: 1.5, vr: 0, vd: 0, ex: 0.45 }, 8: { g: [0.42, 0.18, 0.36, 0.16], w2: "sawtooth", h2: 2, vol: 1.6, vr: 7, vd: 5, ex: 0.6 },
+  10: { g: [0.44, 0.38, 0.06, 0.02], w2: "sawtooth", h2: 2, vol: 1.45, vr: 0, vd: 0, ex: 0.35 }, 12: { g: [0.46, 0.36, 0.04, 0.02], w2: "triangle", h2: 2, vol: 1.45, vr: 0, vd: 0, ex: 0.28 }, 16: { g: [0.55, 0.22, 0.26, 0.12], w2: "sawtooth", h2: 1.5, vol: 1.6, vr: 0, vd: 0, ex: 0.5 } };
 function carVoice(c) {
+  if (c.eng) { const E = c.eng, b = ICEV[E.cyl] || ICEV[8]; return Object.assign({ ice: 1, f0: 0, k: 0, wh: 0, hw: 1, inv: 0, lp: 0 }, b, E.burble ? { vr: 8, vd: 6 } : {}); }
   let v = VOX[c.shape] || VOX[VOX_REAL[c.shape]] || VOX.city;
   if (c.real || !VOX[c.shape]) { const h = vhash(c.vid || c.id), j = (i) => (VR(h, i) - 0.5); v = Object.assign({}, v, { f0: v.f0 * (1 + 0.3 * j(1)), k: v.k * (1 + 0.3 * j(2)), h2: [2.02, 1.5, 2.5, 3.0, 1.25][h % 5], wh: Math.max(0, v.wh + 0.1 * j(3)), hw: 5 + 7 * VR(h, 4), lp: v.lp + 500 * j(5) }); }
   return v;
@@ -2782,7 +2832,12 @@ function loop(now) {
   else { aiStep(state === "count" ? 0 : dt * 0.6); soundTick(0); }
   if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
   if (msgT > 0) { msgT -= dt; if (msgT <= 0 && H.msg) H.msg.classList.remove("on"); }
-  placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch, P.heave);
+  { const E = car.eng, sh = E && state !== "show" ? (P.v < 3 ? 0.0028 : 0.0009) * (E.cyl <= 4 ? 1.4 : E.cyl >= 12 ? 0.5 : 1) : 0; // Verbrenner zittert im Leerlauf leicht
+    placeCar(playerObj, P.s, P.d, P.psi, P.roll + (Math.random() - 0.5) * sh * 0.6, P.pitch, (P.heave || 0) + (Math.random() - 0.5) * sh); }
+  if (!playerObj.userData.fl) { const L = []; playerObj.traverse((o) => { if (o.userData && o.userData.flame) L.push(o); }); playerObj.userData.fl = L; }
+  { const E = car.eng, L = playerObj.userData.fl; // Fehlzündungen: kurze Flammen aus dem Auspuff beim Gaswegnehmen und Hochschalten
+    if (E && state === "run") { const rx = (P.rpm || 0) / E.red; if (P.shUp > 0 && rx > 0.5) P.fireT = 0.07; else if (P.load <= 0 && rx > 0.5 && Math.random() < dt * 3 * rx) P.fireT = 0.04 + Math.random() * 0.05; }
+    P.fireT = Math.max(0, (P.fireT || 0) - dt); for (const o of L) { o.visible = P.fireT > 0; if (o.visible) { const k = 0.6 + Math.random() * 0.7; o.scale.set(k, 0.7 + Math.random() * 0.8, k); o.material.color.setHSL(0.06 + Math.random() * 0.05, 1, 0.55); } } }
   const ud = playerObj.userData; ud.wheels.forEach((w) => { w.rotation.x += P.vx * dt / ud.r; }); ud.steer.forEach((p) => { p.rotation.y = -P.delta; });
   const braking = (keys.ArrowDown || keys.KeyS || touch.brake) && state === "run"; ud.tail.emissiveIntensity = braking ? 7 : MOODS[mood].wet ? 3.2 : 1.6;
   bolts.forEach((b) => { if (!b.got) { const p = worldAt(b.s, b.d, 1.2 + Math.sin(now / 300 + b.s) * 0.15); b.g.position.copy(p); b.g.children[0].rotation.y = now / 500; } });
