@@ -442,6 +442,11 @@ terrainMat.onBeforeCompile = (sh) => {
   const terrain = new THREE.Mesh(g, terrainMat);
   terrain.receiveShadow = true; scene.add(terrain); terrainObj = terrain;
 }
+// Böschung unter dem Bankett: schräg nach unten ins Gelände, mit dem Gelände-Material (Erde oben, Gras/Fels unten).
+// Ohne sie sieht man von unten auf die Kehren weiter oben eine Lücke: Strasse, Autos und Leitplanken schienen über dem Hang zu schweben.
+[[-RAIL - 0.9, -RAIL - 7.5], [RAIL + 0.9, RAIL + 7.5]].forEach(([a, b]) => { const g = ribbon(a, b, -0.25, -6.5, 3, 2, (s) => !inR(s, GAL, 1)), n = g.attributes.position.count, col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const top = i % 2 === 0, k = vnoise(i * 0.37, 1.3); col.set(top ? [0.3, 0.29, 0.27] : [0.22 + k * 0.06, 0.27 + k * 0.05, 0.15], i * 3); }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3)); const m = new THREE.Mesh(g, terrainMat); m.receiveShadow = true; scene.add(m); });
 let panoMat;
 /* Alpenpanorama am Horizont (ohne Nebel, eigene Luftperspektive) */
 {
