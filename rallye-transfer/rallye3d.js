@@ -2020,7 +2020,7 @@ function soundTick(thr) {
 }
 // Ton erst nach der ersten Berührung (Browser-Regel), dann spielt im Menü die Lobby-Musik
 const wakeSnd = () => { try { initSound(); if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} };
-addEventListener("pointerdown", wakeSnd, { passive: true }); addEventListener("keydown", wakeSnd);
+addEventListener("pointerdown", wakeSnd, { passive: true }); addEventListener("keydown", wakeSnd); addEventListener("touchend", wakeSnd, { passive: true }); addEventListener("click", wakeSnd); // iPhone gibt Ton erst bei touchend/click frei
 const sb = $("snd"); if (sb) { sb.textContent = soundOn ? "🔊" : "🔇"; sb.addEventListener("click", () => { initSound(); toggleSound(); }); }
 const mb = $("mus"); if (mb) { mb.style.opacity = musicOn ? 1 : 0.45; mb.addEventListener("click", () => { if (!AC) { initSound(); if (AC && AC.state === "suspended") AC.resume(); if (!musicOn) toggleMusic(); return; } if (AC.state === "suspended") AC.resume(); toggleMusic(); }); }
 function nextCam() { camMode = [3, 2, 0, 1][camMode]; say(CAMN[camMode]); try { localStorage.setItem("evc24-cam", camMode); } catch (e) {} }
