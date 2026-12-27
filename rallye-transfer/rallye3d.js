@@ -238,6 +238,13 @@ function canvasTex(w, h, draw, rep, data) {
   return t;
 }
 // Asphalt: Körnung, Flickstellen, Risse, Fahrspuren, Randlinien und Mittellinie (CH: weiss)
+function roadMarks(g, w, h) {
+  [0.31, 0.69].forEach((u) => { const gr = g.createLinearGradient((u - 0.09) * w, 0, (u + 0.09) * w, 0); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.5, "rgba(12,12,14,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect((u - 0.09) * w, 0, 0.18 * w, h); });
+  const lw = w * 0.15 / (2 * HW), wear = () => { for (let i = 0; i < 2600; i++) { g.fillStyle = "rgba(70,72,76,.5)"; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); } };
+  g.fillStyle = "#e6e6e0"; g.fillRect(w * 0.25 / (2 * HW), 0, lw, h); g.fillRect(w - w * 0.25 / (2 * HW) - lw, 0, lw, h);
+  g.fillRect(w / 2 - lw / 2, 0, lw, h * 0.34); g.fillRect(w / 2 - lw / 2, h * 0.5, lw, h * 0.34);
+  g.save(); g.beginPath(); g.rect(0, 0, w * 0.25 / (2 * HW) + lw + 2, h); g.rect(w - w * 0.25 / (2 * HW) - lw - 2, 0, lw + 4, h); g.rect(w / 2 - lw, 0, lw * 2, h); g.clip(); wear(); g.restore();
+}
 const roadTex = canvasTex(512, 1024, (g, w, h) => {
   g.fillStyle = "#45474b"; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 9; i++) { const x = rnd() * w, y = rnd() * h, rw = 40 + rnd() * 160, rh = 60 + rnd() * 260; g.fillStyle = `rgba(${44 + rnd() * 16 | 0},${46 + rnd() * 16 | 0},${50 + rnd() * 16 | 0},${0.18 + rnd() * 0.15})`; g.fillRect(x, y, rw, rh); if (y + rh > h) g.fillRect(x, y - h, rw, rh); }
@@ -483,10 +490,30 @@ const mkSpruce = (tiers, seg, hs, sp) => {
     g.setAttribute("color", new THREE.BufferAttribute(cl, 3)); g.deleteAttribute("uv"); });
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 };
-const spruceGeo = mkSpruce(13, 12, 2, 6), spruceFar = mkSpruce(5, 7, 1, 3.5);
+const spruceGeo = mkSpruce(13, 12, 2, 6).scale(0.84, 1, 0.84), spruceFar = mkSpruce(5, 7, 1, 3.5);
+/* Zweige der nahen Fichten: hängende Nadelzweig-Karten (gemalte Nadeln mit Durchsicht) ragen über den Kegel hinaus – keine glatten Kegelkanten mehr */
+const frondTex = canvasTex(256, 256, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.lineCap = "round";
+  const twig = (x0, y0, x1, y1, n, len, wd) => { const a = Math.atan2(y1 - y0, x1 - x0);
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, L = len * (1 - t * 0.5) * (0.75 + Math.random() * 0.5);
+      for (const sd of [-1, 1]) { const b = a + sd * (0.6 + Math.random() * 0.5) + 0.35, v = pass ? 95 + Math.random() * 80 | 0 : 40 + Math.random() * 30 | 0; g.strokeStyle = `rgb(${v * 0.5 | 0},${v},${v * 0.55 | 0})`; g.lineWidth = pass ? 2.2 + Math.random() * 1.2 : 4.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * L, y + Math.sin(b) * L); g.stroke(); } }
+    g.strokeStyle = "rgb(62,46,32)"; g.lineWidth = wd; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  for (let i = 0; i < 8; i++) { const y = h * (0.9 - i * 0.1), sd = i % 2 ? 1 : -1, L = (1 - i / 9) * w * 0.36; twig(w / 2, y, w / 2 + sd * L, y - L * 0.5, 14, 22, 2); }
+  twig(w / 2, h, w / 2, 8, 40, 30, 3.5);
+});
+frondTex.wrapS = frondTex.wrapT = THREE.ClampToEdgeWrapping;
+const frondGeo = (() => { const pos = [], uv = [], col = [], T = 9;
+  for (let t = 0; t < T; t++) { const f = t / T, y0 = 0.14 + f * 0.76, rad = Math.pow(1 - f, 0.92) * 0.4 + 0.03, n = Math.max(4, Math.round(8 - f * 4));
+    for (let i = 0; i < n; i++) { const a = (i + (t % 2) * 0.5) / n * 6.283 + Math.random() * 0.4, ca = Math.cos(a), sa = Math.sin(a), L = rad * (1.3 + Math.random() * 0.25), W = Math.max(0.06, rad * 0.75), dr = 0.06 + Math.random() * 0.05;
+      const P0 = [0, y0 + 0.05, 0], P1 = [ca * L * 0.55, y0 + 0.02, sa * L * 0.55], P2 = [ca * L, y0 - dr, sa * L], px = -sa * W / 2, pz = ca * W / 2;
+      const row = (P, v, k) => [[P[0] - px * k, P[1], P[2] - pz * k, 0, v], [P[0] + px * k, P[1], P[2] + pz * k, 1, v]], r0 = row(P0, 0, 0.35), r1 = row(P1, 0.55, 1), r2 = row(P2, 1, 0.8);
+      for (const [A, B] of [[r0, r1], [r1, r2]]) for (const q of [A[0], B[0], B[1], A[0], B[1], A[1]]) { pos.push(q[0], q[1], q[2]); uv.push(q[3], q[4]); const c = (0.75 + y0 * 0.7) * (0.6 + 0.7 * q[4]); col.push(c, c * 1.05, c * 0.9); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) { const x = pos[i * 3], z = pos[i * 3 + 2], l = Math.hypot(x, z) || 1; nn.setXYZ(i, x / l * 0.6, 0.8, z / l * 0.6); } // Normalen nach aussen-oben: Zweige leuchten weich wie Nadelkleid statt flach
+  return g; })();
 /* Bäume in 100-m-Kacheln: nahe Kacheln detailliert mit Schatten, alles weiter weg in einem einzigen billigen Instanz-Mesh ohne Schatten */
 const TREE_R = 170, treeCells = [];
-function treeLOD(cp) { for (const c of treeCells) c.m.visible = Math.hypot(c.x - cp.x, c.z - cp.z) < TREE_R + 75; }
+function treeLOD(cp) { for (const c of treeCells) { const d = Math.hypot(c.x - cp.x, c.z - cp.z); c.m.visible = d < TREE_R + 75; if (c.f) c.f.visible = d < 125; } } // Nadelzweige nur in den nächsten Kacheln
 {
   const N = 4200, treeMat = (far) => { const fm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, envMapIntensity: 0.2, side: THREE.DoubleSide });
   fm.onBeforeCompile = (sh) => {
@@ -494,6 +521,7 @@ function treeLOD(cp) { for (const c of treeCells) c.m.visible = Math.hypot(c.x -
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP;").replace("#include <begin_vertex>", "#include <begin_vertex>\n{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float dc = distance(ip.xz, cameraPosition.xz); if (" + (far ? "dc < " : "dc > ") + TREE_R.toFixed(1) + ") transformed *= 0.0; }\nvWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP; uniform sampler2D tDet;").replace("#include <color_fragment>", "#include <color_fragment>\n float nd = texture2D(tDet, vWP.xy * 0.7).r * 0.5 + texture2D(tDet, vWP.zy * 0.7 + 0.3).r * 0.5; diffuseColor.rgb *= 0.35 + nd * 1.3;");
   }; fm.customProgramCacheKey = () => "tree" + far; return fm; };
+  const frondMat = treeMat(false); frondMat.map = frondTex; frondMat.alphaTest = 0.42; frondMat.customProgramCacheKey = () => "frond";
   const A = new THREE.InstancedMesh(spruceFar, treeMat(true), N), nearMat = treeMat(false), cellM = new Map();
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), c = new THREE.Color();
   let k = 0, tries = 0;
@@ -511,7 +539,8 @@ function treeLOD(cp) { for (const c of treeCells) c.m.visible = Math.hypot(c.x -
   }
   A.count = k; A.receiveShadow = true; A.frustumCulled = false; scene.add(A);
   for (const [ck, L] of cellM) { const M = new THREE.InstancedMesh(spruceGeo, nearMat, L.length); L.forEach(([mm, cc], i) => { M.setMatrixAt(i, mm); M.setColorAt(i, cc); });
-    M.castShadow = true; M.receiveShadow = true; M.computeBoundingSphere(); M.visible = false; const [cx, cz] = ck.split(",").map(Number); treeCells.push({ m: M, x: cx * 100 + 50, z: cz * 100 + 50 }); scene.add(M); }
+    M.castShadow = true; M.receiveShadow = true; M.computeBoundingSphere(); M.visible = false; const [cx, cz] = ck.split(",").map(Number); const TC = { m: M, x: cx * 100 + 50, z: cz * 100 + 50 }; treeCells.push(TC); scene.add(M);
+    const F = TC.f = new THREE.InstancedMesh(frondGeo, frondMat, L.length); F.instanceMatrix = M.instanceMatrix; F.instanceColor = M.instanceColor; F.receiveShadow = true; F.boundingSphere = M.boundingSphere; F.visible = false; M.add(F); F.matrixAutoUpdate = false; F.visible = true; }
   let rg = new THREE.IcosahedronGeometry(1, 3); rg.deleteAttribute("normal"); rg.deleteAttribute("uv"); rg = mergeVertices(rg); { const p = rg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); // Findling: abgeflachte Seiten (Bruchflächen) + feine Verwitterung
       let k2 = 0.82 + fbm(x * 1.3 + 9, y * 1.3 + z * 1.1, 4) * 0.42; for (const [a, b, c, o] of [[0.8, 0.2, 0.5, 0.78], [-0.5, 0.3, -0.8, 0.8], [0.1, -0.2, 0.95, 0.84]]) { const dp = (x * a + y * b + z * c) * k2; if (dp > o) k2 *= o / dp; }
       p.setXYZ(i, x * k2, Math.max(-0.35, y * k2 * 0.72), z * k2); } rg.computeVertexNormals(); }
@@ -1620,7 +1649,20 @@ const CM_BASE = (() => { try { const u = import.meta.url; if (/rallye-transfer\/
 const CM = {}, CMQ = {}, CMPEND = []; // fertig geladene Modelle werden nie mitten in der Fahrt eingesetzt (das ruckelt), sondern im Menü
 function cmFlush() { if (state === "run" || state === "count" || !CMPEND.length) return; const L = CMPEND.splice(0); L.forEach((f) => f()); }
 setTimeout(() => { cmGet("hatch"); cmGet("suv"); }, 600);
-const CM_CREDIT = '<details class="gtip cmcred" style="margin-top:14px;font-size:12px"><summary>Quellen der 3D-Modelle</summary>Einige Autos nutzen frei lizenzierte 3D-Modelle (Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, für das Spiel verkleinert, umgefärbt und umbenannt): <a href="https://sketchfab.com/3d-models/13cc3ffc69964894a2bc94154aed687f" target="_blank" rel="noopener">Yukon Compact T2</a> von oakar258, <a href="https://sketchfab.com/3d-models/b8ea5f41413f4c9baba3cbd38bfbc899" target="_blank" rel="noopener">SUV</a> von ABBAS14, <a href="https://sketchfab.com/3d-models/8367a42e1e064740bcd4d17b37149e55" target="_blank" rel="noopener">ZX-R</a> von pablojcd, <a href="https://sketchfab.com/3d-models/389f9ebcaeb84cbfb020a88a25751edc" target="_blank" rel="noopener">Sport Car</a> von erdemdagdelen, <a href="https://sketchfab.com/3d-models/090898c41395478d9dc4dea261944581" target="_blank" rel="noopener">Concept Car 002</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0b4ca2a15ba7478db2a42ac9f0e687bf" target="_blank" rel="noopener">Concept Car 038</a> von unityfan777, <a href="https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79" target="_blank" rel="noopener">Concept Car 040</a> von unityfan777, <a href="https://sketchfab.com/3d-models/f17b9d37e0e34f15b4c2e417a98f5ed6" target="_blank" rel="noopener">Concept Car 039</a> von unityfan777, <a href="https://sketchfab.com/3d-models/646a3a31b0224379b6e767abc34d58dd" target="_blank" rel="noopener">Concept Car 037</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786" target="_blank" rel="noopener">Fictional supercar - V12 Goblin</a> von ollitei.</details>';
+// Foto-Oberflächen (Poly Haven, CC0): Asphalt, Kies, Steinmauer, Gras- und Felskörnung fürs Gelände. Ersetzen die gemalten Texturen, sobald geladen (nie mitten in der Fahrt)
+(() => {
+  const B = CM_BASE.replace(/cars\/$/, "tex/"), names = ["asphalt", "gravel", "wall", "grass", "rock"], im = {};
+  const load = (n) => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok((im[n] = i)); i.onerror = no; i.src = B + n + ".jpg"; });
+  const tile = (g, img, w, h, tw, th) => { for (let y = 0; y < h; y += th) for (let x = 0; x < w; x += tw) g.drawImage(img, x, y, tw, th); };
+  const put = (tex, f) => { const c = tex.image, g = c.getContext("2d"); f(g, c.width, c.height); tex.needsUpdate = true; };
+  Promise.all(names.map(load)).then(() => CMPEND.push(() => { try {
+    put(roadTex, (g, w, h) => { tile(g, im.asphalt, w, h, w / 2, w / 2); roadMarks(g, w, h); }); roadMat.normalMap = normalFrom(roadTex, 1.6);
+    put(gravelTex, (g, w, h) => tile(g, im.gravel, w, h, w, h)); vergeMat.normalMap = normalFrom(gravelTex, 2.4);
+    put(stoneTex, (g, w, h) => tile(g, im.wall, w, h, h, h)); wallMat.normalMap = normalFrom(stoneTex, 2.6);
+    put(detTex, (g, w, h) => tile(g, im.grass, w, h, w, h)); put(rockTex, (g, w, h) => tile(g, im.rock, w, h, w, h));
+  } catch (e) { console.warn("[Rallye] Fotos", e && e.message); } })).catch((e) => console.warn("[Rallye] Fotos nicht geladen", e && e.message));
+})();
+const CM_CREDIT = '<details class="gtip cmcred" style="margin-top:14px;font-size:12px"><summary>Quellen der 3D-Modelle</summary>Einige Autos nutzen frei lizenzierte 3D-Modelle (Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, für das Spiel verkleinert, umgefärbt und umbenannt): <a href="https://sketchfab.com/3d-models/13cc3ffc69964894a2bc94154aed687f" target="_blank" rel="noopener">Yukon Compact T2</a> von oakar258, <a href="https://sketchfab.com/3d-models/b8ea5f41413f4c9baba3cbd38bfbc899" target="_blank" rel="noopener">SUV</a> von ABBAS14, <a href="https://sketchfab.com/3d-models/8367a42e1e064740bcd4d17b37149e55" target="_blank" rel="noopener">ZX-R</a> von pablojcd, <a href="https://sketchfab.com/3d-models/389f9ebcaeb84cbfb020a88a25751edc" target="_blank" rel="noopener">Sport Car</a> von erdemdagdelen, <a href="https://sketchfab.com/3d-models/090898c41395478d9dc4dea261944581" target="_blank" rel="noopener">Concept Car 002</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0b4ca2a15ba7478db2a42ac9f0e687bf" target="_blank" rel="noopener">Concept Car 038</a> von unityfan777, <a href="https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79" target="_blank" rel="noopener">Concept Car 040</a> von unityfan777, <a href="https://sketchfab.com/3d-models/f17b9d37e0e34f15b4c2e417a98f5ed6" target="_blank" rel="noopener">Concept Car 039</a> von unityfan777, <a href="https://sketchfab.com/3d-models/646a3a31b0224379b6e767abc34d58dd" target="_blank" rel="noopener">Concept Car 037</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786" target="_blank" rel="noopener">Fictional supercar - V12 Goblin</a> von ollitei. Oberflächen (Asphalt, Kies, Mauer, Gras, Fels): Fotos von <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0.</details>';
 function cmKey(shapeId, vid) { if (shapeId === "city") return "hatch"; if (shapeId === "suv") return "suv"; const d = vid && REALDIM[vid]; if (d) return shapeId === "erally" ? null : CMAP[d[3] === "hatch" ? "city" : d[3].startsWith("suv") ? "suv" : d[3] === "hyper" ? "hyper" : "sedan"]; return CMAP[shapeId] || null; }
 const isModelCar = (base) => !!(base && !base.legend && cmKey(base.shape || base.id, base.real ? base.vid : base.vid));
 function cmParse(a, tex) {
@@ -1852,6 +1894,7 @@ function initSound() {
   const sqf = AC.createBiquadFilter(); sqf.type = "bandpass"; sqf.frequency.value = 1050; sqf.Q.value = 3; const sqg = AC.createGain(); sqg.gain.value = 0;
   snd.sq1.g.disconnect(); snd.sq2.g.disconnect(); snd.sq1.g.gain.value = snd.sq2.g.gain.value = 0.5; snd.sq1.g.connect(sqf); snd.sq2.g.connect(sqf); sqf.connect(sqg); sqg.connect(bus); snd.sqg = sqg; snd.sqf = sqf;
   snd.vib = vib; snd.vibG = vg; snd.wh = osc("sine", 400, mlp); snd.wh.g.gain.value = 0; snd.whG = snd.wh.g;
+  snd.wh2 = osc("sine", 500, mlp); snd.av1 = osc("triangle", 440, bus); snd.av2 = osc("sine", 660, bus); // zweiter Motor/Getriebe-Ton und Fussgänger-Warnton der Elektroautos
   // Verbrenner: Auspuff-Rauschen auf der Zündfrequenz (verzerrt), Turbo-Pfeifen, Abblasen und Fehlzündungs-Knallen beim Gaswegnehmen
   const shp = AC.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 2.6); } shp.curve = cv; shp.connect(mlp);
   snd.exh = noise("bandpass", 200, 2.2, shp); snd.exh2 = noise("bandpass", 400, 3, shp); snd.turbo = osc("sine", 3000, bus); snd.bov = noise("highpass", 2200, 0.7); snd.pop = noise("bandpass", 420, 0.9); snd.popF = 0; applyVoice();
@@ -1993,17 +2036,19 @@ function soundTick(thr) {
   if (E && V.ice) { // Verbrenner: Zündfrequenz aus der Drehzahl, Auspuff-Rasseln nach Last, Turbo, Knallen beim Gaswegnehmen
     const rx = (P.rpm || E.idle) / E.red, lo = run && !P.shT ? Math.max(0, P.load) : 0;
     set(snd.exh.fl.frequency, f, 0.03); set(snd.exh2.fl.frequency, f * 2, 0.03); set(snd.exh.g.gain, soundOn ? (0.05 + lo * 0.3) * V.ex * (0.5 + rx) : 0, 0.05); set(snd.exh2.g.gain, soundOn ? (0.02 + lo * 0.16) * V.ex * rx : 0, 0.05);
-    set(snd.turbo.o.frequency, 1500 + rx * 4200, 0.25); set(snd.turbo.g.gain, soundOn && E.turbo && run ? lo * rx * 0.016 : 0, 0.3);
+    set(snd.turbo.o.frequency, 1500 + rx * 4200, 0.25); set(snd.turbo.g.gain, soundOn && E.turbo && run ? lo * rx * 0.016 * (V.tb || 1) : 0, 0.3);
     if (snd.lastThr && !thr && rx > 0.55 && E.turbo && run) { snd.bov.g.gain.cancelScheduledValues(now); snd.bov.g.gain.setValueAtTime(soundOn ? 0.09 : 0, now); snd.bov.g.gain.setTargetAtTime(0, now + 0.05, 0.12); }
-    if (run && !thr && rx > 0.45 && Math.random() < 0.09 * rx) { snd.pop.fl.frequency.setValueAtTime(260 + Math.random() * 500, now); snd.pop.g.gain.cancelScheduledValues(now); snd.pop.g.gain.setValueAtTime(soundOn ? 0.18 + Math.random() * 0.22 : 0, now); snd.pop.g.gain.setTargetAtTime(0, now + 0.012, 0.025); }
+    if (run && !thr && rx > 0.45 && Math.random() < 0.09 * rx * (V.pop || 1)) { snd.pop.fl.frequency.setValueAtTime(260 + Math.random() * 500, now); snd.pop.g.gain.cancelScheduledValues(now); snd.pop.g.gain.setValueAtTime(soundOn ? 0.18 + Math.random() * 0.22 : 0, now); snd.pop.g.gain.setTargetAtTime(0, now + 0.012, 0.025); }
     if (P.shUp && run) { if (P.shUp > 0 && rx > 0.5) { snd.pop.g.gain.setValueAtTime(soundOn ? 0.16 : 0, now); snd.pop.g.gain.setTargetAtTime(0, now + 0.015, 0.03); } P.shUp = 0; }
   } else if (snd.exh) { set(snd.exh.g.gain, 0); set(snd.exh2.g.gain, 0); set(snd.turbo.g.gain, 0); }
   snd.lastThr = thr;
-  set(snd.m1.o.frequency, f); set(snd.m2.o.frequency, f * V.h2); set(snd.wh.o.frequency, f * V.hw); set(snd.wh.g.gain, run ? V.wh * (0.25 + Math.min(1, sp * 1.4)) * (P.load > 0 ? 1 : 0.55) : 0, 0.08); set(snd.m3.o.frequency, f * 0.5); set(snd.m4.o.frequency, f * 0.25);
+  set(snd.m1.o.frequency, f); set(snd.m2.o.frequency, f * V.h2); const fold = (x) => { // Heulen im hörbaren Bereich halten, auch auf Handy-Lautsprechern
+    while (x > 4200) x *= 0.5; return x; }; set(snd.wh.o.frequency, E && V.ice ? 120 + vx * (V.gk || 20) : fold(f * V.hw)); { const w = fold(f * V.hw), r = (V.w2r || 1.5) * 1.003; set(snd.wh2.o.frequency, w * r > 4400 ? w / r : w * r, 0.05); } set(snd.wh2.g.gain, run && !V.ice ? (V.w2g || 0) * (0.2 + Math.min(1, sp * 1.5)) * (P.load > 0 ? 1 : 0.5) : 0, 0.08);
+  { const a = V.av && !V.ice && soundOn ? V.av[2] * Math.max(0, 1 - vx / 7) * (run || state === "count" ? 1 : 0) : 0; set(snd.av1.g.gain, a, 0.1); set(snd.av2.g.gain, a * 0.7, 0.1); if (V.av) { set(snd.av1.o.frequency, V.av[0] * (1 + vx * 0.02), 0.1); set(snd.av2.o.frequency, V.av[1] * (1 + vx * 0.02), 0.1); } } set(snd.wh.g.gain, run ? V.wh * (0.25 + Math.min(1, sp * 1.4)) * (P.load > 0 ? 1 : 0.55) : 0, 0.08); set(snd.m3.o.frequency, f * 0.5); set(snd.m4.o.frequency, f * 0.25);
   const step = vx < 9 ? [620, 830, 1100, 1450][Math.min(3, Math.floor(vx / 2.3))] : 3900 + vx * 8; set(snd.inv.o.frequency, step, 0.01);
   set(snd.inv.g.gain, run ? (vx < 9 ? 0.09 : 0.025) * Math.abs(P.load) * V.inv : 0);
   const ld = E && V.ice ? (run ? (P.shT ? 0.035 : P.load > 0 ? 0.06 + P.load * 0.1 : 0.04) * (0.55 + 0.6 * (P.rpm || E.idle) / E.red) : 0.03) : run ? (P.load > 0 ? 0.05 + P.load * 0.11 : P.load < 0 ? 0.04 : 0.018) * (0.4 + Math.min(1, sp * 1.6)) : 0.006;
-  set(snd.mg.gain, soundOn ? ld * V.vol : 0, 0.06); set(snd.mlp.frequency, E && V.ice ? 600 + 3600 * (P.rpm || E.idle) / E.red + (P.load > 0 ? 1100 : 0) : Math.max(300, 900 + V.lp) + vx * 45 + (P.load > 0 ? 900 : 0), 0.06);
+  set(snd.mg.gain, soundOn ? ld * V.vol : 0, 0.06); set(snd.mlp.frequency, E && V.ice ? Math.max(250, 600 + (V.lb || 0) + 3600 * (P.rpm || E.idle) / E.red + (P.load > 0 ? 1100 : 0)) : Math.max(300, 900 + V.lp) + vx * 45 + (P.load > 0 ? 900 : 0), 0.06);
   // Reifen, Fahrbahn, Wind
   const surf = P.surf || 1, inG = inR(P.s, GAL, 6);
   set(snd.tyre.g.gain, run ? Math.min(0.2, vx * 0.0045) * (surf < 1 ? 0.6 : 1) : 0, 0.1); set(snd.tyre.fl.frequency, 380 + vx * 9, 0.2);
@@ -2848,13 +2893,34 @@ const VOX = {
   freccia: { f0: 48, k: 46, h2: 1.5, w2: "triangle", g: [0.48, 0.28, 0.22, 0.02], wh: 0.1, hw: 5.6, inv: 1.25, lp: 520, vr: 0, vd: 0, vol: 1.1 },
   torpedo: { f0: 16, k: 13, h2: 2.0, w2: "sawtooth", g: [0.4, 0.1, 0.35, 0.32], wh: 0, hw: 4, inv: 0, lp: -500, vr: 9, vd: 7, vol: 1.1 }
 };
+/* Eigener Klang je Modell (Wunsch Iskender 2026-12-27): w2r/w2g zweiter Motor- oder Getriebeton, av Fussgänger-Warnton bis 25 km/h [Ton1, Ton2, Stärke],
+   bei Verbrennern ex Auspuff, tb Turbo, pop Fehlzündungen, lb Helligkeit, gk geradverzahntes Renngetriebe (Heulen nach Tempo) */
+const VOXM = {
+  city: { wh: 0.09, hw: 11.2, w2r: 1.5, w2g: 0.03, av: [523, 784, 0.05], vol: 0.8, lp: 450 },
+  suv: { wh: 0.06, hw: 4.2, w2r: 0.5, w2g: 0.05, av: [220, 277, 0.06], g: [0.62, 0.1, 0.5, 0.16], vol: 1.15 },
+  erally: { wh: 0.24, hw: 7.3, w2r: 1.37, w2g: 0.13, av: [392, 392, 0], inv: 1.5, vol: 1.05 },
+  vortex: { wh: 0.22, hw: 5.2, w2r: 1.5, w2g: 0.15, av: [330, 494, 0.04] },
+  zenit: { wh: 0.15, hw: 6.4, w2r: 1.19, w2g: 0.04, av: [349, 523, 0.045], inv: 0.7, vol: 1.0 },
+  nova: { wh: 0.2, hw: 6.8, w2r: 1.26, w2g: 0.17, av: [440, 554, 0.045], inv: 1.6 },
+  venturi: { wh: 0.27, hw: 9.4, w2r: 1.41, w2g: 0.12, av: [494, 740, 0.04], lp: 1100 },
+  "i-b4": { ex: 0.62, vr: 11, vd: 7, pop: 1.6, tb: 1.2, lb: -250 },
+  "i-wrc": { ex: 0.55, pop: 2.6, tb: 1.6, gk: 21, wh: 0.1, lb: 150 },
+  "i-wedge": { ex: 0.5, w2: "square", lb: 0, pop: 0.8 },
+  "s-saetta": { ex: 0.38, lb: 900, g: [0.4, 0.42, 0.08, 0.02], pop: 1.2 },
+  "s-gtnord": { ex: 0.72, lb: -650, vr: 8, vd: 6, pop: 1.4 },
+  "s-kaze": { ex: 0.3, tb: 2, lb: -100, pop: 0.6 },
+  "h-tempesta": { ex: 0.24, lb: 1200, pop: 0.7 },
+  "h-arco": { ex: 0.4, tb: 2.4, lb: -350, pop: 0.5 },
+  "h-jarl": { ex: 0.58, lb: 700, w2: "sawtooth", tb: 1.4, pop: 2 },
+  "h-freccia": { ex: 0.45, lb: 400, wh: 0.09, gk: 30, pop: 1 }
+};
 const VOX_REAL = { suv: "suv", suvc: "city", hatch: "city", wagon: "kamm", sedan: "velo", hyper: "hyper" };
 const ICEV = { 4: { g: [0.5, 0.26, 0.1, 0.06], w2: "sawtooth", h2: 2, vol: 1.5, vr: 0, vd: 0, ex: 0.5 }, 6: { g: [0.48, 0.3, 0.14, 0.05], w2: "square", h2: 2, vol: 1.5, vr: 0, vd: 0, ex: 0.45 }, 8: { g: [0.42, 0.18, 0.36, 0.16], w2: "sawtooth", h2: 2, vol: 1.6, vr: 7, vd: 5, ex: 0.6 },
   10: { g: [0.44, 0.38, 0.06, 0.02], w2: "sawtooth", h2: 2, vol: 1.45, vr: 0, vd: 0, ex: 0.35 }, 12: { g: [0.46, 0.36, 0.04, 0.02], w2: "triangle", h2: 2, vol: 1.45, vr: 0, vd: 0, ex: 0.28 }, 16: { g: [0.55, 0.22, 0.26, 0.12], w2: "sawtooth", h2: 1.5, vol: 1.6, vr: 0, vd: 0, ex: 0.5 } };
 function carVoice(c) {
-  if (c.eng) { const E = c.eng, b = ICEV[E.cyl] || ICEV[8]; return Object.assign({ ice: 1, f0: 0, k: 0, wh: 0, hw: 1, inv: 0, lp: 0 }, b, E.burble ? { vr: 8, vd: 6 } : {}); }
-  let v = VOX[c.shape] || VOX[VOX_REAL[c.shape]] || VOX.city;
-  if (c.real || !VOX[c.shape]) { const h = vhash(c.vid || c.id), j = (i) => (VR(h, i) - 0.5); v = Object.assign({}, v, { f0: v.f0 * (1 + 0.3 * j(1)), k: v.k * (1 + 0.3 * j(2)), h2: [2.02, 1.5, 2.5, 3.0, 1.25][h % 5], wh: Math.max(0, v.wh + 0.1 * j(3)), hw: 5 + 7 * VR(h, 4), lp: v.lp + 500 * j(5) }); }
+  if (c.eng) { const E = c.eng, b = ICEV[E.cyl] || ICEV[8]; return Object.assign({ ice: 1, f0: 0, k: 0, wh: 0, hw: 1, inv: 0, lp: 0 }, b, E.burble ? { vr: 8, vd: 6 } : {}, VOXM[c.id] || {}); }
+  let v = VOX[c.shape] || VOX[VOX_REAL[c.shape]] || VOX.city; if (!c.real && VOXM[c.shape]) v = Object.assign({}, v, VOXM[c.shape]);
+  if (c.real || !VOX[c.shape]) { const h = vhash(c.vid || c.id), j = (i) => (VR(h, i) - 0.5); v = Object.assign({}, v, { f0: v.f0 * (1 + 0.3 * j(1)), k: v.k * (1 + 0.3 * j(2)), h2: [2.02, 1.5, 2.5, 3.0, 1.25][h % 5], wh: Math.max(0.04, v.wh + 0.14 * j(3)), hw: 5 + 7 * VR(h, 4), lp: v.lp + 500 * j(5), w2r: [1.26, 1.5, 1.19, 1.33, 0.75][(h >> 3) % 5], w2g: 0.02 + 0.1 * VR(h, 6), av: [262 * Math.pow(2, (h % 12) / 12), 262 * Math.pow(2, ((h % 12) + [4, 7, 3][h % 3]) / 12), 0.045] }); }
   return v;
 }
 function applyVoice() {
@@ -2995,7 +3061,7 @@ window.__rallye = { get state() { return state; }, camera, get AI() { return AI;
     mood(m) { pickMood(m); }, q(v) { if (v !== undefined) Q = v; return Q; }, shot() { placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch); updateCamera(0.016); draw(scene, camera); draw(scene, camera); return cv.toDataURL("image/jpeg", 0.9); },
     sim(sec, auto = true) { paused = true; if (state === "count") { state = "run"; } const n = Math.round(sec * 240); for (let i = 0; i < n && state === "run"; i++) { if (auto && i % 2 === 0) autopilot(); step(1 / 240); t += 1 / 240; if (i % 24 === 0) aiStep(0.1); } return { s: +P.s.toFixed(1), v: +(P.v * 3.6).toFixed(1), bat: +P.bat.toFixed(1), d: +P.d.toFixed(2), psi: +P.psi.toFixed(3), beta: +P.beta.toFixed(3), slip: +P.slip.toFixed(2), t: +t.toFixed(2), state }; },
     frame(cm) { if (cm !== undefined) camMode = cm; placeCar(playerObj, P.s, P.d, P.psi, P.roll, P.pitch); seedCam = true; updateCamera(0.016); hudTick(); draw(scene, camera); },
-    cfov(v) { camFov = v; }, pause(v) { paused = v; }, digital(v) { AUTO_DIGITAL = v; }, sndTest() { initSound(); state = "run"; P.vx = 20; P.load = 1; P.slip = 0.8; P.surf = 0.7; P.hit = 0.5; soundTick(1); return !!snd; }, keys, look(s, d, h, s2, back) { const p = worldAt(s, d, h), t2 = worldAt(s2, 0, 1); camera.position.copy(p); camera.lookAt(t2); camera.fov = 60; camera.updateProjectionMatrix(); renderer.render(scene, camera); }, setP(s, d) { P.s = s; P.d = d; P.psi = 0; }, k() { return +frame(P.s).k.toFixed(4); }, orbit(v) { orbit = v; }, obj() { return playerObj; }, show(id) { openShow(id); showTick(0.016); renderer.render(showScene, showCam); }, showYaw(y, z) { SH.yaw = y; if (z) SH.zoom = z; SH.idle = 0; showTick(0); renderer.render(showScene, showCam); }, THREE_V: THREE.Vector3, menuFrame() { placeCar(playerObj, P.s, P.d, P.psi, 0, 0); seedCam = true; updateCamera(0); hudTick(); renderer.render(scene, camera); }
+    cfov(v) { camFov = v; }, pause(v) { paused = v; }, vox() { return snd && { wh: +snd.wh.g.gain.value.toFixed(3), whf: snd.wh.o.frequency.value | 0, w2: +snd.wh2.g.gain.value.toFixed(3), w2f: snd.wh2.o.frequency.value | 0, av: +snd.av1.g.gain.value.toFixed(3), lp: snd.mlp.frequency.value | 0, w2g: snd.vox.w2g, id: car.id, st: state }; }, digital(v) { AUTO_DIGITAL = v; }, sndTest() { initSound(); state = "run"; P.vx = 20; P.load = 1; P.slip = 0.8; P.surf = 0.7; P.hit = 0.5; soundTick(1); return !!snd; }, keys, look(s, d, h, s2, back) { const p = worldAt(s, d, h), t2 = worldAt(s2, 0, 1); camera.position.copy(p); camera.lookAt(t2); camera.fov = 60; camera.updateProjectionMatrix(); renderer.render(scene, camera); }, setP(s, d) { P.s = s; P.d = d; P.psi = 0; }, k() { return +frame(P.s).k.toFixed(4); }, orbit(v) { orbit = v; }, obj() { return playerObj; }, show(id) { openShow(id); showTick(0.016); renderer.render(showScene, showCam); }, showYaw(y, z) { SH.yaw = y; if (z) SH.zoom = z; SH.idle = 0; showTick(0); renderer.render(showScene, showCam); }, THREE_V: THREE.Vector3, menuFrame() { placeCar(playerObj, P.s, P.d, P.psi, 0, 0); seedCam = true; updateCamera(0); hudTick(); renderer.render(scene, camera); }
   } };
 
 function fallback2d() {
