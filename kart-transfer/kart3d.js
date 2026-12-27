@@ -1279,12 +1279,9 @@ function initSound() {
   const lim = AC.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.15; lim.connect(AC.destination);
   const master = AC.createGain(); master.gain.value = soundOn ? 0.5 : 0; master.connect(lim);
   const voBus = AC.createGain(); voBus.gain.value = 1; voBus.connect(lim);
-  const o1 = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), eg = AC.createGain();
-  o1.type = "triangle"; o2.type = "sine"; lp.type = "lowpass"; lp.frequency.value = 900; eg.gain.value = 0;
-  o1.connect(lp); o2.connect(lp); lp.connect(eg); eg.connect(master); o1.start(); o2.start();
   const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), chd = nb.getChannelData(0); for (let i = 0; i < chd.length; i++) chd[i] = Math.random() * 2 - 1;
   const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true; const nf = AC.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 1800; nf.Q.value = 3; const ng = AC.createGain(); ng.gain.value = 0; ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start();
-  snd = { master, o1, o2, lp, eg, ng, nb, voBus };
+  snd = { master, ng, nb, voBus };
   setTimeout(voLoad, 50);
   const g = AC.createGain(); g.gain.value = musicOn ? MUSV : 0; g.connect(master);
   const mlp = AC.createBiquadFilter(); mlp.type = "lowpass"; mlp.frequency.value = 2600; mlp.Q.value = 0.5; mlp.connect(g);
@@ -1368,11 +1365,82 @@ function musicTick() {
 }
 function toggleMusic() { musicOn = !musicOn; try { localStorage.setItem("evc24-music", musicOn ? "1" : "0"); } catch (e) {} if (mus) { mus.g.gain.value = musicOn ? MUSV : 0; mus.next = AC.currentTime + 0.05; } const b = $("mus"); if (b) b.style.opacity = musicOn ? 1 : 0.45; }
 function toggleSound() { soundOn = !soundOn; try { localStorage.setItem("evc24-sound", soundOn ? "1" : "0"); } catch (e) {} if (snd) { snd.master.gain.cancelScheduledValues(0); snd.master.gain.value = soundOn ? 0.5 : 0; } const b = $("snd"); if (b) b.textContent = soundOn ? "🔊" : "🔇"; }
+/* ---------- Motoren: jedes Fahrzeug klingt anders ----------
+   Kurze Schleifen aus einzelnen Zündungen, beim ersten Gebrauch berechnet (keine Dateien).
+   c = Arbeitstakte pro Sekunde bei Tonhöhe 1, f = Zündzeitpunkte im Takt, a = Stärke je Zündung,
+   res = Auspuff-Resonanzen [Hz, Abklingzeit, Stärke], n = Rauschen [Stärke, Abklingzeit],
+   lo/hi = Tonhöhe bei Standgas/Vollgas, g = Gänge, lv = Lautstärke */
+const MOTV = 0.09, MOTN = 3; // Gesamtlautstärke, hörbare Gegner gleichzeitig
+const MOT = {
+  kart: { c: 92, f: [0], a: [1], res: [[430, 0.006, 1], [1150, 0.003, 0.55]], n: [0.3, 0.003], lo: 0.5, hi: 1.75, g: 1, lv: 1 }, // Zweitakter
+  bike: { c: 19, f: [0, 0.4375], a: [1, 0.85], res: [[125, 0.022, 0.9], [390, 0.009, 0.9], [820, 0.004, 0.3]], n: [0.35, 0.006], lo: 0.62, hi: 2.1, g: 5, lv: 1 }, // V2 mit ungleichem Takt
+  buggy: { c: 25, f: [0, 0.12, 0.25, 0.385, 0.5, 0.615, 0.75, 0.88], a: [1, 0.55, 0.9, 0.65, 0.5, 1, 0.6, 0.8], res: [[95, 0.03, 1], [270, 0.012, 0.9], [560, 0.005, 0.35]], n: [0.22, 0.006], lo: 0.55, hi: 1.7, g: 4, lv: 1.1 }, // V8
+  sushi: { c: 54, f: [0, 0.25, 0.5, 0.75], a: [1, 0.86, 0.95, 0.8], res: [[640, 0.004, 1], [1450, 0.0018, 0.4]], n: [0.12, 0.002], lo: 0.42, hi: 1.55, g: 6, lv: 0.85 }, // hochdrehender Vierzylinder
+  rakete: { c: 43, f: [0], a: [1], res: [[165, 0.02, 0.6], [480, 0.007, 0.3]], n: [1.5, 0.014], lo: 0.65, hi: 1.5, g: 1, lv: 1.1 }, // Pulsstrahl-Triebwerk
+  glider: { c: 40, f: [0], a: [0.25], res: [[300, 0.01, 0.6]], n: [0.35, 0.02], w: [[440, 0.5], [660, 0.22], [880, 0.12]], lo: 0.5, hi: 1.35, g: 1, lv: 0.8 }, // Turbine
+  wanne: { c: 10.5, f: [0], a: [1], res: [[118, 0.03, 0.9], [330, 0.016, 1], [700, 0.005, 0.3]], n: [0.3, 0.012], blub: 9, lo: 0.75, hi: 2.3, g: 1, lv: 1 }, // Tuckerboot mit Blubbern
+  kanne: { c: 2.7, f: [0, 0.25, 0.5, 0.75], a: [1, 0.6, 0.85, 0.65], res: [[210, 0.03, 0.25]], n: [1.2, 0.045], lo: 0.7, hi: 2.5, g: 1, lv: 0.95 }, // Dampfmaschine
+  schuh: { c: 36, f: [0], a: [1], res: [[330, 0.009, 1], [860, 0.004, 0.6]], n: [0.45, 0.004], lo: 0.6, hi: 2.0, g: 3, lv: 0.95 } // Töffli
+};
+const motBuf = {};
+function motBake(kind) {
+  if (motBuf[kind]) return motBuf[kind];
+  const K = MOT[kind], sr = AC.sampleRate, cyc = Math.max(4, Math.round(K.c * 1.5)), P = sr / K.c, L = Math.round(cyc * P), x = new Float32Array(L), TP = Math.PI * 2;
+  for (let c = 0; c < cyc; c++) K.f.forEach((ph, i) => {
+    const t0 = Math.round((c + ph + (Math.random() - 0.5) * 0.012) * P), am = K.a[i] * (1 + (Math.random() - 0.5) * 0.16);
+    for (const [f, tau, g] of K.res) { const N = Math.min(L, Math.round(tau * 6 * sr)); for (let k = 0; k < N; k++) { const t = k / sr; x[(t0 + k + L) % L] += am * g * Math.min(1, t / 0.0004) * Math.exp(-t / tau) * Math.sin(TP * f * t); } }
+    let y = 0; const [ng, nt] = K.n, N = Math.min(L, Math.round(nt * 6 * sr)); for (let k = 0; k < N; k++) { const t = k / sr; y += (Math.random() * 2 - 1 - y) * 0.35; x[(t0 + k + L) % L] += am * ng * Math.min(1, t / 0.002) * Math.exp(-t / nt) * y; }
+  });
+  if (K.w) for (const [f, g] of K.w) { const n = Math.round(f * L / sr); for (let k = 0; k < L; k++) x[k] += g * Math.sin(TP * n * k / L + 0.4 * Math.sin(TP * 7 * k / L)); } // ganze Schwingungen, damit die Schleife nicht knackt
+  if (K.blub) for (let b = 0; b < K.blub * L / sr; b++) { const t0 = Math.floor(Math.random() * L), f0 = 260 + Math.random() * 260, N = Math.round(0.07 * sr); let ph = 0; for (let k = 0; k < N; k++) { const u = k / N; ph += TP * f0 * (1 + u * 0.9) / sr; x[(t0 + k) % L] += 0.4 * Math.sin(Math.PI * u) * Math.sin(ph); } }
+  let m = 0; for (let k = 0; k < L; k++) m += x[k]; m /= L;
+  // Lautheit angleichen: vor allem das zählt, was ein Handy-Lautsprecher wiedergibt (über 300 Hz)
+  const al = Math.exp(-TP * 300 / sr); let lp = 0, eh = 0, ea = 0; for (let k = 0; k < L; k++) { x[k] -= m; lp = lp * al + x[k] * (1 - al); eh += (x[k] - lp) ** 2; ea += x[k] ** 2; }
+  const nrm = 0.22 / Math.sqrt((eh + 0.2 * ea) / L); for (let k = 0; k < L; k++) x[k] = Math.tanh(x[k] * nrm);
+  const b = AC.createBuffer(1, L, sr); b.getChannelData(0).set(x); return motBuf[kind] = b;
+}
+let motBus = null; const motV = []; // [0] eigener Motor, danach die nächsten Gegner
+function motVoice(kind, dest) {
+  const src = AC.createBufferSource(), lp = AC.createBiquadFilter(), g = AC.createGain(), pan = AC.createStereoPanner ? AC.createStereoPanner() : null;
+  src.buffer = motBake(kind); src.loop = true; lp.type = "lowpass"; lp.frequency.value = 900; lp.Q.value = 0.6; g.gain.value = 0;
+  src.connect(lp); lp.connect(g); if (pan) { g.connect(pan); pan.connect(dest); } else g.connect(dest);
+  src.start(0, Math.random() * src.buffer.duration); return { kind, src, lp, g, pan };
+}
+function motEnd(v) { v.g.gain.setTargetAtTime(0, AC.currentTime, 0.05); v.src.stop(AC.currentTime + 0.35); }
+function motRate(K, r) { // Drehzahl: ein Gang zieht hoch, dann wird geschaltet
+  const x = clamp(Math.abs(r.v) / (BASEV * 1.05), 0, 1.35); if (K.g === 1) return K.lo + (K.hi - K.lo) * Math.pow(x, 0.8);
+  let q = r.gear || 0; const top = (n) => (n + 1) / K.g; while (q < K.g - 1 && x > top(q)) { q++; r.shiftT = 0.12; } while (q > 0 && x < top(q - 1) - 0.06) q--; r.gear = q;
+  const from = q ? 0.52 + 0.06 * q : 0; return K.lo + (K.hi - K.lo) * (from + (0.94 - from) * clamp((x - (q ? top(q - 1) - 0.06 : 0)) / (top(q) - (q ? top(q - 1) - 0.06 : 0)), 0, 1.4));
+}
+function motSet(v, r, own, dt, now) {
+  const K = MOT[v.kind], acc = (r.v - (r.motPv === undefined ? r.v : r.motPv)) / Math.max(dt, 0.008); r.motPv = r.v;
+  const full = r.boost > 0 || r.supT > 0; let load = full ? 1 : clamp(0.55 + acc * 0.08, 0.15, 1), rate = motRate(K, r);
+  if (state === "count") { load = own && (keys.ArrowUp || keys.KeyW || touch.gas) ? 1 : 0.2; rate = K.lo * (load === 1 ? 1.7 : 1); }
+  if (r.air) rate *= 1.1; if (full) rate *= 1.08; if (r.spin > 0) { rate = K.lo; load = 0.15; }
+  r.motL = (r.motL === undefined ? load : r.motL + (load - r.motL) * Math.min(1, dt * 7)); r.shiftT = Math.max(0, (r.shiftT || 0) - dt);
+  let vol = MOTV * K.lv * (0.3 + 0.7 * r.motL) * (r.shiftT > 0 ? 0.45 : 1);
+  if (!own) { const ds = dS(r.s, me.s), d = Math.hypot(ds, r.d - me.d); vol *= 0.6 * Math.pow(clamp(1 - d / 32, 0, 1), 1.6); rate *= 1 + clamp((me.v - r.v) * Math.sign(ds) * 0.004, -0.08, 0.08); if (v.pan) v.pan.pan.setTargetAtTime(clamp((r.d - me.d) / 6, -0.8, 0.8), now, 0.08); }
+  v.src.playbackRate.setTargetAtTime(rate, now, 0.045); v.lp.frequency.setTargetAtTime((own ? 900 : 700) + 2400 * r.motL * (own ? 1 : 0.7), now, 0.06); v.g.gain.setTargetAtTime(vol, now, 0.05);
+}
+function motTick(now) {
+  if (!motBus) { motBus = AC.createGain(); motBus.connect(snd.master); }
+  const dt = clamp(now - (motTick.t || now), 0, 0.1); motTick.t = now;
+  const on = soundOn && (state === "run" || state === "count" || state === "fin") && me, want = [];
+  if (on) { want.push(me); racers.filter((r) => r !== me).map((r) => [Math.abs(dS(r.s, me.s)), r]).filter((e) => e[0] < 32).sort((a, b) => a[0] - b[0]).slice(0, MOTN).forEach((e) => want.push(e[1])); }
+  for (let i = motV.length - 1; i >= 0; i--) if (!want.includes(motV[i].r)) { motEnd(motV[i]); motV.splice(i, 1); }
+  for (const r of want) { let v = motV.find((q) => q.r === r); if (!v) { v = motVoice(r.vehId, motBus); v.r = r; motV.push(v); } motSet(v, r, r === me, dt, now); }
+}
+function motRev(kind) { // Kostprobe im Menü: einmal kräftig Gas geben
+  if (!AC || !soundOn) return; if (!motBus) { motBus = AC.createGain(); motBus.connect(snd.master); }
+  if (motRev.v) motEnd(motRev.v); const K = MOT[kind], v = motRev.v = motVoice(kind, motBus), t = AC.currentTime, p = v.src.playbackRate;
+  p.setValueAtTime(K.lo, t); p.linearRampToValueAtTime(K.lo + (K.hi - K.lo) * 0.85, t + 0.55); p.linearRampToValueAtTime(K.lo, t + 1.25);
+  v.lp.frequency.setValueAtTime(1000, t); v.lp.frequency.linearRampToValueAtTime(3300, t + 0.5); v.lp.frequency.linearRampToValueAtTime(900, t + 1.25);
+  v.g.gain.setValueAtTime(0, t); v.g.gain.linearRampToValueAtTime(MOTV * K.lv, t + 0.08); v.g.gain.setValueAtTime(MOTV * K.lv, t + 0.6); v.g.gain.linearRampToValueAtTime(0, t + 1.4);
+  v.src.stop(t + 1.45); v.src.onended = () => { if (motRev.v === v) motRev.v = null; };
+}
 function soundTick() {
-  if (!snd) return; const now = AC.currentTime, v = Math.max(0, me.v);
-  const fb = 120 + v * 9 + (me.boost > 0 || me.supT > 0 ? 60 : 0);
-  snd.o1.frequency.setTargetAtTime(fb, now, 0.05); snd.o2.frequency.setTargetAtTime(fb * 1.5, now, 0.05); snd.lp.frequency.setTargetAtTime(500 + v * 40, now, 0.1);
-  snd.eg.gain.setTargetAtTime(state === "run" ? 0.02 + v / BASEV * 0.03 : 0, now, 0.1);
+  if (!snd) return; const now = AC.currentTime;
+  motTick(now);
   snd.ng.gain.setTargetAtTime(state === "run" && me.drift ? 0.05 : 0, now, 0.05);
   musicTick();
 }
@@ -2090,7 +2158,7 @@ function closeKShow() {
 function kShowClick(e) {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.ks === "back") return closeKShow();
-  if (b.dataset.veh) { KS.veh = b.dataset.veh; if (vehOpen(KS.veh)) { save.veh = KS.veh; store(); } const y = KS.yaw; openKShow(KS.id); KS.yaw = y; try { sfx("item"); } catch (er) {} return; }
+  if (b.dataset.veh) { KS.veh = b.dataset.veh; if (vehOpen(KS.veh)) { save.veh = KS.veh; store(); } const y = KS.yaw; openKShow(KS.id); KS.yaw = y; try { initSound(); motRev(KS.veh); } catch (er) {} return; }
   if (b.dataset.ks === "prev" || b.dataset.ks === "next") return kShowStep(b.dataset.ks === "next" ? 1 : -1);
   if (b.dataset.ks === "buy") { const v = KS.veh; if (save.coins < VEH_PRICE[v]) { tip("Noch " + (VEH_PRICE[v] - save.coins) + " 🪙 sammeln – fahr Rennen!"); return; } save.coins -= VEH_PRICE[v]; save.own.veh[v] = 1; save.veh = v; store(); progUI(); openKShow(KS.id); try { sfx("super"); } catch (er) {} return; }
   if (b.dataset.ks === "gp" || b.dataset.ks === "tt") { mode = b.dataset.ks; CUP = null; start(); return; }
@@ -2313,7 +2381,7 @@ function render(dt, now) {
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!paused) {
-    if (state === "show") { kShowTick(dt, now); if (mus) musicTick(); draw(kShow, kCam); requestAnimationFrame(loop); return; }
+    if (state === "show") { kShowTick(dt, now); if (mus) { musicTick(); motTick(AC.currentTime); } draw(kShow, kCam); requestAnimationFrame(loop); return; }
     perf(dt); simStep(dt, now);
     if (state === "menu" || state === "end") { /* Fahrer stehen in der Startaufstellung */ }
     if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
@@ -2325,6 +2393,7 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 /* ---------- Test-Schnittstelle ---------- */
+window.__kmot = { MOT, motRate, motV, motRev, motBake, get AC() { return AC; }, get snd() { return snd; }, get mus() { return mus; }, get bus() { return motBus; } };
 window.__kprog = { get save() { return save; }, progUI, cupStart, stars, dayTasks, get CUP() { return CUP; }, TTT, setT(o) { Object.assign(TTT, o); } };
 window.__kart3d = { get vo() { return !!voBuf; }, get state() { return state; }, get me() { return me; }, get L() { return L; }, get track() { return trackId; }, racers, start, renderer, scene,
   dbg: {
