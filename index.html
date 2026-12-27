@@ -2910,7 +2910,8 @@ function mKit(body,kind,t){if(!mOn('gun')||!/^(medic|mech|engineer)$/.test(kind)
     else{A('epack',()=>mergeG([kLimb([[-.062,.178,0],[-.072,.19,0],[-.073,.24,0],[-.064,.262,0]],[[.02,.034],[.027,.042],[.026,.041],[.016,.032]],8),kBx(.016,.034,.05,-.1,.21,0)]),kCanvas(),true);A('epole',()=>mergeG([kCy(.004,.004,.13,6,-.096,.215,.03,0,0,.1),kBx(.006,.036,.028,-.103,.294,.03)]),kSteel())}
     const b=body.userData.tbx=new THREE.Group();b.visible=false;b.position.set(.14,0,-.17);body.add(b);addM(b,geo('mkbox',()=>mergeG([kBx(.13,.05,.066,0,.026,0),kBx(.132,.012,.068,0,.058,0),kBx(.12,.03,.004,0,.078,-.036,.5)])),smat('mBoxR',{color:'#a02318',roughness:.5}),0,0,0,true);addM(b,geo('mkbox2',()=>mergeG([kBx(.02,.012,.004,-.035,.05,.036),kBx(.02,.012,.004,.035,.05,.036),kCy(.003,.003,.07,5,0,.067,.01,0,0,KH),kCy(.004,.004,.05,5,.01,.067,-.012,0,.4,KH)])),kSteel(),0,0,0,false)}}
 // healing: a fine thread of light and rising motes at the patient; repairing: welding flash, falling sparks, a little smoke
-function mHeal(f,x,y){const z=f.y/T,x2=f.x2/T,z2=f.y2/T,y0=y+(f.h1||.45)-.2,y2=gY(x2,z2)+(f.h2||.3),rp=f.rep,d=Math.hypot(x2-x,z2-z),far=d>.25;
+function mHeal(f,x,y){if(NET.mode==='guest'&&!f.nb){const u=G.units.find(u=>u.d.heal&&Math.abs(u.x-f.x)+Math.abs(u.y-f.y)<24);if(u){u.hw=G.time;u.hwx=f.x2;u.hwy=f.y2}}
+  const z=f.y/T,x2=f.x2/T,z2=f.y2/T,y0=y+(f.h1||.45)-.2,y2=gY(x2,z2)+(f.h2||.3),rp=f.rep,d=Math.hypot(x2-x,z2-z),far=d>.25;
   if(far&&!f.nb){if(d>1.5)beam(x,y0,z,x2,y2,z2,rp?'#b8661a':'#2a9a48',.008,.45);const n=rp?2:5;for(let i=0;i<n;i++){const k=Math.random()*.7,v=1.5+Math.random()*.5;emit(R.fire,x+(x2-x)*k,y0+(y2-y0)*k+Math.sin(k*3.14)*.12,z+(z2-z)*k,(x2-x)*v,(y2-y0)*v+.15,(z2-z)*v,.35,.055,.02,rp?[2,1.4,.5]:[.6,2,.9],rp?[1.4,.5,.1]:[.1,.9,.3],1,0,.9)}}
   if(!f.nb||Math.random()<.4)plusFx(x2+rnd(-.12,.12),y2+.22,z2+rnd(-.12,.12),rp?'#ffb21e':'#2cf05e',f.big?.24:.15);
   if(!rp){for(let i=0;i<5;i++){const a=Math.random()*6.28,q=rnd(.08,.2);emit(R.fire,x2+Math.cos(a)*q,y2-.18,z2+Math.sin(a)*q,-Math.sin(a)*.25,rnd(.35,.75),Math.cos(a)*.25,rnd(.6,.9),.05,.015,[.7,2.1,1],[.15,.9,.3],.9,0,.96)}return}
@@ -2940,7 +2941,7 @@ function mCollapse(e,dt){const o=e.o3,ud=o.userData;if(!mOn('bau')||!(e.hp<=0)||
   if(!D){D=ud.die={t:0,x:o.position.x,y:o.position.y,z:o.position.z,rx:(Math.random()-.5)*.2,rz:(Math.random()-.5)*.24,H:Math.max(.7,Math.min(2.6,(ud.brad||1)*.9))};
     const S=mRub(),r=Math.max(w,h);S.l=S.l.filter(q=>Math.hypot(q.x-x,q.z-z)>.4);if(S.l.length>=RUBMAX)S.l.shift();S.l.push({x,z,y,w:w*1.02,h:h*1.02,r,t:0,ry:(Math.random()*4|0)*Math.PI/2});S.ch=1}
   D.t+=dt;const k=Math.min(1,D.t/(.55+D.H*.35)),q=k*k;ud.bl=null;o.position.set(D.x+Math.sin(D.t*47)*.018*(1-k),D.y-q*D.H,D.z+Math.cos(D.t*41)*.018*(1-k));o.rotation.x=D.rx*q;o.rotation.z=D.rz*q;
-  const n=dt*(quality<2?26:10)*w*(1-k*.5);for(let i=0;i<n||Math.random()<n-i;i++){const a=Math.random()*6.28,c=Math.cos(a),s=Math.sin(a),g=rnd(.42,.52);emit(R.smoke,x+c*w*g,y+rnd(.05,.4),z+s*h*g,c*rnd(.5,1.5),rnd(.15,.8),s*rnd(.5,1.5),rnd(1.6,3),.4,rnd(1.2,2),[.44,.41,.36],[.62,.58,.52],.55,-.03,.35)}
+  const n=dt*(quality<2?17:8)*w*(1-k*.5);for(let i=0;i<n||Math.random()<n-i;i++){const a=Math.random()*6.28,c=Math.cos(a),s=Math.sin(a),g=rnd(.42,.52);emit(R.smoke,x+c*w*g,y+rnd(.05,.4),z+s*h*g,c*rnd(.5,1.5),rnd(.15,.8),s*rnd(.5,1.5),rnd(1.6,3),.4,rnd(1.2,2),[.44,.41,.36],[.62,.58,.52],.55,-.03,.35)}
   return k<1}
 function mRubble(dt){const S=R.rub;if(!S||S.g!==G)return;const L=S.l;if(!L.length&&!S.ch)return;let n=0;const o=S.o,[A,B]=S.m;
   for(let i=L.length-1;i>=0;i--){const q=L[i];q.t+=dt;const tx=q.x|0,tz=q.z|0,oc=occ[tz*MW+tx];if(q.t>150||oc&&!oc.dead){L.splice(i,1);S.ch=1;continue}if(q.t<2.5||q.t>135)S.ch=1;
@@ -5483,11 +5484,11 @@ function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis||
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
 function clipInit(){if(CLIP.req||!SND.ctx)return;CLIP.req=1;
-  fetch(CLIP.base+'vo.json?v=4').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;for(const v of ['nar','ann',...UV,'e1','z1'])clipLoad(v)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
+  fetch(CLIP.base+'vo.json?v=5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;for(const v of ['nar','ann',...UV,'e1','z1'])clipLoad(v)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
 function clipLoad(id,front){if(!CLIP.meta||!CLIP.meta.v[id]||CLIP.buf[id]||CLIP.bad[id]||CLIP.cur===id)return;const i=CLIP.q.indexOf(id);
   if(i>=0){if(!front)return;CLIP.q.splice(i,1)}if(front)CLIP.q.unshift(id);else CLIP.q.push(id);clipPump()}
 function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx)return;const id=CLIP.cur=CLIP.q.shift();
-  fetch(CLIP.base+id+'.mp3?v=4').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
+  fetch(CLIP.base+id+'.mp3?v=5').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
 // decode at 16 kHz where possible (a quarter of the memory of a 48 kHz decode)
 function clipDecode(a){const copy=a.slice(0);
   const dec=(c,buf)=>new Promise((res,rej)=>{let done=0;const ok=b=>{if(!done){done=1;res(b)}},no=e=>{if(!done){done=1;rej(e)}};try{const p=c.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}});
