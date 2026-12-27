@@ -304,6 +304,7 @@ body.cine #zoomBar{display:none!important}
       <button class="chip" id="voiceBtn" type="button" aria-pressed="true">Funk an</button>
       <button class="chip" id="gfxBtn" type="button">Grafik: Hoch</button>
       <button class="chip" id="lookBtn" type="button">Look: Kino</button>
+      <button class="chip" id="tagBtn" type="button" aria-pressed="false">☾ Abend</button>
       <div class="chip" id="clock">00:00</div>
       <div class="chip" id="foes" aria-label="Gegner"></div>
       <button class="chip spw" id="natBtn" type="button" hidden aria-pressed="false">Technikwaffe</button>
@@ -345,8 +346,11 @@ body.cine #zoomBar{display:none!important}
         <div><div class="lbl">Grafik-Look</div><div class="seg" id="lookSeg">
           <button type="button" data-l="kino" aria-pressed="true">Kino (Regen, Spiegelungen, Lichter)</button><button type="button" data-l="alt" aria-pressed="false">Klassisch (wie bisher)</button>
         </div></div>
+        <div><div class="lbl">Tageszeit</div><div class="seg" id="tagSeg">
+          <button type="button" data-t="tag" aria-pressed="false">☀ Immer Tag (hell und trocken)</button><button type="button" data-t="abend" aria-pressed="true">☾ Abendstimmung</button>
+        </div></div>
         <div class="host-only"><div class="lbl">Wetter und Nacht</div><div class="seg" id="wxSeg">
-          <button type="button" data-w="off" aria-pressed="true">Aus (immer Tag, klare Sicht)</button><button type="button" data-w="on" aria-pressed="false">An</button>
+          <button type="button" data-w="off" aria-pressed="true">Aus (klare Sicht)</button><button type="button" data-w="on" aria-pressed="false">An</button>
         </div></div>
         <div><div class="lbl">Mitspieler</div><div class="seg" id="mpSeg">
           <button type="button" data-m="solo" aria-pressed="true">Allein</button><button type="button" data-m="host" aria-pressed="false">Raum erstellen</button><button type="button" data-m="join" aria-pressed="false">Raum beitreten</button>
@@ -666,6 +670,7 @@ const MAPS=[
   {id:'thurgau',name:'Nignax',desc:'Thurgau und Bodensee: Obersee, Untersee und Überlinger See, Rhein und Thur mit Brücken, 23 Städte von Frauenfeld bis Bregenz, Apfelbäume, Säntis im Schnee',w:320,h:240,water:'thurgau',layout:'thurgau',theme:'mixed',rocks:16,oreMul:1.5,oreRich:1.3,gemP:.45,oilMul:1.2,homeOre:2,big:true,neu:true},
 ];
 // weather (storms) and day/night: off by default, they made the game hard to read
+let TAG=false;try{TAG=localStorage.getItem('wzc-tag')==='tag'}catch(e){}
 let WX=false;try{WX=localStorage.getItem('wzc-wx')==='on'}catch(e){}
 const SNOW=()=>MAP&&MAP.theme==='snow';
 const THEME=()=>MAP&&MAP.theme||'desert';
@@ -2442,7 +2447,7 @@ const gY=(x,z)=>Math.max(hAt(x,z),-.16);
 let KINO=true;try{KINO=localStorage.getItem('wzc-look')!=='alt'}catch(e){}
 // 0 = classic shaders, 1 = wet ground + mist + light cones, 2 = also live reflections
 const kLvl=()=>KINO?2-quality:0;
-const KU={kN:{value:null},kT:{value:0},kOn:{value:1},kWet:{value:1},kMist:{value:new THREE.Vector3()},kSky:{value:new THREE.Vector3()},kSkyH:{value:new THREE.Vector3()},kR:{value:null},kRM:{value:new THREE.Matrix4()},kRn:{value:0},kPS:{value:0}};
+const KU={kN:{value:null},kT:{value:0},kOn:{value:1},kWet:{value:1},kMist:{value:new THREE.Vector3()},kSky:{value:new THREE.Vector3()},kSkyH:{value:new THREE.Vector3()},kR:{value:null},kRM:{value:new THREE.Matrix4()},kRn:{value:0},kDay:{value:0},kPS:{value:0}};
 const kTag=(m,k)=>{m.userData.kk=k;return m};
 const KMATS=[];   // every material that uses fogify, held weakly so finished rounds can be freed
 function kReg(m){KMATS.push(window.WeakRef?new WeakRef(m):{deref:()=>m});return m}
@@ -2457,7 +2462,7 @@ function kNoiseTex(){const S=256,r=mulberry(4711),c=document.createElement('canv
   x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
 function kShader(sh,m,ground){const l=kLvl();if(!l)return;const kk=m.userData.kk||0,wet=ground||kk===2,refl=wet&&l>1;
   for(const k in KU)sh.uniforms[k]=KU[k];
-  let h='uniform sampler2D kN;uniform float kT,kOn,kWet,kRn;uniform vec3 kMist,kSky,kSkyH;\n'+(refl?'uniform sampler2D kR;uniform mat4 kRM;\n':'')+(ground?K_TRI:''),f=sh.fragmentShader,out='';
+  let h='uniform sampler2D kN;uniform float kT,kOn,kWet,kRn,kDay;uniform vec3 kMist,kSky,kSkyH;\n'+(refl?'uniform sampler2D kR;uniform mat4 kRM;\n':'')+(ground?K_TRI:''),f=sh.fragmentShader,out='';
   if(ground){
     f=f.replace('#include <map_fragment>',`vec4 kA=texture2D(kN,vWPos.xz*.057),kB=texture2D(kN,mat2(.8,.6,-.6,.8)*vWPos.xz*.27),kC=texture2D(kN,mat2(.6,-.8,.8,.6)*vWPos.xz*.93);
       {vec2 du=(vec2(kA.r,texture2D(kN,vWPos.zx*.057+.5).r)-.5)*2.2+(kB.rg-.5)*.9;diffuseColor*=texture2D(map,vUv+du/fogSize);}
@@ -2489,10 +2494,10 @@ function kShader(sh,m,ground){const l=kLvl();if(!l)return;const kk=m.userData.kk
       float hs=KHS(id),hb=KHS(id-vec2(0.,1.)),h2=fract(hs*57.),w=step(.24,e.x)*step(e.x,.76)*step(.26,e.y)*step(e.y,.8)*step(vKW.y,.95);
       float fr=step(.19,e.x)*step(e.x,.81)*step(.2,e.y)*step(e.y,.85)-w;outgoingLight*=1.+.35*fr;outgoingLight*=1.-.55*step(hb,.3)*smoothstep(.4,.0,e.y)*smoothstep(.5,.1,abs(e.x-.5));   // frames, soot above burnt windows
       outgoingLight*=(e.y<.07?1.3:e.y<.13?.62:1.);
-      float cr=step(.47,e.x)*step(e.x,.53)+step(.55,e.y)*step(e.y,.59);vec3 gl=hs<.3?vec3(.006):hs>.93?vec3(1.05,.56,.2)*(.35+.75*h2)*(.6+.6*e.y):kSky*(.35+.9*h2)*(.5+e.y);
+      float cr=step(.47,e.x)*step(e.x,.53)+step(.55,e.y)*step(e.y,.59);vec3 gl=hs<.3?vec3(.006):hs>.93&&kDay<.5?vec3(1.05,.56,.2)*(.35+.75*h2)*(.6+.6*e.y):kSky*(.35+.9*h2)*(.5+e.y);
       if(hs>=.3&&cr>.5)gl*=.3;outgoingLight=mix(outgoingLight,gl,w);}\n`}
   out+=`{vec2 mp=vWPos.xz*.019+vec2(kT*.006,kT*.0035);float mn=texture2D(kN,mp).b*.6+texture2D(kN,mp*2.3+.4-kT*.004).b*.4;
-    outgoingLight=mix(outgoingLight,kMist,smoothstep(.4,.8,mn)*exp(-max(vWPos.y,0.)*1.7)*.62*kOn);}\n`;
+    outgoingLight=mix(outgoingLight,kMist,smoothstep(.4,.8,mn)*exp(-max(vWPos.y,0.)*1.7)*(.62-.5*kDay)*kOn);}\n`;
   sh.fragmentShader=h+f.replace('#include <output_fragment>',out+'#include <output_fragment>');kNatural(sh,m)}
 const kEnv=()=>{if(!KINO||!R.envT)return R.envT;if(!R.envK)try{R.envK=envTex(1)}catch(e){return R.envT}return R.envK};
 // ----- light cones, lamp posts, rain
@@ -2533,11 +2538,18 @@ function kinoApply(){const K=R.kino;if(!K)return;const l=kLvl();
   if(l<2&&K.rt){K.rt.dispose();K.rt=KU.kR.value=null}
   for(const o of K.objs)o.visible=l>0;KU.kPS.value=l>0?1:0;R.smoke.pts.renderOrder=l?3:0;R.fire.pts.renderOrder=l?4:0;
   if(R.outPass)R.outPass.uniforms.kino.value=KINO?1:0;
-  if(R.bloom){R.bloom.strength=KINO?.62:.7;R.bloom.radius=KINO?.6:.45;R.bloom.threshold=KINO?1.02:.86}
+  if(R.bloom){R.bloom.strength=KINO?(TAG?.4:.62):.7;R.bloom.radius=KINO?.6:.45;R.bloom.threshold=TAG?1.6:KINO?1.02:.86}
   document.querySelectorAll('#lookSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='kino')===KINO));const b=$('#lookBtn');if(b)b.textContent='Look: '+(KINO?'Kino':'Klassisch')}
 function setLook(v){const ch=KINO!==v;KINO=v;if(ch)kRebuild();try{localStorage.setItem('wzc-look',v?'kino':'alt')}catch(e){}if(R)applyQuality();else kinoUi()}
+function setTag(v){TAG=v;try{localStorage.setItem('wzc-tag',v?'tag':'abend')}catch(e){}if(R)applyQuality();tagUi()}
+function tagUi(){document.querySelectorAll('#tagSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.t==='tag')===TAG));const b=$('#tagBtn');b.textContent=TAG?'☀ Tag':'☾ Abend';b.setAttribute('aria-pressed',TAG)}
+// clear daylight for both looks, on every map, whatever the clock says; a sand or snow storm only hazes it
+function dayLight(sk){const sn=SNOW(),k=KINO,c=R.skyC.setRGB(.2,.29,.38);if(sk>.05)c.lerp(sn?SKY_BLIZ:SKY_STORM,sk*.6);R.scene.background.copy(c);R.scene.fog.color.copy(c);
+  R.night=0;R.sun.intensity=(k?2.35:2.5)*(sn?.8:1)*(1-sk*.45);R.sun.color.setRGB(1,.95,.86);R.hemi.intensity=(k?.85:.85)*(sn?.8:1);R.hemi.color.setRGB(.78,.9,1);
+  R.renderer.toneMappingExposure=1;if(R.outPass)R.outPass.uniforms.grade.value.set(1.03,1,.96);
+  if(k){KU.kDay.value=1;KU.kSky.value.set(.3,.45,.66);KU.kSkyH.value.set(.62,.7,.78);KU.kMist.value.set(.45,.5,.55);KU.kWet.value=sn?.25:.4;KU.kRn.value=0}}
 function kinoUi(){document.querySelectorAll('#lookSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='kino')===KINO));$('#lookBtn').textContent='Look: '+(KINO?'Kino':'Klassisch')}
-function kinoLight(day,dusk,sk){const sn=SNOW(),dk=1-day;
+function kinoLight(day,dusk,sk){const sn=SNOW(),dk=1-day;KU.kDay.value=0;
   if(!WX){R.sun.intensity=1.6*(1-sk*.5);R.sun.color.setRGB(1,.72,.46);R.hemi.intensity=sn?.46:.72;R.hemi.color.setRGB(.5,.68,1);R.night=.55}
   else{R.sun.color.lerp(R.tmpC.setRGB(1,.72,.45),.5);R.hemi.color.lerp(R.tmpC.setRGB(.5,.68,1),.6);R.hemi.intensity=Math.max(R.hemi.intensity,.46)}
   const b=WX?.25+.75*day:.8,c=R.skyC.setRGB(.035*b,.05*b,.075*b);if(sk>.05)c.lerp(sn?SKY_BLIZ:SKY_STORM,sk*.6);R.scene.background.copy(c);R.scene.fog.color.copy(c);
@@ -2549,13 +2561,13 @@ function kinoLight(day,dusk,sk){const sn=SNOW(),dk=1-day;
 function kinoFrame(now){const K=R.kino,l=kLvl();if(!K||!l)return;KU.kT.value=now%4000;kCityFrame();kGroundFrame();
   const o=K.o,cp=R.camera.position,tx=cam.x/T,tz=cam.y/T,rng2=(cam.z*1.5+8)**2;let nh=0,nl=0;
   const near=(x,z)=>(x-tx)*(x-tx)+(z-tz)*(z-tz)<rng2;
-  if(cam.z<34){
+  if(cam.z<34&&!TAG){
     for(const u of G.units){if(nh>=KCAP)break;const g=u.o3,d=u.d;if(!g||!g.visible||u.dead||d.armor==='inf'||d.nav==='air'||d.nav==='sea'||!near(g.position.x,g.position.z))continue;
       const s=g.userData.body.scale.x||1,k=d.r/T*.82;o.position.set(g.position.x+Math.cos(u.angle)*k,g.position.y,g.position.z+Math.sin(u.angle)*k);o.rotation.set(0,-u.angle,0);o.scale.setScalar(s);o.updateMatrix();K.head.setMatrixAt(nh++,o.matrix)}
     for(const b of G.buildings){if(nl>=KCAP)break;if(!b.done||!b.o3||!b.o3.visible||b.w<2||!near(b.tx,b.ty))continue;
       for(let k=0;k<(b.w>2?2:1)&&nl<KCAP;k++){o.position.set(b.tx+(k?b.w-.04:.04),b.o3.position.y,b.ty+b.h-.04);o.rotation.set(0,k?-2.3:-.8,0);o.scale.setScalar(1);o.updateMatrix();for(const m of[K.lamp,K.post,K.bulb])m.setMatrixAt(nl,o.matrix);nl++}}}
   K.head.count=nh;K.lamp.count=K.post.count=K.bulb.count=nl;for(const m of[K.head,K.lamp,K.post,K.bulb]){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true}
-  const sn=SNOW(),wd=sn?K.snow:K.rain;K.rain.visible=!sn;K.snow.visible=!!sn;const wu=wd.material.uniforms;wu.B.value=cam.z*1.9;wu.c.value.set(tx,gY(tx,tz),tz);wu.px.value=2.2*R.renderer.getPixelRatio()}
+  const sn=SNOW(),wd=sn?K.snow:K.rain;K.rain.visible=!sn&&!TAG;K.snow.visible=!!sn;const wu=wd.material.uniforms;wu.B.value=cam.z*1.9;wu.c.value.set(tx,gY(tx,tz),tz);wu.px.value=2.2*R.renderer.getPixelRatio()}
 // mirror picture of units, buildings, rocks and fire, a third of the size, drawn without new shadows
 const kUp=new THREE.Vector3(),kM=new THREE.Matrix4();
 function kinoMirror(){const K=R.kino;if(!K||kLvl()<2)return;const r=R.renderer,c=R.camera,v=K.cam;
@@ -4073,7 +4085,7 @@ function updateCamera(){
   if(!R)return;const tx=cam.x/T,tz=cam.y/T,ty=gY(tx,tz),p=pitch(),hd=cam.z*Math.cos(p);
   R.camera.position.set(tx+Math.sin(cam.yaw)*hd,ty+cam.z*Math.sin(p),tz+Math.cos(cam.yaw)*hd);R.camera.lookAt(tx,ty,tz);R.camera.updateMatrixWorld();
   const nr=clamp(cam.z*.06,.1,4);if(Math.abs(R.camera.near-nr)>.05){R.camera.near=nr;R.camera.updateProjectionMatrix()}
-  const sa=R.sunAng||0;if(KINO&&!WX)R.sun.position.set(tx-19,15,tz-11);else R.sun.position.set(tx+Math.cos(sa)*-16,26,tz+Math.sin(sa)*-10-4);R.sun.target.position.set(tx,0,tz);R.sun.target.updateMatrixWorld();
+  const sa=R.sunAng||0;if(TAG)R.sun.position.set(tx-15,22,tz-9);else if(KINO&&!WX)R.sun.position.set(tx-19,15,tz-11);else R.sun.position.set(tx+Math.cos(sa)*-16,26,tz+Math.sin(sa)*-10-4);R.sun.target.position.set(tx,0,tz);R.sun.target.updateMatrixWorld();
   const s=clamp(cam.z*.95,6,32);const sc=R.sun.shadow.camera;if(sc.right!==s){sc.left=sc.bottom=-s;sc.right=sc.top=s;sc.updateProjectionMatrix()}
   const far=Math.max(120,cam.z*2.8);R.scene.fog.far=far;R.scene.fog.near=far*.4*(G&&G.storm.until>G.time?.35:1);
 }
@@ -4146,7 +4158,7 @@ function spawnFx3D(f){
 const SKY_DAY=new THREE.Color('#2a2118'),SKY_NIGHT=new THREE.Color('#05080f'),SKY_DUSK=new THREE.Color('#3a1c10'),SKY_STORM=new THREE.Color('#6a5234'),SKY_SNOW=new THREE.Color('#56616e'),SKY_BLIZ=new THREE.Color('#9aa6b2');
 function updateLighting(dt){
   {const tg=MATS.teslaGlow;if(tg)tg.emissiveIntensity=1.8+Math.sin(performance.now()*.012)*.5+Math.random()*.4}
-  const ph=WX?((G.time/480)+.18)%1:.21,sunUp=Math.sin(ph*Math.PI*2),day=clamp(sunUp*1.8+.35,0,1),dusk=WX?clamp(1-Math.abs(sunUp)*3.2,0,1):0;
+  const ph=WX&&!TAG?((G.time/480)+.18)%1:.21,sunUp=Math.sin(ph*Math.PI*2),day=clamp(sunUp*1.8+.35,0,1),dusk=WX&&!TAG?clamp(1-Math.abs(sunUp)*3.2,0,1):0;
   const st=G.storm.until>G.time?1:0;R.stormK=(R.stormK||0)+(st-(R.stormK||0))*Math.min(1,dt*.6);const sk=R.stormK;
   R.sunAng=ph*Math.PI*2;
   R.sun.intensity=(.16+1.75*day)*(1-sk*.55);R.sun.color.setRGB(1,.78+.08*day-.25*dusk,.6+.12*day-.35*dusk);
@@ -4155,7 +4167,7 @@ function updateLighting(dt){
   R.scene.background.copy(c);R.scene.fog.color.copy(c);
   if(R.outPass)R.outPass.uniforms.grade.value.set(1+.08*dusk-.1*(1-day),1-.02*dusk-.04*(1-day),1-.12*dusk+.12*(1-day));
   R.renderer.toneMappingExposure=.9+.25*(1-day);
-  R.night=1-day;if(KINO)kinoLight(day,dusk,sk);RIMU.value=.22+R.night*.16;{const gm=R.mats&&R.mats.glass;if(gm){const e=.5+R.night*1.5;if(Math.abs(gm.emissiveIntensity-e)>.02){gm.emissiveIntensity=e;gm.emissive.setRGB(.1+R.night*.9,.29+R.night*.5,.38-R.night*.1)}}}
+  R.night=1-day;if(TAG)dayLight(sk);else if(KINO)kinoLight(day,dusk,sk);RIMU.value=.22+R.night*.16;{const gm=R.mats&&R.mats.glass;if(gm){const e=.5+R.night*1.5;if(Math.abs(gm.emissiveIntensity-e)>.02){gm.emissiveIntensity=e;gm.emissive.setRGB(.1+R.night*.9,.29+R.night*.5,.38-R.night*.1)}}}
   if(sk>.05&&quality<2){const n=Math.round(dt*90*sk);for(let i=0;i<n;i++){const a=cam.yaw,dx=rnd(-1,1)*cam.z*.9,dz=rnd(-1,1)*cam.z*.6,x=cam.x/T+dx,z=cam.y/T+dz;
     emit(R.smoke,x,gY(x,z)+rnd(.2,2.5),z,6+rnd(0,3),rnd(-.2,.3),2+rnd(0,2),rnd(1.2,2.2),rnd(.6,1.2),rnd(1.6,3),SNOW()?[.9,.93,.97]:[.62,.5,.33],SNOW()?[.95,.97,1]:[.7,.58,.4],.22*sk,0,1)}}
 }
@@ -5285,7 +5297,7 @@ function refreshUI(){
   $('#credits').textContent=Math.floor(tm.credits);
   $('#power').textContent=tm.pprod+'/'+tm.puse;$('#powBar').style.width=(tm.pprod?clamp(tm.puse/tm.pprod,0,1)*100:100)+'%';
   $('#powStat').classList.toggle('low',tm.pprod<tm.puse);
-  const m=Math.floor(G.time/60),s=Math.floor(G.time%60),ph=((G.time/480)+.18)%1,dayNow=!WX||Math.sin(ph*Math.PI*2)>-.15;
+  const m=Math.floor(G.time/60),s=Math.floor(G.time%60),ph=((G.time/480)+.18)%1,dayNow=!WX||TAG||Math.sin(ph*Math.PI*2)>-.15;
   $('#clock').textContent=(G.storm.until>G.time?'🌪 ':dayNow?'☀ ':'☾ ')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
   const ns=sitesOf(ME).length;$('#sites').textContent=ns+'/'+maxSites(ME);
   for(const[,b]of btnEls){const kind=b.dataset.kind,type=b.dataset.type;const d=kind==='b'?BDEF[type]:kind==='r'?RDEF[type]:UDEF[type];
@@ -5390,7 +5402,7 @@ $('#ionBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.ion<1){toast('Der Orbit
 $('#empBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.emp<1){toast('Der EMP lädt noch.');return}G.target=G.target==='emp'?null:'emp';G.sel=[];G.selB=null;stopPlacing();if(G.target)toast('EMP: Tippe auf das Zielgebiet.');refreshUI(true)};
 $('#gfxBtn').onclick=()=>{quality=(quality+1)%3;qualUser=quality;try{localStorage.setItem('wzc-gfx',quality)}catch(e){}if(R)applyQuality();else $('#gfxBtn').textContent='Grafik: '+QUAL[quality];toast('Grafik: '+QUAL[quality]+(quality===0?' (Leuchteffekte, scharfe Schatten)':quality===1?' (Schatten, ohne Leuchteffekte)':' (schnellste Stufe)'))};
 $('#gfxBtn').textContent='Grafik: '+QUAL[quality];
-$('#lookBtn').onclick=()=>{setLook(!KINO);toast(KINO?'Look: Kino':'Look: Klassisch, wie bisher')};document.querySelectorAll('#lookSeg button').forEach(b=>b.onclick=()=>setLook(b.dataset.l==='kino'));kinoUi();
+$('#tagBtn').onclick=()=>{setTag(!TAG);toast(TAG?'Immer Tag: hell auf jeder Karte':WX?'Tag und Nacht im Wechsel':'Abendstimmung')};document.querySelectorAll('#tagSeg button').forEach(b=>b.onclick=()=>setTag(b.dataset.t==='tag'));tagUi();$('#lookBtn').onclick=()=>{setLook(!KINO);toast(KINO?'Look: Kino':'Look: Klassisch, wie bisher')};document.querySelectorAll('#lookSeg button').forEach(b=>b.onclick=()=>setLook(b.dataset.l==='kino'));kinoUi();
 const sbtn=$('#soundBtn');const setSoundUI=()=>{sbtn.textContent=SND.on?'Ton an':'Ton aus';sbtn.setAttribute('aria-pressed',SND.on)};setSoundUI();
 sbtn.onclick=()=>{SND.on=!SND.on;audioInit();try{localStorage.setItem('wzc-sound',SND.on?'on':'off')}catch(e){}setSoundUI();setAmb(G&&!G.over);sfx('click');if(!SND.on){clipStop();if(window.speechSynthesis)speechSynthesis.cancel()}};
 const vbtn=$('#voiceBtn');const setVoiceUI=()=>{vbtn.textContent=VO.on?'Funk an':'Funk aus';vbtn.setAttribute('aria-pressed',VO.on)};setVoiceUI();
