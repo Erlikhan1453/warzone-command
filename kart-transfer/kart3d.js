@@ -14,14 +14,14 @@ window.__k3d = true;
 
 /* ---------- Figuren (eigene Entwürfe) ---------- */
 const CH = [
-  { id: "kaito", name: "Kaito", tag: "Blitzläufer", sp: "Donner-Sprint", spx: "Extra-Schub, rempelt alle weg", sup: "sprint", hair: "#2F7BFF", hair2: "#9CC8FF", style: "spiky", eye: "#1E4FB8", kart: "#FFD23F", suit: "#1C2733", skin: "#F6D2B5", max: 1.0, acc: 1.0, hand: 1.0 },
-  { id: "mira", name: "Mira", tag: "Blütenhase", ears: "hase", sp: "Sakura-Wirbel", spx: "Blütensturm schleudert Gegner in der Nähe", sup: "wirbel", hair: "#FF6FB5", hair2: "#FFC2E0", style: "twin", eye: "#C2185B", kart: "#F4F7FA", suit: "#FF8FC6", skin: "#F8DCC6", max: 0.97, acc: 1.1, hand: 1.06 },
-  { id: "ren", name: "Ren", tag: "Schwertkämpfer", sp: "Wind-Klinge", spx: "Windklinge trifft den Fahrer vor dir", sup: "klinge", hair: "#2E8B57", hair2: "#7FD1A4", style: "band", eye: "#2E7D32", kart: "#E2483D", suit: "#F4F7FA", skin: "#EFC7A4", max: 1.04, acc: 0.95, hand: 1.0 },
-  { id: "yuki", name: "Yuki", tag: "Schneefuchs", ears: "fuchs", sp: "Frost-Spur", spx: "Eisspur bremst alle hinter dir", sup: "frost", hair: "#E8EEF5", hair2: "#AFC4DA", style: "long", eye: "#3FA9F5", kart: "#2BB3C0", suit: "#3E7CB1", skin: "#FBE4D6", max: 1.0, acc: 1.02, hand: 1.1 },
-  { id: "taro", name: "Taro", tag: "Mechaniker", sp: "Feuer-Turbo", spx: "Längster und stärkster Schub", sup: "feuer", hair: "#E2483D", hair2: "#FF9A7A", style: "goggles", eye: "#B23A1E", kart: "#33414F", suit: "#F2B33D", skin: "#E3B48E", max: 1.07, acc: 0.92, hand: 0.94 },
-  { id: "hana", name: "Hana", tag: "Mondkatze", sp: "Mond-Sprung", spx: "Riesensprung mit Schwebe-Schub", sup: "mond", hair: "#8E5BD9", hair2: "#C6A8F0", style: "bob", eye: "#6A3FB5", kart: "#3DDC84", suit: "#2A2140", skin: "#F6D2B5", max: 0.98, acc: 1.06, hand: 1.05 },
-  { id: "momo", name: "Momo", tag: "Pandabär", sp: "Knuddel-Kugel", spx: "Rollt als Riesen-Pandaball los – unverwundbar", sup: "kugel", hair: "#F7F7F2", hair2: "#2B2B33", style: "panda", eye: "#6B3F2A", kart: "#7ED957", suit: "#2B2B33", skin: "#FBE0CF", max: 0.99, acc: 1.08, hand: 1.04 },
-  { id: "tobi", name: "Tobi", tag: "Tollpatsch-Erfinder", sp: "Raketen-Rucksack", spx: "Hebt mit Rakete ab und fliegt über alles hinweg", sup: "rakete", hair: "#E8641E", hair2: "#FFB067", style: "ahoge", eye: "#2E7D4F", kart: "#5B8DEF", suit: "#E8E2D0", skin: "#F3CFB0", max: 1.03, acc: 0.97, hand: 1.0 }
+  { id: "kaito", veh: "bike", name: "Kaito", tag: "Blitzläufer", sp: "Donner-Sprint", spx: "Extra-Schub, rempelt alle weg", sup: "sprint", hair: "#2F7BFF", hair2: "#9CC8FF", style: "spiky", eye: "#1E4FB8", kart: "#FFD23F", suit: "#1C2733", skin: "#F6D2B5", max: 1.0, acc: 1.0, hand: 1.0 },
+  { id: "mira", veh: "schuh", name: "Mira", tag: "Blütenhase", ears: "hase", sp: "Sakura-Wirbel", spx: "Blütensturm schleudert Gegner in der Nähe", sup: "wirbel", hair: "#FF6FB5", hair2: "#FFC2E0", style: "twin", eye: "#C2185B", kart: "#F4F7FA", suit: "#FF8FC6", skin: "#F8DCC6", max: 0.97, acc: 1.1, hand: 1.06 },
+  { id: "ren", veh: "kart", name: "Ren", tag: "Schwertkämpfer", sp: "Wind-Klinge", spx: "Windklinge trifft den Fahrer vor dir", sup: "klinge", hair: "#2E8B57", hair2: "#7FD1A4", style: "band", eye: "#2E7D32", kart: "#E2483D", suit: "#F4F7FA", skin: "#EFC7A4", max: 1.04, acc: 0.95, hand: 1.0 },
+  { id: "yuki", veh: "glider", name: "Yuki", tag: "Schneefuchs", ears: "fuchs", sp: "Frost-Spur", spx: "Eisspur bremst alle hinter dir", sup: "frost", hair: "#E8EEF5", hair2: "#AFC4DA", style: "long", eye: "#3FA9F5", kart: "#2BB3C0", suit: "#3E7CB1", skin: "#FBE4D6", max: 1.0, acc: 1.02, hand: 1.1 },
+  { id: "taro", veh: "buggy", name: "Taro", tag: "Mechaniker", sp: "Feuer-Turbo", spx: "Längster und stärkster Schub", sup: "feuer", hair: "#E2483D", hair2: "#FF9A7A", style: "goggles", eye: "#B23A1E", kart: "#33414F", suit: "#F2B33D", skin: "#E3B48E", max: 1.07, acc: 0.92, hand: 0.94 },
+  { id: "hana", veh: "sushi", name: "Hana", tag: "Mondkatze", sp: "Mond-Sprung", spx: "Riesensprung mit Schwebe-Schub", sup: "mond", hair: "#8E5BD9", hair2: "#C6A8F0", style: "bob", eye: "#6A3FB5", kart: "#3DDC84", suit: "#2A2140", skin: "#F6D2B5", max: 0.98, acc: 1.06, hand: 1.05 },
+  { id: "momo", veh: "wanne", name: "Momo", tag: "Pandabär", sp: "Knuddel-Kugel", spx: "Rollt als Riesen-Pandaball los – unverwundbar", sup: "kugel", hair: "#F7F7F2", hair2: "#2B2B33", style: "panda", eye: "#6B3F2A", kart: "#7ED957", suit: "#2B2B33", skin: "#FBE0CF", max: 0.99, acc: 1.08, hand: 1.04 },
+  { id: "tobi", veh: "rakete", name: "Tobi", tag: "Tollpatsch-Erfinder", sp: "Raketen-Rucksack", spx: "Hebt mit Rakete ab und fliegt über alles hinweg", sup: "rakete", hair: "#E8641E", hair2: "#FFB067", style: "ahoge", eye: "#2E7D4F", kart: "#5B8DEF", suit: "#E8E2D0", skin: "#F3CFB0", max: 1.03, acc: 0.97, hand: 1.0 }
 ];
 const QUOTE = { kaito: "Blitzschnell!", mira: "Hihi, Blütenzeit!", ren: "Mein Weg ist frei!", yuki: "Cool bleiben!", taro: "Volle Kraft voraus!", hana: "Miau-mäßig!", momo: "Knuddel-Alarm!", tobi: "Das war… Absicht!" };
 const SUP = { sprint: { dur: 3.2, mul: 1.5 }, wirbel: { dur: 3.0, mul: 1.3 }, klinge: { dur: 3.0, mul: 1.3 }, frost: { dur: 3.0, mul: 1.35 }, feuer: { dur: 4.0, mul: 1.55 }, mond: { dur: 3.2, mul: 1.4 }, kugel: { dur: 3.4, mul: 1.42 }, rakete: { dur: 3.0, mul: 1.5 } };
@@ -988,7 +988,7 @@ function funBody(vehId, body, shell, ch, paint, accent, eyes, anim, blob, boosts
     for (let k = 0; k < 4; k++) for (const sd of [-1, 1]) add(cg("lace", () => new THREE.CapsuleGeometry(0.025, 0.42, 3, 6).rotateZ(Math.PI / 2)), white, 0, 0.73 - k * 0.07, 0.14 + k * 0.12, -0.55 + k * 0.08, sd * 0.5, 0);
     const bow = add(cg("bow", () => new THREE.TorusGeometry(0.09, 0.025, 6, 12)), white, 0.12, 0.85, 0.06, 0, 0.6, 0); bow.userData.noOl = true;
     const bolt = shapeMesh("bolt", [[0, 0.22], [0.16, 0.22], [0.06, 0.04], [0.2, 0.04], [-0.06, -0.26], [0.02, -0.05], [-0.12, -0.05]], 0.03, gold);
-    for (const sd of [-1, 1]) { const b = bolt.clone(); b.position.set(sd * 0.47, 0.55, -0.25); b.rotation.set(0, sd * Math.PI / 2, 0); b.scale.setScalar(1.3); fun.add(b); }
+    for (const sd of [-1, 1]) { const b = bolt.clone(); b.position.set(sd * 0.47, 0.55, -0.25); b.rotation.set(0, sd * Math.PI / 2, 0); b.scale.setScalar(0.72); fun.add(b); }
     add(cg("heeltab", () => new THREE.TorusGeometry(0.1, 0.035, 8, 16)), accent, 0, 0.98, -0.88, 0, Math.PI / 2, 0);
     eyeAt(0.56, 0.82, 0.17, -0.45); boostAt([[-0.18, 0.45, -1.1], [0.18, 0.45, -1.1]]);
     let sq = 0; anim.push((now, v) => { sq = Math.sin(now / 120) * (v > 2 ? 0.02 : 0.008); fun.scale.set(1 - sq, 1 + sq, 1 - sq); });
@@ -997,9 +997,8 @@ function funBody(vehId, body, shell, ch, paint, accent, eyes, anim, blob, boosts
   return fun;
 }
 const VEH_IDS = Object.keys(VEH);
-// Im Menü nur vier Fahrzeuge; was jemand schon besitzt, bleibt wählbar. Gegner fahren weiterhin alle neun.
-const VEH_MENU = ["kart", "bike", "sushi", "rakete"];
-const vehMenu = () => VEH_IDS.filter((v) => VEH_MENU.includes(v) || save.veh === v || (v !== "buggy" && !!save.own.veh[v]));
+/* Figur und Fahrzeug gehören fest zusammen (CH.veh). Tempo-Unterschiede sind gedämpft, damit jede der vier Figuren gewinnen kann. */
+const vehFor = (ch) => { const v = VEH[ch.veh]; return Object.assign({}, v, { max: (1 + (ch.max * v.max - 1) * 0.4) / ch.max }); };
 function vehBody(vehId, body, ch, paint, accent, eyes, anim, blob, steer, boosts) {
   if (vehId === "kart") return null;
   const shell = new THREE.Group(); const keepOut = (c) => c.userData.wheel || ((vehId === "bike" || FUN[vehId]) && c.userData.isDriver);
@@ -1041,9 +1040,8 @@ function vehBody(vehId, body, ch, paint, accent, eyes, anim, blob, steer, boosts
   }
   return shell;
 }
-if (!VEH[save.veh]) save.veh = "kart";
 function makeKart(ch, num, vehId) {
-  vehId = VEH[vehId] ? vehId : "kart";
+  vehId = VEH[vehId] ? vehId : ch.veh;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const paint = new THREE.MeshPhysicalMaterial({ color: ch.kart, roughness: 0.3, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 });
   const accent = new THREE.MeshPhysicalMaterial({ color: ch.hair, roughness: 0.3, metalness: 0.2, clearcoat: 1 });
@@ -1187,8 +1185,8 @@ const BASEV = 24.5, G = 24;
 const racers = [];
 let me = null;
 function newRacer(ch, isMe, idx) {
-  const vehId = isMe ? save.veh : VEH_IDS[(idx * 4 + 1) % VEH_IDS.length];
-  const r = { ch, isMe, vehId, vt: VEH[vehId], obj: makeKart(isMe ? ch : ch, idx + 1, vehId), s: 0, d: 0, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, itemNext: null, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0,
+  const vehId = ch.veh;
+  const r = { ch, isMe, vehId, vt: vehFor(ch), obj: makeKart(isMe ? ch : ch, idx + 1, vehId), s: 0, d: 0, psi: 0, v: 0, h: 0, vh: 0, air: false, airT: 0, onRamp: null, drift: 0, driftT: 0, boost: 0, item: null, roul: 0, itemNext: null, spin: 0, shield: 0, chips: 0, sup: 0, supT: 0, freeze: 0,
     lap: 1, fin: 0, place: 0, lane: 0, phase: rnd() * 6, skill: 1, aiItemT: 0, aiSupT: 0, steerVis: 0, spinA: 0, hop: 0, rb: 1, lapStart: 0, bestLap: 0, startBoost: 0, joy: 0, trick: 0, trickOk: false, trickDone: false, pDrift: false, blinkT: 2 + rnd() * 3 };
   scene.add(r.obj); return r;
 }
@@ -1244,34 +1242,44 @@ function playerInput() {
 
 /* ---------- Ton und Musik (synthetisch, eigene Melodie) ---------- */
 let AC = null, snd = null, soundOn = true, musicOn = true, mus = null;
-const MUSV = 0.17, VOV = 0.25, VOO = 0.5, DUCK = 0.62; // Stimmen v7: leiser (−3 dB) und Musik wird nur sanft abgesenkt; VOO = Lautstärke der Gegner-Rufe relativ zur eigenen Figur
+const MUSV = 0.17, VOV = 0.3, VOO = 0.55, DUCK = 0.5; // Musik, Motor und Effekte treten zurück, solange jemand spricht; VOO = Lautstärke der Gegner-Rufe relativ zur eigenen Figur
 try { soundOn = localStorage.getItem("evc24-sound") !== "0"; musicOn = localStorage.getItem("evc24-music") !== "0"; } catch (e) {}
-/* Stimmen: kurze, eigene Ausrufe pro Figur (Piper-TTS, vorab erzeugt, Lizenz siehe kart-voices.txt) */
-const VO_IDX = {"kaito.go":[[0.0,1.231],[1.331,0.68]],"kaito.boost":[[2.11,0.792],[3.002,0.727]],"kaito.trick":[[3.829,0.69],[4.619,0.928]],"kaito.item":[[5.647,0.832],[6.579,1.474]],"kaito.hitOther":[[8.153,0.483],[8.737,1.46]],"kaito.hit":[[10.297,1.33],[11.727,0.746]],"kaito.pass":[[12.572,0.611],[13.283,0.941]],"kaito.super":[[14.325,1.138]],"kaito.win":[[15.563,1.638],[17.301,1.548]],"kaito.lose":[[18.949,1.512]],"mira.go":[[20.561,1.366],[22.027,1.444]],"mira.boost":[[23.57,1.469],[25.14,1.702]],"mira.trick":[[26.941,0.597],[27.638,0.546]],"mira.item":[[28.284,1.406],[29.79,1.556]],"mira.hitOther":[[31.447,1.523],[33.069,1.281]],"mira.hit":[[34.45,1.327],[35.877,1.16]],"mira.pass":[[37.138,1.049],[38.287,1.347]],"mira.super":[[39.734,2.044]],"mira.win":[[41.878,1.764],[43.742,2.022]],"mira.lose":[[45.864,1.37]],"ren.go":[[47.334,0.714],[48.148,0.956]],"ren.boost":[[49.204,1.162],[50.466,1.357]],"ren.trick":[[51.923,0.837],[52.861,0.676]],"ren.item":[[53.636,0.96],[54.696,1.641]],"ren.hitOther":[[56.437,0.458],[56.995,1.769]],"ren.hit":[[58.864,0.573],[59.537,1.947]],"ren.pass":[[61.584,0.639],[62.324,0.692]],"ren.super":[[63.116,1.347]],"ren.win":[[64.563,1.842],[66.505,1.238]],"ren.lose":[[67.843,1.676]],"yuki.go":[[69.62,0.981],[70.701,0.785]],"yuki.boost":[[71.586,1.22],[72.906,0.642]],"yuki.trick":[[73.647,1.672],[75.419,0.773]],"yuki.item":[[76.293,0.829],[77.222,0.783]],"yuki.hitOther":[[78.105,1.922],[80.127,1.098]],"yuki.hit":[[81.325,0.746],[82.172,0.465]],"yuki.pass":[[82.737,1.361],[84.198,0.88]],"yuki.super":[[85.177,1.146]],"yuki.win":[[86.423,0.716],[87.239,2.784]],"yuki.lose":[[90.123,1.464]],"taro.go":[[91.687,1.662],[93.45,1.253]],"taro.boost":[[94.803,0.576],[95.479,0.704]],"taro.trick":[[96.282,1.811],[98.193,0.857]],"taro.item":[[99.15,1.183],[100.433,1.272]],"taro.hitOther":[[101.805,1.866],[103.771,0.584]],"taro.hit":[[104.455,1.227],[105.782,1.054]],"taro.pass":[[106.936,0.911],[107.947,0.959]],"taro.super":[[109.006,0.947]],"taro.win":[[110.053,1.689],[111.842,1.181]],"taro.lose":[[113.123,2.357]],"hana.go":[[115.581,1.171],[116.852,2.328]],"hana.boost":[[119.28,1.764],[121.144,0.614]],"hana.trick":[[121.858,0.91],[122.868,1.761]],"hana.item":[[124.729,1.091],[125.92,1.762]],"hana.hitOther":[[127.782,0.784],[128.667,1.331]],"hana.hit":[[130.098,0.596],[130.794,1.226]],"hana.pass":[[132.119,2.081],[134.3,1.337]],"hana.super":[[135.737,1.246]],"hana.win":[[137.083,1.579],[138.762,2.028]],"hana.lose":[[140.89,1.97]],"momo.go":[[142.961,1.282],[144.343,1.246]],"momo.boost":[[145.689,1.162],[146.951,0.627]],"momo.trick":[[147.678,0.649],[148.427,1.044]],"momo.item":[[149.571,1.163],[150.834,0.956]],"momo.hitOther":[[151.89,0.672],[152.661,1.103]],"momo.hit":[[153.864,1.332],[155.296,0.438]],"momo.pass":[[155.834,0.993],[156.927,1.279]],"momo.super":[[158.306,2.045]],"momo.win":[[160.451,1.254],[161.805,1.666]],"momo.lose":[[163.571,1.402]],"tobi.go":[[165.073,1.649],[166.822,0.836]],"tobi.boost":[[167.758,1.814],[169.672,0.886]],"tobi.trick":[[170.658,1.181],[171.938,1.182]],"tobi.item":[[173.221,1.272],[174.593,2.56]],"tobi.hitOther":[[177.253,1.336],[178.689,0.662]],"tobi.hit":[[179.451,1.179],[180.729,0.762]],"tobi.pass":[[181.591,1.133],[182.824,0.741]],"tobi.super":[[183.666,2.376]],"tobi.win":[[186.141,1.86],[188.101,1.405]],"tobi.lose":[[189.607,1.879]]};
-let voBuf = null, voLoading = false, voLast = -9, voOther = -9; const voPick = {};
-function voLoad() {
-  if (voBuf || voLoading || !AC) return; voLoading = true;
-  let url; try { url = window.__KART_VO || new URL("kart-voices.mp3", import.meta.url).href; } catch (e) { return; }
-  (url.startsWith("data:") ? Promise.resolve(Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0)).buffer) : fetch(url).then((r) => { if (!r.ok) throw new Error("vo"); return r.arrayBuffer(); })).then((b) => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then((buf) => { voBuf = buf; }).catch(() => {});
+/* Stimmen: kurze Rufe pro Figur (Supertonic 3, vorab erzeugt, siehe kart-voices.txt). Eine Datei pro Figur, damit die erste schnell da ist.
+   Es spricht immer nur eine Figur, und jeder Satz wird fertig gesprochen. Wichtiges wartet kurz, der Rest entfällt. */
+const VO_IDX = {"kaito":{"go":[[0.15,0.867],[1.417,0.749]],"boost":[[2.567,0.656],[3.622,0.8]],"trick":[[4.823,0.682],[5.905,0.526]],"item":[[6.831,0.751],[7.982,0.797]],"hitOther":[[9.179,0.675],[10.253,0.923]],"hit":[[11.576,0.668],[12.644,0.624]],"pass":[[13.668,0.754],[14.822,0.841]],"super":[[16.063,1.035]],"win":[[17.498,0.862],[18.76,1.258]],"lose":[[20.418,1.015]]},"mira":{"go":[[0.15,0.916],[1.466,0.85]],"boost":[[2.716,0.919],[4.035,0.758]],"trick":[[5.193,0.677],[6.27,0.588]],"item":[[7.258,0.926],[8.584,0.872]],"hitOther":[[9.856,0.966],[11.223,0.746]],"hit":[[12.369,0.695],[13.464,0.673]],"pass":[[14.537,0.704],[15.641,1.004]],"super":[[17.045,1.01]],"win":[[18.456,1.455],[20.311,1.1]],"lose":[[21.811,0.994]],"hi":[[23.205,2.17]]},"ren":{"go":[[0.15,0.81],[1.36,1.068]],"boost":[[2.828,0.575],[3.804,0.663]],"trick":[[4.867,0.699],[5.966,0.662]],"item":[[7.027,0.751],[8.178,0.79]],"hitOther":[[9.368,0.673],[10.441,0.836]],"hit":[[11.678,0.677],[12.755,0.803]],"pass":[[13.958,0.837],[15.195,0.888]],"super":[[16.483,0.891]],"win":[[17.775,0.942],[19.116,1.105]],"lose":[[20.621,1.313]]},"yuki":{"go":[[0.15,0.863],[1.413,0.794]],"boost":[[2.607,1.129],[4.136,0.998]],"trick":[[5.534,0.909],[6.843,0.814]],"item":[[8.057,0.874],[9.331,0.785]],"hitOther":[[10.516,1.249],[12.165,1.272]],"hit":[[13.837,0.851],[15.088,0.752]],"pass":[[16.239,0.74],[17.379,0.824]],"super":[[18.603,0.85]],"win":[[19.853,0.923],[21.176,1.346]],"lose":[[22.922,1.094]],"hi":[[24.416,2.678]]},"taro":{"go":[[0.15,0.927],[1.477,0.951]],"boost":[[2.828,0.755],[3.983,0.766]],"trick":[[5.149,0.94],[6.489,0.763]],"item":[[7.653,0.98],[9.032,0.673]],"hitOther":[[10.105,0.936],[11.441,0.637]],"hit":[[12.478,0.665],[13.543,0.94]],"pass":[[14.883,0.715],[15.998,0.814]],"super":[[17.213,0.935]],"win":[[18.547,1.099],[20.047,1.199]],"lose":[[21.646,1.263]]},"hana":{"go":[[0.15,0.785],[1.335,1.146]],"boost":[[2.881,1.086],[4.367,1.047]],"trick":[[5.813,0.843],[7.056,0.759]],"item":[[8.216,1.016],[9.632,0.811]],"hitOther":[[10.843,0.75],[11.993,0.933]],"hit":[[13.326,0.801],[14.527,1.01]],"pass":[[15.937,0.849],[17.185,0.931]],"super":[[18.516,0.937]],"win":[[19.853,1.131],[21.384,1.076]],"lose":[[22.86,1.348]],"hi":[[24.609,2.38]]},"momo":{"go":[[0.15,0.718],[1.268,1.073]],"boost":[[2.741,0.984],[4.125,0.648]],"trick":[[5.173,0.628],[6.202,0.607]],"item":[[7.209,0.942],[8.551,0.75]],"hitOther":[[9.701,0.567],[10.668,1.058]],"hit":[[12.126,0.858],[13.383,1.013]],"pass":[[14.796,0.749],[15.945,0.878]],"super":[[17.222,1.018]],"win":[[18.64,1.203],[20.243,1.031]],"lose":[[21.674,1.202]],"hi":[[23.276,2.232]]},"tobi":{"go":[[0.15,1.202],[1.752,0.84]],"boost":[[2.992,1.2],[4.592,0.618]],"trick":[[5.61,0.616],[6.627,1.135]],"item":[[8.162,0.87],[9.432,1.239]],"hitOther":[[11.071,0.979],[12.45,0.653]],"hit":[[13.503,0.622],[14.525,0.862]],"pass":[[15.787,0.884],[17.071,0.689]],"super":[[18.159,1.228]],"win":[[19.787,1.273],[21.46,1.21]],"lose":[[23.07,1.14]]}};
+const voBytes = {}, voBufs = {}, voPick = {}; let voCur = null, voNext = null, voOther = -9;
+function voFetch(id) { // Datei schon beim Laden der Seite holen
+  if (!voBytes[id]) { voBytes[id] = fetch(new URL("vo-" + id + ".mp3", import.meta.url).href).then((r) => { if (!r.ok) throw new Error("vo"); return r.arrayBuffer(); }); voBytes[id].catch(() => { delete voBytes[id]; }); }
+  return voBytes[id];
 }
-function voice(ch, key, force, from) {
+function voLoad(id) {
+  if (voBufs[id] || !AC) return; voBufs[id] = "lädt";
+  voFetch(id).then((b) => new Promise((ok, no) => AC.decodeAudioData(b.slice(0), ok, no))).then((buf) => { voBufs[id] = buf; voPump(); }).catch(() => { delete voBufs[id]; });
+}
+function voice(ch, key, force, from, after) {
   if (key === "hitOther" && me && ch === me.ch) dayEv("hit");
-  if (!voBuf || !soundOn || !snd) return; const now = AC.currentTime;
-  const vs = VO_IDX[ch.id + "." + key]; if (!vs || !vs.length) return;
-  // Gegner-Rufe: leiser, seitlich im Raum, eigene Sperrzeit, nie über der eigenen Figur
-  if (from && !from.isMe) {
-    if (now < voLast - 0.2 || now - voOther < 2.2) return; voOther = now;
-  } else if (!force && now - voLast < 1.2) return;
-  let n = (Math.random() * vs.length) | 0; const lk = ch.id + key; if (vs.length > 1 && n === voPick[lk]) n = (n + 1) % vs.length; voPick[lk] = n;
-  const e = vs[n], other = from && !from.isMe;
-  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = voBuf; src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.03;
-  let out = g;
-  if (other) { const d = Math.abs(dS(from.s, me.s)); g.gain.value = VOV * VOO * clamp(1.2 - d / 30, 0.25, 1); if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp((from.d - me.d) / 6, -0.8, 0.8); g.connect(p); out = p; } }
-  else { g.gain.value = VOV; voLast = now + e[1]; }
-  src.connect(g); out.connect(snd.voBus); src.start(0, e[0], e[1] + 0.02);
-  if (other) return;
-  const mg = snd.master.gain, t = AC.currentTime; mg.cancelScheduledValues(t); mg.setValueAtTime(mg.value, t); mg.linearRampToValueAtTime(soundOn ? DUCK * 0.5 : 0, t + 0.06); mg.setValueAtTime(soundOn ? DUCK * 0.5 : 0, t + e[1]); mg.linearRampToValueAtTime(soundOn ? 0.5 : 0, t + e[1] + 0.3);
+  if (!soundOn || !snd || !VO_IDX[ch.id][key]) return; const now = AC.currentTime, other = from && !from.isMe;
+  if (voCur && now > voCur.end + 1) voCur = null;
+  voLoad(ch.id);
+  if (other) { if (voCur || voNext || now - voOther < 2.2 || typeof voBufs[ch.id] !== "object") return; voOther = now; } // Gegner fallen nie ins Wort
+  else if (!force && ((voCur && !voCur.other) || voNext)) return;
+  voNext = { ch, key, from: other ? from : null, after, t: now, ttl: state === "show" ? 6 : key === "win" || key === "lose" ? 4 : 1.3 }; voPump();
 }
+function voPump() {
+  const q = voNext; if (!q || voCur) return; const now = AC.currentTime, buf = voBufs[q.ch.id];
+  if (now - q.t > q.ttl) { voNext = null; return; } if (typeof buf !== "object") return;
+  voNext = null; const vs = VO_IDX[q.ch.id][q.key], lk = q.ch.id + q.key;
+  let n = (Math.random() * vs.length) | 0; if (vs.length > 1 && n === voPick[lk]) n = (n + 1) % vs.length; voPick[lk] = n;
+  // etwas Luft vor und nach dem Satz: manche Browser verschieben MP3-Töne um bis zu 50 ms
+  const s = Math.max(0, vs[n][0] - 0.03), len = vs[n][1] + 0.15, src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; let out = g; g.gain.value = VOV;
+  if (q.from && me) { g.gain.value = VOV * VOO * clamp(1.2 - Math.abs(dS(q.from.s, me.s)) / 30, 0.25, 1); if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp((q.from.d - me.d) / 6, -0.8, 0.8); g.connect(p); out = p; } }
+  src.connect(g); out.connect(snd.voBus); src.start(now, s, len);
+  const c = voCur = { end: now + len, other: !!q.from, id: q.ch.id, key: q.key };
+  src.onended = () => { if (voCur === c) voCur = null; if (q.after && !voNext) q.after(); voPump(); };
+  if (c.other) return;
+  const mg = snd.master.gain, f = soundOn ? 0.5 : 0; mg.cancelScheduledValues(now); mg.setValueAtTime(mg.value, now); mg.linearRampToValueAtTime(DUCK * f, now + 0.06); mg.setValueAtTime(DUCK * f, now + len - 0.1); mg.linearRampToValueAtTime(f, now + len + 0.25);
+}
+setTimeout(() => voFetch(save.sel), 300); setTimeout(() => TEAM.forEach(voFetch), 2500);
 function initSound() {
   if (AC || !(window.AudioContext || window.webkitAudioContext)) return;
   AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -1282,7 +1290,7 @@ function initSound() {
   const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), chd = nb.getChannelData(0); for (let i = 0; i < chd.length; i++) chd[i] = Math.random() * 2 - 1;
   const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true; const nf = AC.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 1800; nf.Q.value = 3; const ng = AC.createGain(); ng.gain.value = 0; ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start();
   snd = { master, ng, nb, voBus };
-  setTimeout(voLoad, 50);
+  voLoad(save.sel); setTimeout(() => TEAM.forEach(voLoad), 400);
   const g = AC.createGain(); g.gain.value = musicOn ? MUSV : 0; g.connect(master);
   const mlp = AC.createBiquadFilter(); mlp.type = "lowpass"; mlp.frequency.value = 2600; mlp.Q.value = 0.5; mlp.connect(g);
   const dl = AC.createDelay(); dl.delayTime.value = 0.2; const fbk = AC.createGain(); fbk.gain.value = 0.28; dl.connect(fbk); fbk.connect(dl); dl.connect(g);
@@ -1370,7 +1378,7 @@ function toggleSound() { soundOn = !soundOn; try { localStorage.setItem("evc24-s
    c = Arbeitstakte pro Sekunde bei Tonhöhe 1, f = Zündzeitpunkte im Takt, a = Stärke je Zündung,
    res = Auspuff-Resonanzen [Hz, Abklingzeit, Stärke], n = Rauschen [Stärke, Abklingzeit],
    lo/hi = Tonhöhe bei Standgas/Vollgas, g = Gänge, lv = Lautstärke */
-const MOTV = 0.09, MOTN = 3; // Gesamtlautstärke, hörbare Gegner gleichzeitig
+const MOTV = 0.115, MOTN = 3; // Gesamtlautstärke, hörbare Gegner gleichzeitig
 const MOT = {
   kart: { c: 92, f: [0], a: [1], res: [[430, 0.006, 1], [1150, 0.003, 0.55]], n: [0.3, 0.003], lo: 0.5, hi: 1.75, g: 1, lv: 1 }, // Zweitakter
   bike: { c: 19, f: [0, 0.4375], a: [1, 0.85], res: [[125, 0.022, 0.9], [390, 0.009, 0.9], [820, 0.004, 0.3]], n: [0.35, 0.006], lo: 0.62, hi: 2.1, g: 5, lv: 1 }, // V2 mit ungleichem Takt
@@ -1416,9 +1424,9 @@ function motSet(v, r, own, dt, now) {
   const K = MOT[v.kind], acc = (r.v - (r.motPv === undefined ? r.v : r.motPv)) / Math.max(dt, 0.008); r.motPv = r.v;
   const full = r.boost > 0 || r.supT > 0; let load = full ? 1 : clamp(0.55 + acc * 0.08, 0.15, 1), rate = motRate(K, r);
   if (state === "count") { load = own && (keys.ArrowUp || keys.KeyW || touch.gas) ? 1 : 0.2; rate = K.lo * (load === 1 ? 1.7 : 1); }
-  if (r.air) rate *= 1.1; if (full) rate *= 1.08; if (r.spin > 0) { rate = K.lo; load = 0.15; }
+  if (r.air) rate *= 1.1; if (full) rate *= 1.15; if (r.spin > 0) { rate = K.lo; load = 0.15; }
   r.motL = (r.motL === undefined ? load : r.motL + (load - r.motL) * Math.min(1, dt * 7)); r.shiftT = Math.max(0, (r.shiftT || 0) - dt);
-  let vol = MOTV * K.lv * (0.3 + 0.7 * r.motL) * (r.shiftT > 0 ? 0.45 : 1);
+  let vol = MOTV * K.lv * (0.3 + 0.7 * r.motL) * (r.shiftT > 0 ? 0.45 : 1) * (full ? 1.25 : 1);
   if (!own) { const ds = dS(r.s, me.s), d = Math.hypot(ds, r.d - me.d); vol *= 0.6 * Math.pow(clamp(1 - d / 32, 0, 1), 1.6); rate *= 1 + clamp((me.v - r.v) * Math.sign(ds) * 0.004, -0.08, 0.08); if (v.pan) v.pan.pan.setTargetAtTime(clamp((r.d - me.d) / 6, -0.8, 0.8), now, 0.08); }
   v.src.playbackRate.setTargetAtTime(rate, now, 0.045); v.lp.frequency.setTargetAtTime((own ? 900 : 700) + 2400 * r.motL * (own ? 1 : 0.7), now, 0.06); v.g.gain.setTargetAtTime(vol, now, 0.05);
 }
@@ -1435,7 +1443,7 @@ function motRev(kind) { // Kostprobe im Menü: einmal kräftig Gas geben
   if (motRev.v) motEnd(motRev.v); const K = MOT[kind], v = motRev.v = motVoice(kind, motBus), t = AC.currentTime, p = v.src.playbackRate;
   p.setValueAtTime(K.lo, t); p.linearRampToValueAtTime(K.lo + (K.hi - K.lo) * 0.85, t + 0.55); p.linearRampToValueAtTime(K.lo, t + 1.25);
   v.lp.frequency.setValueAtTime(1000, t); v.lp.frequency.linearRampToValueAtTime(3300, t + 0.5); v.lp.frequency.linearRampToValueAtTime(900, t + 1.25);
-  v.g.gain.setValueAtTime(0, t); v.g.gain.linearRampToValueAtTime(MOTV * K.lv, t + 0.08); v.g.gain.setValueAtTime(MOTV * K.lv, t + 0.6); v.g.gain.linearRampToValueAtTime(0, t + 1.4);
+  v.g.gain.setValueAtTime(0, t); v.g.gain.linearRampToValueAtTime(MOTV * 1.5 * K.lv, t + 0.08); v.g.gain.setValueAtTime(MOTV * 1.5 * K.lv, t + 0.6); v.g.gain.linearRampToValueAtTime(0, t + 1.4);
   v.src.stop(t + 1.45); v.src.onended = () => { if (motRev.v === v) motRev.v = null; };
 }
 function soundTick() {
@@ -1445,7 +1453,7 @@ function soundTick() {
   musicTick();
 }
 // Ton erst nach der ersten Berührung (Browser-Regel), dann spielt im Menü die Lobby-Musik
-const wake = () => { try { initSound(); if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} };
+const wake = () => { try { initSound(); if (AC && AC.state !== "running" && !paused) AC.resume(); } catch (e) {} };
 addEventListener("pointerdown", wake, { passive: true }); addEventListener("keydown", wake);
 const sb = $("snd"); if (sb) { sb.textContent = soundOn ? "🔊" : "🔇"; sb.addEventListener("click", () => { initSound(); toggleSound(); if (soundOn && !musicOn) toggleMusic(); }); }
 const mb = $("mus"); if (mb) { mb.style.opacity = musicOn ? 1 : 0.45; mb.addEventListener("click", () => { if (!AC) { initSound(); if (AC && AC.state === "suspended") AC.resume(); if (!musicOn) toggleMusic(); return; } if (AC.state === "suspended") AC.resume(); toggleMusic(); }); }
@@ -1790,7 +1798,7 @@ function showPanel(title, text, html, again) { if (state === "show") KS.panelHid
 function start() {
   if (state === "show") closeKShow();
   initSound(); if (AC && AC.state === "suspended") AC.resume();
-  setupRacers(); clearSkids(); panel.hidden = true; state = "count"; count = 3.5; raceT = 0; autoMe = false; lastBeep = 4; seedCam = true;
+  setupRacers(); racers.forEach((r) => voLoad(r.ch.id)); clearSkids(); panel.hidden = true; state = "count"; count = 3.5; raceT = 0; autoMe = false; lastBeep = 4; seedCam = true;
   stage.scrollIntoView({ block: "center", behavior: "smooth" }); cv.focus();
 }
 let lastBeep = 4;
@@ -2092,7 +2100,7 @@ const stb = (l, v) => { v = Math.max(0.08, Math.min(1, v)); return '<span class=
 function picker() {
   if (!pk) return;
   pk.innerHTML = TEAM.map(chOf).map((c) => {
-    return '<button type="button" class="kc' + (c.id === save.sel ? ' on' : '') + (drvOpen(c.id) ? '' : ' lk') + '" data-ch="' + c.id + '"><canvas width="160" height="160" data-face="' + c.id + '" aria-hidden="true"></canvas><b>' + c.name + '</b><small>' + c.tag + '</small>' + (drvOpen(c.id) ? '' : '<span class="lkb">🔒 ab ' + UNL_DRV[c.id] + ' ⭐</span>') + '</button>'; }).join("");
+    return '<button type="button" class="kc' + (c.id === save.sel ? ' on' : '') + (drvOpen(c.id) ? '' : ' lk') + '" data-ch="' + c.id + '"><canvas width="160" height="160" data-face="' + c.id + '" aria-hidden="true"></canvas><b>' + c.name + '</b><small>' + c.tag + ' ' + VEH[c.veh].i + '</small>' + (drvOpen(c.id) ? '' : '<span class="lkb">🔒 ab ' + UNL_DRV[c.id] + ' ⭐</span>') + '</button>'; }).join("");
   pk.querySelectorAll("canvas[data-face]").forEach((cnv) => { const x = cnv.getContext("2d"), ch = chOf(cnv.getAttribute("data-face")), g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, ch.hair2); g.addColorStop(1, "#ffffff"); x.fillStyle = g; x.fillRect(0, 0, 160, 160); x.fillStyle = ch.kart; x.fillRect(30, 138, 100, 22); headFront(x, 80, 84, 44, ch); });
 }
 /* ---------- Showroom: Fahrer und Kart vor dem Bestätigen begutachten ---------- */
@@ -2120,10 +2128,8 @@ function kShowCss() {
     ".ks-card .kb{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}.ks-card .kb em{width:70px;font-style:normal}.ks-card .kb i{flex:1;height:8px;background:#f1e6f0;border-radius:6px;overflow:hidden;border:1px solid #2a1830}.ks-card .kb u{display:block;height:100%;background:#ff6fb5}" +
     ".ks-arr{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:3px solid #2a1830;background:#fff;color:#2a1830;font:900 26px/1 system-ui;cursor:pointer;box-shadow:0 4px 0 #2a1830;display:flex;align-items:center;justify-content:center}.ks-arr.l{left:10px}.ks-arr.r{right:10px}.ks-arr:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 #2a1830}" +
     ".kshow.small{padding:6px}.kshow.small .ks-card{max-width:56%;padding:4px 9px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #2a1830}.kshow.small .ks-card h3{font-size:16px}.kshow.small .ks-card p,.kshow.small .ks-card .kb,.kshow.small .ks-hint{display:none}.kshow.small .ks-sp{font-size:10px;padding:0 6px;margin:2px 0 0}.kshow.small .ks-arr{width:36px;height:36px;font-size:19px;border-width:2px}.kshow.small .ks-act button{padding:6px 11px;font-size:13px;border-width:2px;border-radius:12px}.kshow.small .ks-bot{justify-content:center}" +
-    ".ks-veh{position:absolute;top:14px;right:14px;max-width:min(250px,34%);background:rgba(255,255,255,.88);border:3px solid #2a1830;border-radius:18px;padding:8px 10px;box-shadow:0 5px 0 #2a1830;text-align:center}.ks-veh b{display:block;font-size:15px;font-style:italic}.ks-vt{display:block;font-size:11px;font-weight:500;margin:2px 0 6px}.ks-vb{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.ks-vb button{width:40px;height:40px;border-radius:12px;border:2px solid #2a1830;background:#fff;font-size:20px;cursor:pointer;padding:0}.ks-vb button.on{background:#ffd23f;box-shadow:0 0 0 2px #ff6fb5}" +
-    ".kshow.small .ks-veh{top:6px;right:6px;padding:3px 5px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #2a1830}.kshow.small .ks-veh b,.kshow.small .ks-vt{display:none}.kshow.small .ks-vb{gap:4px;width:auto}.ks-vb{display:grid;grid-template-columns:repeat(2,auto)}.ks-vb button{position:relative}.ks-vb button small{position:absolute;right:-3px;bottom:-4px;line-height:1}.kshow.small .ks-veh{max-width:none}.kshow.small .ks-vb button{width:28px;height:28px;font-size:15px;border-radius:7px}" +
     ".ks-bot{display:flex;align-items:flex-end;justify-content:center;gap:10px}.ks-hint{font-size:12px;background:rgba(255,255,255,.75);border-radius:10px;padding:4px 9px}.ks-act{display:flex;gap:8px}" +
-    ".ks-act button{font:800 16px system-ui,sans-serif;font-style:italic;border-radius:16px;padding:11px 18px;border:3px solid #2a1830;background:#fff;color:#2a1830;cursor:pointer;box-shadow:0 4px 0 #2a1830}.ks-act .go{background:#ffd23f}.ks-act button:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1830}" +
+    ".ks-act button{font:800 16px system-ui,sans-serif;font-style:italic;border-radius:16px;padding:11px 18px;border:3px solid #2a1830;background:#fff;color:#2a1830;cursor:pointer;box-shadow:0 4px 0 #2a1830}.ks-vn{font-size:15px}.kshow.small .ks-vn{font-size:12px}.kshow.small .ks-card{width:fit-content}.kshow.small .ks-card br,.kshow.small .ks-card .ks-sp{display:none}.ks-act .go{background:#ffd23f}.ks-act button:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1830}" +
     ".stage.kshowing .tools,.stage.kshowing .pad{display:none!important}.stage.ksfull{position:fixed;inset:0;z-index:2147483000;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center;margin:0}.stage.ksfull .kshow{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}" +
     "";
   document.head.appendChild(st);
@@ -2133,18 +2139,17 @@ function kShowStep(k) { const i = TEAM.indexOf(KS.id); chooseChar(TEAM[(i + k + 
 function openKShow(id, user) {
   const ch = chOf(id); if (!ch) return; kShowCss();
   if (KS.obj) { kShow.remove(KS.obj); }
-  if (!KS.veh) KS.veh = save.veh; const vh = VEH[KS.veh];
-  KS.id = id; KS.obj = makeKart(ch, CH.findIndex((c) => c.id === id) + 1, KS.veh); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
+  const vh = VEH[ch.veh];
+  KS.id = id; KS.obj = makeKart(ch, CH.findIndex((c) => c.id === id) + 1, ch.veh); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
   (KS.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.3; });
   if (state !== "show") { KS.prev = state; KS.panelHidden = panel.hidden; KS.yaw = 0.6; KS.pitch = 0.22; KS.zoom = 1; }
   state = "show"; KS.t0 = performance.now(); KS.idle = 0; stage.classList.add("kshowing"); panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
   if (!KS.ui) { KS.ui = document.createElement("div"); KS.ui.className = "kshow"; stage.appendChild(KS.ui); KS.ui.addEventListener("click", kShowClick); }
-  KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p>' + '</div>' +
-    '<div class="ks-veh"><b>' + vh.i + ' ' + vh.n + '</b><div class="ks-vb">' + vehMenu().map((v) => '<button type="button" data-veh="' + v + '" class="' + (v === KS.veh ? "on" : "") + '" title="' + VEH[v].n + '">' + VEH[v].i + (vehOpen(v) ? '' : '<small style="font-size:9px">🔒</small>') + '</button>').join("") + '</div></div>' +
+  KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><b class="ks-vn">' + vh.i + ' ' + vh.n + '</b><br><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p></div>' +
     '<div class="ks-bot"><div class="ks-act">' +
-    (!drvOpen(id) ? '<button type="button" class="go" disabled>🔒 ' + UNL_DRV[id] + ' ⭐ nötig</button>' : !vehOpen(KS.veh) ? '<button type="button" class="go" data-ks="buy">' + VEH[KS.veh].n + ' kaufen · ' + VEH_PRICE[KS.veh] + ' 🪙</button>' : id === save.sel && KS.veh === save.veh ? '<button type="button" class="go" data-ks="gp">Rennen starten ▶</button><button type="button" data-ks="tt">Zeitfahren 👻</button>' : '<button type="button" class="go" data-ks="go">' + (id === save.sel ? vh.n + " nehmen!" : "Mit " + ch.name + " fahren!") + '</button>') + '</div></div>';
+    (!drvOpen(id) ? '<button type="button" class="go" disabled>🔒 ' + UNL_DRV[id] + ' ⭐ nötig</button>' : id === save.sel ? '<button type="button" class="go" data-ks="gp">Rennen starten ▶</button><button type="button" data-ks="tt">Zeitfahren 👻</button>' : '<button type="button" class="go" data-ks="go">' + "Mit " + ch.name + " fahren!" + '</button>') + '</div></div>';
   KS.ui.hidden = false;
-  if (user) try { initSound(); if (AC && AC.state === "suspended") AC.resume(); voice(ch, "go", true); } catch (e) {}
+  if (user) try { initSound(); if (AC && AC.state !== "running") AC.resume(); voice(ch, "hi", true, null, () => { if (state === "show") motRev(ch.veh); }); } catch (e) {}
 }
 function tip(text) {
   let el = $("ks-tip"); if (!el) { el = document.createElement("div"); el.id = "ks-tip"; el.setAttribute("role", "status"); document.body.appendChild(el); }
@@ -2158,11 +2163,9 @@ function closeKShow() {
 function kShowClick(e) {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.ks === "back") return closeKShow();
-  if (b.dataset.veh) { KS.veh = b.dataset.veh; if (vehOpen(KS.veh)) { save.veh = KS.veh; store(); } const y = KS.yaw; openKShow(KS.id); KS.yaw = y; try { initSound(); motRev(KS.veh); } catch (er) {} return; }
   if (b.dataset.ks === "prev" || b.dataset.ks === "next") return kShowStep(b.dataset.ks === "next" ? 1 : -1);
-  if (b.dataset.ks === "buy") { const v = KS.veh; if (save.coins < VEH_PRICE[v]) { tip("Noch " + (VEH_PRICE[v] - save.coins) + " 🪙 sammeln – fahr Rennen!"); return; } save.coins -= VEH_PRICE[v]; save.own.veh[v] = 1; save.veh = v; store(); progUI(); openKShow(KS.id); try { sfx("super"); } catch (er) {} return; }
   if (b.dataset.ks === "gp" || b.dataset.ks === "tt") { mode = b.dataset.ks; CUP = null; start(); return; }
-  if (b.dataset.ks === "go") { const id = KS.id; save.veh = KS.veh; pickChar(id); openKShow(id); }
+  if (b.dataset.ks === "go") { const id = KS.id; pickChar(id); openKShow(id); }
 }
 function kShowTick(dt, now) {
   if (KS.ui) KS.ui.classList.toggle("small", stage.clientWidth < 640);
@@ -2184,10 +2187,10 @@ cv.addEventListener("pointerdown", (e) => { if (state !== "show") return; KS.dow
 cv.addEventListener("pointermove", (e) => { if (state !== "show" || !KS.ptr.has(e.pointerId)) return; const q = KS.ptr.get(e.pointerId), dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; KS.idle = 0;
   if (KS.ptr.size === 1) { KS.yaw -= dx * 0.009; KS.pitch = clamp(KS.pitch + dy * 0.005, 0.02, 1.15); } else if (KS.ptr.size === 2) { const [a, b] = [...KS.ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (KS.pinch) KS.zoom = clamp(KS.zoom * KS.pinch / dd, 0.55, 1.7); KS.pinch = dd; } });
 const kPtrUp = (e) => { const was = KS.ptr.size; KS.ptr.delete(e.pointerId); KS.pinch = 0;
-  if (state === "show" && was === 1 && KS.down) { const dx = e.clientX - KS.down.x, dy = e.clientY - KS.down.y; if (performance.now() - KS.down.t < 300 && Math.abs(dx) > 55 && Math.abs(dy) < 45) { KS.yaw = KS.down.yaw; kShowStep(dx < 0 ? 1 : -1); } } KS.down = null; }; cv.addEventListener("pointerup", kPtrUp); cv.addEventListener("pointercancel", kPtrUp);
+  if (state === "show" && was === 1 && KS.down) { const dx = e.clientX - KS.down.x, dy = e.clientY - KS.down.y; if (performance.now() - KS.down.t < 300 && Math.abs(dx) > 55 && Math.abs(dy) < 45) { KS.yaw = KS.down.yaw; kShowStep(dx < 0 ? 1 : -1); } else if (performance.now() - KS.down.t < 300 && Math.hypot(dx, dy) < 10) { try { initSound(); if (!voCur) motRev(chOf(KS.id).veh); } catch (er) {} } } KS.down = null; }; cv.addEventListener("pointerup", kPtrUp); cv.addEventListener("pointercancel", kPtrUp);
 cv.addEventListener("wheel", (e) => { if (state !== "show") return; e.preventDefault(); KS.idle = 0; KS.zoom = clamp(KS.zoom * Math.exp(e.deltaY * 0.0012), 0.55, 1.7); }, { passive: false });
 addEventListener("keydown", (e) => { if (state !== "show" || e.repeat) return; if (e.code === "ArrowLeft") { e.preventDefault(); kShowStep(-1); } if (e.code === "ArrowRight") { e.preventDefault(); kShowStep(1); }
-  if (e.code === "ArrowUp" || e.code === "ArrowDown") { e.preventDefault(); const L = vehMenu(), i = L.indexOf(KS.veh); KS.veh = L[(i + (e.code === "ArrowDown" ? 1 : -1) + L.length) % L.length]; if (vehOpen(KS.veh)) { save.veh = KS.veh; store(); } const y = KS.yaw; openKShow(KS.id); KS.yaw = y; } if (e.code === "Enter") { const g = KS.ui && KS.ui.querySelector(".ks-act .go"); if (g) g.click(); } });
+  if (e.code === "Enter") { const g = KS.ui && KS.ui.querySelector(".ks-act .go"); if (g) g.click(); } });
 function pickChar(id) { save.sel = id; store(); progUI(); picker(); trackPicker(); setupRacers(); seedCam = true; if (state === "show") return; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 if (pk) pk.addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b || state === "run" || state === "count" || state === "fin") return; if (state === "show") return chooseChar(b.getAttribute("data-ch")); save.sel = b.getAttribute("data-ch"); store(); picker(); trackPicker(); setupRacers(); seedCam = true; showPanel("Fahrer: " + chOf(save.sel).name, chOf(save.sel).tag + " · Super-Move: " + chOf(save.sel).sp + " – " + chOf(save.sel).spx + ".", "", false); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
 
@@ -2197,7 +2200,6 @@ const TR_IDS = Object.keys(TRACKS), CUP_ORDER = ["sakura", "candy", "glacier", "
 const CHIPN = 15; // Stern 2: so viele Chips in einem Rennen einsammeln
 const TTT = { sakura: 126.5, neon: 144, glacier: 132.5, candy: 139 }; // Stern 3: Zielzeit im Zeitfahren (Testfahrer + 3 %)
 const UNL_DRV = {}, UNL_TR = { glacier: 2, neon: 4 };
-const VEH_PRICE = { glider: 150, kanne: 200, schuh: 250, sushi: 300, wanne: 350, rakete: 450 };
 const CLS = [{ n: "Mini-Cup", k: 0.93, i: "🌱" }, { n: "Turbo-Cup", k: 1.0, i: "🔥" }, { n: "Hyper-Cup", k: 1.045, i: "⚡" }];
 const PTS = [15, 12, 10, 8, 6, 4, 2, 1], PLACE_COIN = [40, 30, 24, 18, 14, 10, 8, 6];
 const TASKS = [
@@ -2214,14 +2216,14 @@ delete save.paint;
   if (had) { // wer schon gespielt hat, behält alles, was er schon benutzt hat
     save.own.drv[save.sel] = 1; Object.keys(save.cups || {}).forEach((c) => { save.own.drv[c] = 1; });
     Object.keys(save.best || {}).forEach((k) => { const p = k.split(":"); if (p.length > 1) { save.own.tr[p[0]] = 1; save.own.drv[p[1]] = 1; } else { save.own.tr.sakura = 1; save.own.drv[p[0]] = 1; } });
-    Object.keys(save.tt || {}).forEach((t) => { save.own.tr[t] = 1; }); if (save.track) save.own.tr[save.track] = 1; if (save.veh) save.own.veh[save.veh] = 1;
+    Object.keys(save.tt || {}).forEach((t) => { save.own.tr[t] = 1; }); if (save.track) save.own.tr[save.track] = 1;
   }
   store();
 })();
 const stars = () => TR_IDS.reduce((n, t) => n + (save.st[t] || []).filter(Boolean).length, 0);
 const drvOpen = (id) => !UNL_DRV[id] || stars() >= UNL_DRV[id] || !!save.own.drv[id];
 const trOpen = (id) => !UNL_TR[id] || stars() >= UNL_TR[id] || !!save.own.tr[id];
-const vehOpen = (id) => !VEH_PRICE[id] || !!save.own.veh[id];
+
 const clsOpen = (c) => c === 0 || ((save.cupB || {})[c - 1] || 9) <= 3;
 const today = (o = 0) => { const d = new Date(Date.now() + o * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const kh = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -2233,8 +2235,8 @@ let progNote = []; // Meldungen für das Ergebnis-Panel
 function dayEv(id, n = 1) {
   if (!me) return; const D = dayTasks(); if (!D.ids.includes(id)) return; const T = TASKS.find((q) => q.id === id), was = D.p[id] || 0; if (was >= T.g) return;
   D.p[id] = Math.min(T.g, was + n);
-  if (D.p[id] >= T.g) { save.coins += 60; progNote.push("✅ Tagesaufgabe „" + T.n + "“ +60 🪙"); if (state === "run") say("Tagesaufgabe geschafft! +60 🪙", "#7dffb0");
-    if (!D.all && D.ids.every((q) => (D.p[q] || 0) >= TASKS.find((x) => x.id === q).g)) { D.all = 1; const L = save.streak, s = L && L.d === today(-1) ? L.s + 1 : L && L.d === today() ? L.s : 1; save.streak = { d: today(), s }; const b = 100 + 25 * Math.min(s - 1, 8); save.coins += b; progNote.push("🎁 Tagesbonus: +" + b + " 🪙 (Serie " + s + " Tag" + (s > 1 ? "e" : "") + ")"); } }
+  if (D.p[id] >= T.g) { save.coins += 60; progNote.push("✅ Tagesaufgabe „" + T.n + "“ geschafft!"); if (state === "run") say("Tagesaufgabe geschafft!", "#7dffb0");
+    if (!D.all && D.ids.every((q) => (D.p[q] || 0) >= TASKS.find((x) => x.id === q).g)) { D.all = 1; const L = save.streak, s = L && L.d === today(-1) ? L.s + 1 : L && L.d === today() ? L.s : 1; save.streak = { d: today(), s }; const b = 100 + 25 * Math.min(s - 1, 8); save.coins += b; progNote.push("🎁 Alle Tagesaufgaben geschafft! Serie: " + s + " Tag" + (s > 1 ? "e" : "")); } }
   store();
 }
 let CUP = null; // { cls, i, pts: {chId: n}, done }
@@ -2261,7 +2263,7 @@ function progAfter() {
       if (CUP.i === CUP_ORDER.length - 1) {
         const tab = Object.entries(CUP.pts).sort((a, b) => b[1] - a[1]), rk = tab.findIndex((e) => e[0] === me.ch.id) + 1;
         save.cupB = save.cupB || {}; const old = save.cupB[CUP.cls] || 9; if (rk < old) save.cupB[CUP.cls] = rk;
-        if (rk <= 3) { const b = [200, 120, 80][rk - 1] * (CUP.cls + 1); coins += b; notes.push(["🏆 Cup-Sieg!", "🥈 Cup-Zweiter!", "🥉 Cup-Dritter!"][rk - 1] + " " + CLS[CUP.cls].n + " +" + b + " 🪙"); if (rk <= 3 && old > 3 && CUP.cls < 2) notes.push("🔓 " + CLS[CUP.cls + 1].n + " freigeschaltet!"); }
+        if (rk <= 3) { const b = [200, 120, 80][rk - 1] * (CUP.cls + 1); coins += b; notes.push(["🏆 Cup-Sieg!", "🥈 Cup-Zweiter!", "🥉 Cup-Dritter!"][rk - 1] + " " + CLS[CUP.cls].n); if (rk <= 3 && old > 3 && CUP.cls < 2) notes.push("🔓 " + CLS[CUP.cls + 1].n + " freigeschaltet!"); }
         else notes.push("Cup beendet auf Platz " + rk + " – fürs Podest brauchst du Platz 1 bis 3.");
         CUP.over = 1;
       }
@@ -2270,7 +2272,7 @@ function progAfter() {
   if (me.chipTot) dayEv("chips", me.chipTot);
   notes.push(...unlockMsgs(s0)); notes.push(...progNote.splice(0));
   save.coins += coins; store(); progUI();
-  return '<div class="pg-res"><b>+' + coins + ' 🪙</b> · ⭐ ' + stars() + '/' + TR_IDS.length * 3 + (notes.length ? '<ul>' + notes.map((n) => '<li>' + n + '</li>').join("") + '</ul>' : '') + '</div>';
+  return '<div class="pg-res">⭐ ' + stars() + '/' + TR_IDS.length * 3 + (notes.length ? '<ul>' + notes.map((n) => '<li>' + n + '</li>').join("") + '</ul>' : '') + '</div>';
 }
 function cupTable() {
   const tab = Object.entries(CUP.pts).sort((a, b) => b[1] - a[1]);
@@ -2301,7 +2303,7 @@ const pgEl = (() => { const anchor = tk && tk.previousElementSibling && tk.previ
 })();
 function progUI() {
   if (!pgEl) return; const D = dayTasks(), i = clsOpen(2) ? 2 : clsOpen(1) ? 1 : 0, best = (save.cupB || {})[i];
-  pgEl.innerHTML = '<div class="pg-top"><h2>🏆 Cup</h2><div class="pg-pills"><span>⭐ ' + stars() + ' / ' + TR_IDS.length * 3 + '</span><span>🪙 ' + save.coins + '</span></div></div>' +
+  pgEl.innerHTML = '<div class="pg-top"><h2>🏆 Cup</h2><div class="pg-pills"><span>⭐ ' + stars() + ' / ' + TR_IDS.length * 3 + '</span></div></div>' +
     '<div class="pg-cls"><button type="button" data-cup="' + i + '">' + CLS[i].i + ' ' + CLS[i].n + ' starten<small>' + (best ? "Bestes: Platz " + best : "Vier Strecken, ein Pokal") + (i < 2 ? " · Podest öffnet den " + CLS[i + 1].n : "") + '</small></button></div>' +
     D.ids.slice(0, 1).map((id) => { const T = TASKS.find((q) => q.id === id), p = D.p[id] || 0; return '<div class="pg-task"><span>' + (p >= T.g ? "✅ " : "📅 ") + "Heute: " + T.n + '</span><span>' + p + '/' + T.g + '</span><i><u style="width:' + Math.round(p / T.g * 100) + '%"></u></i></div>'; }).join("") +
     '<p class="pg-small">⭐ Drei Sterne pro Strecke: Podest, ' + CHIPN + ' Chips, schnelles Zeitfahren.</p>';
@@ -2395,7 +2397,7 @@ requestAnimationFrame(loop);
 /* ---------- Test-Schnittstelle ---------- */
 window.__kmot = { MOT, motRate, motV, motRev, motBake, get AC() { return AC; }, get snd() { return snd; }, get mus() { return mus; }, get bus() { return motBus; } };
 window.__kprog = { get save() { return save; }, progUI, cupStart, stars, dayTasks, get CUP() { return CUP; }, TTT, setT(o) { Object.assign(TTT, o); } };
-window.__kart3d = { get vo() { return !!voBuf; }, get state() { return state; }, get me() { return me; }, get L() { return L; }, get track() { return trackId; }, racers, start, renderer, scene,
+window.__kart3d = { get vo() { return typeof voBufs[save.sel] === "object"; }, voice, get voCur() { return voCur; }, get state() { return state; }, get me() { return me; }, get L() { return L; }, get track() { return trackId; }, racers, start, renderer, scene,
   dbg: {
     sim(sec, auto = true) { paused = true; autoMe = auto; if (state === "count") { count = 0; simStep(0.001, 0); } let now = 0; const n = Math.round(sec * 60); for (let i = 0; i < n && (state === "run" || state === "fin"); i++) { simStep(1 / 60, now); now += 16.7; } return { s: me.s, lap: me.lap, place: me.place, v: me.v, t: raceT, state, d: me.d, ais: racers.map((r) => Math.round(r.s)) }; },
     frame(cm) { if (cm !== undefined) camMode = cm; seedCam = true; render(0.016, performance.now()); },
