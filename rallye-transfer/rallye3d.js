@@ -1472,6 +1472,7 @@ function bakeCar(root, body, wheels, keep, skip) {
   try { bakeGroup(body, keep, skip); wheels.forEach((w) => bakeGroup(w, keep, null)); } catch (e) { console.warn("bake", e); }
 }
 function makeCar(shapeId, look, isPlayer) {
+  const shapeId0 = shapeId;
   const RS = look.vid ? realShape(look.vid) : null;
   const S0 = RS || SHAPE[shapeId] || SHAPE.city, sd = vhash(look.vid || shapeId), vr = (i) => VR(sd, i), S = Object.assign({}, S0);
   if (RS && REALDIM[look.vid][3] !== "hyper" && shapeId !== "erally") shapeId = REALDIM[look.vid][3] === "hatch" ? "city" : REALDIM[look.vid][3].startsWith("suv") ? "suv" : "sedan";
@@ -1603,7 +1604,78 @@ function makeCar(shapeId, look, isPlayer) {
   if (isPlayer) buildCockpit(root, body, S, uppers);
   bakeCar(root, body, wheels, new Set(isPlayer ? uppers : []), root.userData.cockpit && root.userData.cockpit.g);
   root.rotation.order = "YXZ";
+  const cmk = cmKey(shapeId0, look.vid); if (cmk) applyModel(root, cmk, S, look, isPlayer, RS);
   return root;
+}
+
+/* ---------- Fertige 3D-Automodelle (frei lizenziert, ohne Marken und Logos): Karosserie, Lack, Glas, 4 Räder ----------
+   Liegen als cars/<name>.bin (Formen) + cars/<name>.webp (Oberfläche) neben diesem Skript. Bis sie geladen sind (oder falls das scheitert), fährt das eingebaute Auto. */
+const CMAP = { city: "hatch", suv: "suv", sedan: "c038", hyper: "c040", gtnord: "sport", saetta: "c039", kaze: "zxr", tempesta: "goblin", vortex: "c002", zenit: "c037" };
+const CM_BASE = (() => { try { const u = import.meta.url; if (/rallye-transfer\//.test(u)) return u.replace(/[^/]*$/, "") + "cars/"; } catch (e) {} return "https://cdn.jsdelivr.net/gh/erlikhan1453/warzone-command@eae7096c1af97fada1340fcd940f4e8f6dd8c297/rallye-transfer/cars/"; })();
+const CM = {}, CMQ = {};
+const CM_CREDIT = '<details class="gtip cmcred" style="margin-top:14px;font-size:12px"><summary>Quellen der 3D-Modelle</summary>Einige Autos nutzen frei lizenzierte 3D-Modelle (Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, für das Spiel verkleinert, umgefärbt und umbenannt): <a href="https://sketchfab.com/3d-models/13cc3ffc69964894a2bc94154aed687f" target="_blank" rel="noopener">Yukon Compact T2</a> von oakar258, <a href="https://sketchfab.com/3d-models/b8ea5f41413f4c9baba3cbd38bfbc899" target="_blank" rel="noopener">SUV</a> von ABBAS14, <a href="https://sketchfab.com/3d-models/8367a42e1e064740bcd4d17b37149e55" target="_blank" rel="noopener">ZX-R</a> von pablojcd, <a href="https://sketchfab.com/3d-models/389f9ebcaeb84cbfb020a88a25751edc" target="_blank" rel="noopener">Sport Car</a> von erdemdagdelen, <a href="https://sketchfab.com/3d-models/090898c41395478d9dc4dea261944581" target="_blank" rel="noopener">Concept Car 002</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0b4ca2a15ba7478db2a42ac9f0e687bf" target="_blank" rel="noopener">Concept Car 038</a> von unityfan777, <a href="https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79" target="_blank" rel="noopener">Concept Car 040</a> von unityfan777, <a href="https://sketchfab.com/3d-models/f17b9d37e0e34f15b4c2e417a98f5ed6" target="_blank" rel="noopener">Concept Car 039</a> von unityfan777, <a href="https://sketchfab.com/3d-models/646a3a31b0224379b6e767abc34d58dd" target="_blank" rel="noopener">Concept Car 037</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786" target="_blank" rel="noopener">Fictional supercar - V12 Goblin</a> von ollitei.</details>';
+function cmKey(shapeId, vid) { if (shapeId === "city") return "hatch"; if (shapeId === "suv") return "suv"; const d = vid && REALDIM[vid]; if (d) return shapeId === "erally" ? null : CMAP[d[3] === "hatch" ? "city" : d[3].startsWith("suv") ? "suv" : d[3] === "hyper" ? "hyper" : "sedan"]; return CMAP[shapeId] || null; }
+const isModelCar = (base) => !!(base && !base.legend && cmKey(base.shape || base.id, base.real ? base.vid : base.vid));
+function cmParse(a, tex) {
+  const L = new DataView(a).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, L))), o = 4 + L, out = { b: H.b, pl: H.pl ?? 0.5, tex, parts: {} };
+  for (const P of H.parts) { const n = P.v, q = new Int16Array(a, o + P.o[0], n * 3), m = new Int8Array(a, o + P.o[1], n * 4), u = new Uint16Array(a, o + P.o[2], n * 2), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), oc = new Float32Array(n);
+    for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { pos[i * 3 + k] = q[i * 3 + k] / 32767 * P.s; nor[i * 3 + k] = m[i * 4 + k] / 127; } oc[i] = m[i * 4 + 3] / 127; uv[i * 2] = u[i * 2] / 65535; uv[i * 2 + 1] = u[i * 2 + 1] / 65535; }
+    const A = { p: new THREE.BufferAttribute(pos, 3), n: new THREE.BufferAttribute(nor, 3), u: new THREE.BufferAttribute(uv, 2), o: new THREE.BufferAttribute(oc, 1) };
+    const mk = (at, c) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", A.p); g.setAttribute("normal", A.n); g.setAttribute("uv", A.u); g.setAttribute("aOc", A.o); g.setIndex(new THREE.BufferAttribute(new Uint16Array(a, o + at, c), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
+    out.parts[P.k] = { g: mk(P.o[3], P.t), mid: mk(P.o[5], P.m), at: P.at }; }
+  return out;
+}
+function cmGet(k) {
+  return CMQ[k] || (CMQ[k] = (async () => {
+    const get = async (u) => { for (let n = 3; ; n--) { try { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r; } catch (e) { if (n <= 1) throw e; await new Promise((ok) => setTimeout(ok, 1200)); } } };
+    const [a, bl] = await Promise.all([get(CM_BASE + k + ".bin").then((r) => r.arrayBuffer()), get(CM_BASE + k + ".webp").then((r) => r.blob())]);
+    const im = await createImageBitmap(bl), z = TOUCH && im.width > 512 ? 512 : im.width, c = document.createElement("canvas"); c.width = c.height = z; c.getContext("2d").drawImage(im, 0, 0, z, z); if (im.close) im.close();
+    const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return (CM[k] = cmParse(a, t));
+  })().catch((e) => { console.warn("[Rallye] Modell " + k, e && e.message); return null; }));
+}
+// gebackene Verschattung (aOc) und beim Lack: Farbe aus der Tuning-Wahl, Helligkeit aus der Originaltextur
+const cmMats = {};
+function cmMat(D, kind, paint) {
+  const key = kind + "|" + (paint || "") + "|" + D.b.join(); if (cmMats[key]) return cmMats[key];
+  let m;
+  if (kind === "g") m = new THREE.MeshPhysicalMaterial({ color: 0x0c1116, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.62, envMapIntensity: 1.2 });
+  else if (kind === "p") m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(paint || "#c8323a"), map: D.pl < 0.08 ? null : D.tex, metalness: 0.3, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.85 });
+  else m = new THREE.MeshStandardMaterial({ map: D.tex, roughness: 0.5, metalness: 0.25, envMapIntensity: 0.7 });
+  const pl = Math.pow(Math.max(0.05, D.pl), 2.2);
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = "attribute float aOc;\nvarying float vOc;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvOc = aOc;");
+    sh.fragmentShader = "varying float vOc;\n" + sh.fragmentShader.replace("#include <map_fragment>", kind === "p"
+      ? "#ifdef USE_MAP\n vec4 tc = texture2D(map, vMapUv); float tl = dot(tc.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb *= clamp(tl / " + pl.toFixed(4) + ", 0.0, 1.6);\n#endif\n diffuseColor.rgb *= 1.0 - vOc * 0.7;"
+      : "#include <map_fragment>\n diffuseColor.rgb *= 1.0 - vOc * 0.75;");
+  };
+  m.customProgramCacheKey = () => "cm" + kind;
+  return (cmMats[key] = m);
+}
+function applyModel(root, key, S, look, isPlayer, RS) {
+  const D = CM[key]; if (!D) { cmGet(key).then((d) => { if (d && !root.userData.cmDone) applyModel(root, key, S, look, isPlayer, RS); }); return; }
+  if (root.userData.cmDone) return; root.userData.cmDone = key;
+  const ud = root.userData, body = root.children[0], ck = ud.cockpit && ud.cockpit.g, bw = D.b[3] - D.b[0], bh = D.b[4] - D.b[1];
+  const kz = S.L, kx = S.L * Math.max(0.9, Math.min(1.12, S.W / (bw * S.L))), ky = S.L * (RS ? Math.max(0.9, Math.min(1.1, S.H / (bh * S.L))) : 1);
+  // eingebaute Karosserie weg (Spieler: bleibt nur für die Cockpit-Sicht als Motorhaube), Bodenschatten, Licht und Flammen bleiben
+  const keep = (o) => o === ck || (o.userData && o.userData.flame) || (o.material && o.material.isMeshBasicMaterial && o.material.transparent && !o.material.depthWrite);
+  ud.cockOnly = [];
+  const up0 = new Set(ud.uppers || []);
+  for (const o of [...body.children]) { if (keep(o)) continue; if (isPlayer && !up0.has(o)) { o.visible = false; ud.cockOnly.push(o); } else body.remove(o); }
+  const G = new THREE.Group(); G.scale.set(kx, ky, kz); G.position.y = look.low ? -0.035 : 0; body.add(G);
+  for (const k of ["b", "p", "g"]) { const P = D.parts[k]; if (!P) continue; const me = new THREE.Mesh(isPlayer ? P.g : P.mid, cmMat(D, k, k === "p" ? look.paint : null)); me.castShadow = k !== "g"; me.receiveShadow = !!isPlayer; G.add(me); }
+  ud.uppers = [G];
+  // Räder: Nabe an die Stelle des Modells, eigene Drehachse; vorne lenkbar
+  const piv = []; for (const w of ud.wheels) { let o = w; while (o.parent && o.parent !== root) o = o.parent; piv.push(o); }
+  const spins = []; let rr = ud.r;
+  piv.forEach((pv, i) => {
+    const front = ud.steer.includes(pv), right = pv.position.x > 0, wk = "w" + ((front ? 0 : 2) + (right ? 0 : 1)), P = D.parts[wk];
+    if (!P) { spins.push(ud.wheels[i]); return; }
+    const r = (P.g.boundingBox.max.y - P.g.boundingBox.min.y) / 2 * kz; rr = r;
+    pv.clear(); pv.position.set(P.at[0] * kx, r + (look.low ? -0.035 : 0), P.at[2] * kz); pv.userData.py0 = pv.position.y;
+    const sp = new THREE.Group(), me = new THREE.Mesh(isPlayer ? P.g : P.mid, cmMat(D, "b")); me.scale.setScalar(kz); me.castShadow = true; sp.add(me); pv.add(sp); spins.push(sp);
+  });
+  ud.wheels = spins; ud.r = rr; ud.model = key; root.userData.piv = null;
 }
 function makeTorpedo() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -2192,7 +2264,7 @@ let seedCam = true, camYaw = 0, camFov = 60; const camPos = new THREE.Vector3(),
 const CAMN = ["Verfolger-Kamera", "Stossstangen-Kamera", "Weite Kamera", "Cockpit-Kamera"];
 function updateCamera(dt) {
   const o = playerObj, ud = o.userData, sp = P.v / car.vmax, ck = ud.cockpit, inCock = camMode === 3 && ck && (state === "run" || state === "count");
-  if (ck) { ck.g.visible = inCock; ud.uppers.forEach((m) => { m.visible = !inCock; }); }
+  if (ck) { ck.g.visible = inCock; ud.uppers.forEach((m) => { m.visible = !inCock; }); if (ud.cockOnly) ud.cockOnly.forEach((m) => { m.visible = inCock; }); }
   // weiche Gier-Nachführung: Kamera folgt dem Auto mit leichter Verzögerung, im Drift sieht man den Winkel
   let dy = o.rotation.y - camYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); camYaw += seedCam ? dy : dy * (1 - Math.exp(-dt * 4.5));
   const fw = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw));
@@ -2358,10 +2430,10 @@ function garage() {
     '<div class="gstat">' + bar("Spitze " + Math.round(st.vmax * 3.6) + " km/h", st.vmax * 3.6 / 420) + bar("Beschleunigung", st.acc / 30) + bar("Grip", (st.grip + st.down) / 1.6) + bar("Effizienz", 0.45 / st.use) + '</div>' +
     (base.legend ? '' : '<div class="gsw"><span>Lack</span>' + paintList(base.id).map((p, i) => '<button type="button" class="sw' + (u.paint.toLowerCase() === p.toLowerCase() ? ' on' : '') + '" data-paint="' + p + '" style="background:' + p + '" aria-label="' + (i ? 'Lack ' + p : 'Werkslack') + '"' + (i ? '' : ' title="Werkslack"') + '></button>').join("") + '</div>' +
     '<div class="gsw"><span>Felgen</span>' + RIMS.map((p) => '<button type="button" class="sw' + (u.rim === p ? ' on' : '') + '" data-rim="' + p + '" style="background:' + p + '" aria-label="Felgen ' + p + '"></button>').join("") + '</div>') + '</div>' +
-    '<div class="gparts">' + (base.fut ? '<p class="gtip">Konzeptauto: Leistung, Batterie, Leichtbau und Felgen lassen sich tunen, die Karosserie ist bereits ab Werk extrem.</p>' : '') + (base.legend ? '<p class="gtip">Die Legende fährt im Originalzustand – Tuning ist für moderne Autos.</p>' : '') + (base.legend ? [] : base.fut ? PARTS.filter((p) => ["motor", "batt", "light", "rimw"].includes(p.id)) : PARTS).map((p) => { const lvl = u[p.id] || 0, maxed = lvl >= p.max, price = maxed ? 0 : p.price[lvl]; return '<div class="gpart"><div><b>' + esc(p.id === "batt" && ENG[base.id] ? "Grösserer Tank" : p.name) + (p.max > 1 ? ' <i>Stufe ' + lvl + '/' + p.max + '</i>' : '') + '</b><small>' + esc(p.note) + '</small></div>' + '<span class="tb" style="display:flex;gap:6px;align-items:center;flex-shrink:0">' + (lvl ? '<button type="button" class="btn ghost sm" data-down="' + p.id + '">' + (p.max > 1 ? '−' : 'Ausbauen') + '</button>' : '') + (maxed ? '<span class="ok">Eingebaut</span>' : '<button type="button" class="btn sm" data-buy="' + p.id + '">' + (p.max > 1 ? (lvl ? '+ Stufe ' + (lvl + 1) : 'Einbauen') : 'Einbauen') + '</button>') + '</span>' + '</div>'; }).join("") +
+    '<div class="gparts">' + (base.fut ? '<p class="gtip">Konzeptauto: Leistung, Batterie, Leichtbau und Felgen lassen sich tunen, die Karosserie ist bereits ab Werk extrem.</p>' : '') + (base.legend ? '<p class="gtip">Die Legende fährt im Originalzustand – Tuning ist für moderne Autos.</p>' : '') + (base.legend ? [] : base.fut ? PARTS.filter((p) => ["motor", "batt", "light", "rimw"].includes(p.id)) : isModelCar(base) ? PARTS.filter((p) => ["motor", "batt", "light", "split", "low", "glow"].includes(p.id)) : PARTS).map((p) => { const lvl = u[p.id] || 0, maxed = lvl >= p.max, price = maxed ? 0 : p.price[lvl]; return '<div class="gpart"><div><b>' + esc(p.id === "batt" && ENG[base.id] ? "Grösserer Tank" : p.name) + (p.max > 1 ? ' <i>Stufe ' + lvl + '/' + p.max + '</i>' : '') + '</b><small>' + esc(p.note) + '</small></div>' + '<span class="tb" style="display:flex;gap:6px;align-items:center;flex-shrink:0">' + (lvl ? '<button type="button" class="btn ghost sm" data-down="' + p.id + '">' + (p.max > 1 ? '−' : 'Ausbauen') + '</button>' : '') + (maxed ? '<span class="ok">Eingebaut</span>' : '<button type="button" class="btn sm" data-buy="' + p.id + '">' + (p.max > 1 ? (lvl ? '+ Stufe ' + (lvl + 1) : 'Einbauen') : 'Einbauen') + '</button>') + '</span>' + '</div>'; }).join("") +
     (base.legend ? '' : '<button type="button" class="btn ghost sm" data-reset="1">Tuning zurücksetzen</button>') + '</div></div>' +
 
-    (base.real ? realCard(base.real) : '') + (base.legend ? legendCard(base.legend) : '');
+    (base.real ? realCard(base.real) : '') + (base.legend ? legendCard(base.legend) : '') + CM_CREDIT;
   const on = gEl.querySelector(".gcar.on"); if (on && on.parentNode.scrollWidth > on.parentNode.clientWidth + 4) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 8;
   gEl.querySelectorAll(".gtabs .on").forEach((t) => { const p = t.parentNode; if (p.scrollWidth > p.clientWidth + 4) p.scrollLeft = t.offsetLeft - p.offsetLeft - 8; });
 }
