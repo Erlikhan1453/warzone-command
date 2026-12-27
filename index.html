@@ -304,7 +304,7 @@ body.cine #zoomBar{display:none!important}
       <button class="chip" id="voiceBtn" type="button" aria-pressed="true">Funk an</button>
       <button class="chip" id="gfxBtn" type="button">Grafik: Hoch</button>
       <button class="chip" id="lookBtn" type="button">Look: Kino</button>
-      <button class="chip" id="tagBtn" type="button" aria-pressed="false">☾ Abend</button>
+      <button class="chip" id="tagBtn" type="button" aria-pressed="true">☀ Tag</button>
       <div class="chip" id="clock">00:00</div>
       <div class="chip" id="foes" aria-label="Gegner"></div>
       <button class="chip spw" id="natBtn" type="button" hidden aria-pressed="false">Technikwaffe</button>
@@ -347,7 +347,7 @@ body.cine #zoomBar{display:none!important}
           <button type="button" data-l="kino" aria-pressed="true">Kino (Regen, Spiegelungen, Lichter)</button><button type="button" data-l="alt" aria-pressed="false">Klassisch (wie bisher)</button>
         </div></div>
         <div><div class="lbl">Tageszeit</div><div class="seg" id="tagSeg">
-          <button type="button" data-t="tag" aria-pressed="false">☀ Immer Tag (hell und trocken)</button><button type="button" data-t="abend" aria-pressed="true">☾ Abendstimmung</button>
+          <button type="button" data-t="tag" aria-pressed="true">☀ Immer Tag (hell und trocken)</button><button type="button" data-t="abend" aria-pressed="false">☾ Abendstimmung</button>
         </div></div>
         <div class="host-only"><div class="lbl">Wetter und Nacht</div><div class="seg" id="wxSeg">
           <button type="button" data-w="off" aria-pressed="true">Aus (klare Sicht)</button><button type="button" data-w="on" aria-pressed="false">An</button>
@@ -670,7 +670,7 @@ const MAPS=[
   {id:'thurgau',name:'Nignax',desc:'Thurgau und Bodensee: Obersee, Untersee und Überlinger See, Rhein und Thur mit Brücken, 23 Städte von Frauenfeld bis Bregenz, Apfelbäume, Säntis im Schnee',w:320,h:240,water:'thurgau',layout:'thurgau',theme:'mixed',rocks:16,oreMul:1.5,oreRich:1.3,gemP:.45,oilMul:1.2,homeOre:2,big:true,neu:true},
 ];
 // weather (storms) and day/night: off by default, they made the game hard to read
-let TAG=false;try{TAG=localStorage.getItem('wzc-tag')==='tag'}catch(e){}
+let TAG=true;try{TAG=localStorage.getItem('wzc-tag2')!=='abend'}catch(e){}   // day is the default, evening is a choice
 let WX=false;try{WX=localStorage.getItem('wzc-wx')==='on'}catch(e){}
 const SNOW=()=>MAP&&MAP.theme==='snow';
 const THEME=()=>MAP&&MAP.theme||'desert';
@@ -2541,7 +2541,7 @@ function kinoApply(){const K=R.kino;if(!K)return;kGlass();const l=kLvl();
   if(R.bloom){R.bloom.strength=KINO?(TAG?.4:.62):.7;R.bloom.radius=KINO?.6:.45;R.bloom.threshold=TAG?1.6:KINO?1.02:.86}
   document.querySelectorAll('#lookSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='kino')===KINO));const b=$('#lookBtn');if(b)b.textContent='Look: '+(KINO?'Kino':'Klassisch')}
 function setLook(v){const ch=KINO!==v;KINO=v;if(ch)kRebuild();try{localStorage.setItem('wzc-look',v?'kino':'alt')}catch(e){}if(R)applyQuality();else kinoUi()}
-function setTag(v){TAG=v;try{localStorage.setItem('wzc-tag',v?'tag':'abend')}catch(e){}if(R)applyQuality();tagUi()}
+function setTag(v){TAG=v;try{localStorage.setItem('wzc-tag2',v?'tag':'abend')}catch(e){}if(R)applyQuality();tagUi()}
 function tagUi(){document.querySelectorAll('#tagSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.t==='tag')===TAG));const b=$('#tagBtn');b.textContent=TAG?'☀ Tag':'☾ Abend';b.setAttribute('aria-pressed',TAG)}
 // clear daylight for both looks, on every map, whatever the clock says; a sand or snow storm only hazes it
 function dayLight(sk){const sn=SNOW(),k=KINO,c=R.skyC.setRGB(.2,.29,.38);if(sk>.05)c.lerp(sn?SKY_BLIZ:SKY_STORM,sk*.6);R.scene.background.copy(c);R.scene.fog.color.copy(c);
