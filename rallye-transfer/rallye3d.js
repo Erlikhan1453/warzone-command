@@ -1612,7 +1612,9 @@ function makeCar(shapeId, look, isPlayer) {
    Liegen als cars/<name>.bin (Formen) + cars/<name>.webp (Oberfläche) neben diesem Skript. Bis sie geladen sind (oder falls das scheitert), fährt das eingebaute Auto. */
 const CMAP = { city: "hatch", suv: "suv", sedan: "c038", hyper: "c040", gtnord: "sport", saetta: "c039", kaze: "zxr", tempesta: "goblin", vortex: "c002", zenit: "c037" };
 const CM_BASE = (() => { try { const u = import.meta.url; if (/rallye-transfer\//.test(u)) return u.replace(/[^/]*$/, "") + "cars/"; } catch (e) {} return "https://cdn.jsdelivr.net/gh/erlikhan1453/warzone-command@eae7096c1af97fada1340fcd940f4e8f6dd8c297/rallye-transfer/cars/"; })();
-const CM = {}, CMQ = {};
+const CM = {}, CMQ = {}, CMPEND = []; // fertig geladene Modelle werden nie mitten in der Fahrt eingesetzt (das ruckelt), sondern im Menü
+function cmFlush() { if (state === "run" || state === "count" || !CMPEND.length) return; const L = CMPEND.splice(0); L.forEach((f) => f()); }
+setTimeout(() => { cmGet("hatch"); cmGet("suv"); }, 600);
 const CM_CREDIT = '<details class="gtip cmcred" style="margin-top:14px;font-size:12px"><summary>Quellen der 3D-Modelle</summary>Einige Autos nutzen frei lizenzierte 3D-Modelle (Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, für das Spiel verkleinert, umgefärbt und umbenannt): <a href="https://sketchfab.com/3d-models/13cc3ffc69964894a2bc94154aed687f" target="_blank" rel="noopener">Yukon Compact T2</a> von oakar258, <a href="https://sketchfab.com/3d-models/b8ea5f41413f4c9baba3cbd38bfbc899" target="_blank" rel="noopener">SUV</a> von ABBAS14, <a href="https://sketchfab.com/3d-models/8367a42e1e064740bcd4d17b37149e55" target="_blank" rel="noopener">ZX-R</a> von pablojcd, <a href="https://sketchfab.com/3d-models/389f9ebcaeb84cbfb020a88a25751edc" target="_blank" rel="noopener">Sport Car</a> von erdemdagdelen, <a href="https://sketchfab.com/3d-models/090898c41395478d9dc4dea261944581" target="_blank" rel="noopener">Concept Car 002</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0b4ca2a15ba7478db2a42ac9f0e687bf" target="_blank" rel="noopener">Concept Car 038</a> von unityfan777, <a href="https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79" target="_blank" rel="noopener">Concept Car 040</a> von unityfan777, <a href="https://sketchfab.com/3d-models/f17b9d37e0e34f15b4c2e417a98f5ed6" target="_blank" rel="noopener">Concept Car 039</a> von unityfan777, <a href="https://sketchfab.com/3d-models/646a3a31b0224379b6e767abc34d58dd" target="_blank" rel="noopener">Concept Car 037</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786" target="_blank" rel="noopener">Fictional supercar - V12 Goblin</a> von ollitei.</details>';
 function cmKey(shapeId, vid) { if (shapeId === "city") return "hatch"; if (shapeId === "suv") return "suv"; const d = vid && REALDIM[vid]; if (d) return shapeId === "erally" ? null : CMAP[d[3] === "hatch" ? "city" : d[3].startsWith("suv") ? "suv" : d[3] === "hyper" ? "hyper" : "sedan"]; return CMAP[shapeId] || null; }
 const isModelCar = (base) => !!(base && !base.legend && cmKey(base.shape || base.id, base.real ? base.vid : base.vid));
@@ -1653,7 +1655,7 @@ function cmMat(D, kind, paint) {
   return (cmMats[key] = m);
 }
 function applyModel(root, key, S, look, isPlayer, RS) {
-  const D = CM[key]; if (!D) { cmGet(key).then((d) => { if (d && !root.userData.cmDone) applyModel(root, key, S, look, isPlayer, RS); }); return; }
+  const D = CM[key]; if (!D) { cmGet(key).then((d) => { if (d && !root.userData.cmDone) CMPEND.push(() => applyModel(root, key, S, look, isPlayer, RS)); }); return; }
   if (root.userData.cmDone) return; root.userData.cmDone = key;
   const ud = root.userData, body = root.children[0], ck = ud.cockpit && ud.cockpit.g, bw = D.b[3] - D.b[0], bh = D.b[4] - D.b[1];
   const kz = S.L, kx = S.L * Math.max(0.9, Math.min(1.12, S.W / (bw * S.L))), ky = S.L * (RS ? Math.max(0.9, Math.min(1.1, S.H / (bh * S.L))) : 1);
@@ -2242,7 +2244,7 @@ function start() {
   if (state === "show") closeShow();
   { const w = panel.querySelector(".evb"); if (w) w.hidden = true; } if (EV) { if (EV.e.ty === "gp" && GPR && GPR.done) { GPR = { g: GPR.g, leg: 0, pts: [0, 0, 0, 0], tt: [0, 0, 0, 0], last: null, done: false }; EV.e = gpLeg(GPR); setStage(STG[EV.e.st]); } EV = evPrep(EV.e); evHits = 0; rivals.forEach((r, i) => { r.k = 0; if (EV.rvs && EV.rvs[i]) r.T = EV.rvs[i].T; }); }
   initSound(); if (AC && AC.state === "suspended") AC.resume();
-  rebuildPlayer(); resetRace(); panel.hidden = true; state = "count"; count = 3;
+  rebuildPlayer(); resetRace(); try { renderer.compile(scene, camera); } catch (e) {} panel.hidden = true; state = "count"; count = 3;
   stage.scrollIntoView({ block: "center", behavior: "smooth" }); cv.focus();
 }
 function finish(ok) {
@@ -2904,6 +2906,7 @@ stage.classList.add("r3d");
 let last = performance.now();
 function loop(now) {
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  cmFlush();
   if (paused) { requestAnimationFrame(loop); return; }
   perf(dt);
   if (state === "show") { showTick(dt); if (mus) musicTick(); draw(showScene, showCam); requestAnimationFrame(loop); return; }
