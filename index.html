@@ -2446,7 +2446,7 @@ function hAt(x,z){if(!HGT)return 0;x=clamp(x,0,MW);z=clamp(z,0,MH);const ix=Math
 const gY=(x,z)=>Math.max(hAt(x,z),-.16);
 // ---------- cinema look (wet ground, reflections, mist, light cones, rain, film grading); "Klassisch" switches all of it off ----------
 let KINO=true,MOD=true;try{const l=localStorage.getItem('wzc-look');KINO=l!=='alt';MOD=l!=='kino2'}catch(e){}   // Echt = KINO+MOD, Kino = KINO, Klassisch = neither
-const MODV='2';
+const MODV='3';
 // 0 = classic shaders, 1 = wet ground + mist + light cones, 2 = also live reflections
 const kLvl=()=>KINO?2-quality:0;
 const KU={kN:{value:null},kT:{value:0},kOn:{value:1},kWet:{value:1},kMist:{value:new THREE.Vector3()},kSky:{value:new THREE.Vector3()},kSkyH:{value:new THREE.Vector3()},kR:{value:null},kRM:{value:new THREE.Matrix4()},kRn:{value:0},kDay:{value:0},kPS:{value:0}};
@@ -2828,7 +2828,7 @@ function mParse(a,o,tex){const L=new DataView(a).getUint32(o,true),H=JSON.parse(
 const M_HAT={engineer:'#d8a21c',medic:'#e4e6e2',mech:'#d9641a',tinf:'#20242a',commando:'#15181a'};
 function mMat(n,t,band,kind){const T=TC[t],key='m3'+n+'|'+T.id+'|'+(band||'')+(kind||'');let m=MATS[key];if(m)return m;const P=MP[n],sol=n==='sold';
   m=MATS[key]=fogify(new THREE.MeshStandardMaterial({map:P.tex,roughness:sol?.92:.72,metalness:sol?0:.12}));m.userData.tp=1;m.userData.mod=1;m.userData.env=sol?.12:.4;dirtify(m);if(quality<2){m.envMap=kEnv();m.envMapIntensity=m.userData.env}
-  const main=new THREE.Color(T.main),hat=0,U={mT:{value:main},mK:{value:sol?(kind==='commando'?.14:.26):MTINT[n]??.36},mB:{value:new THREE.Vector2(...(band||[9,0]))},mH:{value:new THREE.Color(hat||'#000')},mG:{value:!sol?MGAIN[n]||1:kind==='commando'?.8:kind==='sniper'?1.5:2.1}},ob=m.onBeforeCompile,ck=m.customProgramCacheKey;
+  const main=new THREE.Color(T.main),hat=0,U={mT:{value:main},mK:{value:sol?(kind==='commando'?.14:.26):MTINT[n]??(n[1]==='_'?.07:.36)},mB:{value:new THREE.Vector2(...(band||[9,0]))},mH:{value:new THREE.Color(hat||'#000')},mG:{value:!sol?MGAIN[n]||1:kind==='commando'?.8:kind==='sniper'?1.5:2.1}},ob=m.onBeforeCompile,ck=m.customProgramCacheKey;
   m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,U);let v=sh.vertexShader,f=sh.fragmentShader,h='uniform vec3 mT,mH;uniform float mK,mG;uniform vec2 mB;varying float vOc;varying vec3 vON;\n';
     v='attribute float aOc;varying float vOc;varying vec3 vON;\n'+(v.indexOf('varying vec3 vOP;')<0?'varying vec3 vOP;\n':'')+v.replace('#include <begin_vertex>','#include <begin_vertex>\nvOc=aOc;vON=normal;'+(v.indexOf('varying vec3 vOP;')<0?'vOP=position;':''));if(f.indexOf('varying vec3 vOP;')<0)h+='varying vec3 vOP;\n';
     f=f.replace('#include <map_fragment>',`#include <map_fragment>
@@ -2837,7 +2837,7 @@ function mMat(n,t,band,kind){const T=TC[t],key='m3'+n+'|'+T.id+'|'+(band||'')+(k
       'float a=(1.-smoothstep(mB.y-.004,mB.y,abs(vOP.x-mB.x)))*smoothstep(.45,.7,vON.y);c=mix(c,mT*(.5+l*1.2),a*.92);'}diffuseColor.rgb=c*(1.-vOc*.8);}`);
     sh.vertexShader=v;sh.fragmentShader=h+f};
   m.customProgramCacheKey=()=>ck()+'m3'+(sol?hat?'h':'s':'');return m}
-const MTINT={uav:.2,frigate:.16,gunship:.16,sub:.12,boat:.12,quad:.2,hover:.2,dump:.12},MGAIN={sub:1.5,hyper:.42,scout:.6,buggy:.6,laser:.65,tank:.85,mlrs:.8,stealth:.85};
+const MTINT={uav:.2,frigate:.16,gunship:.16,sub:.12,boat:.12,quad:.2,hover:.2,dump:.12},MGAIN={b_fab:2,b_han:1.5,b_fa9:1.1,b_tnk:1.3,sub:1.5,hyper:.42,scout:.6,buggy:.6,laser:.65,tank:.85,mlrs:.8,stealth:.85};
 // b/t: model for hull and turret, y: height offset, kt: keep the built turret there, kp: keep these moving parts, st: stripe [centre,half width] on the hull
 const MMAP={tank:{b:'tank'},lasertank:{b:'laser'},railtank:{b:'laser',kt:[-.1,.27,0]},stealth:{b:'stealth'},donner:{b:'donner'},drache:{b:'drache'},titan:{b:'titan'},flametank:{b:'m84'},ttank:{b:'m84',kt:[-.02,.27,0]},
   ifv:{b:'ifv'},aa:{b:'btr',t:'aat',at:[-.05,.235,0]},arty:{b:'arty'},mlrs:{b:'mlrs',tilt:.16},hyper:{b:'hyper'},caesar:{b:'heavy',kt:[-.28,.2,0]},scout:{b:'scout',kt:[-.04,.33,0]},buggy:{b:'buggy',kt:[-.16,.27,0]},
@@ -2916,6 +2916,39 @@ const M_BAU=[[/^(concrete|tarmac|sandc|alpRock|relic)/,0,.62],[/^(corr|tentC|chu
 function mPaint(sh,m,key){if(!mOn('bau')||m.userData.mod)return;const q=M_BAU.find(q=>q[0].test(key));if(!q)return;sh.uniforms.mBT=MU.mBT;if(sh.vertexShader.indexOf('varying vec3 vOP;')<0){sh.vertexShader='varying vec3 vOP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');sh.fragmentShader='varying vec3 vOP;\n'+sh.fragmentShader}
   sh.fragmentShader='uniform sampler2D mBT;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   {vec3 on=abs(cross(dFdx(vOP),dFdy(vOP)));vec2 q=on.y>max(on.x,on.z)?vOP.xz:on.x>on.z?vOP.zy:vOP.xy;float d=texture2D(mBT,q*${q[2].toFixed(2)}).${'rgb'[q[1]]};diffuseColor.rgb*=mix(1.,d*d*4.,.85);}`)}
+
+// buildings: the ready-made model replaces the built one, base plate, flag, turning parts and lights stay
+// [model, part, x, y, z, scale x/y/z, turn, moving part]
+const PI2=Math.PI/2,BMAP={
+  barracks:[['b_han','b',.95,.15,.52,[1.62,1.75,1.55],0],['b_han','b',.95,.15,1.3,[1.62,1.75,1.55],0]],
+  factory:[['b_fab','b',1.5,.15,.86,[1.5,2.2,1.98],-PI2]],
+  power:[['b_fa9','t',.55,.15,.6,[3.1,4.4,3.1],0],['b_fa9','t',1.42,.15,1.42,[3.1,4.4,3.1],1],['b_fa9','b',1.45,.15,.42,[1.45,2.6,1.7],0],['b_fa9','b',.52,.15,1.62,[1.3,2.3,1.7],0]],
+  refinery:[['b_tnk','b',1.5,.15,.75,[2.75,2.9,2.8],0]],
+  silo:[['b_sil','b',.58,.15,.6,[.66,.47,.66],0],['b_sil','b',1.4,.15,1.35,[.66,.47,.66],1.2]],
+  derrick:[['b_pm0','b',1,.15,1,1.8,0],['b_pm0','t',1,.15,1,1.8,0,'pump']],
+  radar:[['b_rad','b',1,.15,1,[1.25,1,1.25],0],['b_rad','t',1,-.1,1,1.25,0,'spin']],
+  tower:[['b_twr','b',.5,0,.5,[.84,.72,.84],0]],
+  bunker:[['b_bun','b',.5,0,.5,[.92,.92,.92],0]],
+  turret:[['b_sen','b',.5,0,.5,1.05,0],['b_sen','t',.5,0,.5,1.05,0,'head']]};
+function bSwap(g,type,t){const S=BMAP[type],ud=g.userData;if(!S||!S.every(p=>mOn(p[0])))return g;const d=BDEF[type],small=d.w<2,L=R.mats,tm=teamMat(t);
+  const keep=new Set(small?[]:g.children.slice(0,14));for(const k of['flag','sel','dome'])if(ud[k])keep.add(ud[k]);for(const b of ud.blink||[])if(!small)keep.add(b);if(type==='tower'||type==='bunker')keep.add(ud.head);
+  for(const c of[...g.children])if(!keep.has(c)&&!(c.type==='Group'&&c===ud.flag))g.remove(c);if(small)delete ud.blink;delete ud.kW;
+  for(const[n,k,x,y,z,sc,ry,mv]of S){const e=MP[n].k[k],b=e.bb,q=mMesh(e,mMat(n,t,n==='b_han'?[-.31,.05]:n==='b_twr'||n==='b_bun'?[0,.12]:null)),s=typeof sc==='number'?[sc,sc,sc]:sc,own=mv||n==='b_fa9'?[0,0,0]:null;q.scale.set(...s);q.rotation.y=ry;q.userData.mv=mv;
+    if(mv){const h=new THREE.Group();h.position.set(x+(mv==='pump'?e.at[0]*s[0]:0),y+e.at[1]*s[1],z);h.add(q);g.add(h);ud[mv]=h}else{q.position.set(x,y,z);g.add(q)}}
+  // team marks and yard details
+  const bar=(w,h,D,x,y,z)=>addM(g,box(w,h,D),tm,x,y,z,false);
+  if(type==='factory'){addM(g,box(1.16,.62,.05),L.hazard,1.5,.46,1.62,false);addM(g,box(1.02,.54,.05),L.dark,1.5,.43,1.635,false);bar(.5,.12,.05,.55,.62,1.61);bar(.5,.12,.05,2.45,.62,1.61);barrel(g,L.olive,k=>L[k],2.75,.15,1.78);crate(g,L.crateW||L.sandbag,k=>L[k],.3,.15,1.76,.16,.3)}
+  else if(type==='barracks'){sandbags(g,1.0,1.82,1.2,0,L.sandbag);for(const z of[.52,1.3]){addM(g,box(.03,.3,.2),L.dark,1.775,.3,z,false);bar(.03,.06,.3,1.78,.49,z)}addM(g,cyl(.02,.02,1.35,6),L.steel,1.85,.82,.15)}
+  else if(type==='power'){bar(.7,.07,.05,1.45,.3,.68);}
+  else if(type==='refinery'){addM(g,box(1.5,.03,.32),L.hazard,1.6,.17,1.82,false);addM(g,box(1.0,.05,.3),L.dark,2.6,.42,1.62).rotation.z=-.3;bar(1.1,.1,.05,.75,.3,1.45);barrel(g,L.red,k=>L[k],.3,.15,1.75);barrel(g,L.olive,k=>L[k],.42,.15,1.68)}
+  else if(type==='silo'){for(const[x,z]of[[.58,.6],[1.4,1.35]])addM(g,cyl(.335,.335,.09,20),tm,x,1.45,z,false);crate(g,L.crateW||L.sandbag,k=>L[k],1.6,.15,.4,.2,.3)}
+  else if(type==='derrick'){bar(.8,.05,.05,1.1,.24,1.42);addM(g,cyl(.26,.26,.5,16),L.panel,.4,.4,.42);addM(g,cyl(.27,.27,.07,16),tm,.4,.5,.42,false);barrel(g,L.olive,k=>L[k],1.7,.15,.4)}
+  else if(type==='radar'){bar(1.3,.08,.05,1,.3,1.66);crate(g,L.crateW||L.sandbag,k=>L[k],.4,.15,.4,.18,.2)}
+  else if(type==='bunker'){sandbags(g,.5,.95,.8,0,L.sandbag);ud.head.position.y=.36}
+  else if(type==='turret'){for(const[a,b,r]of[[.5,.06,0],[.5,.94,0],[.06,.5,PI2],[.94,.5,PI2]])sandbags(g,a,b,.8,r,L.sandbag);bar(.0,.0,.0,.5,.05,.5)}
+  else if(type==='tower'){ud.head.position.y=1.36;bar(.5,.06,.04,.5,1.2,.92)}
+  return g}
+function makeBuilding(type,team,over){const g=makeBuilding0(type,team,over);return over||!KINO||!MOD?g:bSwap(g,type,team)}
 const FOGU={fogTex:{value:null},fogSize:{value:null},detail:{value:null}};
 function fogify(m,detail){
   m.onBeforeCompile=sh=>{
@@ -3513,7 +3546,7 @@ function natUnit(type,team){const Mt=R.mats,box=vbox,tm=teamMat(team),tg=teamGlo
     antenna(turret,-.12,.3,.08,.28,tg)}
   g.userData.turret=turret;if(turret)g.userData.tx0=turret.position.x;
   const sel=new THREE.Mesh(R.selGeo,R.selMat);sel.position.y=.03;sel.visible=false;g.add(sel);g.userData.sel=sel;return fin(g)}
-function makeBuilding(type,team,over){
+function makeBuilding0(type,team,over){
   {const D=BDEF[type];if(D&&D.model){const g=makeBuilding(D.model,team,over);if(!over){protoLook(g);protoGlow(g.userData.head||g,g.userData.head?0:D.w/2,g.userData.head?.16:1.1,0,2)}return g}}
   const g=new THREE.Group(),Mt=R.mats,d=BDEF[type],W=d.w,D=d.h,tm=over||teamMat(team),td=over||teamDark(team),tg=over||teamGlow(team);
   const mm=k=>over||Mt[k];
