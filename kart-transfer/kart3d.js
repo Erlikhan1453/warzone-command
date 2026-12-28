@@ -1275,18 +1275,26 @@ addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
   if (box) { box.addEventListener("pointerdown", (e) => { e.preventDefault(); id = e.pointerId; try { box.setPointerCapture(id); } catch (er) {} at(e); });
     box.addEventListener("pointermove", (e) => { if (e.pointerId === id) at(e); });
     for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) box.addEventListener(t, (e) => { if (e.pointerId === id) { id = null; set(0, 0); } }); } }
-for (const [k, i, n] of [["drift", "↯", "Drift"], ["item", "?", "Item"], ["super", "★", "Super"], ["brake", "■", "Bremse"]]) { const b = document.querySelector('[data-t="' + k + '"]'); if (b) b.innerHTML = "<i>" + i + "</i><small>" + n + "</small>"; }
+for (const [k, i, n] of [["drift", "↯", "Drift"], ["item", "?", "Item"], ["super", "★", "Super"], ["brake", "■", "Bremse"], ["gas", "▲", "Gas"]]) { const b = document.querySelector('[data-t="' + k + '"]'); if (b) b.innerHTML = "<i>" + i + "</i><small>" + n + "</small>"; }
 document.querySelectorAll("[data-t]").forEach((b) => {
-  const k = b.getAttribute("data-t"); if (k === "l" || k === "r") return;
+  const k = b.getAttribute("data-t"); if (k === "l" || k === "r" || k === "gas" || k === "drift") return;
   b.addEventListener("pointerdown", () => b.classList.add("an")); for (const t of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(t, () => b.classList.remove("an"));
   const on = (e) => { e.preventDefault(); if (k === "item") press.item = true; else if (k === "super") press.sup = true; else touch[k] = 1; }, off = (e) => { e.preventDefault(); if (k in touch) touch[k] = 0; };
   b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
 });
+{ const G = document.querySelector('[data-t="gas"]'), D = document.querySelector('[data-t="drift"]'), F = new Map(); // Finger auf Gas oder Drift
+  const upd = () => { const v = [...F.values()], d = v.includes("drift"), g = v.length > 0; if (touch.gas && !g) touch.gasT = performance.now(); touch.drift = d ? 1 : 0; touch.gas = g ? 1 : 0; G.classList.toggle("an", g); D.classList.toggle("an", d); };
+  const dist = (b, e) => { const r = b.getBoundingClientRect(); return Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); };
+  const at = (e) => { const g = dist(G, e), d = dist(D, e); if (g !== d) F.set(e.pointerId, g < d ? "gas" : "drift"); upd(); };
+  if (G && D) for (const b of [G, D]) { b.addEventListener("pointerdown", (e) => { e.preventDefault(); F.set(e.pointerId, b === G ? "gas" : "drift"); try { b.setPointerCapture(e.pointerId); } catch (er) {} upd(); });
+    b.addEventListener("pointermove", (e) => { if (F.has(e.pointerId)) at(e); });
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(t, (e) => { if (F.delete(e.pointerId)) upd(); }); } }
+const gasOn = () => touch.gas || performance.now() - (touch.gasT || -1e9) < 300; // kurz umgreifen für Item oder Super kostet kein Tempo
 function playerInput() {
   if (autoMe) return aiInput(me);
   const steer = (keys.ArrowRight || keys.KeyD || touch.r ? 1 : 0) - (keys.ArrowLeft || keys.KeyA || touch.l ? 1 : 0);
   const brk = !!(keys.ArrowDown || keys.KeyS || touch.brake);
-  const thr = !brk && !!(keys.ArrowUp || keys.KeyW || touch.gas || coarse);
+  const thr = !brk && !!(keys.ArrowUp || keys.KeyW || gasOn());
   return { steer, thr, brk, drift: !!(keys.ShiftLeft || keys.ShiftRight || keys.KeyX || touch.drift) };
 }
 
@@ -1475,7 +1483,7 @@ function motRate(K, r) { // Drehzahl: ein Gang zieht hoch, dann wird geschaltet
 function motSet(v, r, own, dt, now) {
   const K = MOT[v.kind], acc = (r.v - (r.motPv === undefined ? r.v : r.motPv)) / Math.max(dt, 0.008); r.motPv = r.v;
   const full = r.boost > 0 || r.supT > 0; let load = full ? 1 : clamp(0.55 + acc * 0.08, 0.15, 1), rate = motRate(K, r);
-  if (state === "count") { load = own && (keys.ArrowUp || keys.KeyW || touch.gas || touch.drift) ? 1 : 0.2; rate = K.lo * (load === 1 ? 1.7 : 1); }
+  if (state === "count") { load = own && (keys.ArrowUp || keys.KeyW || touch.gas) ? 1 : 0.2; rate = K.lo * (load === 1 ? 1.7 : 1); }
   if (r.air) rate *= 1.1; if (full) rate *= 1.15; if (r.spin > 0) { rate = K.lo; load = 0.15; }
   r.motL = (r.motL === undefined ? load : r.motL + (load - r.motL) * Math.min(1, dt * 7)); r.shiftT = Math.max(0, (r.shiftT || 0) - dt);
   let vol = MOTV * K.lv * (0.3 + 0.7 * r.motL) * (r.shiftT > 0 ? 0.45 : 1) * (full ? 1.25 : 1);
@@ -1793,9 +1801,10 @@ const hudEl = $("hud");
     "@media (orientation:portrait){.padin .pad{align-items:flex-end;padding-bottom:max(12px,env(safe-area-inset-bottom))}.padin .pad>div:last-child{flex-wrap:wrap;justify-content:flex-end;width:182px;gap:8px}.padin .pad>div:last-child button{width:54px;height:54px}.padin .pad>div:first-child button{width:66px;height:66px}.padin .pad>div:last-child button.gas{width:82px;height:62px}}" +
     ".padin{background:#0b1118}.padin .pad{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}" +
     ".padin .pad button{pointer-events:auto;opacity:.8;width:58px;height:54px;border-radius:16px}.padin .pad>div:first-child button{width:72px;height:64px}.padin:not(.racing) .pad{display:none}" +
-    ".padin #h-pos{bottom:auto;top:26%;right:64px}.padin #h-kmh{display:none}.padin.racing .tools{top:24%;bottom:auto;left:auto;right:8px;transform:none;flex-direction:column}.padin.racing .tools button{width:32px;height:32px;font-size:15px}.pad .gas{display:none}.pad button i{display:block;font-style:normal;line-height:1.1}.pad button small{display:block;font:800 10px/1.1 system-ui,sans-serif}.pad .it.bereit{background:#fff}.pad button.an{transform:scale(.94);filter:brightness(1.25)}.pad button.bereit{opacity:1!important;box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,210,63,.9);animation:kber .7s infinite alternate}@keyframes kber{to{box-shadow:0 0 0 3px #fff,0 0 6px 1px rgba(255,210,63,.5)}}" +
+    ".padin #h-pos{bottom:auto;top:26%;right:64px}.padin #h-kmh{display:none}.padin.racing .tools{top:24%;bottom:auto;left:auto;right:8px;transform:none;flex-direction:column}.padin.racing .tools button{width:32px;height:32px;font-size:15px}.pad button i{display:block;font-style:normal;line-height:1.1}.pad button small{display:block;font:800 10px/1.1 system-ui,sans-serif}.pad .it.bereit{background:#fff}.pad button.an{transform:scale(.94);filter:brightness(1.25)}.pad button.bereit{opacity:1!important;box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,210,63,.9);animation:kber .7s infinite alternate}@keyframes kber{to{box-shadow:0 0 0 3px #fff,0 0 6px 1px rgba(255,210,63,.5)}}" +
     ".pad>div:last-child .it{order:1}.pad>div:last-child .su{order:2}.pad>div:last-child [data-t=brake]{order:0}.pad>div:last-child .dr{order:3}.padin .pad{align-items:flex-end}.padin .pad>div:last-child .dr{width:86px;height:64px}.padin.racing .tools button{width:38px;height:38px}" +
-    "@media (orientation:portrait){.stage.kfull.racing .kpz{left:auto;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 84px)}.padin .pad>div:last-child{width:154px}.padin .pad>div:last-child .it{order:0}.padin .pad>div:last-child .su{order:1}.padin .pad>div:last-child [data-t=brake]{order:2;width:58px;height:66px}.padin .pad>div:last-child .it,.padin .pad>div:last-child .su{width:72px;height:60px}.padin .pad>div:last-child .dr{width:86px;height:66px}}";
+    "@media (orientation:portrait){.stage.kfull.racing .kpz{left:auto;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 84px)}.padin .pad>div:last-child{width:154px}.padin .pad>div:last-child .it{order:0}.padin .pad>div:last-child .su{order:1}.padin .pad>div:last-child [data-t=brake]{order:2;width:58px;height:66px}.padin .pad>div:last-child .it,.padin .pad>div:last-child .su{width:72px;height:60px}.padin .pad>div:last-child .dr{width:86px;height:66px}.padin .pad>div:last-child button.gas{order:4;width:152px;height:70px}}" +
+    ".pad .gas{order:4}@media (orientation:landscape){.padin .pad>div:last-child button.gas{width:92px;height:76px}}";
   document.head.appendChild(st);
 })();
 const speedCv = document.createElement("canvas"); speedCv.id = "h-speed"; if (hudEl) hudEl.insertBefore(speedCv, hudEl.firstChild);
@@ -1827,6 +1836,7 @@ function drawMap() {
 let rankKey = "";
 function hudTick(now) {
   if (coarse && me) { const it = me.roul > 0 ? "🎲" : me.item ? ITEM[me.item].i : "?"; if (hudTick.it !== it) { hudTick.it = it; const e = document.querySelector('[data-t="item"] i'); if (e) e.textContent = it; }
+    const wg = (state === "count" || state === "run") && !touch.gas && me.v < 4; if (hudTick.wg !== wg) { hudTick.wg = wg; const e = document.querySelector('[data-t="gas"]'); if (e) e.classList.toggle("bereit", wg); }
     const rd = (me.item && !(me.roul > 0) ? 1 : 0) + (me.sup >= 100 ? 2 : 0); if (hudTick.rd !== rd) { hudTick.rd = rd; const a = document.querySelector('[data-t="item"]'), s = document.querySelector('[data-t="super"]'); if (a) a.classList.toggle("bereit", !!(rd & 1)); if (s) s.classList.toggle("bereit", !!(rd & 2)); } }
   if (!H.pos) return;
   hudEl.classList.toggle("off", state === "menu" || state === "end");
@@ -2421,7 +2431,7 @@ function simStep(dt, now) {
   if (state === "count") {
     count -= dt; const c = Math.ceil(count);
     if (c < lastBeep && c >= 1 && c <= 3) { lastBeep = c; sfx("beep"); }
-    const thr = coarse ? touch.drift || touch.gas || keys.ArrowUp || keys.KeyW : playerInput().thr; if (count < 1.1 && count > 0.35 && thr) me.startBoost += dt; else if (count >= 1.1 && thr) me.startBoost = -1;
+    const thr = touch.gas || playerInput().thr; if (count < 1.1 && count > 0.35 && thr) me.startBoost += dt; else if (count >= 1.1 && thr) me.startBoost = -1;
     if (count <= 0) { state = "run"; raceT = 0; sfx("go"); voice(me.ch, "go", true); if (me.startBoost > 0.15) { me.boost = 0.9; say("Raketenstart! 🚀"); } racers.forEach((r) => { if (!r.isMe && rnd() < 0.5) r.boost = 0.6; }); }
   }
   if (state === "run" || state === "fin") {
