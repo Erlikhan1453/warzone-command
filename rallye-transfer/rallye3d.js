@@ -25,7 +25,7 @@ const CARS = [
   { id: "blade", hide: 1, shape: "blade", fut: 1, name: "Volta Blade", note: "Keil-Hypercar mit Leuchtlinien", price: 3500, vmax: 100, acc: 14.5, use: 0.95, grip: 1.25 },
   { id: "proto", hide: 1, shape: "proto", fut: 1, name: "Volta LMP-E", note: "Langstrecken-Prototyp mit Haifischflosse", price: 3000, vmax: 94, acc: 13, use: 0.85, grip: 1.35 },
   { id: "retro", hide: 1, shape: "retro", own: 1, name: "Volta Retro 85", note: "Kultauto im Achtziger-Stil, elektrisch, mit Neon-Look", price: 1500, vmax: 62, acc: 8.5, use: 0.7, grip: 1.02 },
-  { id: "gravel", hide: 1, shape: "gravel", own: 1, name: "Volta Gravel X", note: "Höhergelegter Elektro-Rallye-Raid: Dachträger, Reserverad, lange Federwege", price: 1400, vmax: 52.8, acc: 8.6, use: 0.84, grip: 1.12 },
+  { id: "gravel", hide: 1, shape: "gravel", own: 1, name: "Volta Gravel X", note: "Höhergelegtes Elektro-Raid-Auto: Dachträger, Reserverad, lange Federwege", price: 1400, vmax: 52.8, acc: 8.6, use: 0.84, grip: 1.12 },
   { id: "kamm", hide: 1, shape: "kamm", own: 1, name: "Volta Kamm GT", note: "Lange Haube, Fliessheck mit Abrisskante und Lamellen, Lichtband vorn und hinten", price: 2600, vmax: 86, acc: 12.2, use: 0.8, grip: 1.24 },
   { id: "velo", hide: 1, shape: "velo", own: 1, name: "Volta Velocity S", note: "Hyper-Limousine mit vier Türen und aktivem Heckspoiler", price: 3200, vmax: 97, acc: 15, use: 0.9, grip: 1.22 },
   /* Rallye-Ikonen, Supersportwagen, Hypercars: eigene seriennahe Entwürfe, erfundene Marken, Elektroantrieb */
@@ -36,13 +36,13 @@ const CARS = [
   { id: "s-gtnord", shape: "gtnord", grp: "super", paint: "#3c5546", name: "Vestra GT Nord", note: "Langer Gran Turismo mit Powerdome und Heckantrieb – schnell, aber ehrlich", price: 2800, vmax: 87, acc: 11.8, use: 0.82, grip: 1.19 },
   { id: "s-kaze", shape: "kaze", grp: "super", paint: "#c9ced4", name: "Ishida Kaze GT", note: "Präziser Supersportler mit fliegenden C-Säulen und Torque-Vectoring-Allrad", price: 3200, vmax: 86, acc: 12.4, use: 0.8, grip: 1.25 },
   { id: "h-vortex", shape: "vortex", grp: "hyper", paint: "#16181b", name: "Brannvik Vortex", note: "Hypercar mit vier Motoren, Dach-Lufteinlass und Schwanenhals-Flügel – über 400 km/h", price: 5200, vmax: 114, acc: 17, use: 1.05, grip: 1.3, down: 0.12 },
-  { id: "h-zenit", shape: "zenit", grp: "hyper", paint: "#263650", name: "Vestra Zenit", note: "Eleganter Elektro-Hypercar, aktive Aerodynamik, 1,9 s auf 100", price: 4800, vmax: 109, acc: 16, use: 0.95, grip: 1.28, down: 0.08 },
+  { id: "h-zenit", shape: "zenit", grp: "hyper", paint: "#263650", name: "Vestra Zenit", note: "Elegantes Elektro-Hypercar, aktive Aerodynamik, 1,9 s auf 100", price: 4800, vmax: 109, acc: 16, use: 0.95, grip: 1.28, down: 0.08 },
   { id: "h-tempesta", shape: "tempesta", grp: "hyper", paint: "#FF6FB5", name: "Cordano Tempesta", note: "Rennstrecken-Hypercar mit Haifischflosse und riesigem Flügel – Abtrieb ohne Ende", price: 6000, vmax: 99, acc: 16.5, use: 1.0, grip: 1.36, down: 0.3 },
   // Fünf Hypercars nach den Gestaltungsmerkmalen bekannter Vorbilder (Proportionen, Lichter, Aero) – Namen und Details erfunden, keine Logos
   { id: "h-nova", shape: "nova", grp: "hyper", paint: "#2f5f8f", name: "Adrion Nova R", note: "Elektro-Hypercar mit vier Motoren, schmalen Lichtfugen, Luftkanälen hinter den Türen und Aktivflügel – 1,85 s auf 100", price: 0, vmax: 114, acc: 17.5, use: 0.95, grip: 1.3, down: 0.09 },
-  { id: "h-venturi", shape: "venturi", grp: "hyper", paint: "#f0b90b", name: "Aurel Venturi E", note: "Extrem flacher Elektro-Hypercar: Luft strömt durch zwei Tunnel in den hinteren Kotflügeln, die Rücklichter leuchten als Ringe darin", price: 0, vmax: 97, acc: 16.8, use: 0.9, grip: 1.33, down: 0.16 },
+  { id: "h-venturi", shape: "venturi", grp: "hyper", paint: "#f0b90b", name: "Aurel Venturi E", note: "Extrem flaches Elektro-Hypercar: Luft strömt durch zwei Tunnel in den hinteren Kotflügeln, die Rücklichter leuchten als Ringe darin", price: 0, vmax: 97, acc: 16.8, use: 0.9, grip: 1.33, down: 0.16 },
   { id: "h-arco", shape: "arco", grp: "hyper", paint: "#1f3a93", name: "Montaro Arco 16", note: "Luxus-Hypercar mit Hufeisen-Kühlergrill, je vier LED-Augen, verchromtem C-Bogen an der Flanke und Dachfinne – über 420 km/h", price: 0, vmax: 117, acc: 15.5, use: 1.1, grip: 1.25, down: 0.06 },
-  { id: "h-jarl", shape: "jarl", grp: "hyper", paint: "#eceff1", name: "Skarn Jarl R", note: "Nordischer Rennstrecken-Hypercar mit Bumerang-Flügel an oben angesetzten Schwanenhälsen, Kotflügel-Kiemen und Riesendiffusor", price: 0, vmax: 120, acc: 16, use: 1.05, grip: 1.34, down: 0.25 },
+  { id: "h-jarl", shape: "jarl", grp: "hyper", paint: "#eceff1", name: "Skarn Jarl R", note: "Nordisches Rennstrecken-Hypercar mit Bumerang-Flügel an oben angesetzten Schwanenhälsen, Kotflügel-Kiemen und Riesendiffusor", price: 0, vmax: 120, acc: 16, use: 1.05, grip: 1.34, down: 0.25 },
   { id: "h-freccia", shape: "freccia", grp: "hyper", paint: "#46525e", name: "Orsan Freccia", note: "Tropfenförmiger Langheck-Hyper-GT mit Mittelsitz-Haube, abgedeckten Rädern und biegsamen Heckklappen – über 400 km/h und sehr sparsam", price: 0, vmax: 112, acc: 15, use: 0.8, grip: 1.2, down: 0.03 }
 ];
 const PARTS = [
@@ -1369,7 +1369,7 @@ function carKit(id, body, S, paint, uppers, tail, look) {
     for (const s of [-1, 1]) { const x = s * Math.min(S.W * 0.4, effHalf(-hL + 0.3, S.b - 0.14) * 0.92); box(0.03, 0.14, 0.04, tailM, x, S.b - 0.14, rearZ(x, S.b - 0.14) - 0.01); }
     tailBar(S.b - 0.07, S.W * 0.7, 0.025);
   }
-  if (id === "zenit") { // Aerodynamischer Elektro-Hypercar: Haubenkanal, Strebepfeiler, Aktivspoiler
+  if (id === "zenit") { // Aerodynamisches Elektro-Hypercar: Haubenkanal, Strebepfeiler, Aktivspoiler
     box(0.5, 0.03, 0.4, glossBlack, 0, hood(hL - 0.55) + 0.006, hL - 0.55, 0.12); box(0.46, 0.04, 0.02, grilleMat, 0, hood(hL - 0.75) + 0.02, hL - 0.75);
     ledBar(hood(hL - 0.04) - 0.1, S.W * 0.7, hL + 0.005);
     for (const s of [-1, 1]) { beam(s * S.W * S.roofW * 0.43, S.b + 0.01, D.xb - 0.25, S.H - 0.03, D.xrt + 0.12, 0.04, 0.06); box(0.06, 0.07, S.L * 0.42, carbonMat, s * (S.W / 2 * 0.95 + 0.03), S.c + 0.04, 0); }
@@ -1662,7 +1662,7 @@ setTimeout(() => { cmGet("hatch"); cmGet("suv"); }, 600);
     put(detTex, (g, w, h) => tile(g, im.grass, w, h, w, h)); put(rockTex, (g, w, h) => tile(g, im.rock, w, h, w, h));
   } catch (e) { console.warn("[Rallye] Fotos", e && e.message); } })).catch((e) => console.warn("[Rallye] Fotos nicht geladen", e && e.message));
 })();
-const CM_CREDIT = '<details class="gtip cmcred" style="margin-top:14px;font-size:12px"><summary>Quellen der 3D-Modelle</summary>Einige Autos nutzen frei lizenzierte 3D-Modelle (Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, für das Spiel verkleinert, umgefärbt und umbenannt): <a href="https://sketchfab.com/3d-models/13cc3ffc69964894a2bc94154aed687f" target="_blank" rel="noopener">Yukon Compact T2</a> von oakar258, <a href="https://sketchfab.com/3d-models/b8ea5f41413f4c9baba3cbd38bfbc899" target="_blank" rel="noopener">SUV</a> von ABBAS14, <a href="https://sketchfab.com/3d-models/8367a42e1e064740bcd4d17b37149e55" target="_blank" rel="noopener">ZX-R</a> von pablojcd, <a href="https://sketchfab.com/3d-models/389f9ebcaeb84cbfb020a88a25751edc" target="_blank" rel="noopener">Sport Car</a> von erdemdagdelen, <a href="https://sketchfab.com/3d-models/090898c41395478d9dc4dea261944581" target="_blank" rel="noopener">Concept Car 002</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0b4ca2a15ba7478db2a42ac9f0e687bf" target="_blank" rel="noopener">Concept Car 038</a> von unityfan777, <a href="https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79" target="_blank" rel="noopener">Concept Car 040</a> von unityfan777, <a href="https://sketchfab.com/3d-models/f17b9d37e0e34f15b4c2e417a98f5ed6" target="_blank" rel="noopener">Concept Car 039</a> von unityfan777, <a href="https://sketchfab.com/3d-models/646a3a31b0224379b6e767abc34d58dd" target="_blank" rel="noopener">Concept Car 037</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786" target="_blank" rel="noopener">Fictional supercar - V12 Goblin</a> von ollitei. Oberflächen (Asphalt, Kies, Mauer, Gras, Fels): Fotos von <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0.</details>';
+const CM_CREDIT = '<details class="gtip cmcred" style="margin-top:14px;font-size:12px"><summary>Quellen der 3D-Modelle und Fotos</summary>Einige Autos nutzen frei lizenzierte 3D-Modelle (Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, für das Spiel verkleinert, umgefärbt und umbenannt): <a href="https://sketchfab.com/3d-models/13cc3ffc69964894a2bc94154aed687f" target="_blank" rel="noopener">Yukon Compact T2</a> von oakar258, <a href="https://sketchfab.com/3d-models/b8ea5f41413f4c9baba3cbd38bfbc899" target="_blank" rel="noopener">SUV</a> von ABBAS14, <a href="https://sketchfab.com/3d-models/8367a42e1e064740bcd4d17b37149e55" target="_blank" rel="noopener">ZX-R</a> von pablojcd, <a href="https://sketchfab.com/3d-models/389f9ebcaeb84cbfb020a88a25751edc" target="_blank" rel="noopener">Sport Car</a> von erdemdagdelen, <a href="https://sketchfab.com/3d-models/090898c41395478d9dc4dea261944581" target="_blank" rel="noopener">Concept Car 002</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0b4ca2a15ba7478db2a42ac9f0e687bf" target="_blank" rel="noopener">Concept Car 038</a> von unityfan777, <a href="https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79" target="_blank" rel="noopener">Concept Car 040</a> von unityfan777, <a href="https://sketchfab.com/3d-models/f17b9d37e0e34f15b4c2e417a98f5ed6" target="_blank" rel="noopener">Concept Car 039</a> von unityfan777, <a href="https://sketchfab.com/3d-models/646a3a31b0224379b6e767abc34d58dd" target="_blank" rel="noopener">Concept Car 037</a> von unityfan777, <a href="https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786" target="_blank" rel="noopener">Fictional supercar - V12 Goblin</a> von ollitei. Oberflächen (Asphalt, Kies, Mauer, Gras, Fels): Fotos von <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0.</details>';
 function cmKey(shapeId, vid) { if (shapeId === "city") return "hatch"; if (shapeId === "suv") return "suv"; const d = vid && REALDIM[vid]; if (d) return shapeId === "erally" ? null : CMAP[d[3] === "hatch" ? "city" : d[3].startsWith("suv") ? "suv" : d[3] === "hyper" ? "hyper" : "sedan"]; return CMAP[shapeId] || null; }
 const isModelCar = (base) => !!(base && !base.legend && cmKey(base.shape || base.id, base.real ? base.vid : base.vid));
 function cmParse(a, tex) {
@@ -2682,6 +2682,7 @@ const GPS = [
   { id: "gp2", n: "Pass-Meisterschaft", lv: "Profi", ref: "s-gtnord", st: ["kehren", "tal", "gipfel", "pass"], pace: [1.12, 1.06, 1.02], prize: [1800, 1000, 600], tier: 2 },
   { id: "gp3", n: "Hypercar-Grand-Prix", lv: "Meister", ref: "h-vortex", st: ["gipfel", "kehren", "tal", "pass"], pace: [1.08, 1.035, 1.0], prize: [3500, 1800, 1000], tier: 3 }
 ];
+const nameList = (L) => { L = L.map((n, i) => i ? n.replace(/^Die /, "die ") : n); return L.length > 1 ? L.slice(0, -1).join(", ") + " und " + L[L.length - 1] : L.join(""); }; // A, B und die C
 const GP_RIV = [["Lia Brunner", "#3d7bd9"], ["Marco Steiner", "#e2483d"], ["Die Bergkönigin", "#f2b33d"]];
 const GP_PTS = [10, 6, 4, 2], GP_D = [0.55, 2.95, 1.75];
 const RANKS = [[0, "Rookie"], [300, "Clubfahrer"], [800, "Regionalfahrer"], [1600, "Pass-Profi"], [2800, "Werksfahrer"], [4500, "Bergkönig"], [7000, "Alpen-Legende"]];
@@ -2714,9 +2715,9 @@ function evPrep(e) {
   return x;
 }
 function goalText(x) {
-  if (x.e.ty === "eco") return "🥇 ≥ " + x.eco[0] + " % · 🥈 ≥ " + x.eco[1] + " % · 🥉 ≥ " + x.eco[2] + " % Restakku · Limit " + fmt(x.lim);
+  if (x.e.ty === "eco") return "🥇 ≥ " + x.eco[0] + " % · 🥈 ≥ " + x.eco[1] + " % · 🥉 ≥ " + x.eco[2] + (car.eng ? " % im Tank" : " % Restakku") + " · Limit " + fmt(x.lim);
   if (x.e.ty === "duell") return "Rivale " + fmt(x.rvT) + " · 🥇 Sieg · 🥈 bis +" + (x.tg[1] - x.rvT).toFixed(1).replace(".", ",") + " s · 🥉 bis +" + (x.tg[2] - x.rvT).toFixed(1).replace(".", ",") + " s";
-  if (x.e.ty === "gp") return "Gegen " + x.rvs.map((r) => r.n).join(", ");
+  if (x.e.ty === "gp") return "Gegen " + nameList(x.rvs.map((r) => r.n));
   return "🥇 " + fmt(x.tg[0]) + " · 🥈 " + fmt(x.tg[1]) + " · 🥉 " + fmt(x.tg[2]) + (x.e.ty === "bolts" ? " · alle " + x.nb + " Blitze" : "");
 }
 // Tageschallenge: jeden Tag eine neue, für alle gleich (aus dem Datum erzeugt)
@@ -2766,7 +2767,7 @@ function gpFinish(ok) {
   const R = GPR, x = EV, g = R.g, k = K(), last = R.leg === g.st.length - 1;
   const times = [ok ? t : 1e9, ...x.rvs.map((r) => r.T)], order = [0, 1, 2, 3].sort((a, b) => times[a] - times[b]), place = order.indexOf(0);
   R.last = { order, times };
-  const legLine = (ok ? "Platz " + (place + 1) + " in " + fmt(t) : "Batterie leer – keine Punkte") + " · Sieger der Etappe: " + (order[0] ? GP_RIV[order[0] - 1][0] + " " + fmt(times[order[0]]) : "Du");
+  const legLine = (ok ? "Platz " + (place + 1) + " in " + fmt(t) : (car.eng ? "Tank leer" : "Batterie leer") + " – keine Punkte") + " · Sieger der Etappe: " + (order[0] ? GP_RIV[order[0] - 1][0] + " " + fmt(times[order[0]]) : "Du");
   let cr = 50 + [120, 70, 40, 0][place] * (g.tier), xp = 40 + (3 - place) * 15 * g.tier;
   if (last) {
     gpCommit(); const rank = [0, 1, 2, 3].sort((a, b) => R.pts[b] - R.pts[a] || R.tt[a] - R.tt[b]).indexOf(0), prize = g.prize[rank] || 0;
@@ -2790,7 +2791,7 @@ function evFinish(ok) {
     if (e.ty === "eco") { med = P.bat >= x.eco[0] ? 3 : P.bat >= x.eco[1] ? 2 : P.bat >= x.eco[2] ? 1 : 0; line = Math.round(P.bat) + (car.eng ? " % im Tank in " : " % Restakku in ") + fmt(t); }
     else if (e.ty === "bolts" && bolted < x.nb) { line = "Nur " + bolted + " von " + x.nb + " Blitzen – Zeit " + fmt(t); }
     else { med = t <= x.tg[0] ? 3 : t <= x.tg[1] ? 2 : t <= x.tg[2] ? 1 : 0; line = e.ty === "duell" ? (t <= x.rvT ? "Sieg! " + (x.rvT - t).toFixed(2) + " s vor " + e.rv : (t - x.rvT).toFixed(2) + " s hinter " + e.rv) + " · " + fmt(t) : "Zeit " + fmt(t) + (e.ty === "clean" ? " ohne Berührung" : ""); }
-  } else line = x.fail ? x.fail + " – nicht geschafft." : x.lim && t > x.lim ? "Zeitlimit überschritten." : "Batterie leer.";
+  } else line = x.fail ? x.fail + " – nicht geschafft." : x.lim && t > x.lim ? "Zeitlimit überschritten." : car.eng ? "Tank leer." : "Batterie leer.";
   const T = [150, 300, 500, 800][e.tier], fac = [0, 1, 1.6, 2.5];
   let cr = 40 + Math.round(T * 0.1), xp = 40 + (ok ? 30 : 0), extra = "";
   if (e.daily) {
@@ -2856,7 +2857,7 @@ function career() {
   const k = K(), r = rankOf(k.xp), nx = RANKS[r + 1], d = daily(), dx = evPrep(d), done = evDone();
   const owned = CARS.filter((c) => prof.cars[c.id]).length, golds = EVS.filter((e) => k.m[e.id] === 3).length, wins = GPS.filter((g) => k.cup[g.id] === 1).length;
   const card = (e, x) => { const m = k.m[e.id] || 0; return '<button type="button" class="cev" data-ev="' + e.id + '"><span class="md">' + (m ? MEDAL[m] : "") + '</span><b>' + esc(e.n) + '</b><span class="ty">⏱ ' + esc(x.S.km) + '</span><small>mit deinem ' + esc(x.refName) + '</small><small>' + goalText(x) + '</small>' + (k.bt[e.id] ? '<small>Deine Bestzeit ' + fmt(k.bt[e.id]) + '</small>' : '') + '</button>'; };
-  const gcard = (g) => { const c = k.cup[g.id]; return '<button type="button" class="cev gp" data-gp="' + g.id + '"><span class="md">' + (c ? (c === 1 ? "🏆" : PLACE[c - 1]) : "") + '</span><span class="lv">' + g.lv + '</span><b>' + esc(g.n) + '</b><span class="ty">🏁 ' + g.st.length + ' Etappen: ' + g.st.map((s) => esc(STG[s].n)).join(" → ") + '</span><small>Gegen ' + GP_RIV.map((q) => q[0]).join(", ") + ' im ' + esc(CARS.find((q) => q.id === g.ref).name) + '</small><small>Punkte pro Etappe ' + GP_PTS.join("/") + ' · Preisgeld ' + g.prize.join(" / ") + ' Credits</small>' + (c ? '<small>Dein bester Gesamtrang: ' + c + '.</small>' : '') + '</button>'; };
+  const gcard = (g) => { const c = k.cup[g.id]; return '<button type="button" class="cev gp" data-gp="' + g.id + '"><span class="md">' + (c ? (c === 1 ? "🏆" : PLACE[c - 1]) : "") + '</span><span class="lv">' + g.lv + '</span><b>' + esc(g.n) + '</b><span class="ty">🏁 ' + g.st.length + ' Etappen: ' + g.st.map((s) => esc(STG[s].n)).join(" → ") + '</span><small>Gegen ' + nameList(GP_RIV.map((q) => q[0])) + ', alle im ' + esc(CARS.find((q) => q.id === g.ref).name) + '</small><small>Punkte pro Etappe ' + GP_PTS.join("/") + ' · Preisgeld ' + g.prize.join(" / ") + ' Credits</small>' + (c ? '<small>Dein bester Gesamtrang: ' + c + '.</small>' : '') + '</button>'; };
   cEl.innerHTML = '<div class="ctop"><h2>Karriere</h2><div class="crank"><b>' + RANKS[r][1] + '</b><span class="cxp"><i style="width:' + (nx ? Math.round((k.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) * 100) : 100) + '%"></i></span><span>' + k.xp + (nx ? " / " + nx[0] : "") + ' EP</span></div></div>' +
     '<div class="cstats"><span>🏆 ' + wins + '/' + GPS.length + ' Cups gewonnen</span><span>🥇 ' + golds + '/' + EVS.length + ' Gold im Zeitfahren</span><span>🚗 ' + owned + '/' + CARS.filter((c) => !c.hide).length + ' Autos</span><span>🔓 Alles frei</span></div>' +
     '<div class="cday"><div><b>📅 Tageschallenge: ' + TYN[d.ty].slice(2) + ' · ' + esc(dx.S.n) + '</b><small>' + esc(d.tip) + ' ' + goalText(dx) + '</small><small>' + (done ? "✅ Heute geschafft · Serie " + k.day.s + " Tag" + (k.day.s > 1 ? "e" : "") + " – morgen gibt es eine neue." : "Belohnung 150 EP – baue deine Serie aus.") + '</small></div><button type="button" class="btn" data-daily="1">' + (done ? "Nochmals fahren" : "Starten") + '</button></div>' +
