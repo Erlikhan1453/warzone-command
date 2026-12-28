@@ -4399,7 +4399,7 @@ const VPROF={rifle:[1,1.045],rocket:[0.972,1.022],flamer:[0.923,0.991],engineer:
   boat:[1,1.054],sub:[0.86,0.955,0.85],gunship:[0.895,1],frigate:[0.881,0.982]};
 const LINES={
   // announcer (short)
-  ready:['Einheit bereit.','Zum Dienst.','Bereit.','Frisch geliefert.'],
+  ready:['Einheit bereit.','Melde mich zum Dienst.','Bereit.','Frisch geliefert.'],
   built:['Bau fertig.','Gebäude steht.','Fertig. Vorerst.'],
   research:['Forschung fertig.','Neue Technik.'],
   research_start:['Labor läuft.','Forschung beginnt.'],
@@ -4411,66 +4411,66 @@ const LINES={
   crate:['Kiste gesichert.','Geschenk von oben.'],
   orbit_ready:['Himmelsstrahl bereit.'],
   orbit_fire:['Kopf einziehen.','Gruss aus dem All.'],
-  emp:['EMP raus.'],
+  emp:['EMP ist raus.'],
   incoming:['Himmelsstrahl! Weg da!'],
   storm:['Sandsturm. Wie gemütlich.'],
   enemy:['Feind im Anmarsch.','Radar meldet Kontakt.'],
   lost:['Einheit verloren.'],
   elim:['Gegner ausgeschaltet.','Einer weniger.'],
-  start:['Gebiet gehört Ihnen, Kommandant.','Viel Glück. Sie brauchen es.'],
+  start:['Sie haben das Kommando.','Viel Glück. Sie brauchen es.'],
   win:['Sieg. Wer hätte das gedacht.'],
-  lose:['Basis gefallen.'],
+  lose:['Die Basis ist gefallen.'],
   // units: selection by class
   sel_inf:['Ja?','Bereit.','Schon wieder ich?','Hier.','Was gibt es?','Einsatzbereit. Leider.'],
-  sel_veh:['Fahrbereit.','Motor läuft.','Ziel?','Laune leer, Tank voll.','Am Steuer.'],
-  sel_air:['In der Luft.','Bereit zum Abflug.','Von oben alles klein.'],
-  sel_sea:['Brücke hört.','Auf Kurs.','Wasser ist nass.'],
+  sel_veh:['Fahrbereit.','Motor läuft.','Ziel?','Der Tank ist voll, die Laune nicht.','Am Steuer.'],
+  sel_air:['In der Luft.','Bereit zum Abflug.','Von oben ist alles klein.'],
+  sel_sea:['Brücke hört.','Auf Kurs.','Das Wasser ist nass.'],
   sel_eng:['Pionier hier.','Werkzeug dabei.','Klebeband bereit.'],
-  sel_harv:['Jemand muss ja arbeiten.','Sammler hier.'],
+  sel_harv:['Jemand muss ja arbeiten.','Der Sammler ist bereit.'],
   sel_rocket:['Wo ist der Panzer?','Rakete geladen.'],
-  sel_flamer:['Grill an?','Heiss heute.'],
-  sel_sniper:['Ein Schuss.','Psst.'],
+  sel_flamer:['Grill an?','Heute wird es heiss.'],
+  sel_sniper:['Ein Schuss genügt.','Psst.'],
   sel_medic:['Wer blutet?','Pflaster bereit.'],
   sel_commando:['Ich mach das.','Sprengstoff? Gern.'],
-  sel_scout:['Vollgas!','Schnell rein, schnell raus.'],
+  sel_scout:['Mit Vollgas!','Schnell rein, schnell raus.'],
   sel_tank:['Panzer bereit.','Fünfzig Tonnen Ärger.'],
-  sel_titan:['Platz da.','Ich bin der Koloss.'],
+  sel_titan:['Achtung, ich brauche Platz.','Ich bin der Koloss.'],
   sel_arty:['Koordinaten?','Weit weg ist gut.'],
   sel_mlrs:['Feuerwerk bereit.','Ohren zu.'],
-  sel_stealth:['Bin gar nicht da.','Leise.'],
-  sel_flametank:['Wer will Toast?','Heiss.'],
-  sel_railtank:['Railgun geladen.','Nicht blinzeln.'],
+  sel_stealth:['Bin gar nicht da.','Ich bin ganz leise.'],
+  sel_flametank:['Wer will Toast?','Gleich wird es heiss.'],
+  sel_railtank:['Das Geschütz ist geladen.','Nicht blinzeln.'],
   sel_mechanic:['Werkstatt hier.','Wer hat das kaputt gemacht?'],
   sel_hover:['Ich schwebe.','Land oder Wasser?'],
   sel_jet:['Jäger bereit.','Schon weg.'],
-  sel_drone:['Drohne online.','Piep.'],
+  sel_drone:['Die Drohne ist online.','Piep.'],
   sel_heli:['Rotoren drehen.','Tüten an Bord.'],
   sel_bomber:['Fracht bereit.'],
   sel_sub:['Abgetaucht.','Periskop oben.'],
   // emotion
   sel_stress:['Nicht jetzt!','Wir werden beschossen!','Holt mich hier raus!'],
-  sel_proud:['Gesehen?','Bin in Form.','Applaus, bitte.'],
+  sel_proud:['Haben Sie das gesehen?','Bin in Form.','Applaus, bitte.'],
   annoyed:['Ja, immer noch ich.','Hören Sie auf zu klicken!','Ich bin kein Knopf.','Noch einmal und ich kündige.'],
   // orders
   move:['Verstanden.','Unterwegs.','Jawohl.','Wenn es sein muss.','Toller Plan.','Na gut.','Geht klar.','Haben Sie eine Karte?'],
-  move_veh:['Rolle los.','Gang drin.','Fahre.'],
-  move_air:['Kurs liegt an.','Fliege hin.'],
+  move_veh:['Ich rolle los.','Gang ist drin.','Ich fahre hin.'],
+  move_air:['Kurs liegt an.','Ich fliege hin.'],
   move_sea:['Volle Fahrt.','Ruder hart.'],
   move_stress:['Endlich! Rückzug!','Nichts wie weg!'],
   attack:['Feuer frei!','Ziel erfasst.','Mit Vergnügen.','Endlich Arbeit.','Das wird laut.'],
   atk_stress:['Dann eben so!','Mit letzter Kraft!'],
   amove:['Vorrücken!','Wir räumen auf.'],
-  engineer:['Übernehme.','Neue Besitzer.'],
-  kill:['Erwischt.','Abgehakt.','Nächster.','Sauber.'],
-  kill_veh:['Schrott.','Ziel zerstört.'],
+  engineer:['Übernehme.','Das gehört bald uns.'],
+  kill:['Erwischt.','Abgehakt.','Der Nächste, bitte.','Sauber.'],
+  kill_veh:['Nur noch Schrott.','Ziel zerstört.'],
   hurt:['Getroffen!','Das tat weh!'],
   // last words
-  die_inf:['Hätte Bäcker werden sollen.','Nicht im Vertrag.','Mein Urlaub!','Ich kündige.'],
-  die_veh:['Wir brennen!','Garantie weg.','Das wird teuer.'],
+  die_inf:['Ich hätte Bäcker werden sollen.','Das stand nicht im Vertrag.','Mein Urlaub!','Ich kündige.'],
+  die_veh:['Wir brennen!','Die Garantie ist weg.','Das wird teuer.'],
   die_air:['Mayday!','Ich geh runter!'],
   die_sea:['Wir sinken!','Wer hat das Loch bestellt?'],
   die_harv:['Und wer zahlt jetzt?'],
-  die_drone:['Signal weg.'],
+  die_drone:['Signal verloren.'],
 };
 const VPRIO={baseattack:3,incoming:3,lose:3,win:3,orbit_ready:2,enemy:2,storm:2,research:2,built:1,ready:1,lowpow:2,elim:2,blost:2,die:2,hurt:1};
 const UNIT_KEYS=new Set(['select','move','attack','amove','engineer','ready','promo','kill','die','hurt','capture','crate']);
@@ -4491,7 +4491,7 @@ if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{VO.voice=pickVoi
 function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis||CLIP.meta)return;VO.voice=pickVoice();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 
 // ---------- pre-rendered voice clips (neural TTS, 8 unit voices m/f, announcer, narrator), played through a radio filter ----------
-const VOV='95';   // bump when the files in vo/ change
+const VOV='96';   // bump when the files in vo/ change
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
 function clipInit(){if(CLIP.req||!SND.ctx)return;CLIP.req=1;
