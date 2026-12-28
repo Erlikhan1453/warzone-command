@@ -8,7 +8,9 @@
 <title>Warzone Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: full-screen 3D battlefield + command sidebar (right in landscape, bottom in portrait). Single dark look by choice. */
 :root{
@@ -289,6 +291,57 @@ body.cine #zoomBar{display:none!important}
 .siteBack{align-self:flex-start;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid currentColor;border-radius:999px;font:600 13px/1.2 var(--body);color:var(--fg);opacity:.85;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .siteBack:hover,.siteBack:focus-visible{opacity:1;color:var(--accent)}
 @media (pointer:coarse){.siteBack{min-height:38px}}
+/* phone pass: panel keeps its width beside the notch, bigger targets, full names, start menu covers everything */
+.bb .nm{margin-top:0;padding-top:3px;line-height:1.25}
+@media (pointer:coarse){
+  #startOv,#endOv{position:fixed;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+  #hud{top:max(8px,env(safe-area-inset-top,0px))}
+  #hud .chip{display:inline-flex;align-items:center}
+  #hud .chip[hidden]{display:none!important}
+  #hud:not(.cfg) .cfgX{display:none!important}
+  #cfgBtn{font-size:16px;line-height:1;min-width:38px;justify-content:center}
+  #cfgBtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  #quitBtn.sure{background:#7a1d12;border-color:#ff6a4a;color:#fff}
+  #placebar #placeCancel{min-height:36px;padding:5px 14px}
+  #startBtn,#againBtn{position:sticky;bottom:4px;z-index:3;box-shadow:0 0 0 6px #0b0e0dcc,0 6px 24px #000}
+  .natInfo+.lbl{line-height:1.5}
+  .lobbyMus{right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media (pointer:fine){#cfgBtn,#quitBtn{display:none}}
+@media (pointer:coarse) and (orientation:portrait){
+  .tabs button{min-height:36px}
+  .acts button{min-height:38px}
+  #selinfo{max-width:calc(100% - 64px);padding:6px 8px;gap:6px}#selinfo button{padding:0 9px}
+  #placebar{top:auto;bottom:74px;left:10px;right:58px;transform:none}
+  #placebar:not([hidden])~#selinfo{display:none}
+  .bb{flex:0 0 82px}
+  .bb .nm{white-space:normal;height:calc(2.4em + 3px);line-height:1.2;-webkit-hyphens:auto;hyphens:auto;overflow:hidden}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+  #app{grid-template-columns:1fr calc(clamp(192px,24vw,240px) + max(0px,env(safe-area-inset-right,0px) - 14px))}
+  #panel{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px;padding-right:max(8px,calc(env(safe-area-inset-right,0px) - 6px))}
+  #mini{width:auto;height:80px;max-width:92px;align-self:start}
+  .stats{grid-template-columns:1fr;gap:4px}
+  .stat{display:flex;align-items:center;gap:5px;position:relative;padding:0 6px;height:24px;overflow:hidden}
+  .stat span{display:none}
+  .stat::before{content:'◆';font-size:11px;width:13px;text-align:center;color:var(--accent)}
+  .stats .stat:nth-child(2)::before{content:'⚡\FE0E';color:var(--ok)}
+  .stats .stat:nth-child(3)::before{content:'⚒\FE0E';color:var(--muted)}
+  .stat b{font-size:12.5px;letter-spacing:0;white-space:nowrap}
+  .stat{gap:2px;padding:0 4px}.stat #power{font-size:11px;letter-spacing:-.04em}
+  .pw{position:absolute;left:0;right:0;bottom:0;margin:0;height:3px;border-radius:0}
+  .tabs,#grid,.acts{grid-column:1 / span 2}
+  .tabs button{height:34px;padding:0;font-size:9.5px;letter-spacing:-.01em}
+  .bb .ds{display:none}
+  .bb .nm{font-size:10.5px;white-space:normal;line-height:1.15;padding:2px 0 0;-webkit-hyphens:auto;hyphens:auto}
+  .bb .lock{inset:3px auto 3px 3px;width:46px;padding:0;justify-content:center;font-size:14px;background:#0b0e0da0}
+  .bb[disabled] .nm,.bb[disabled] .cs{opacity:.55}
+  .acts button{min-height:36px}
+  #zoomBar{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:none}
+  #placebar{left:auto;right:10px;transform:none}
+  #startBtn,#againBtn{align-self:flex-end;padding:11px 26px;font-size:15px;bottom:-8px}
+  body.menuMin #zoomBar{right:max(8px,env(safe-area-inset-right,0px))}
+}
 </style>
 </head>
 <body>
@@ -302,9 +355,11 @@ body.cine #zoomBar{display:none!important}
       <button class="chip" id="speedBtn" type="button">Tempo 1×</button>
       <button class="chip" id="soundBtn" type="button" aria-pressed="true">Ton an</button>
       <button class="chip" id="voiceBtn" type="button" aria-pressed="true">Funk an</button>
-      <button class="chip" id="gfxBtn" type="button">Grafik: Hoch</button>
-      <button class="chip" id="lookBtn" type="button">Look: Echt</button>
-      <button class="chip" id="tagBtn" type="button" aria-pressed="true">☀ Tag</button>
+      <button class="chip" id="cfgBtn" type="button" aria-label="Einstellungen" aria-pressed="false">⚙︎</button>
+      <button class="chip cfgX" id="gfxBtn" type="button">Grafik: Hoch</button>
+      <button class="chip cfgX" id="lookBtn" type="button">Look: Echt</button>
+      <button class="chip cfgX" id="tagBtn" type="button" aria-pressed="true">☀ Tag</button>
+      <button class="chip cfgX" id="quitBtn" type="button">Beenden</button>
       <div class="chip" id="clock">00:00</div>
       <div class="chip" id="foes" aria-label="Gegner"></div>
       <button class="chip spw" id="natBtn" type="button" hidden aria-pressed="false">Technikwaffe</button>
@@ -372,7 +427,7 @@ body.cine #zoomBar{display:none!important}
           <div><b>iPhone / Touch</b>Einheit antippen, dann Ziel antippen. Ein Finger schiebt die Karte (mit Schwung), zwei Finger zoomen, kräftig drehen dreht die Ansicht. Neue Gebäude erscheinen als Vorschau: mit dem Finger an den Platz ziehen, dann „Bauen“ tippen. „Angriff“ einschalten, damit Truppen unterwegs alles bekämpfen. Gebäude wählen und auf die Karte tippen setzt den Sammelpunkt. Gruppen 1 bis 3 unten: Truppen wählen, dann ein leeres Feld mit „+“ antippen. Danach zeigt das Feld Symbol und Anzahl, ein Tipp wählt die Truppe wieder, doppelt tippen springt hin, lange drücken überschreibt.</div>
           <div><b>Maus und Tastatur</b>Klicken wählt und befiehlt, Rahmen ziehen wählt mehrere. A + Klick = Angriffsbefehl. Strg + 1 bis 3 speichert Gruppen, 1 bis 3 ruft sie ab. Mausrad zoomt, WASD scrollt, Q/E oder mittlere Maustaste dreht, F wählt alle Truppen.</div>
         </div>
-        <div class="note">Neu: Wähle dein Land mit eigener Farbe, Spezialeinheit und Technikwaffe. Die Technikwaffe erforschst du im Forschungszentrum. Danach erscheint sie oben als Knopf und lädt sich auf, solange deine Radarstation steht. Auch die Waffen der Truppen unterscheiden sich je Land. Neu in 0.6: Mehrspieler! Unter „Mitspieler“ einen Raum erstellen, den 5-stelligen Code an Freunde schicken und gemeinsam spielen, gegeneinander oder zusammen gegen die KI (bis 4 Spieler, ohne Anmeldung). Neu in 0.5: internationale Truppe (alle sprechen Deutsch), eigene Stimmlage je Einheit, Emotionen unter Beschuss, viel mehr sarkastische Funksprüche und letzte Worte, Story-Intro, Riesenkarte „Kontinent“, 7 neue Einheiten und 5 neue Gebäude. Natürlichere Stimmen: am iPhone unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch eine „Premium“-Stimme laden. Am iPhone quer halten. Kein Ton? Lautlos-Schalter prüfen.</div>
+        <div class="note">Neu: Wähle dein Land mit eigener Farbe, Spezialeinheit und Technikwaffe. Die Technikwaffe erforschst du im Forschungszentrum. Danach erscheint sie oben als Knopf und lädt sich auf, solange deine Radarstation steht. Auch die Waffen der Truppen unterscheiden sich je Land. Neu in 0.6: Mehrspieler! Unter „Mitspieler“ einen Raum erstellen, den 5-stelligen Code an Freunde schicken und gemeinsam spielen, gegeneinander oder zusammen gegen die KI (bis 4 Spieler, ohne Anmeldung). Kein Ton am iPhone? Prüfe den Lautlos-Schalter an der Seite.</div>
       </div>
     </div>
 
@@ -737,7 +792,7 @@ function audioInit(){
 let ambLevel=.05;
 function setAmb(on){if(SND.amb&&SND.ctx)SND.amb.gain.setTargetAtTime(on&&SND.on?ambLevel:0,SND.ctx.currentTime,.8)}
 // tap = called from inside a real tap or key press; only there iOS lets a new audio context start
-function sndWake(tap){const c=SND.ctx;if(!c)return;const now=performance.now();
+function sndWake(tap){const c=SND.ctx;if(!c||document.hidden)return;const now=performance.now();
   if(c.state==='closed'){if(tap)sndRebuild();return}
   if(c.state==='running'){if(!tap)return;
     if(SND.frozen)sndRebuild();
@@ -760,7 +815,7 @@ function sndRebuild(){const old=SND.ctx;SND.builtT=performance.now();SND.recheck
   try{if(G&&!G.over)setAmb(true);else lobbyMusic(true)}catch(e){}}
 for(const ev of['touchend','click','keydown'])document.addEventListener(ev,()=>sndWake(true),{passive:true,capture:true});
 document.addEventListener('pointerup',e=>sndWake(e.pointerType==='mouse'),{passive:true,capture:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.recheck=true;else{sndWake(false);setTimeout(()=>sndWake(false),600)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){SND.recheck=true;try{const c=SND.ctx;if(c&&c.state==='running')c.suspend().catch(()=>{})}catch(e){}}else{sndWake(false);setTimeout(()=>sndWake(false),600)}});
 window.addEventListener('focus',()=>sndWake(false));window.addEventListener('pageshow',e=>{if(e.persisted)SND.recheck=true;sndWake(false)});
 try{navigator.mediaDevices.addEventListener('devicechange',()=>{SND.recheck=true})}catch(e){} // headphones or car connected/removed
 setInterval(sndCheck,1000);
@@ -774,6 +829,7 @@ const GAP={bullet:.06,cannon:.07,rocket:.08,shell:.1,snipe:.1,flak:.07,laser:.08
   weld:.35,rotor:.22,crate:.3,disc:.6,capture:.5,research:.6,cancel:.2,orbitwarn:.5,orbit:.3,emp:.5,repair:.6,storm:3,jet:.4,charged:1};
 // voice-like radio chirps, different per unit type
 const VOICE={};function voiceOf(type){if(VOICE[type])return VOICE[type];let h=0;for(const ch of type)h=(h*31+ch.charCodeAt(0))>>>0;const base=380+(h%9)*70;const v=[base,base*(1+((h>>4)%5)*.12),base*(.8+((h>>8)%4)*.1)];VOICE[type]=v;return v}
+const PHX={boom:[950,450,.3,.5],bigboom:[900,420,.7,.58],shell:[1050,480,.25,.55],shellhit:[1000,450,.35,.52],hit:[1500,650,.12,.4],cannon:[1300,520,.16,.4],flak:[1500,700,.2,.24],bullet:[1700,900,.06,.3],place:[750,400,.16,.22],stomp:[560,380,.08,.2],torpedo:[650,420,.35,.2]};
 function sfx(name,x,y,v2){
   if(NET.mode==='host'&&!NET.mute&&x!==undefined&&G&&G.mp&&!SFXLOCAL[name])NET.ev.push(['s',name,Math.round(x),Math.round(y),v2||0,0]);
   if(!SND.ctx||!SND.on||SND.ctx.state!=='running')return;
@@ -834,7 +890,7 @@ function sfx(name,x,y,v2){
     case 'elim':[392,330,262].forEach((f,i)=>tone('triangle',f,f,.25,.12,i*.15));break;
     case 'win':[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.35,.13,i*.16));break;
     case 'lose':[392,349,311,262].forEach((f,i)=>tone('triangle',f,f*.98,.4,.12,i*.22));break;
-  }}catch(e){}
+  }const m=PH&&PHX[name];if(m)noise('bandpass',m[0],m[1],m[2],m[3]*v,.7)}catch(e){}
   PV=1;SDST=null;
 }
 const sndKind=u=>u.d.nav==='sea'?'sea':u.type;
@@ -2389,7 +2445,7 @@ function newGame(o){
   RDEF.natw.name=natW(ME).name;RDEF.natw.desc=natW(ME).desc;
   build3D();if(R.flagCloth)R.flagCloth.material=flagMat(natOf(ME));updateFog();stopPlacing();
   $('#tabS').disabled=!hasWater;setTab('b');buildButtons();refreshUI(true);renderFoes();
-  $('#speedBtn').textContent='Tempo 1×';$('#amBtn').setAttribute('aria-pressed','false');ambLevel=.05;setAmb(true);
+  $('#speedBtn').textContent='Tempo 1×';$('#pauseBtn').textContent='Pause';$('#amBtn').setAttribute('aria-pressed','false');ambLevel=.05;setAmb(true);
   $('#endOv').hidden=true;$('#startOv').hidden=true;$('#selinfo').hidden=true;boxMode=false;
   if(!G.mp)startIntro();
 }
@@ -2816,7 +2872,9 @@ function mFetch(){if(mLoad||!KINO||!MOD)return mLoad;const wt=ms=>new Promise(r=
   const small=Math.min(screen.width,screen.height)<700,V='models/',Q='?v='+MODV;
   const tex=async n=>{if(n==='boden'||n==='bau')return mSheet(await createImageBitmap(new Blob([await get(V+n+'.webp'+Q)],{type:'image/webp'})),small);const im=await createImageBitmap(new Blob([await get(V+n+'.webp'+Q)],{type:'image/webp'}));const z=small&&im.width>512&&n!=='plants'?512:im.width,c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);if(im.close)im.close();
     const t=new THREE.CanvasTexture(c);t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
-  return mLoad=(async()=>{const a=await get(V+'u.bin'+Q),L=new DataView(a).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,L))),list=[...Object.entries(H),['plants',-1],['boden',-1],['bau',-1]],got={};
+  // packed file first (2.2 instead of 3.6 MB), older phones take the plain one
+  const bin=async()=>{if(window.DecompressionStream)try{return await new Response(new Blob([await get(V+'u.bin.gz'+Q,1)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}catch(e){}return get(V+'u.bin'+Q)};
+  return mLoad=(async()=>{const a=await bin(),L=new DataView(a).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,L))),list=[...Object.entries(H),['plants',-1],['boden',-1],['bau',-1]],got={};
     const work=async()=>{while(list.length){const[n,o]=list.shift();try{const tx=await tex(n);got[n]=o<0?{tex:tx}:mParse(a,4+L+o,tx)}catch(e){console.warn('[Warzone] Modell',n,e.message)}}};
     await Promise.all([1,2,3,4].map(work));Object.assign(MP,got);for(const n in MP)if(n==='gun'||/^(w_(flak|sam|rail)|b_(con|med|hgr))/.test(n))for(const k in MP[n].k){const u=MP[n].k[k].g.userData;u.mid=u.lite}if(MP.boden)MU.mGT.value=MP.boden.tex;if(MP.bau){MU.mBT.value=MP.bau.tex;if(mOn('bau'))for(const k in MATS)MATS[k].needsUpdate=true}if(mOn('tank'))kRebuild();return Object.keys(got).length})().catch(e=>{console.warn('[Warzone] Modelle',e.message);mLoad=null;return 0})}
 function mParse(a,o,tex){const L=new DataView(a).getUint32(o,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(a,o+4,L))),p={tex,k:{},b:H.b,w:[]};o+=4+L;
@@ -2955,17 +3013,29 @@ function mShadow(){const L=R.sun,C=L.shadow.camera,s=6*Math.pow(1.1,Math.max(0,M
   const a=P.dot(V.x),b=P.dot(V.y);P.addScaledVector(V.x,Math.round(a/t)*t-a).addScaledVector(V.y,Math.round(b/t)*t-b);L.target.position.copy(P);L.target.updateMatrixWorld();L.position.copy(P).addScaledVector(V.z,D);L.shadow.normalBias=Math.min(.03,t*.9);L.shadow.bias=-.00025-t*.004}
 // warm-up: every kind of unit, building and effect is prepared piece by piece at the start of a round, so that nothing has to be built, compiled or uploaded in the middle of a fight
 const WARM={g:null,k:'',q:[],m:[],p:[],seen:null,n:0};
+function warmProbe(){const W=WARM;const o=W.m.shift(),I=o.isInstancedMesh||o.bt;let q;
+      if(o.isSprite){q=new THREE.Sprite(o.material)}else if(o.isPoints)q=new THREE.Points(o.geometry,o.material);else if(I){q=new THREE.InstancedMesh(o.geometry,o.material,1);q.instanceMatrix.array.fill(0);if(o.instanceColor)q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(3),3)}else q=new THREE.Mesh(o.geometry,o.material);
+      if(!I)q.scale.setScalar(0);q.frustumCulled=false;q.castShadow=!!o.castShadow;q.receiveShadow=!!o.receiveShadow;q.renderOrder=o.renderOrder||0;if(o.customDepthMaterial)q.customDepthMaterial=o.customDepthMaterial;q.updateMatrix();q.updateMatrixWorld(true);R.scene.add(q);W.p.push(q)}
+// the same while the start menu is showing: the graphics programs of the first round are compiled one at a time, only while no finger is moving
+let preQ=null;function preWarm(){const t=performance.now();do{if(!preWarm1())return false}while(performance.now()-t<7);return true}
+function preWarm1(){const W=WARM;if(G||!R||R.lost)return false;if(!preQ){if(!FOGU.fogTex.value)FOGU.fogTex.value=R.white;if(!FOGU.fogSize.value)FOGU.fogSize.value=new THREE.Vector2(MW,MH);setNations(mkNat([natSel],3));W.g=null;W.k='';W.seen=new Set();W.m=[];preQ=[];for(const y of['tank','rifle','engineer','medic','scout','harvester'])preQ.push(['u',y,0]);for(const y of['hq','power','refinery','barracks','factory','derrick','turret','radar','airfield'])preQ.push(['b',y,0]);preQ.push(['u','tank',1],['b','hq',1],['b','hq',2]);for(const y of['power','refinery','barracks','turret','hq'])preQ.push(['i','b',y]);for(const y of['tank','rifle'])preQ.push(['i','u',y]);preQ.push(['x'])}
+  if(!W.m.length){const j=preQ.shift();if(!j){W.seen=null;return false}
+    if(j[0]==='i')iconFor(j[1],j[2]);else if(j[0]==='x'){const s=new Set();R.scene.traverse(o=>{if(!o.isMesh&&!o.isPoints||Array.isArray(o.material))return;const m=o.material,k=[m.type,m.isShaderMaterial?m.uuid:'',m.customProgramCacheKey(),!!m.map,m.transparent,o.isInstancedMesh,o.castShadow,o.receiveShadow,o.isPoints].join();if(!s.has(k)){s.add(k);warmAdd(o,0)}})}else{const[a,y,t]=j;teamTint(a==='u'?kUnit(makeUnit(y,t),y,t):natFlagB(makeBuilding(y,t),y,t),t).traverse(c=>{if(c.isMesh)warmAdd(c,2)})}
+    return true}
+  warmProbe();const r=R.renderer,w=[r.domElement.width,r.domElement.height];try{r.render(R.scene,R.camera)}finally{warmClear()}return true}
 function warmStep(){const W=WARM,k=kMk()+quality+(KINO?1:0)+(MOD?1:0)+(BAT.on?1:0);if(W.g!==G||W.k!==k){warmClear();W.g=G;W.k=k;W.seen=new Set();W.m=[];W.n=0;W.q=[['x']];const T1=[ME,...G.teams.map((t,i)=>i).filter(i=>i!==ME)];
-    for(const l of[UORDER_A,UORDER_L,hasWater?UORDER_S:[],BORDER.filter(b=>hasWater||!BDEF[b].naval)])for(const t of T1)for(const y of l){const d=l===UORDER_A||l===UORDER_L||l===UORDER_S?UDEF[y]:null;if(d&&d.nat&&d.nat!==natOf(t))continue;W.q.push([d?'u':'b',y,t])}W.q.sort((a,b)=>(a[2]===ME?0:1)-(b[2]===ME?0:1))}
+    for(const l of[UORDER_A,UORDER_L,hasWater?UORDER_S:[],BORDER.filter(b=>hasWater||!BDEF[b].naval)])for(const t of T1)for(const y of l){const d=l===UORDER_A||l===UORDER_L||l===UORDER_S?UDEF[y]:null;if(d&&d.nat&&d.nat!==natOf(t))continue;W.q.push([d?'u':'b',y,t]);if(t===ME)W.q.push(['i',y,t,d?'u':'b'])}W.q.sort((a,b)=>(a[2]===ME?0:1)-(b[2]===ME?0:1))}
   W.n++;if(W.p.length&&W.n%3===0)warmClear();
   const fast=G.intro||G.time<4;
-  if(W.m.length){if(W.p.length)return;for(let i=0;i<(fast?4:2)&&W.m.length;i++){const o=W.m.shift(),I=o.isInstancedMesh||o.bt;let q;
-      if(o.isSprite){q=new THREE.Sprite(o.material)}else if(o.isPoints)q=new THREE.Points(o.geometry,o.material);else if(I){q=new THREE.InstancedMesh(o.geometry,o.material,1);q.instanceMatrix.array.fill(0);if(o.instanceColor)q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(3),3)}else q=new THREE.Mesh(o.geometry,o.material);
-      if(!I)q.scale.setScalar(0);q.frustumCulled=false;q.castShadow=!!o.castShadow;q.receiveShadow=!!o.receiveShadow;q.renderOrder=o.renderOrder||0;if(o.customDepthMaterial)q.customDepthMaterial=o.customDepthMaterial;q.updateMatrix();q.updateMatrixWorld(true);R.scene.add(q);W.p.push(q)}return}
+  if(W.m.length){if(W.p.length)return;for(let i=0;i<(fast?4:2)&&W.m.length;i++)warmProbe();return}
   if(!W.q.length||!fast&&W.n%4)return;const j=W.q.shift();
   if(j[0]==='x'){R.scene.traverse(o=>{if((o.isMesh||o.isPoints)&&(!o.visible||o.isInstancedMesh&&!o.count||o.isPoints))warmAdd(o,0)});return}
+  if(j[0]==='i'){iconFor(j[3],j[1]);return}   // button pictures too: opening a tab must not stop the game
   const[a,y,t]=j,key=a+y+'|'+natOf(t)+kMk(),o=optimizeModel(teamTint(a==='u'?kUnit(makeUnit(y,t),y,t):natFlagB(makeBuilding(y,t),y,t),t),key);o.traverse(c=>{if(c.isMesh)warmAdd(c,1)})}
-function warmAdd(o,b){const W=WARM,m=o.material;if(!m||Array.isArray(m)||o.geometry&&o.geometry.isInstancedBufferGeometry)return;const bt=b&&BAT.on&&!m.transparent&&!m.isShaderMaterial,k=m.uuid+(o.castShadow?1:0)+(o.isInstancedMesh||bt?1:0)+(o.isPoints?'p':'');if(W.seen.has(k))return;W.seen.add(k);W.m.push({geometry:o.geometry,material:m,castShadow:o.castShadow,receiveShadow:o.receiveShadow,renderOrder:o.renderOrder,isInstancedMesh:o.isInstancedMesh,isPoints:o.isPoints,instanceColor:o.instanceColor,customDepthMaterial:o.customDepthMaterial,bt})}
+function warmAdd(o,b){const W=WARM,m=o.material;if(!m||Array.isArray(m)||o.geometry&&o.geometry.isInstancedBufferGeometry)return;const bt=(b===2||b&&BAT.on)&&!m.transparent&&!m.isShaderMaterial,k=m.uuid+(o.castShadow?1:0)+(o.isInstancedMesh||bt?1:0)+(o.isPoints?'p':'');if(W.seen.has(k))return;W.seen.add(k);W.m.push({geometry:o.geometry,material:m,castShadow:o.castShadow,receiveShadow:o.receiveShadow,renderOrder:o.renderOrder,isInstancedMesh:o.isInstancedMesh,isPoints:o.isPoints,instanceColor:o.instanceColor,customDepthMaterial:o.customDepthMaterial,bt})}
+// button pictures are drawn one per frame, so neither the start nor a new tab waits for them
+function iconTo(cv,kind,type){const c=R.icons[kind+type];if(c||kind==='r'){cv.getContext('2d').drawImage(c||iconFor(kind,type),0,0);return}(R.icQ||(R.icQ=[])).push([cv,kind,type,R.icons])}
+function iconStep(){if(G.intro&&INTRO&&INTRO.t<.6)return true;const Q=R.icQ,t=performance.now();while(Q&&Q.length){const[cv,k,y,I]=Q.shift();if(I!==R.icons||!btnEls.has(k+y)||btnEls.get(k+y).firstChild!==cv)continue;const x=cv.getContext('2d');x.clearRect(0,0,176,128);x.drawImage(iconFor(k,y),0,0);if(performance.now()-t>4)return true}return false}
 function warmClear(){for(const q of WARM.p){R.scene.remove(q);if(q.isInstancedMesh)q.dispose()}WARM.p.length=0}
 // spinning blades as a fine shimmer: opaque material with a dot screen, so it is still drawn together with all others
 function mBlurMat(){let m=MATS.mBlur;if(m)return m;m=MATS.mBlur=fogify(new THREE.MeshLambertMaterial({color:'#5b6066',side:THREE.DoubleSide}));const ob=m.onBeforeCompile,ck=m.customProgramCacheKey;
@@ -3275,7 +3345,7 @@ function mkRenderer(cv){
   const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
   if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;
   r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;
-  r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.debug.checkShaderErrors=false;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(R&&cv===glc){R.lost=true;R.lostT=0}});
   cv.addEventListener('webglcontextrestored',()=>{if(R&&cv===glc)gfxBack()});
   return r}
@@ -4266,6 +4336,10 @@ function iconFor(kind,type){
     const cmr=R.iconCam;cmr.position.set(c.x+sz*.95,c.y+sz*.85,c.z+sz*1.25);cmr.lookAt(c);cmr.updateProjectionMatrix();
     const r=R.renderer,pr=r.getPixelRatio(),w=176/pr,h=128/pr,prevFog=FOGU.fogTex.value;FOGU.fogTex.value=R.white;KU.kOn.value=0;
     r.setScissorTest(true);r.setScissor(0,0,w,h);r.setViewport(0,0,w,h);r.setClearColor(0x000000,0);r.clear();r.render(R.iconScene,cmr);
+    // second shot, cropped to the model: small soldiers fill the button like the buildings do
+    {const m=R.icM||(R.icM=document.createElement('canvas'));m.width=88;m.height=64;const mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(glc,0,glc.height-128,176,128,0,0,88,64);const a=mx.getImageData(0,0,88,64).data;let x0=88,x1=-1,y0=64,y1=-1;
+      for(let y=0;y<64;y++)for(let x=0;x<88;x++)if(a[(y*88+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+      if(x1>=x0){const W=Math.max((x1-x0+1)*2,(y1-y0+1)*2*11/8)*1.14;if(W<160){const H=W*8/11;cmr.setViewOffset(176,128,x0+x1+1-W/2,y0+y1+1-H/2,W,H);r.clear();r.render(R.iconScene,cmr);cmr.clearViewOffset()}}}
     cv.getContext('2d').drawImage(glc,0,glc.height-128,176,128,0,0,176,128);
     r.setScissorTest(false);r.setViewport(0,0,vw,vh);r.setClearColor(0x000000,1);FOGU.fogTex.value=prevFog;KU.kOn.value=1;R.iconScene.remove(o);
   }catch(e){oops('icon '+key,e);R.renderer.setScissorTest(false);R.renderer.setViewport(0,0,vw,vh);if(R.fogTex)FOGU.fogTex.value=R.fogTex;KU.kOn.value=1}
@@ -4780,7 +4854,7 @@ function render(){
     R.selRect.visible=true;R.selRect.position.set(b.tx,b.o3?b.o3.position.y+.2:.2,b.ty);R.selRect.scale.set(b.w,1,b.h)}else if(R.selRect)R.selRect.visible=false;
   const rb=G.selB&&G.selB.team===ME&&G.selB.rally?G.selB:null;R.flag.visible=!!rb;
   if(rb){const fx_=rb.rally[0]+.5,fz=rb.rally[1]+.5;R.flag.position.set(fx_,gY(fx_,fz),fz);R.flagCloth.rotation.y=Math.sin(now*.004)*.3}
-  heroFx3d(now*.001);safe('kino',kinoFrame,now*.001);cullChunks();if(!window.__noWarm)safe('warm',warmStep);batchEnts();{const sm=R.renderer.shadowMap;R.fno=(R.fno|0)+1;sm.autoUpdate=BAT.nu<150&&!quality||(R.fno&1)===0||R.shQ!==quality;R.shQ=quality;if(BAT.nu<150||R.fno&1)safe('mirror',kinoMirror)}stepBeams();if(R.outPass){R.outPass.uniforms.t.value=now%977;R.outPass.uniforms.px.value.set(1/R.renderer.domElement.width,1/R.renderer.domElement.height)}try{if(R.composer&&quality===0)R.composer.render(dt);else R.renderer.render(R.scene,R.camera)}finally{batShow();R.renderer.shadowMap.autoUpdate=true}
+  heroFx3d(now*.001);safe('kino',kinoFrame,now*.001);cullChunks();if(!safe('icon',iconStep)&&!window.__noWarm)safe('warm',warmStep);batchEnts();{const sm=R.renderer.shadowMap;R.fno=(R.fno|0)+1;sm.autoUpdate=BAT.nu<150&&!quality||(R.fno&1)===0||R.shQ!==quality;R.shQ=quality;if(BAT.nu<150||R.fno&1)safe('mirror',kinoMirror)}stepBeams();if(R.outPass){R.outPass.uniforms.t.value=now%977;R.outPass.uniforms.px.value.set(1/R.renderer.domElement.width,1/R.renderer.domElement.height)}try{if(R.composer&&quality===0)R.composer.render(dt);else R.renderer.render(R.scene,R.camera)}finally{batShow();R.renderer.shadowMap.autoUpdate=true}
   // overlay
   for(const b of G.buildings){const s=b===G.selB;if(b.done&&!s&&(b.hp>=b.maxHp||G.time-b.hitT>4))continue;if(!ally(b.team,ME)&&!bSeen(b))continue;
     const p=toScreen(b.x,b.y,(b.o3?b.o3.position.y:0)+1.5);if(!p.ok)continue;const w=Math.max(30,b.w*22);
@@ -5483,11 +5557,11 @@ function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis||
 // ---------- pre-rendered voice clips (neural TTS, 8 unit voices m/f, announcer, narrator), played through a radio filter ----------
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
-function clipInit(){if(CLIP.req||!SND.ctx)return;CLIP.req=1;
-  fetch(CLIP.base+'vo.json?v=5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;for(const v of ['nar','ann',...UV,'e1','z1'])clipLoad(v)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
+function clipInit(){if(CLIP.req||!SND.ctx&&!window.OfflineAudioContext)return;CLIP.req=1;
+  fetch(CLIP.base+'vo.json?v=5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;clipLoad('nar');clipLoad('ann');let t=0;const go=()=>{if(!t){t=1;for(const v of [...UV,'e1','z1'])clipLoad(v)}};Promise.resolve(mLoad).then(go);setTimeout(go,9000)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
 function clipLoad(id,front){if(!CLIP.meta||!CLIP.meta.v[id]||CLIP.buf[id]||CLIP.bad[id]||CLIP.cur===id)return;const i=CLIP.q.indexOf(id);
   if(i>=0){if(!front)return;CLIP.q.splice(i,1)}if(front)CLIP.q.unshift(id);else CLIP.q.push(id);clipPump()}
-function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx)return;const id=CLIP.cur=CLIP.q.shift();
+function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx&&!window.OfflineAudioContext)return;const id=CLIP.cur=CLIP.q.shift();
   fetch(CLIP.base+id+'.mp3?v=5').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
 // decode at 16 kHz where possible (a quarter of the memory of a 48 kHz decode)
 function clipDecode(a){const copy=a.slice(0);
@@ -5681,7 +5755,7 @@ function buildButtons(){
     const d=kind==='b'?BDEF[type]:kind==='r'?RDEF[type]:UDEF[type];
     const b=document.createElement('button');b.type='button';b.className='bb';b.dataset.kind=kind;b.dataset.type=type;
     b.setAttribute('aria-label',d.name+', '+d.cost+' Credits');b.title=kind==='r'?d.desc:d.name;
-    const cv=document.createElement('canvas');cv.width=176;cv.height=128;if(R)cv.getContext('2d').drawImage(iconFor(kind,type),0,0);b.appendChild(cv);
+    const cv=document.createElement('canvas');cv.width=176;cv.height=128;b.appendChild(cv);if(R)iconTo(cv,kind,type);
     b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}</span><span class="cs">${d.cost}</span>${kind==='r'?`<span class="ds">${d.desc}</span>`:''}<span class="prog" hidden></span><span class="badge" hidden></span><span class="lock" hidden></span><span class="cx" hidden role="button" aria-label="Abbrechen">✕</span>`);
     let lp=null,lpFired=false;
     b.querySelector('.cx').addEventListener('pointerdown',e=>{e.stopPropagation()});
@@ -5810,6 +5884,8 @@ $('#placeCancel').onclick=()=>stopPlacing();$('#placeOk').onclick=e=>{e.stopProp
 $('#natBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.nat<1){sfx('error');return}G.target=G.target==='nat'?null:'nat';G.sel=[];G.selB=null;stopPlacing();refreshUI(true)};
 $('#ionBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.ion<1){toast('Der Orbital-Uplink lädt noch.');return}G.target=G.target==='ion'?null:'ion';G.sel=[];G.selB=null;stopPlacing();if(G.target)toast('Orbitalschlag: Tippe auf das Ziel. Trifft alles im Umkreis, ausser deinen Einheiten.',true);refreshUI(true)};
 $('#empBtn').onclick=()=>{if(!G)return;if(G.teams[ME].pw.emp<1){toast('Der EMP lädt noch.');return}G.target=G.target==='emp'?null:'emp';G.sel=[];G.selB=null;stopPlacing();if(G.target)toast('EMP: Tippe auf das Zielgebiet.');refreshUI(true)};
+$('#cfgBtn').onclick=()=>{const o=$('#hud').classList.toggle('cfg');$('#cfgBtn').setAttribute('aria-pressed',o)};
+{const q=$('#quitBtn');let t=0;q.onclick=()=>{if(q.classList.contains('sure')){location.reload();return}q.classList.add('sure');q.textContent='Wirklich beenden?';clearTimeout(t);t=setTimeout(()=>{q.classList.remove('sure');q.textContent='Beenden'},3500)}}
 $('#gfxBtn').onclick=()=>{quality=(quality+1)%3;qualUser=quality;try{localStorage.setItem(GFXK,quality)}catch(e){}if(R)applyQuality();else $('#gfxBtn').textContent='Grafik: '+QUAL[quality];toast('Grafik: '+QUAL[quality]+(quality===0?' (Leuchteffekte, scharfe Schatten)':quality===1?' (Schatten, ohne Leuchteffekte)':' (schnellste Stufe)'))};
 $('#gfxBtn').textContent='Grafik: '+QUAL[quality];
 $('#tagBtn').onclick=()=>{setTag(!TAG);toast(TAG?'Immer Tag: hell auf jeder Karte':WX?'Tag und Nacht im Wechsel':'Abendstimmung')};document.querySelectorAll('#tagSeg button').forEach(b=>b.onclick=()=>setTag(b.dataset.t==='tag'));tagUi();$('#lookBtn').onclick=()=>{const l=lookNow();setLook(l==='echt'?'kino':l==='kino'?'alt':'echt');toast(KINO?MOD?'Look: Echt, fertige 3D-Modelle':'Look: Kino':'Look: Klassisch, wie am Anfang')};document.querySelectorAll('#lookSeg button').forEach(b=>b.onclick=()=>setLook(b.dataset.l));kinoUi();setTimeout(mFetch,300);
@@ -5920,7 +5996,7 @@ function lmTick(){const c=SND.ctx;if(!c||!LM.playing)return;const e=30/LMB;if(LM
     LM.next+=e;LM.step++}}
 const lmBar=s=>s>>3;
 function lobbyMusic(want){const c=SND.ctx;want=want&&LM.on&&!window.LR_NO_LOBBYMUSIC;if(!c||c.state!=='running'){if(!want)LM.playing=false;return}
-  if(want&&!LM.playing){if(!LM.g)lmBus(c);LM.g.gain.cancelScheduledValues(c.currentTime);LM.g.gain.setValueAtTime(LM.g.gain.value,c.currentTime);LM.g.gain.linearRampToValueAtTime(.9,c.currentTime+2.5);
+  if(want&&!LM.playing){if(!LM.g)lmBus(c);LM.g.gain.cancelScheduledValues(c.currentTime);LM.g.gain.setValueAtTime(LM.g.gain.value,c.currentTime);LM.g.gain.linearRampToValueAtTime(.9,c.currentTime+.5);
     LM.playing=true;LM.next=c.currentTime+.1;LM.step=0;LM.timer=setInterval(lmTick,200);lmTick()}
   else if(!want&&LM.playing){LM.playing=false;clearInterval(LM.timer);const n=c.currentTime;LM.g.gain.cancelScheduledValues(n);LM.g.gain.setValueAtTime(LM.g.gain.value,n);LM.g.gain.linearRampToValueAtTime(0,n+1.2)}}
 const inLobby=()=>!$('#startOv').hidden||!$('#endOv').hidden;
@@ -6039,6 +6115,11 @@ function frame(now){
 netInit();
 resize();
 requestAnimationFrame(frame);
+// the voice of the story and the 3D engine are prepared while the menu is showing
+setTimeout(()=>{try{clipInit()}catch(e){}},300);
+{let tt=0;document.addEventListener('pointerdown',()=>{tt=performance.now()},{passive:true,capture:true});const pre=()=>{if(R||G)return;if(performance.now()-tt<900){setTimeout(pre,500);return}safe('vorab',init3D);let n=0;const go=()=>{if(G||n>400)return;if(!inLobby()||performance.now()-tt<900||document.hidden||mLoad&&!Object.keys(MP).length&&n<60){n++;setTimeout(go,250);return}if(safe('vorab',preWarm)!==false)setTimeout(go,40)};setTimeout(go,300)};setTimeout(pre,900)}
+// every menu button answers with a quiet click
+for(const id of['#startOv','#endOv'])$(id).addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&b.id!=='lobbyMusBtn')sfx(b.id==='startBtn'?'attack':'click')},true);
 window.__wzc={get G(){return G},vpFit,drawMapPreview,get BIO(){return BIO},get LAVA(){return LAVA},get BAT(){return BAT},get quality(){return quality},deployMcv,packHQ,mcvSpot,discover,centerOn,natStrike,NATS,TC,mkNat,natOf,natW,get natSel(){return natSel},pickNat,DIFF,BDEF,UDEF,maxSites,buildCheck,refreshUI,setTab,renderFoes,mkDl,genMap,MAPS,get rock(){return rock},get water(){return water},get STARTS(){return STARTS},get explored(){return explored},get visible(){return visible},get MW(){return MW},get MH(){return MH},CLIP,playClip,say,NET,act,get ME(){return ME},get R(){return R},VO,newGame,update,canPlace,addBuilding,placeSite,queueUnit,queueResearch,groupMove,spawnUnit,orbitStrike,empBlast,cancelSite,tryBuild,placeAt,sfx,sndBus,get SND(){return SND},get trk(){return R&&R.trk},LM,optimizeModel,VOLVL,playClip,get CLIPX(){return CLIP},
   cam:(x,y,z,yaw)=>{cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw},get camNow(){return{...cam}},ts:(x,y,h)=>toScreen(x,y,h),get water(){return water},get oil(){return oil},get ore(){return ore},get MW(){return MW},get MH(){return MH},say,setTab,tap:(x,y)=>tap(x,y),get INTRO(){return INTRO},endIntro:()=>endIntro()};
 // ---------- cinematic intro: story briefing with narrator, camera flight, orbital strike, title ----------
