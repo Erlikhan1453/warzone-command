@@ -1749,7 +1749,7 @@ function damage(t,d,src){
 }
 function kill(e,src){
   e.dead=true;
-  if(src&&src.kind==='u'&&!src.dead&&!ally(src.team,e.team)){src.killT=G.time;if(Math.random()<.45)tT(src.team,'say','kill',src);src.kills+=e.kind==='b'?(e.d.wall?0:2):1;const r=rankOf(src.kills);
+  if(src&&src.kind==='u'&&!src.dead&&!ally(src.team,e.team)){src.killT=G.time;src.killV=e.kind==='b'||e.d.armor!=='inf';if(!e.d.wall&&Math.random()<.45)tT(src.team,'say','kill',src);src.kills+=e.kind==='b'?(e.d.wall?0:2):1;const r=rankOf(src.kills);
     if(r>src.rank){src.rank=r;src.hp=Math.min(src.maxHp,src.hp+src.maxHp*.25);if(isHuman(src.team)){tT(src.team,'fx','text',src.x,src.y-20,{life:1.6,txt:'Rang '+'★'.repeat(r)});tT(src.team,'sfx','ready');tT(src.team,'say','promo',src)}}}
   const foeK=src&&!ally(src.team,e.team)?G.teams[src.team]:null,te=G.teams[e.team];
   if(e.kind==='b'){
@@ -2106,7 +2106,7 @@ function aoe(team,x,y,r,du,db,air){
 function natStrike(team,x,y){const tm=G.teams[team],w=natW(team);tm.pw.nat=0;const dx=x-(tm.start[0]+.5)*T,dy=y-(tm.start[1]+.5)*T;
   G.nst.push({k:w.k,team,x,y,r:w.r*T,t:0,n:0,a:Math.hypot(dx,dy)<T?0:Math.atan2(dy,dx)});
   fx('nwarn',x,y,{life:w.own?1:2,r:w.r*T,own:w.own?1:0});
-  forHum(h=>{if(ally(h,team))tT(h,'sfx','charged');else if(!w.own&&G.buildings.some(b=>b.team===h&&Math.hypot(b.x-x,b.y-y)<7*T)){tT(h,'sfx','orbitwarn');tT(h,'say','incoming')}});
+  forHum(h=>{if(ally(h,team))tT(h,'sfx','charged');else if(!w.own&&G.buildings.some(b=>b.team===h&&Math.hypot(b.x-x,b.y-y)<7*T)){tT(h,'sfx','orbitwarn');tT(h,'say','enemy')}});
   const a=G.nst[G.nst.length-1].a;if(w.k==='bomb')fx('njet',x,y,{life:3,a});if(w.k==='raid')for(let i=-1;i<2;i++)fx('njet',x-Math.sin(a)*i*1.9*T-Math.cos(a)*Math.abs(i)*1.2*T,y+Math.cos(a)*i*1.9*T-Math.sin(a)*Math.abs(i)*1.2*T,{life:3,a,jet:1});if(w.k==='nuke')fx('nnuke',x,y,{life:4,a})}
 function natShell(s,tx,ty,dmg,splash,rocket){const a=s.a+Math.PI+(Math.random()-.5)*.3,D=T*7,x0=tx+Math.cos(a)*D,y0=ty+Math.sin(a)*D;
   pushProj({kind:'shell',x:x0,y:y0,x0,y0,tx,ty,dist:D,k:0,dmg,src:{dead:true},spd:rocket?420:330,splash:splash*T,team:s.team,alt:9})}
@@ -2212,7 +2212,7 @@ function openCrate(c,u){const tm=G.teams[u.team];let r=Math.random(),txt;
 // a team finds a blueprint: a new unit or building appears in its build menu (glows for a while, no text)
 function discover(team,x,y){const tm=G.teams[team];if(!tm)return null;
   const left=DISC.filter(k=>!tm.disc[k]);if(!left.length)return null;const k=left[(Math.random()*left.length)|0];tm.disc[k]=Math.max(1,Math.round(G.time));
-  if(isHuman(team)){tT(team,'disc',k);tT(team,'sfx','disc');tT(team,'say','crate');if(x!==undefined)tT(team,'fx','ping',x,y,{life:1,r:44,col:'#5fd8ff'})}
+  if(isHuman(team)){tT(team,'disc',k);tT(team,'sfx','disc');tT(team,'say','disc');if(x!==undefined)tT(team,'fx','ping',x,y,{life:1,r:44,col:'#5fd8ff'})}
   return k}
 // wrecks of old prototypes lie in the open field: the first unit to reach one finds a blueprint
 function spawnRelics(){const n=clamp(Math.round(N/2600),3,9),st=G.teams.map(t=>t.start);G.relics=[];
@@ -2479,7 +2479,7 @@ function update(dt){
       else if(!occ[i]&&Math.random()<.12){const x=i%MW;if((x>0&&ore[i-1])||(x<MW-1&&ore[i+1])||(i>=MW&&ore[i-MW])||(i+MW<N&&ore[i+MW])||Math.random()<.15)ore[i]=24}}}
   G.endT-=dt;if(G.endT<=0){G.endT=1;
     for(const tm of G.teams){if(!tm.alive)continue;if(!G.buildings.some(b=>b.team===tm.id&&!b.d.wall)&&!G.units.some(u=>u.team===tm.id&&!u.dead&&u.d.mcv)){tm.alive=false;
-      forHum(h=>{if(h!==tm.id){tT(h,'toast',TC[tm.id].name+' wurde besiegt!');tT(h,'sfx','elim');tT(h,'say','elim')}});for(const u of G.units)if(u.team===tm.id&&Math.random()<.7){u.dead=true;fx('boom',u.x,u.y,{life:.5,r:14,delay:Math.random()})}
+      forHum(h=>{if(h!==tm.id){tT(h,'toast',TC[tm.id].name+' wurde besiegt!');tT(h,'sfx','elim');if(!ally(h,tm.id))tT(h,'say','elim')}});for(const u of G.units)if(u.team===tm.id&&Math.random()<.7){u.dead=true;fx('boom',u.x,u.y,{life:.5,r:14,delay:Math.random()})}
       renderFoes()}}
     checkEnd();}
 }
@@ -5494,6 +5494,7 @@ const LINES={
   blost:['Gebäude verloren.','Das war mal ein Gebäude.'],
   promo:['Beförderung!','Endlich ein Stern.'],
   capture:['Übernommen. Danke.','Gebäude gehört uns.'],
+  disc:['Neue Technik.'],
   crate:['Kiste gesichert.','Geschenk von oben.'],
   orbit_ready:['Orbitalschlag bereit.'],
   orbit_fire:['Kopf einziehen.','Gruss aus dem All.'],
@@ -5510,12 +5511,12 @@ const LINES={
   sel_inf:['Ja?','Bereit.','Schon wieder ich?','Hier.','Was gibt es?','Einsatzbereit. Leider.'],
   sel_veh:['Fahrbereit.','Motor läuft.','Ziel?','Laune leer, Tank voll.','Am Steuer.'],
   sel_air:['In der Luft.','Bereit zum Abflug.','Von oben alles klein.'],
-  sel_sea:['Brücke hört.','Auf Kurs.','Wasser ist nass.'],
+  sel_sea:['Brücke hört.','Brücke hört.','Wasser ist nass.'],
   sel_eng:['Pionier hier.','Werkzeug dabei.','Klebeband bereit.'],
   sel_harv:['Jemand muss ja arbeiten.','Sammler hier.'],
   sel_rocket:['Wo ist der Panzer?','Rakete geladen.'],
-  sel_flamer:['Grill an?','Heiss heute.'],
-  sel_sniper:['Ein Schuss.','Psst.'],
+  sel_flamer:['Heiss heute.','Heiss heute.'],
+  sel_sniper:['Ein Schuss.','Ein Schuss.'],
   sel_medic:['Wer blutet?','Pflaster bereit.'],
   sel_commando:['Ich mach das.','Sprengstoff? Gern.'],
   sel_scout:['Vollgas!','Schnell rein, schnell raus.'],
@@ -5529,7 +5530,7 @@ const LINES={
   sel_mechanic:['Werkstatt hier.','Wer hat das kaputt gemacht?'],
   sel_hover:['Ich schwebe.','Land oder Wasser?'],
   sel_jet:['Jäger bereit.','Schon weg.'],
-  sel_drone:['Drohne online.','Piep.'],
+  sel_drone:['Drohne online.','Drohne online.'],
   sel_heli:['Rotoren drehen.','Spucktüten an Bord.'],
   sel_bomber:['Fracht bereit.'],
   sel_sub:['Abgetaucht.','Periskop oben.'],
@@ -5549,7 +5550,7 @@ const LINES={
   engineer:['Übernehme.','Neue Besitzer.'],
   kill:['Erwischt.','Abgehakt.','Nächster.','Sauber.'],
   kill_veh:['Schrott.','Ziel zerstört.'],
-  hurt:['Getroffen!','Das tat weh!'],
+  hurt:['Getroffen!','Getroffen!'],
   // last words
   die_inf:['Hätte Bäcker werden sollen.','Nicht im Vertrag.','Mein Urlaub!','Ich kündige.'],
   die_veh:['Wir brennen!','Garantie weg.','Das wird teuer.'],
@@ -5595,11 +5596,11 @@ function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis||
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
 function clipInit(){if(CLIP.req||!SND.ctx&&!window.OfflineAudioContext)return;CLIP.req=1;
-  fetch(CLIP.base+'vo.json?v=5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;clipLoad('nar');clipLoad('ann');let t=0;const go=()=>{if(!t){t=1;for(const v of [...UV,'e1','z1'])clipLoad(v)}};Promise.resolve(mLoad).then(go);setTimeout(go,9000)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
+  fetch(CLIP.base+'vo.json?v=6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;clipLoad('nar');clipLoad('ann');let t=0;const go=()=>{if(!t){t=1;for(const v of [...UV,'e1','z1'])clipLoad(v)}};Promise.resolve(mLoad).then(go);setTimeout(go,9000)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
 function clipLoad(id,front){if(!CLIP.meta||!CLIP.meta.v[id]||CLIP.buf[id]||CLIP.bad[id]||CLIP.cur===id)return;const i=CLIP.q.indexOf(id);
   if(i>=0){if(!front)return;CLIP.q.splice(i,1)}if(front)CLIP.q.unshift(id);else CLIP.q.push(id);clipPump()}
 function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx&&!window.OfflineAudioContext)return;const id=CLIP.cur=CLIP.q.shift();
-  fetch(CLIP.base+id+'.mp3?v=5').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
+  fetch(CLIP.base+id+'.mp3?v=6').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
 // decode at 16 kHz where possible (a quarter of the memory of a 48 kHz decode)
 function clipDecode(a){const copy=a.slice(0);
   const dec=(c,buf)=>new Promise((res,rej)=>{let done=0;const ok=b=>{if(!done){done=1;res(b)}},no=e=>{if(!done){done=1;rej(e)}};try{const p=c.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}});
@@ -5635,16 +5636,19 @@ const uCls=u=>u.d.harvester?'harv':u.d.nav==='air'?'air':u.d.nav==='sea'?'sea':u
 function emotionOf(u){if(!u||!G)return'calm';if(u.hp<u.maxHp*.35||G.time-u.hitT<2.5)return'stress';if(G.time-(u.killT||-99)<8||u.rank>=2&&Math.random()<.3)return'proud';return'calm'}
 // elite soldier and mobile HQ have their own voice and lines (key_type); the elite never panics
 const OWNV={elite:'e1',mcv:'z1'},OWNK={select:'sel',ready:'ready',move:'move',attack:'atk',amove:'atk',kill:'kill',hurt:'hurt',die:'die'};
-function resolveKey(key,u,emo){const c=uCls(u);
+// newer units use the lines of the unit they resemble
+const SELAS={mech:'mechanic',buggy:'scout',gunheli:'heli',donner:'tank',lasertank:'tank',ttank:'tank',drache:'flametank',caesar:'arty',hyper:'mlrs',raptor:'jet',uav:'drone',tdrone:'drone'};
+const UNMANNED=new Set(['drone','uav','tdrone','bomber']);
+function resolveKey(key,u,emo){const c=uCls(u),weak=u.hp<u.maxHp*.5,sl='sel_'+(SELAS[u.type]||u.type);
   if(OWNV[u.type]&&OWNK[key]){const ok=OWNK[key]+'_'+u.type;if(key==='select'){const now=performance.now();if(VO.clickU===u&&now-VO.clickT<1600)VO.clickN++;else VO.clickN=1;VO.clickU=u;VO.clickT=now;if(VO.clickN>=4&&LINES['annoyed_'+u.type])return'annoyed_'+u.type}if(LINES[ok])return ok}
   if(key==='select'){
     const now=performance.now();if(VO.clickU===u&&now-VO.clickT<1600)VO.clickN++;else VO.clickN=1;VO.clickU=u;VO.clickT=now;
-    if(VO.clickN>=4)return'annoyed';if(emo==='stress')return'sel_stress';if(emo==='proud'&&Math.random()<.5)return'sel_proud';
-    if(LINES['sel_'+u.type]&&Math.random()<.6)return'sel_'+u.type;return u.d.engineer?'sel_eng':'sel_'+(c==='harv'?'harv':c)}
-  if(key==='move'){if(emo==='stress')return'move_stress';if(c!=='inf'&&c!=='harv'&&Math.random()<.45)return'move_'+c;return'move'}
-  if(key==='attack'&&emo==='stress')return'atk_stress';
-  if(key==='kill')return c==='inf'||Math.random()<.5?'kill':'kill_veh';
-  if(key==='die')return u.type==='drone'?'die_drone':'die_'+c;
+    if(VO.clickN>=4)return'annoyed';if(emo==='stress'&&G.time-u.hitT<6)return'sel_stress';if(emo==='proud'&&Math.random()<.5)return'sel_proud';
+    if(LINES[sl]&&Math.random()<.6)return sl;return u.d.engineer?'sel_eng':'sel_'+(c==='harv'?'harv':c)}
+  if(key==='move'){if(emo==='stress'&&weak)return'move_stress';if(c!=='inf'&&c!=='harv'&&Math.random()<.45)return'move_'+c;return'move'}
+  if(key==='attack'&&emo==='stress'&&weak)return'atk_stress';
+  if(key==='kill')return u.killV&&Math.random()<.5?'kill_veh':'kill';   // 'Schrott.' only for vehicles and buildings
+  if(key==='die')return UNMANNED.has(u.type)?'die_drone':'die_'+c;
   return key}
 // native phrase category for a resolved key
 const NATCAT={select:'sel',move:'ok',amove:'atk',attack:'atk',engineer:'ok',ready:'ok',kill:'kill',die:'die',hurt:'hurt',promo:'kill'};
