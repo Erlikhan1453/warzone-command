@@ -1,0 +1,3 @@
+stimmen.mp3 und erzaehler.mp3: maschinell erzeugte Stimmen, keine echten Personen.
+Supertonic 3 von Supertone, Lizenz OpenRAIL-M
+https://huggingface.co/Supertone/supertonic-3 (Nutzungsbeschränkungen: Attachment A der Lizenz)
