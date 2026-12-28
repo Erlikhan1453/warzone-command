@@ -27,8 +27,8 @@ html{height:100%;box-sizing:border-box;background:var(--bg);-webkit-text-size-ad
 [hidden]{display:none!important}
 body{height:100%;margin:0;touch-action:pan-x pan-y;overscroll-behavior:none;background:var(--bg);color:var(--fg);font-family:var(--body);overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
-*{touch-action:manipulation}#view,#mini{touch-action:none!important}input,select,textarea{font-size:16px!important}
+button{font:inherit;color:inherit;touch-action:pan-x pan-y;cursor:pointer}
+*{touch-action:pan-x pan-y}#view,#mini{touch-action:none!important}input,select,textarea{font-size:16px!important}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #app{height:100%;display:grid;grid-template-columns:1fr var(--side);grid-template-rows:100%}
 #stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#000}
@@ -3992,7 +3992,8 @@ view.addEventListener('wheel',e=>{e.preventDefault();if(!G)return;const p=local(
 // iPhone: never let the page itself zoom (Safari ignores user-scalable=no); map zoom stays on pinch inside the battlefield
 for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1||e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
-// two fingers outside the battlefield (menus, bars) must not zoom the page either
+// two fingers outside the battlefield (menus, bars) must not zoom the page either: stop it when the second finger lands, later iOS ignores it
+document.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable&&e.target!==view)e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 // if the page still got zoomed or shifted (keyboard, rotation, accessibility zoom): snap back to the original size
 let zoomFixT=0,zoomFixN=0;const VPC='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
