@@ -2078,7 +2078,7 @@ function resize() {
   padPlace();
   const w = stage.clientWidth || 960, h = Math.round(w * 9 / 16);
   const fs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage || (stage.classList.contains("kfull") && stage.classList.contains("racing")) || stage.classList.contains("ksfull"), land = coarse && innerWidth > innerHeight;
-  let W2 = fs ? innerWidth : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs ? innerHeight : land ? Math.round(W2 * 9 / 16) : h;
+  const zs = window.visualViewport && visualViewport.scale > 1.01; let W2 = fs ? (zs ? stage.offsetWidth : innerWidth) : land ? Math.min(w, Math.round(innerHeight * 16 / 9)) : w, H2 = fs ? (zs ? stage.offsetHeight : innerHeight) : land ? Math.round(W2 * 9 / 16) : h;
   if (fs && W2 / H2 > 2.4) W2 = Math.round(H2 * 2.4); 
   cv.style.margin = land && !fs ? "0 auto" : "";
   renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix();
@@ -2211,7 +2211,7 @@ function openKShow(id, user) {
   KS.id = id; KS.obj = makeKart(ch, CH.findIndex((c) => c.id === id) + 1, ch.veh); KS.obj.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; }); kShow.add(KS.obj);
   (KS.obj.userData.steer || []).forEach((p) => { p.rotation.y = 0.3; });
   if (state !== "show") { KS.prev = state; KS.panelHidden = panel.hidden; KS.yaw = 0.6; KS.pitch = 0.22; KS.zoom = 1; }
-  state = "show"; KS.t0 = performance.now(); KS.idle = 0; stage.classList.add("kshowing"); panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = "none";
+  state = "show"; KS.t0 = performance.now(); KS.idle = 0; stage.classList.add("kshowing"); panel.hidden = true; if (hudEl) hudEl.style.visibility = "hidden"; cv.style.touchAction = coarse ? "pan-y" : "none";
   if (!KS.ui) { KS.ui = document.createElement("div"); KS.ui.className = "kshow"; stage.appendChild(KS.ui); KS.ui.addEventListener("click", kShowClick); }
   KS.ui.innerHTML = '<div class="ks-card"><h3>' + ch.name + '</h3><b class="ks-vn">' + vh.i + ' ' + vh.n + '</b><br><span class="ks-sp">Super: ' + ch.sp + '</span><p>' + ch.spx + '</p></div>' +
     '<div class="ks-bot"><div class="ks-act">' +
@@ -2237,7 +2237,7 @@ function kShowClick(e) {
 }
 function kShowTick(dt, now) {
   if (KS.ui) KS.ui.classList.toggle("small", stage.clientWidth < 640);
-  KS.idle += dt; if (!KS.ptr.size) KS.yaw += dt * 0.4; // dreht sich immer, ausser während man zieht
+  KS.idle += dt; if (coarse && KS.ptr.size < 2) KS.zoom += (1 - KS.zoom) * Math.min(1, dt * 5); if (!KS.ptr.size) KS.yaw += dt * 0.4; // dreht sich immer, ausser während man zieht
   const asp = camera.aspect, tall = asp < 0.8, sm = stage.clientWidth < 640, d = 4.4 * KS.zoom * (tall ? 1.55 : sm ? 1.3 : 1), cp = Math.cos(KS.pitch), ly = tall ? 1.25 : sm ? 0.85 : 0.62;
   kCam.position.set(Math.sin(KS.yaw) * d * cp, ly + 0.03 + Math.sin(KS.pitch) * d, Math.cos(KS.yaw) * d * cp); kCam.lookAt(0, ly, 0);
   kCam.aspect = asp; kCam.fov = asp < 1.2 ? 36 * (1 + (1.2 - asp) * 0.9) : 36; kCam.updateProjectionMatrix();
@@ -2476,6 +2476,32 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+/* ---------- Seite zoomt nicht ---------- */
+if (coarse) {
+  const st = document.createElement("style"), root = document.documentElement, vv = window.visualViewport, NP = { passive: false };
+  st.textContent = "html{-webkit-text-size-adjust:100%;touch-action:pan-y}html *{touch-action:pan-y}.stage,.stage *,.pad,.pad *,html.krun *{touch-action:none}.stage.kshowing,.stage.kshowing *{touch-action:pan-y}html.kzoom,html.kzoom *{touch-action:auto}" +
+    ".stage,.pad,.pad *,.tc,.kc,html.krun *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}"; document.head.appendChild(st);
+  const zoomed = () => !!vv && vv.scale > 1.01, racing = () => root.classList.contains("krun");
+  for (const t of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(t, (e) => { if (!zoomed() || racing()) e.preventDefault(); }, NP);
+  document.addEventListener("touchmove", (e) => { if (e.cancelable && (racing() || (e.touches.length > 1 && !zoomed()))) e.preventDefault(); }, NP);
+  document.addEventListener("dblclick", (e) => e.preventDefault(), NP);
+  // zweimal schnell tippen zoomt auf dem iPhone: Spielbild und Fahrtasten geben das nicht mehr an Safari weiter, andere Knöpfe werden beim zweiten Tippen selber ausgelöst
+  let lt = 0; document.addEventListener("touchend", (e) => { const n = performance.now(), dbl = n - lt < 350, b = e.target.closest && e.target.closest("button,a"); lt = n; if (!e.cancelable) return;
+    if (e.target.closest && e.target.closest("[data-t]") || (racing() && !b)) e.preventDefault(); else if (dbl) { e.preventDefault(); if (b) b.click(); } }, NP);
+  document.addEventListener("contextmenu", (e) => { if (racing()) e.preventDefault(); });
+  // Rettung: Viewport neu setzen, und solange iOS nicht folgt, die Bühne auf den sichtbaren Ausschnitt verkleinern
+  const meta = document.querySelector("meta[name=viewport]"), VP = "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"; if (meta) meta.content = VP;
+  let fixN = 0, fitted = false, tm = 0;
+  const fit = () => { const z = zoomed(); root.classList.toggle("kzoom", z && !racing()); const on = z && racing() && stage.classList.contains("kfull");
+    if (on) { stage.style.transformOrigin = "0 0"; stage.style.transform = "translate(" + vv.offsetLeft + "px," + vv.offsetTop + "px) scale(" + 1 / vv.scale + ")"; fitted = true; }
+    else if (fitted) { stage.style.transform = ""; stage.style.transformOrigin = ""; fitted = false; resize(); } };
+  const fix = () => { fit(); if (!zoomed()) { fixN = 0; return; } if (meta && fixN < 6) { fixN++; meta.content = VP + (fixN % 2 ? ", shrink-to-fit=no" : ", height=device-height"); setTimeout(() => { meta.content = VP; resize(); fit(); }, 60); } };
+  const soon = () => { fit(); clearTimeout(tm); tm = setTimeout(fix, 250); };
+  if (vv) { vv.addEventListener("resize", soon); vv.addEventListener("scroll", soon); setInterval(() => { if (zoomed() || fitted) fix(); }, 1000); }
+  addEventListener("orientationchange", () => { fixN = 0; for (const t of [350, 900]) setTimeout(() => { fix(); resize(); }, t); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { fixN = 0; setTimeout(fix, 300); } });
+}
 
 /* ---------- Test-Schnittstelle ---------- */
 window.__kmot = { MOT, motRate, motV, motRev, motBake, get AC() { return AC; }, get snd() { return snd; }, get mus() { return mus; }, get bus() { return motBus; } };
