@@ -27,8 +27,8 @@ html{height:100%;box-sizing:border-box;background:var(--bg);-webkit-text-size-ad
 [hidden]{display:none!important}
 body{height:100%;margin:0;touch-action:pan-x pan-y;overscroll-behavior:none;background:var(--bg);color:var(--fg);font-family:var(--body);overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
-*{touch-action:manipulation}#view,#mini{touch-action:none!important}input,select,textarea{font-size:16px!important}
+button{font:inherit;color:inherit;touch-action:pan-x pan-y;cursor:pointer}
+*{touch-action:pan-x pan-y}#view,#mini{touch-action:none!important}input,select,textarea{font-size:16px!important}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #app{height:100%;display:grid;grid-template-columns:1fr var(--side);grid-template-rows:100%}
 #stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#000}
@@ -235,7 +235,7 @@ body.cine #panel,body.cine #hud,body.cine #selinfo,body.cine #toast,body.cine #p
 #introOv.out{opacity:0;transition:opacity .6s}
 /* command dock on the map, bottom left under the thumb */
 #cmdDock{position:absolute;left:max(8px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));display:flex;gap:6px;z-index:3;align-items:flex-end}
-#cmdDock .cd{position:relative;width:58px;height:56px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0b0e0dd9;border:1px solid var(--line2,#3a443d);border-radius:12px;color:#e9eee6;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s,background .15s,border-color .15s;box-shadow:0 2px 8px #0007}
+#cmdDock .cd{position:relative;width:58px;height:56px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0b0e0dd9;border:1px solid var(--line2,#3a443d);border-radius:12px;color:#e9eee6;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y;transition:transform .08s,background .15s,border-color .15s;box-shadow:0 2px 8px #0007}
 #cmdDock .cd[hidden]{display:none}
 #cmdDock .cd:active{transform:scale(.92)}
 #cmdDock .cd svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -4997,18 +4997,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1||e.sc
 // two fingers outside the battlefield (menus, bars) must not zoom the page either
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 // if the page still got zoomed or shifted (keyboard, rotation, accessibility zoom): snap back to the original size
-let zoomFixT=0,zoomFixN=0;const VPC='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+let zoomFixT=0,zoomFixN=0,zoomFixL=0;const VPC='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
 function pageOff(){const vv=window.visualViewport;return !!vv&&(vv.scale>1.01||Math.abs(vv.offsetTop)>1||Math.abs(vv.offsetLeft)>1)||window.scrollX||window.scrollY||document.documentElement.scrollTop||document.body.scrollTop}
 function fixPageZoom(){const ae=document.activeElement;if(ae&&ae.tagName==='INPUT')return;
+  if(zoomFixN>5&&pageOff()&&performance.now()-zoomFixL<15000)return;zoomFixL=performance.now();
   if(!pageOff()){zoomFixN=0;if(Math.abs(view.offsetWidth-vw)>1||Math.abs(view.offsetHeight-vh)>1)resize();return}
   const m=document.querySelector('meta[name=viewport]');window.scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0;
-  if(m){zoomFixN++;m.content=VPC+(zoomFixN%2?',shrink-to-fit=no':',height=device-height');setTimeout(()=>{m.content=VPC;window.scrollTo(0,0);resize();refreshUI(true)},60)}else resize()}
+  if(m){zoomFixN++;m.content=VPC.replace('initial-scale=1','initial-scale='+(zoomFixN%2?'1.0001':'.9999'))+',shrink-to-fit=no';setTimeout(()=>{m.content=VPC;window.scrollTo(0,0);resize();refreshUI(true)},60)}else resize()}
 function zoomCheck(){clearTimeout(zoomFixT);zoomFixT=setTimeout(fixPageZoom,250)}
 if(window.visualViewport){visualViewport.addEventListener('resize',zoomCheck);visualViewport.addEventListener('scroll',zoomCheck)}
-window.addEventListener('orientationchange',()=>{setTimeout(fixPageZoom,350);setTimeout(fixPageZoom,900)});
+window.addEventListener('orientationchange',()=>{zoomFixN=0;setTimeout(vpFit,60);setTimeout(fixPageZoom,350);setTimeout(fixPageZoom,900)});
 document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='INPUT')setTimeout(fixPageZoom,300)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fixPageZoom,300)});
-setInterval(()=>{vpFit();if(pageOff())fixPageZoom()},1000);
+setInterval(()=>{vpFit();fixPageZoom()},1000);
 // safety net: if iOS keeps the page zoomed, shrink the whole game back onto the visible area so every button stays reachable
 let vpS=1,vpX=0,vpY=0;
 function vpFit(){const vv=window.visualViewport,bd=document.body;if(!vv||!bd)return;const s=vv.scale||1,x=vv.pageLeft||0,y=vv.pageTop||0;
@@ -5018,7 +5019,7 @@ function vpFit(){const vv=window.visualViewport,bd=document.body;if(!vv||!bd)ret
   bd.classList.add('vpfit');bd.style.transform='translate('+x+'px,'+y+'px) scale('+(1/s)+')';const b=$('#vpFixBtn');if(b)b.hidden=false}
 if(window.visualViewport){visualViewport.addEventListener('resize',vpFit);visualViewport.addEventListener('scroll',vpFit)}
 document.addEventListener('dblclick',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
-$('#vpFixBtn').onclick=e=>{e.stopPropagation();fixPageZoom();setTimeout(vpFit,150);setTimeout(vpFit,600)};
+$('#vpFixBtn').onclick=e=>{e.stopPropagation();zoomFixN=0;fixPageZoom();setTimeout(vpFit,150);setTimeout(vpFit,600)};
 window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 $('#zoomInBtn').onclick=e=>{e.stopPropagation();if(G){camVel=null;zoomTo((zAnim?zAnim.z:cam.z)*.72)}};
 $('#zoomOutBtn').onclick=e=>{e.stopPropagation();if(G){camVel=null;zoomTo((zAnim?zAnim.z:cam.z)/.72)}};
