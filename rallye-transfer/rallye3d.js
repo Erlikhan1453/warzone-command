@@ -238,9 +238,9 @@ function canvasTex(w, h, draw, rep, data) {
   return t;
 }
 // Asphalt: Körnung, Flickstellen, Risse, Fahrspuren, Randlinien und Mittellinie (CH: weiss)
-function roadMarks(g, w, h) {
+function roadMarks(g, w, h, R = rnd) {
   [0.31, 0.69].forEach((u) => { const gr = g.createLinearGradient((u - 0.09) * w, 0, (u + 0.09) * w, 0); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.5, "rgba(12,12,14,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect((u - 0.09) * w, 0, 0.18 * w, h); });
-  const lw = w * 0.15 / (2 * HW), wear = () => { for (let i = 0; i < 2600; i++) { g.fillStyle = "rgba(70,72,76,.5)"; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); } };
+  const lw = w * 0.15 / (2 * HW), wear = () => { for (let i = 0; i < 2600; i++) { g.fillStyle = "rgba(70,72,76,.5)"; g.fillRect(R() * w, R() * h, 1.5, 1.5); } };
   g.fillStyle = "#e6e6e0"; g.fillRect(w * 0.25 / (2 * HW), 0, lw, h); g.fillRect(w - w * 0.25 / (2 * HW) - lw, 0, lw, h);
   g.fillRect(w / 2 - lw / 2, 0, lw, h * 0.34); g.fillRect(w / 2 - lw / 2, h * 0.5, lw, h * 0.34);
   g.save(); g.beginPath(); g.rect(0, 0, w * 0.25 / (2 * HW) + lw + 2, h); g.rect(w - w * 0.25 / (2 * HW) - lw - 2, 0, lw + 4, h); g.rect(w / 2 - lw, 0, lw * 2, h); g.clip(); wear(); g.restore();
@@ -1656,7 +1656,7 @@ setTimeout(() => { cmGet("hatch"); cmGet("suv"); }, 600);
   const tile = (g, img, w, h, tw, th) => { for (let y = 0; y < h; y += th) for (let x = 0; x < w; x += tw) g.drawImage(img, x, y, tw, th); };
   const put = (tex, f) => { const c = tex.image, g = c.getContext("2d"); f(g, c.width, c.height); tex.needsUpdate = true; };
   Promise.all(names.map(load)).then(() => CMPEND.push(() => { try {
-    put(roadTex, (g, w, h) => { tile(g, im.asphalt, w, h, w / 2, w / 2); roadMarks(g, w, h); }); roadMat.normalMap = normalFrom(roadTex, 1.6);
+    put(roadTex, (g, w, h) => { tile(g, im.asphalt, w, h, w / 2, w / 2); roadMarks(g, w, h, Math.random); }); roadMat.normalMap = normalFrom(roadTex, 1.6);
     put(gravelTex, (g, w, h) => tile(g, im.gravel, w, h, w, h)); vergeMat.normalMap = normalFrom(gravelTex, 2.4);
     put(stoneTex, (g, w, h) => tile(g, im.wall, w, h, h, h)); wallMat.normalMap = normalFrom(stoneTex, 2.6);
     put(detTex, (g, w, h) => tile(g, im.grass, w, h, w, h)); put(rockTex, (g, w, h) => tile(g, im.rock, w, h, w, h));
