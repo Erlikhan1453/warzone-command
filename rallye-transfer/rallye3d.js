@@ -1894,7 +1894,10 @@ function initSound() {
   const sqf = AC.createBiquadFilter(); sqf.type = "bandpass"; sqf.frequency.value = 1050; sqf.Q.value = 3; const sqg = AC.createGain(); sqg.gain.value = 0;
   snd.sq1.g.disconnect(); snd.sq2.g.disconnect(); snd.sq1.g.gain.value = snd.sq2.g.gain.value = 0.5; snd.sq1.g.connect(sqf); snd.sq2.g.connect(sqf); sqf.connect(sqg); sqg.connect(bus); snd.sqg = sqg; snd.sqf = sqf;
   snd.vib = vib; snd.vibG = vg; snd.wh = osc("sine", 400, mlp); snd.wh.g.gain.value = 0; snd.whG = snd.wh.g;
-  snd.wh2 = osc("sine", 500, mlp); snd.av1 = osc("triangle", 440, bus); snd.av2 = osc("sine", 660, bus); // zweiter Motor/Getriebe-Ton und Fussgänger-Warnton der Elektroautos
+  snd.wh2 = osc("sine", 500, mlp);
+  { // Elektro-Klangteppich nach Art der deutschen Elektro-Sportwagen: tiefer, warmer Akkord aus leicht verstimmten Sägezähnen, Filter öffnet mit Tempo und Last
+    const pf = AC.createBiquadFilter(); pf.type = "lowpass"; pf.frequency.value = 400; pf.Q.value = 5; const pg = AC.createGain(); pg.gain.value = 0; pf.connect(pg); pg.connect(bus);
+    snd.pad = [osc("sawtooth", 60, pf), osc("sawtooth", 60.4, pf), osc("sawtooth", 90, pf), osc("triangle", 120, pf)]; snd.pad.forEach((o, i) => { o.g.gain.value = [0.5, 0.45, 0.32, 0.25][i]; }); snd.padF = pf; snd.padG = pg; } snd.av1 = osc("triangle", 440, bus); snd.av2 = osc("sine", 660, bus); // zweiter Motor/Getriebe-Ton und Fussgänger-Warnton der Elektroautos
   // Verbrenner: Auspuff-Rauschen auf der Zündfrequenz (verzerrt), Turbo-Pfeifen, Abblasen und Fehlzündungs-Knallen beim Gaswegnehmen
   const shp = AC.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 2.6); } shp.curve = cv; shp.connect(mlp);
   snd.exh = noise("bandpass", 200, 2.2, shp); snd.exh2 = noise("bandpass", 400, 3, shp); snd.turbo = osc("sine", 3000, bus); snd.bov = noise("highpass", 2200, 0.7); snd.pop = noise("bandpass", 420, 0.9); snd.popF = 0; applyVoice();
@@ -2043,7 +2046,9 @@ function soundTick(thr) {
   } else if (snd.exh) { set(snd.exh.g.gain, 0); set(snd.exh2.g.gain, 0); set(snd.turbo.g.gain, 0); }
   snd.lastThr = thr;
   set(snd.m1.o.frequency, f); set(snd.m2.o.frequency, f * V.h2); const fold = (x) => { // Heulen im hörbaren Bereich halten, auch auf Handy-Lautsprechern
-    while (x > 4200) x *= 0.5; return x; }; set(snd.wh.o.frequency, E && V.ice ? 120 + vx * (V.gk || 20) : fold(f * V.hw)); { const w = fold(f * V.hw), r = (V.w2r || 1.5) * 1.003; set(snd.wh2.o.frequency, w * r > 4400 ? w / r : w * r, 0.05); } set(snd.wh2.g.gain, run && !V.ice ? (V.w2g || 0) * (0.2 + Math.min(1, sp * 1.5)) * (P.load > 0 ? 1 : 0.5) : 0, 0.08);
+    while (x > 4200) x *= 0.5; return x; }; set(snd.wh.o.frequency, E && V.ice ? 120 + vx * (V.gk || 20) : fold(f * V.hw)); { const w = fold(f * V.hw), r = (V.w2r || 1.5) * 1.003; { const ev = !V.ice && soundOn, pp = V.pp || 1, fp = (48 + vx * 2.1) * pp; [1, 1.006, 1.5, 2.0].forEach((k, i) => set(snd.pad[i].o.frequency, fp * k, 0.06));
+    set(snd.padF.frequency, 280 + Math.min(1, sp * 1.3) * 2200 + Math.max(0, P.load) * 700, 0.08); set(snd.padG.gain, ev ? (V.pg ?? 0.12) * (run ? (P.load > 0 ? 0.55 + P.load * 0.6 : 0.4) * (0.45 + Math.min(1, sp * 1.6)) : 0.12) : 0, 0.08); }
+  set(snd.wh2.o.frequency, w * r > 4400 ? w / r : w * r, 0.05); } set(snd.wh2.g.gain, run && !V.ice ? (V.w2g || 0) * (0.2 + Math.min(1, sp * 1.5)) * (P.load > 0 ? 1 : 0.5) : 0, 0.08);
   { const a = V.av && !V.ice && soundOn ? V.av[2] * Math.max(0, 1 - vx / 7) * (run || state === "count" ? 1 : 0) : 0; set(snd.av1.g.gain, a, 0.1); set(snd.av2.g.gain, a * 0.7, 0.1); if (V.av) { set(snd.av1.o.frequency, V.av[0] * (1 + vx * 0.02), 0.1); set(snd.av2.o.frequency, V.av[1] * (1 + vx * 0.02), 0.1); } } set(snd.wh.g.gain, run ? V.wh * (0.25 + Math.min(1, sp * 1.4)) * (P.load > 0 ? 1 : 0.55) : 0, 0.08); set(snd.m3.o.frequency, f * 0.5); set(snd.m4.o.frequency, f * 0.25);
   const step = vx < 9 ? [620, 830, 1100, 1450][Math.min(3, Math.floor(vx / 2.3))] : 3900 + vx * 8; set(snd.inv.o.frequency, step, 0.01);
   set(snd.inv.g.gain, run ? (vx < 9 ? 0.09 : 0.025) * Math.abs(P.load) * V.inv : 0);
@@ -2896,13 +2901,13 @@ const VOX = {
 /* Eigener Klang je Modell (Wunsch Iskender 2026-12-27): w2r/w2g zweiter Motor- oder Getriebeton, av Fussgänger-Warnton bis 25 km/h [Ton1, Ton2, Stärke],
    bei Verbrennern ex Auspuff, tb Turbo, pop Fehlzündungen, lb Helligkeit, gk geradverzahntes Renngetriebe (Heulen nach Tempo) */
 const VOXM = {
-  city: { wh: 0.09, hw: 11.2, w2r: 1.5, w2g: 0.03, av: [523, 784, 0.05], vol: 0.8, lp: 450 },
-  suv: { wh: 0.06, hw: 4.2, w2r: 0.5, w2g: 0.05, av: [220, 277, 0.06], g: [0.62, 0.1, 0.5, 0.16], vol: 1.15 },
-  erally: { wh: 0.24, hw: 7.3, w2r: 1.37, w2g: 0.13, av: [392, 392, 0], inv: 1.5, vol: 1.05 },
-  vortex: { wh: 0.22, hw: 5.2, w2r: 1.5, w2g: 0.15, av: [330, 494, 0.04] },
-  zenit: { wh: 0.15, hw: 6.4, w2r: 1.19, w2g: 0.04, av: [349, 523, 0.045], inv: 0.7, vol: 1.0 },
-  nova: { wh: 0.2, hw: 6.8, w2r: 1.26, w2g: 0.17, av: [440, 554, 0.045], inv: 1.6 },
-  venturi: { wh: 0.27, hw: 9.4, w2r: 1.41, w2g: 0.12, av: [494, 740, 0.04], lp: 1100 },
+  city: { pp: 1.45, pg: 0.07, wh: 0.09, hw: 11.2, w2r: 1.5, w2g: 0.03, av: [523, 784, 0.05], vol: 0.8, lp: 450 },
+  suv: { pp: 0.78, pg: 0.15, wh: 0.06, hw: 4.2, w2r: 0.5, w2g: 0.05, av: [220, 277, 0.06], g: [0.62, 0.1, 0.5, 0.16], vol: 1.15 },
+  erally: { pp: 1.12, pg: 0.1, wh: 0.24, hw: 7.3, w2r: 1.37, w2g: 0.13, av: [392, 392, 0], inv: 1.5, vol: 1.05 },
+  vortex: { pp: 1.2, pg: 0.13, wh: 0.22, hw: 5.2, w2r: 1.5, w2g: 0.15, av: [330, 494, 0.04] },
+  zenit: { pp: 0.92, pg: 0.17, wh: 0.15, hw: 6.4, w2r: 1.19, w2g: 0.04, av: [349, 523, 0.045], inv: 0.7, vol: 1.0 },
+  nova: { pp: 1.0, pg: 0.15, wh: 0.2, hw: 6.8, w2r: 1.26, w2g: 0.17, av: [440, 554, 0.045], inv: 1.6 },
+  venturi: { pp: 1.3, pg: 0.12, wh: 0.27, hw: 9.4, w2r: 1.41, w2g: 0.12, av: [494, 740, 0.04], lp: 1100 },
   "i-b4": { ex: 0.62, vr: 11, vd: 7, pop: 1.6, tb: 1.2, lb: -250 },
   "i-wrc": { ex: 0.55, pop: 2.6, tb: 1.6, gk: 21, wh: 0.1, lb: 150 },
   "i-wedge": { ex: 0.5, w2: "square", lb: 0, pop: 0.8 },
@@ -2920,7 +2925,7 @@ const ICEV = { 4: { g: [0.5, 0.26, 0.1, 0.06], w2: "sawtooth", h2: 2, vol: 1.5, 
 function carVoice(c) {
   if (c.eng) { const E = c.eng, b = ICEV[E.cyl] || ICEV[8]; return Object.assign({ ice: 1, f0: 0, k: 0, wh: 0, hw: 1, inv: 0, lp: 0 }, b, E.burble ? { vr: 8, vd: 6 } : {}, VOXM[c.id] || {}); }
   let v = VOX[c.shape] || VOX[VOX_REAL[c.shape]] || VOX.city; if (!c.real && VOXM[c.shape]) v = Object.assign({}, v, VOXM[c.shape]);
-  if (c.real || !VOX[c.shape]) { const h = vhash(c.vid || c.id), j = (i) => (VR(h, i) - 0.5); v = Object.assign({}, v, { f0: v.f0 * (1 + 0.3 * j(1)), k: v.k * (1 + 0.3 * j(2)), h2: [2.02, 1.5, 2.5, 3.0, 1.25][h % 5], wh: Math.max(0.04, v.wh + 0.14 * j(3)), hw: 5 + 7 * VR(h, 4), lp: v.lp + 500 * j(5), w2r: [1.26, 1.5, 1.19, 1.33, 0.75][(h >> 3) % 5], w2g: 0.02 + 0.1 * VR(h, 6), av: [262 * Math.pow(2, (h % 12) / 12), 262 * Math.pow(2, ((h % 12) + [4, 7, 3][h % 3]) / 12), 0.045] }); }
+  if (c.real || !VOX[c.shape]) { const h = vhash(c.vid || c.id), j = (i) => (VR(h, i) - 0.5); v = Object.assign({}, v, { f0: v.f0 * (1 + 0.3 * j(1)), k: v.k * (1 + 0.3 * j(2)), h2: [2.02, 1.5, 2.5, 3.0, 1.25][h % 5], wh: Math.max(0.04, v.wh + 0.14 * j(3)), hw: 5 + 7 * VR(h, 4), lp: v.lp + 500 * j(5), w2r: [1.26, 1.5, 1.19, 1.33, 0.75][(h >> 3) % 5], w2g: 0.02 + 0.1 * VR(h, 6), pp: 0.8 + 0.6 * VR(h, 7), pg: 0.08 + 0.08 * VR(h, 8), av: [262 * Math.pow(2, (h % 12) / 12), 262 * Math.pow(2, ((h % 12) + [4, 7, 3][h % 3]) / 12), 0.045] }); }
   return v;
 }
 function applyVoice() {
