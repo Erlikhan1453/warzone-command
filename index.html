@@ -307,7 +307,8 @@ body.cine #zoomBar{display:none!important}
   .natInfo+.lbl{line-height:1.5}
   .lobbyMus{right:max(16px,env(safe-area-inset-right,0px))}
 }
-@media (pointer:fine){#cfgBtn,#quitBtn{display:none}}
+@media (pointer:fine){#cfgBtn,#quitBtn{display:none}
+  .chip,#selinfo,#cmdDock .cd{-webkit-backdrop-filter:none;backdrop-filter:none}} /* blur over the moving battlefield is redrawn every frame */
 @media (pointer:coarse) and (orientation:portrait){
   .tabs button{min-height:36px}
   .acts button{min-height:38px}
@@ -425,7 +426,7 @@ body.cine #zoomBar{display:none!important}
         <button class="go host-only" id="startBtn" type="button">Einsatz starten</button>
         <div class="ctrl">
           <div><b>iPhone / Touch</b>Einheit antippen, dann Ziel antippen. Ein Finger schiebt die Karte (mit Schwung), zwei Finger zoomen, kräftig drehen dreht die Ansicht. Neue Gebäude erscheinen als Vorschau: mit dem Finger an den Platz ziehen, dann „Bauen“ tippen. „Angriff“ einschalten, damit Truppen unterwegs alles bekämpfen. Gebäude wählen und auf die Karte tippen setzt den Sammelpunkt. Gruppen 1 bis 3 unten: Truppen wählen, dann ein leeres Feld mit „+“ antippen. Danach zeigt das Feld Symbol und Anzahl, ein Tipp wählt die Truppe wieder, doppelt tippen springt hin, lange drücken überschreibt.</div>
-          <div><b>Maus und Tastatur</b>Klicken wählt und befiehlt, Rahmen ziehen wählt mehrere. A + Klick = Angriffsbefehl. Strg + 1 bis 3 speichert Gruppen, 1 bis 3 ruft sie ab. Mausrad zoomt, WASD scrollt, Q/E oder mittlere Maustaste dreht, F wählt alle Truppen.</div>
+          <div><b>Maus und Tastatur</b>Klicken wählt und befiehlt, Rahmen ziehen wählt mehrere (mit Umschalt dazu). Rechte Maustaste befiehlt, rechts gedrückt ziehen schiebt die Karte. A kurz drücken, dann klicken = Angriffsbefehl. Umschalt + 1 bis 3 speichert Gruppen, 1 bis 3 ruft sie ab. Mausrad zoomt, WASD, Pfeiltasten oder der Fensterrand bewegen die Karte, Q/E oder mittlere Maustaste dreht, F wählt alle Truppen, X stoppt, H zeigt die Basis, Leertaste macht Pause.</div>
         </div>
         <div class="note">Neu: Wähle dein Land mit eigener Farbe, Spezialeinheit und Technikwaffe. Die Technikwaffe erforschst du im Forschungszentrum. Danach erscheint sie oben als Knopf und lädt sich auf, solange deine Radarstation steht. Auch die Waffen der Truppen unterscheiden sich je Land. Neu in 0.6: Mehrspieler! Unter „Mitspieler“ einen Raum erstellen, den 5-stelligen Code an Freunde schicken und gemeinsam spielen, gegeneinander oder zusammen gegen die KI (bis 4 Spieler, ohne Anmeldung). Kein Ton am iPhone? Prüfe den Lautlos-Schalter an der Seite.</div>
       </div>
@@ -2497,7 +2498,14 @@ function endGame(win){
 let glc=$('#gl');
 let R=null,HGT=null;
 const QUAL=['Hoch','Mittel','Niedrig'];
-const GFXK=PH?'wzc-gfx-m':'wzc-gfx';let quality=PH?1:0;try{const v=localStorage.getItem(GFXK),q=+v;if(v!==null&&q>=0&&q<3)quality=q}catch(e){}let qualUser=quality;
+const GFXK=PH?'wzc-gfx-m':'wzc-gfx';let quality=PH?1:0;try{const v=localStorage.getItem(GFXK),q=+v;if(v!==null&&q>=0&&q<3)quality=q;else if(!PH)gfxPick()}catch(e){}let qualUser=quality;
+// PC without an own choice: start with the level the graphics chip can hold (0 = Hoch, 1 = Mittel, 2 = Niedrig), so no level change interrupts the battle
+function gfxTier(n){n=String(n||'').toLowerCase();
+  if(/swiftshader|llvmpipe|softpipe|software|basic render/.test(n))return 2;
+  if(/geforce (mx|gt )|geforce [89]\d0m|vega \d+ graphics|radeon ?(\(tm\))? ?(graphics|r[2-7]\b|hd|\d{3}m)/.test(n))return 1;
+  return/nvidia|geforce|quadro|radeon (\(tm\) )?(rx|pro)|\brx ?\d{3}|apple (m\d|gpu)|arc(\(tm\))? [ab]\d{3}/.test(n)?0:1}
+function gfxPick(){const a=localStorage.getItem('wzc-gfx-pc');if(a!==null&&+a>=0&&+a<3){quality=+a;return}
+  const g=document.createElement('canvas').getContext('webgl');if(!g)return;const x=g.getExtension('WEBGL_debug_renderer_info');quality=gfxTier(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}
 function hAt(x,z){if(!HGT)return 0;x=clamp(x,0,MW);z=clamp(z,0,MH);const ix=Math.min(MW-1,Math.floor(x)),iz=Math.min(MH-1,Math.floor(z)),fx=x-ix,fz=z-iz,g=(a,b)=>HGT[b*(MW+1)+a];
   return(g(ix,iz)*(1-fx)+g(ix+1,iz)*fx)*(1-fz)+(g(ix,iz+1)*(1-fx)+g(ix+1,iz+1)*fx)*fz}
 const gY=(x,z)=>Math.max(hAt(x,z),-.16);
@@ -3447,13 +3455,15 @@ function setupPost(){
     comp.addPass(out);R.composer=comp;R.bloom=bloom;R.outPass=out;
   }catch(e){R.composer=null}
 }
-const baseDpr=()=>Math.min(window.devicePixelRatio||1,quality===0?2:quality===1?1.5:1);
+// PC: a 4K or very wide window must not cost several times the work of a normal one, so the picture has a pixel budget per level
+const PXB=[3.7e6,2.1e6,1.5e6];
+const baseDpr=()=>{const d=Math.min(window.devicePixelRatio||1,quality===0?2:quality===1?1.5:1);return PH?d:Math.min(d,Math.sqrt(PXB[quality]/Math.max(1,vw*vh)))};
 // called about three times in two seconds with the measured frame rate. If less sharpness does not help (slow processor, 30 fps power saving) it is given back.
 const RSS=[1,.85,.72,.6];
 function autoSharp(f,sec){const S=R.as||(R.as={i:PH?1:0,lo:0,hi:0,wait:0,f0:0,chk:0,up:8});if(S.wait>0){S.wait-=sec;return}
   const set=i=>{S.i=i;R.rs=RSS[i];R.renderer.setPixelRatio(baseDpr()*R.rs);resize();S.lo=S.hi=0;S.wait=1.3};
   if(S.chk){S.chk=0;if(f<S.f0*1.07){set(S.i-1);S.wait=60;return}}
-  if(f<48&&S.i<RSS.length-1&&baseDpr()*RSS[S.i+1]>=.75){S.hi=0;S.lo+=sec;if(S.lo>1.2){S.f0=f;set(S.i+1);S.chk=1}}
+  if(f<48&&S.i<RSS.length-1&&baseDpr()*RSS[S.i+1]>=(PH?.75:.58)){S.hi=0;S.lo+=sec;if(S.lo>1.2){S.f0=f;set(S.i+1);S.chk=1}}
   else if(f>57&&S.i>0){S.lo=0;S.hi+=sec;if(S.hi>S.up){set(S.i-1);S.up=Math.min(120,S.up*1.7)}}else S.lo=S.hi=0}
 function applyQuality(){
   if(!R)return;const q=quality,r=R.renderer;
@@ -4717,9 +4727,9 @@ function render(){
   if(zAnim&&!(gesture&&gesture.type==='pinch')){const k=1-Math.exp(-dt*11);let nz=cam.z*Math.pow(zAnim.z/cam.z,k);if(Math.abs(Math.log(zAnim.z/nz))<.004)nz=zAnim.z;updateCamera();zoomAt(zAnim.sx,zAnim.sy,nz,true);if(nz===zAnim.z)zAnim=null}
   if(gesture&&gesture.type==='ghost'&&gesture.p&&G.ghost){const p=gesture.p,m=46,ex=p.x<m?-1:p.x>vw-m?1:0,ey=p.y<m?-1:p.y>vh-m?1:0;
     if(ex||ey){updateCamera();const a=groundAt(vw/2,vh/2),b=groundAt(vw/2+ex*60,vh/2+ey*60);if(a&&b){cam.x+=(b.x-a.x)*dt*6;cam.y+=(b.y-a.y)*dt*6;clampCam();updateCamera();moveGhost(p)}}}
-  R.fps=R.fps*.95+(1/Math.max(dt,.001))*.05;R.fpsT+=dt;
+  {const k=PH?.05:1-Math.exp(-dt*3);R.fps=R.fps*(1-k)+(1/Math.max(dt,.001))*k}R.fpsT+=dt;
   R.asN=(R.asN|0)+1;R.asT=(R.asT||0)+dt;if(R.asT>.6){if(!G.paused&&!window.__noAutoGfx&&document.visibilityState!=='hidden')autoSharp(R.asN/R.asT,R.asT);R.asN=R.asT=0}
-  if(R.fpsT>3){if(R.fps<(PH?31:26)&&quality<2&&!G.paused&&!window.__noAutoGfx){R.lowT+=R.fpsT;R.hiT=0;if(R.lowT>6){quality++;applyQuality();if(!R.upped)toast('Grafik automatisch auf „'+QUAL[quality]+'“ gestellt, damit es flüssig läuft.');else R.upHold=Math.min(1e6,R.upHold*4);R.upped=false;R.lowT=0}}else{R.lowT=0;if(quality>qualUser&&R.fps>50&&!G.paused&&!window.__noAutoGfx){R.hiT=(R.hiT||0)+R.fpsT;if(R.hiT>R.upHold){quality--;R.upped=true;applyQuality();R.hiT=0}}else R.hiT=0}R.fpsT=0}
+  if(R.fpsT>3){if(R.fps<(PH?31:quality?28:45)&&quality<2&&!G.paused&&!window.__noAutoGfx){R.lowT+=R.fpsT;R.hiT=0;if(R.lowT>6){quality++;if(!PH){qualUser=quality;try{localStorage.setItem('wzc-gfx-pc',quality)}catch(e){}}applyQuality();if(!R.upped)toast('Grafik automatisch auf „'+QUAL[quality]+'“ gestellt, damit es flüssig läuft.');else R.upHold=Math.min(1e6,R.upHold*4);R.upped=false;R.lowT=0}}else{R.lowT=0;if(quality>qualUser&&R.fps>50&&!G.paused&&!window.__noAutoGfx){R.hiT=(R.hiT||0)+R.fpsT;if(R.hiT>R.upHold){quality--;R.upped=true;applyQuality();R.hiT=0}}else R.hiT=0}R.fpsT=0}
   updateLighting(dt);updateCamera();
   if(R.shake>0){R.shake-=dt;const s=Math.min(R.shake,1)*.15;R.camera.position.x+=rnd(-s,s);R.camera.position.y+=rnd(-s,s);R.camera.updateMatrixWorld()}
   R.fogT-=dt;if(R.fogT<=0){R.fogT=N>150000?.2:.1;const d=R.fogData;for(let i=0;i<N;i++){const v=visible[i]?255:explored[i]?105:0;d[i*4]=v;d[i*4+1]=v;d[i*4+2]=v;d[i*4+3]=255}R.fogTex.needsUpdate=true}
@@ -4917,7 +4927,7 @@ function springZoom(sx,sy){const z=clamp(cam.z,ZMIN,zMax());if(Math.abs(z-cam.z)
 function centerOn(x,y){cam.x=x;cam.y=y;clampCam()}
 function zoomAt(sx,sy,nz,soft){const g=groundAt(sx,sy);const oz=cam.z;cam.z=soft?nz:clamp(nz,ZMIN,zMax());if(g){const f=1-cam.z/oz;cam.x+=(g.x-cam.x)*f;cam.y+=(g.y-cam.y)*f}clampCam(soft)}
 function resize(){const r={width:view.offsetWidth||view.getBoundingClientRect().width,height:view.offsetHeight||view.getBoundingClientRect().height};vw=Math.max(1,r.width);vh=Math.max(1,r.height);view.width=Math.round(vw*DPR);view.height=Math.round(vh*DPR);
-  if(R){R.renderer.setSize(vw,vh,false);R.camera.aspect=vw/vh;R.camera.updateProjectionMatrix();if(R.composer){R.composer.setPixelRatio(R.renderer.getPixelRatio());R.composer.setSize(vw,vh);if(R.bloom)R.bloom.setSize(vw*R.renderer.getPixelRatio()/2,vh*R.renderer.getPixelRatio()/2)}}
+  if(R){if(!PH&&R.composer!==undefined){const q=baseDpr()*(R.rs||1);if(Math.abs(q-R.renderer.getPixelRatio())>.01)R.renderer.setPixelRatio(q)}R.renderer.setSize(vw,vh,false);R.camera.aspect=vw/vh;R.camera.updateProjectionMatrix();if(R.composer){R.composer.setPixelRatio(R.renderer.getPixelRatio());R.composer.setSize(vw,vh);if(R.bloom)R.bloom.setSize(vw*R.renderer.getPixelRatio()/2,vh*R.renderer.getPixelRatio()/2)}}
   if(G)clampCam()}
 window.addEventListener('resize',()=>{resize();refreshUI(true)});
 
@@ -4928,7 +4938,8 @@ const local=e=>{const r=view.getBoundingClientRect(),k=r.width?(view.offsetWidth
 function grabPan(g,p,soft){updateCamera();const now=groundAt(p.x,p.y);if(!now||!g)return;const dx=now.x-g.x,dy=now.y-g.y;cam.x-=dx;cam.y-=dy;clampCam(soft);updateCamera();
   if(gesture&&gesture.type==='pan'){const t=performance.now(),el=Math.max(8,t-(gesture.lt||t-16));gesture.lt=t;const k=.35;gesture.vx=(gesture.vx||0)*(1-k)+(-dx/el*1000)*k;gesture.vy=(gesture.vy||0)*(1-k)+(-dy/el*1000)*k}}
 view.addEventListener('pointerdown',e=>{
-  if(!G||G.over)return;
+  if(!G||G.over||e.button>2)return;
+  if(e.pointerType==='mouse'&&e.button===0&&keys.has('a')&&aDown&&G.sel.length&&!G.placing&&!G.target){setAm(true);aDown=0}   // A held + click
   // a new first finger means no other finger is really down: forget pointers whose 'up' never came (iOS swipe, call, app switch)
   if(e.isPrimary&&pts.size){pts.clear();gesture=null}
   try{view.setPointerCapture(e.pointerId)}catch(_){}const p=local(e);pts.set(e.pointerId,p);camVel=null;G.touch=e.pointerType!=='mouse';
@@ -4961,17 +4972,23 @@ function endPtr(e){
   if(gesture.type==='pinch'){const m=gesture.m||p;if(pts.size===0){gesture=null;springZoom(m.x,m.y)}else if(pts.size===1){const[q]=[...pts.values()];springZoom(q.x,q.y);gesture={type:'pan',g:toWorld(q.x,q.y),lt:performance.now(),vx:0,vy:0}}else gesture={type:'none'};return}
   if(gesture.type==='ghost'){if(!gesture.moved&&e.type!=='pointercancel')confirmPlace();gesture=null;return}
   if(e.type==='pointercancel'){gesture=null;return}
+  // a fast click with a small slip of the mouse is still a click, not a tiny frame or a map drag
+  if(gesture.pt==='mouse'&&(gesture.type==='box'||gesture.type==='pan')&&performance.now()-gesture.t0<300&&Math.hypot(p.x-gesture.x0,p.y-gesture.y0)<14)gesture.type='pending';
   if(gesture.type==='pending'){if(gesture.btn===2)rightClick(p.x,p.y);else if(gesture.held&&gesture.pt!=='mouse')longPress(p.x,p.y);else tap(p.x,p.y,gesture.shift)}
   else if(gesture.type==='box'){boxSelect(gesture);if(boxMode&&gesture.pt!=='mouse'){boxMode=false;dockUI()}}
-  else if(gesture.type==='pan'&&pts.size===0&&performance.now()-(gesture.lt||0)<120){const sp=Math.hypot(gesture.vx||0,gesture.vy||0);if(sp>40)camVel={x:gesture.vx,y:gesture.vy}}
+  else if(gesture.type==='pan'&&pts.size===0&&gesture.pt!=='mouse'&&performance.now()-(gesture.lt||0)<120){const sp=Math.hypot(gesture.vx||0,gesture.vy||0);if(sp>40)camVel={x:gesture.vx,y:gesture.vy}}
   if(pts.size===0)gesture=null;
 }
 view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);view.addEventListener('lostpointercapture',e=>{if(pts.has(e.pointerId)&&e.pointerType!=='mouse')endPtr({pointerId:e.pointerId,type:'pointercancel'})});
 function resetTouch(){pts.clear();gesture=null;camVel=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch()});window.addEventListener('blur',resetTouch);window.addEventListener('pagehide',resetTouch);
 view.addEventListener('pointerleave',()=>{if(G)G.mouse=null});
-view.addEventListener('contextmenu',e=>e.preventDefault());
-view.addEventListener('wheel',e=>{e.preventDefault();if(!G)return;const p=local(e);zoomAt(p.x,p.y,cam.z*Math.exp(e.deltaY*.0012))},{passive:false});
+document.addEventListener('contextmenu',e=>{if(G&&!inField(e))e.preventDefault()});
+view.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});   // no Windows auto-scroll cross on the middle button
+view.addEventListener('wheel',e=>{e.preventDefault();if(!G)return;const p=local(e),d=e.deltaY;camVel=null;
+  if(e.ctrlKey&&Math.abs(d)<50){zAnim=null;zoomAt(p.x,p.y,cam.z*Math.exp(d*.01))}   // two fingers on a touchpad
+  else if(Math.abs(d)<40&&!zAnim)zoomAt(p.x,p.y,cam.z*Math.exp(d*.0025));
+  else zoomTo((zAnim?zAnim.z:cam.z)*Math.exp(clamp(d,-240,240)*.0018),p.x,p.y)},{passive:false});
 // iPhone: never let the page itself zoom (Safari ignores user-scalable=no); map zoom stays on pinch inside the battlefield
 for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1||e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
@@ -5019,18 +5036,38 @@ function firstGhost(){const d=BDEF[G.placeType];updateCamera();const c=groundAt(
   G.ghost=c0}
 const setMenu=min=>{document.body.classList.toggle('menuMin',min);$('#menuBtn').setAttribute('aria-pressed',min);resize();try{localStorage.setItem('wzc-menu',min?'min':'full')}catch(e){}};
 $('#menuBtn').onclick=e=>{e.stopPropagation();setMenu(!document.body.classList.contains('menuMin'))};
-const keys=new Set();
-window.addEventListener('keydown',e=>{if(!G||G.over)return;const k=e.key.toLowerCase();keys.add(k);
+const keys=new Set(),AHOLD=190;
+let aDown=0;   // A: short press = attack order, held = scroll left
+const inField=e=>{const t=e.target;return !!t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'')};
+window.addEventListener('keydown',e=>{if(!G||G.over||inField(e))return;const k=e.key.toLowerCase(),dg=/^Digit[123]$/.test(e.code)?+e.code[5]:k>='1'&&k<='3'?+k:0;
+  if((e.ctrlKey||e.metaKey||e.altKey)&&!dg)return;   // browser shortcuts are no orders
+  if(k.startsWith('arrow'))e.preventDefault();if(e.repeat){if(k===' ')e.preventDefault();return}keys.add(k);
   if(e.key==='Escape'){if(G.target){G.target=null;refreshUI(true)}else if(G.placing)stopPlacing();else if(G.amMode)setAm(false);else{G.sel=[];G.selB=null;refreshUI(true)}}
   if(e.key===' '){e.preventDefault();togglePause()}
   if(k==='f')selectAll();
   if(k==='x')stopSel();
   if(k==='h')goHome();
-  if(k==='a'&&G.sel.length)setAm(true);
+  if(k==='a')aDown=G.sel.length?performance.now():0;
   if(k==='i')selectIdle();
-  if(k>='1'&&k<='3'){const g=+k-1;if(e.ctrlKey||e.metaKey){e.preventDefault();saveGroup(g)}else selectGroup(g)}
+  if(dg){const g=dg-1;if(e.ctrlKey||e.metaKey||e.shiftKey){e.preventDefault();saveGroup(g)}else selectGroup(g)}
 });
-window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='a'){if(aDown&&performance.now()-aDown<AHOLD&&G&&!G.over&&G.sel.length)setAm(true);aDown=0}});
+// a key released in another window never reports back: forget all keys, or the map would keep running
+const dropKeys=()=>{keys.clear();aDown=0;EDGE.on=false};window.addEventListener('blur',dropKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden)dropKeys()});
+// after a mouse click no button keeps the keyboard, so the space bar stays "pause"
+document.addEventListener('click',e=>{const a=document.activeElement;if(G&&!G.over&&e.detail>0&&a&&a.tagName==='BUTTON')a.blur()});
+// scrolling at the edge of the window, also over the build panel; not while a button is under the mouse
+const EDGE={on:false,x:0,y:0};
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;EDGE.x=e.clientX;EDGE.y=e.clientY;const t=e.target;EDGE.on=!(t&&t.closest&&t.closest('button,a,input,#mini'))},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{EDGE.on=false});
+// keys and window edge move the map with a short soft start and stop
+const KV={x:0,y:0};
+function scrollMap(dt){let px=0,py=0;const aL=keys.has('a')&&(!aDown||performance.now()-aDown>AHOLD);
+  if(aL||keys.has('arrowleft'))px--;if(keys.has('d')||keys.has('arrowright'))px++;if(keys.has('w')||keys.has('arrowup'))py--;if(keys.has('s')||keys.has('arrowdown'))py++;
+  if(EDGE.on&&!gesture&&!miniDrag){const m=6;if(EDGE.x<m)px--;if(EDGE.x>=innerWidth-m)px++;if(EDGE.y<m)py--;if(EDGE.y>=innerHeight-m)py++}
+  px=Math.sign(px);py=Math.sign(py);const l=px&&py?Math.SQRT1_2:1,k=1-Math.exp(-dt*16);KV.x+=(px*l-KV.x)*k;KV.y+=(py*l-KV.y)*k;
+  if(!px&&Math.abs(KV.x)<.02)KV.x=0;if(!py&&Math.abs(KV.y)<.02)KV.y=0;if(!KV.x&&!KV.y)return;
+  if(px||py)camVel=null;const sp=cam.z*T*1.3*dt,c=Math.cos(cam.yaw),sn=Math.sin(cam.yaw);cam.x+=(KV.x*c+KV.y*sn)*sp;cam.y+=(KV.y*c-KV.x*sn)*sp;clampCam()}
 function rightClick(sx,sy){if(G.target){G.target=null;refreshUI(true);return}if(G.placing){stopPlacing();return}if(G.amMode){setAm(false);return}
   if(G.sel.length){tap(sx,sy,false,true);return}G.sel=[];G.selB=null;refreshUI(true)}
 function unitAtScreen(sx,sy,mine){let best=null,bd=1e9;
@@ -5100,9 +5137,9 @@ function boxAttack(g){const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Mat
   const P=[];for(let i=0;i<8;i+=2)P.push([q[i],q[i+1]]);G.areaMk={poly:P,t0:G.time};
   en.slice(0,14).forEach(e=>fxL('ping',e.x,e.y,{life:.55,r:radOf(e)+8,col:'#ef5b4b'}));
   sfx('attack',undefined,undefined,fs.some(u=>u.d.armor==='heavy')?'heavy':'');say(en.length?'attack':'amove',fs[0]);setAm(false);return true}
-function boxSelect(g){if(boxIsAttack(g)&&boxAttack(g))return;const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);
+function boxSelect(g){g.old=G.sel;if(boxIsAttack(g)&&boxAttack(g))return;const x0=Math.min(g.x0,g.x1),x1=Math.max(g.x0,g.x1),y0=Math.min(g.y0,g.y1),y1=Math.max(g.y0,g.y1);
   const s=G.units.filter(u=>{if(u.team!==ME)return false;const p=toScreen(u.x,u.y,gY(u.x/T,u.y/T)+.2+airAlt(u));return p.ok&&p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1});
-  const f=s.filter(u=>!u.d.harvester);G.sel=f.length?f:s;G.selB=null;if(G.sel.length){sfx('select',undefined,undefined,sndKind(G.sel[0]));say('select',G.sel[0])}refreshUI(true)}
+  const f=s.filter(u=>!u.d.harvester);G.sel=f.length?f:s;if(g.shift&&g.old)G.sel=[...new Set([...g.old,...G.sel])];G.selB=null;if(G.sel.length){sfx('select',undefined,undefined,sndKind(G.sel[0]));say('select',G.sel[0])}refreshUI(true)}
 let miniDrag=false;
 function miniMove(e){const r=mini.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*WW,y=(e.clientY-r.top)/r.height*WH;centerOn(x,y)}
 mini.addEventListener('pointerdown',e=>{if(!G)return;miniDrag=true;mini.setPointerCapture(e.pointerId);miniMove(e)});
@@ -6100,10 +6137,8 @@ function frame(now){
   }
   if(G&&!G.intro&&NET.mode==='host'&&G.mp)safe('host',hostTick,rdt);
   if(G&&!G.intro&&!G.paused){
-    let px=0,py=0;if(keys.has('a')&&!G.amMode||keys.has('arrowleft'))px--;if(keys.has('d')||keys.has('arrowright'))px++;if(keys.has('w')||keys.has('arrowup'))py--;if(keys.has('s')||keys.has('arrowdown'))py++;
-    if(G.mouse&&!gesture){if(G.mouse.x<8)px--;if(G.mouse.x>vw-8)px++;if(G.mouse.y<8)py--;if(G.mouse.y>vh-8)py++}
     if(keys.has('q'))cam.yaw+=rdt*1.6;if(keys.has('e'))cam.yaw-=rdt*1.6;
-    if(px||py){const sp=cam.z*T*1.3*rdt,c=Math.cos(cam.yaw),sn=Math.sin(cam.yaw);cam.x+=(px*c-py*sn)*sp;cam.y+=(-px*sn-py*c)*sp;clampCam()}
+    scrollMap(rdt);{const c=G.amMode||G.target?'crosshair':gesture&&gesture.type==='pan'?'grabbing':'';if(view._cur!==c)view.style.cursor=view._cur=c}
     G.uiT-=rdt;if(G.uiT<=0){G.uiT=.12;safe('ui',refreshUI)}
     safe('hero',heroTick,rdt);
   }
