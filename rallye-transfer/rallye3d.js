@@ -986,7 +986,7 @@ const dashMat = new THREE.MeshStandardMaterial({ color: 0x1d2126, roughness: 0.8
 const trimMat = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.7 });
 function buildCockpit(root, body, S, uppers) {
   const hL = S.L / 2, xw = hL - S.hl, xt = xw - S.ws, dx = 0.37, cp = new THREE.Group(); cp.visible = false; body.add(cp);
-  const ey = Math.min(S.b + 0.37, S.H - 0.17), ez = xw - 1.56, eye = new THREE.Vector3(dx, ey, ez), y0 = Math.min(S.b - 0.03, ey - 0.3); // Armaturenbrett immer deutlich unter Augenhöhe, damit man die Strasse sieht
+  const ey = Math.min(S.b + 0.41, S.H - 0.13), ez = xw - 1.56, eye = new THREE.Vector3(dx, ey, ez), y0 = Math.min(S.b - 0.03, ey - 0.3); // Armaturenbrett immer deutlich unter Augenhöhe, damit man die Strasse sieht
   const hw = (y) => (S.W * S.roofW / 2) * (1 - 0.17 * smooth(S.b, S.H, y)), iw = hw(y0) - 0.05;
   const box = (w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); cp.add(m); return m; };
   const tube = (a, b, r, mat, parent = cp) => { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 12), mat); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); parent.add(m); return m; };
@@ -994,7 +994,7 @@ function buildCockpit(root, body, S, uppers) {
   const leather = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.62 });
   const alu = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.85, roughness: 0.32 });
   const accent = new THREE.MeshStandardMaterial({ color: new THREE.Color((car && car.look && car.look.paint) || "#2BB3C0"), roughness: 0.4, metalness: 0.2 });
-  const head = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.96, side: THREE.DoubleSide, envMapIntensity: 0.3 });
+  const head = new THREE.MeshStandardMaterial({ color: 0x8c9096, roughness: 0.96, side: THREE.DoubleSide, envMapIntensity: 0.3, emissive: 0x1c1e21 }); // heller Dachhimmel wie im Serienauto: wirkt nicht als schwarzer Balken
   const dzF = ez + 0.86; // Vorderkante Armaturenbrett (zum Fahrer hin)
   // Armaturenbrett: obere Fläche bis zur Scheibe, weiche gerundete Kante, Zierleiste, Lüftungsdüsen
   box(iw * 2, 0.07, xw - dzF + 0.05, softMat, 0, y0 + 0.1, (xw + dzF) / 2, 0.05);
@@ -1018,7 +1018,7 @@ function buildCockpit(root, body, S, uppers) {
   box(0.28, 0.1, 0.95, softMat, 0, S.b + 0.06, dzF - 0.45);
   const knob = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), alu); knob.position.set(0, S.b + 0.15, dzF - 0.3); cp.add(knob); tube(new THREE.Vector3(0, S.b + 0.11, dzF - 0.3), new THREE.Vector3(0, S.b + 0.135, dzF - 0.3), 0.01, leather);
   // Lenkrad: Leder-Kranz, drei Speichen, Prallplatte, 12-Uhr-Markierung, Handschuhe auf 9 und 3 Uhr
-  const wheel = new THREE.Group(); const wy = Math.max(ey - 0.37, y0 + 0.1); wheel.position.set(dx, wy, ez + 0.52); wheel.rotation.x = -0.36;
+  const wheel = new THREE.Group(); const wy = Math.max(ey - 0.33, y0 + 0.08); wheel.position.set(dx, wy, ez + 0.52); wheel.rotation.x = -0.36;
   wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.024, 12, 48), leather));
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.045, 24), leather); pad.rotation.x = Math.PI / 2; pad.position.z = 0.02; wheel.add(pad);
   const badge = new THREE.Mesh(new THREE.CircleGeometry(0.03, 20), accent); badge.position.z = -0.004; badge.rotation.y = Math.PI; wheel.add(badge);
@@ -1034,7 +1034,7 @@ function buildCockpit(root, body, S, uppers) {
   for (const s of [-1, 1]) ap.push(tube(new THREE.Vector3(s * hw(y0) * 0.96, y0 + 0.1, xw - 0.04), new THREE.Vector3(s * hw(S.H) * 0.93, S.H - 0.05, xt + 0.02), 0.034, head));
   const hd = new THREE.Mesh(new THREE.PlaneGeometry(hw(S.H) * 2, 1.9), head); hd.rotation.x = Math.PI / 2; hd.position.set(0, S.H - 0.04, xt - 0.92); cp.add(hd);
   box(hw(S.H) * 2, 0.05, 0.08, head, 0, S.H - 0.06, xt + 0.0);
-  if (S.H - ey > 0.2) for (const s of [-1, 1]) box(0.36, 0.02, 0.2, head, s * 0.3, S.H - 0.075, xt - 0.13, 0.12);
+  
   const my = Math.min(S.H - 0.08, Math.max(S.H - 0.15, ey + 0.07)); // Innenspiegel: bei flachen Autos höher, sonst verdeckt er die Kurve
   tube(new THREE.Vector3(0, S.H - 0.05, xt - 0.02), new THREE.Vector3(0, my + 0.03, xt - 0.06), 0.01, darkMat);
   box(0.25, 0.07, 0.03, darkMat, 0, my, xt - 0.07);
@@ -2337,11 +2337,11 @@ function updateCamera(dt) {
     const b = o.children[0]; b.updateMatrixWorld(true);
     // Kopf: leichte Fliehkraft- und Brems-Bewegung, Blick in die Kurve, Horizont weitgehend ruhig
     const hdT = new THREE.Vector3(Math.max(-0.045, Math.min(0.045, P.ayf * 0.0045)), Math.max(-0.02, Math.min(0.02, -(P.heave || 0) * 0.5)), Math.max(-0.05, Math.min(0.04, -P.axf * 0.0045)));
-    ck.head = (ck.head || hdT.clone()).lerp(hdT, Math.min(1, dt * 6));
-    want = b.localToWorld(ck.eye.clone().add(ck.head)); const ahead = b.localToWorld(ck.eye.clone().add(new THREE.Vector3(0, -0.1, 10)));
-    const road = worldAt(P.s + 14 + Math.max(0, P.vx) * 0.45, P.d * 0.7, 1.05), lk = ahead.clone().sub(want).normalize().lerp(road.clone().sub(want).normalize(), state === "run" ? 0.42 : 0).normalize().multiplyScalar(10).add(want);
-    ck.look = seedCam || !ck.look ? lk : ck.look.lerp(lk, Math.min(1, dt * 5)); look = ck.look.clone(); snap = true;
-    { const tf = 63 + 7 * sp; if (!ck.fovSet) { ck.fovSet = 1; camFov = tf; } camFov += (tf - camFov) * Math.min(1, dt * 3); }
+    hdT.multiplyScalar(0.5); ck.head = (ck.head || hdT.clone()).lerp(hdT, Math.min(1, dt * 4));
+    want = b.localToWorld(ck.eye.clone().add(ck.head)); const ahead = b.localToWorld(ck.eye.clone().add(new THREE.Vector3(0, -0.22, 10))); // leicht nach unten: mehr Strasse, weniger Dach
+    const lk = ahead; // wie bei Gran Turismo: Blick fest mit dem Auto verbunden, kein eigenes Schwenken in die Kurve – das Cockpit steht ruhig im Bild
+    ck.look = lk; look = lk.clone(); snap = true;
+    { const tf = 60 + 4 * sp; if (!ck.fovSet) { ck.fovSet = 1; camFov = tf; } camFov += (tf - camFov) * Math.min(1, dt * 3); }
     ck.wheel.rotation.z = P.delta * 13;
     if (performance.now() - ck.lastDraw > 100) { ck.lastDraw = performance.now(); drawDash(ck); }
   } else if (camMode === 1) {
@@ -2361,15 +2361,33 @@ function updateCamera(dt) {
   // Fahrbahn-Vibration bei Tempo (stärker auf Kies)
   if (state === "run" && P.v > 3) camera.position.y += (Math.random() - 0.5) * 0.006 * Math.min(1, sp * 2) * (P.surf < 1 ? 5 : 1);
   camera.lookAt(camLook);
-  if (snap) camera.rotateZ(-P.roll * (inCock ? 0.3 : 0.6));
-  if (snap && state === "run") { const E = car.eng, rx = E ? (P.rpm || 0) / E.red : 0, j = (rx > 0.85 ? (rx - 0.85) * 0.012 : 0) + (P.surf < 1 ? 0.0025 : 0) * Math.min(1, P.v / 20); if (j) camera.rotateX((Math.random() - 0.5) * j * (inCock ? 1.4 : 0.6)); } // Vibration im Drehzahlbegrenzer und auf Schotter
-  const asp = camera.aspect; camera.fov = asp < 1.2 ? Math.min(100, camFov * (1 + (1.2 - asp) * 0.75)) : camFov;
+  if (snap) camera.rotateZ(-P.roll * (inCock ? 0.85 : 0.6)); // im Cockpit rollt die Sicht mit dem Auto: der Innenraum bleibt still, nur der Horizont neigt sich
+  if (snap && state === "run") { const E = car.eng, rx = E ? (P.rpm || 0) / E.red : 0, j = (rx > 0.85 ? (rx - 0.85) * 0.012 : 0) + (P.surf < 1 ? 0.0025 : 0) * Math.min(1, P.v / 20); if (j) camera.rotateX((Math.random() - 0.5) * j * (inCock ? 0.5 : 0.6)); } // Vibration im Drehzahlbegrenzer und auf Schotter
+  const asp = camera.aspect; camera.fov = asp < 1.2 ? Math.min(inCock ? 82 : 100, camFov * (1 + (1.2 - asp) * 0.75)) : camFov; // hochkant im Cockpit nicht zu weitwinklig, sonst verzerrt das Bild
   camera.updateProjectionMatrix();
   sun.position.copy(o.position).addScaledVector(sunDir, 120); sun.target.position.copy(o.position);
 }
 
 /* ---------- Grösse, Vollbild (auch iPhone: Pseudo-Vollbild im Rennen, quer und hochkant), Leistung ---------- */
 const touchDev = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+/* iPhone: Seiten-Zoom sperren (Doppeltippen, Zwei-Finger-Zoom, Auto-Zoom beim Drehen) und einen trotzdem entstandenen Zoom von selbst zurücksetzen */
+(function zoomLock() {
+  if (!touchDev) return;
+  const VP = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+  let mv = document.querySelector('meta[name="viewport"]'); if (!mv) { mv = document.createElement("meta"); mv.name = "viewport"; document.head.appendChild(mv); } mv.setAttribute("content", VP);
+  const st = document.createElement("style"); st.textContent = "html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}input,select,textarea{font-size:16px}"; document.head.appendChild(st);
+  const stop = (e) => { e.preventDefault(); };
+  ["gesturestart", "gesturechange", "gestureend"].forEach((t) => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener("touchmove", (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  let lastT = 0; document.addEventListener("touchend", (e) => { const n = Date.now(); if (n - lastT < 320 && !(e.target.closest && e.target.closest("a,button,input,select,textarea,[data-t]"))) e.preventDefault(); lastT = n; }, { passive: false }); // Doppeltippen zoomt nicht
+  let busy = false; const fix = () => { const v = window.visualViewport; if (busy || !v || v.scale <= 1.01) return; busy = true;
+    mv.setAttribute("content", VP.replace("initial-scale=1", "initial-scale=0.99")); setTimeout(() => { mv.setAttribute("content", VP); busy = false; try { window.scrollTo(window.scrollX, window.scrollY); } catch (e) {} }, 60); };
+  const fit = () => { const v = window.visualViewport; if (!v) return; const z = v.scale > 1.01 && stage.classList.contains("kfull") && stage.classList.contains("racing"); // Notlösung im Rennen: Spielbild passt sich dem gezoomten Ausschnitt an
+    stage.style.transformOrigin = z ? "0 0" : ""; stage.style.transform = z ? "translate(" + v.offsetLeft + "px," + v.offsetTop + "px) scale(" + (1 / v.scale) + ")" : ""; };
+  if (window.visualViewport) { visualViewport.addEventListener("resize", () => { fit(); setTimeout(fix, 150); }); visualViewport.addEventListener("scroll", fit); }
+  addEventListener("orientationchange", () => { setTimeout(fix, 400); setTimeout(fix, 1200); }); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(fix, 300); });
+  setInterval(fix, 2000);
+})();
 (function fsCss() {
   const st = document.createElement("style");
   st.textContent = "@media (pointer:coarse){#fs{display:inline-flex!important;align-items:center;justify-content:center}}" +
@@ -2402,10 +2420,12 @@ function resize() {
   cv.style.margin = land && !fs ? "0 auto" : "";
   renderer.setSize(W2, H2, false); cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.style.aspectRatio = fs ? "auto" : ""; camera.aspect = fs || tall ? W2 / H2 : 16 / 9; camera.updateProjectionMatrix(); fxSize();
 }
+cv.style.touchAction = "pan-y";
 function racingClass() {
   const rc = state === "run" || state === "count";
   if (rc !== stage.classList.contains("racing")) {
     stage.classList.toggle("racing", rc); document.documentElement.classList.toggle("krun", rc);
+    cv.style.touchAction = rc ? "none" : "pan-y"; // im Menü lässt sich die Seite auch über dem Ausstellungsraum hoch und runter schieben (quer füllt er fast den ganzen Bildschirm)
     if (stage.classList.contains("kfull")) { if (rc) setTimeout(() => scrollTo(0, 60), 50); }
     resize();
     if (rc && touchDev && innerHeight > innerWidth && !stage.classList.contains("kfull")) setTimeout(() => { try { stage.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} }, 60);
