@@ -1638,7 +1638,7 @@ function makeCar(shapeId, look, isPlayer) {
   if (isPlayer) buildCockpit(root, body, S, uppers);
   bakeCar(root, body, wheels, new Set(isPlayer ? uppers : []), root.userData.cockpit && root.userData.cockpit.g);
   root.rotation.order = "YXZ";
-  const cmk = cmKey(shapeId0, look.vid); if (cmk) applyModel(root, cmk, S, look, isPlayer, RS);
+  const cmk = cmKey(shapeId0, look.vid); root.userData.cmk = cmk; if (cmk) applyModel(root, cmk, S, look, isPlayer, RS);
   return root;
 }
 
@@ -1819,15 +1819,18 @@ const P = { s: S_START, d: LANE, psi: 0, v: 0, delta: 0, bat: 100, roll: 0, pitc
 let playerObj = null, state = "menu", t = 0, count = 0, bolted = 0, shake = 0, msgT = 0, camMode = 0, orbit = 0, lastTop = 0;
 function rebuildPlayer() {
   car = EV ? EV.st : stats(selCar()); applyVoice();
-  if (playerObj) { scene.remove(playerObj); disposeObj(playerObj); }
+  if (playerObj) { scene.remove(playerObj); LATE.push([playerObj, 4]); } // erst nach ein paar Bildern freigeben: so bleiben gleiche Shader im Speicher und müssen beim Start nicht neu übersetzt werden
   playerObj = car.shape === "torpedo" ? makeTorpedo() : FUT[car.shape] ? makeFuturistic(car.shape, car.look) : makeCar(car.shape, Object.assign({ vid: car.vid }, car.look), true); scene.add(playerObj); placeCar(playerObj, P.s, P.d, P.psi, 0, 0);
 }
-const AI = [];
+const AI = [], LATE = [];
+function lateFree() { for (let i = LATE.length - 1; i >= 0; i--) if (--LATE[i][1] <= 0) { disposeObj(LATE[i][0]); LATE.splice(i, 1); } }
 const AIC = ["#E9EEF2", "#1C2733", "#7C8B99", "#3E7CB1", "#F2B33D", "#9B6BD8", "#2F7D59", "#B8423A"], AIS = ["city", "suv", "city", "suv", "suv"];
 function spawnAI() {
-  AI.forEach((a) => { scene.remove(a.obj); disposeObj(a.obj); }); AI.length = 0;
+  const old = AI.length === 16 && AI.every((a) => a.obj && (a.obj.userData.cmDone || !a.obj.userData.cmk)) ? AI.map((a) => a.obj) : null; // fertige Verkehrsautos wiederverwenden: kein Neubau und kein Hochladen bei jedem Start
+  if (!old) AI.forEach((a) => { scene.remove(a.obj); LATE.push([a.obj, 4]); }); AI.length = 0;
   for (let i = 0; i < 9; i++) AI.push({ s: sA + 146 + i * 230 + rnd() * 60, d: LANE, dir: 1, cruise: 17 + rnd() * 7, v: 18 });
   for (let i = 0; i < 7; i++) AI.push({ s: sA + 286 + i * 290 + rnd() * 80, d: -LANE, dir: -1, cruise: 18 + rnd() * 6, v: 18 });
+  if (old) { AI.forEach((a, i) => { a.obj = old[i]; a.obj.visible = true; }); return; }
   AI.forEach((a, i) => { a.obj = makeCar(AIS[i % AIS.length], { paint: AIC[i % AIC.length], rim: "#9aa3ad", vid: "verkehr-" + i }, false); carGlow(a.obj); scene.add(a.obj); });
 }
 const bolts = [];
@@ -2976,7 +2979,15 @@ function pickMood(k) { if (!MOODS[k]) return; if (k !== mood) applyMood(k); try 
 mirHide.push(terrainObj, road, rain, skMesh, lampCone, beam, posts); applyMood(mood);
 rebuildPlayer(); spawnAI(); garage(); career();
 const ab = $("aid"); if (ab) { ab.style.opacity = [1, 0.75, 0.45][aidLvl]; ab.addEventListener("click", nextAid); }
-setTimeout(() => { if (state === "menu") openShow(prof.sel); }, 0);
+if (state === "menu") openShow(prof.sel); // sofort in den Ausstellungsraum: kein erstes Bild der ganzen Strecke, das beim Laden Sekunden für Shader kostet
+// Strecken-Shader im Hintergrund vorbereiten, während das Menü schon läuft – dann startet die Fahrt ohne Hänger
+let warmed = false; // einmal unsichtbar in ein winziges Bild zeichnen: Shader, Geometrie und Texturen der Strecke liegen dann schon auf der Grafikkarte
+Promise.all([cmGet("hatch"), cmGet("suv")]).catch(() => {}).then(() => new Promise((ok) => setTimeout(ok, 2000))).then(function warm() { if (warmed) return; if (state !== "show" && state !== "menu") return; if (paused || CMPEND.length) { setTimeout(warm, 1500); return; } warmed = true; renderer.shadowMap.needsUpdate = true;
+  try { const rt = new THREE.WebGLRenderTarget(64, 64), tv = treeCells.map((o) => o.m.visible), p0 = camera.position.clone(), q0 = camera.quaternion.clone();
+    const ov = [playerObj, ...AI.map((x) => x.obj)].filter(Boolean), vv = ov.map((o) => o.visible); ov.forEach((o) => { o.visible = true; }); treeCells.forEach((o) => { o.m.visible = true; }); camera.position.copy(worldAt(sA, 0, 3)); camera.lookAt(worldAt(sA + 40, 0, 1)); camera.updateMatrixWorld();
+    { const hid = []; scene.traverse((o) => { if (!o.visible && !o.isLight) { hid.push(o); o.visible = true; } }); try { renderer.compile(scene, camera); } catch (e) {} hid.forEach((o) => { o.visible = false; }); } // auch gerade Unsichtbares (Flammen, Leuchten, Cockpit) vorbereiten
+    renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); rt.dispose();
+    treeCells.forEach((o, i) => { o.m.visible = tv[i]; }); ov.forEach((o, i) => { o.visible = vv[i]; }); camera.position.copy(p0); camera.quaternion.copy(q0); } catch (e) {} });
 panel.querySelector("p").textContent = "Wähle unten in der Garage dein Auto und tune es mit Bodykit, Heckflügel und mehr Leistung. Pfeiltasten oder WASD, C wechselt die Kamera, L Wetter und Licht, M schaltet den Ton, N die Musik.";
 stage.classList.add("r3d");
 let last = performance.now();
@@ -2985,7 +2996,7 @@ function loop(now) {
   cmFlush();
   if (paused) { requestAnimationFrame(loop); return; }
   perf(dt);
-  if (state === "show") { showTick(dt); if (mus) musicTick(); draw(showScene, showCam); requestAnimationFrame(loop); return; }
+  if (state === "show") { showTick(dt); if (mus) musicTick(); draw(showScene, showCam); lateFree(); requestAnimationFrame(loop); return; }
   if (state === "count") { count -= dt; if (count <= -0.5) { state = "run"; t = 0; } }
   if (state === "run") { const n = Math.ceil(dt / (1 / 240)), h = dt / n; for (let i = 0; i < n && state === "run"; i++) step(h); t += dt; aiStep(dt); soundTick(1); }
   else { aiStep(state === "count" ? 0 : dt * 0.6); soundTick(0); }
@@ -3006,7 +3017,7 @@ function loop(now) {
   const braking = (keys.ArrowDown || keys.KeyS || touch.brake) && state === "run"; ud.tail.emissiveIntensity = braking ? 7 : MOODS[mood].wet ? 3.2 : 1.6;
   bolts.forEach((b) => { if (!b.got) { const p = worldAt(b.s, b.d, 1.2 + Math.sin(now / 300 + b.s) * 0.15); b.g.position.copy(p); b.g.children[0].rotation.y = now / 500; } });
   fxTick(dt); updateCamera(dt); hudTick();
-  draw(scene, camera);
+  draw(scene, camera); lateFree();
   requestAnimationFrame(loop);
 }
 /* Nachbearbeitung wie bei einer Kinokamera: Leuchten heller Lichter, Lichtstrahlen, Tempo-Unschärfe am Rand, Farbabstimmung, Vignette, Filmkorn.
