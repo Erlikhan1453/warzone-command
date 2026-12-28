@@ -343,6 +343,8 @@ body.cine #zoomBar{display:none!important}
   #startBtn,#againBtn{align-self:flex-end;padding:11px 26px;font-size:15px;bottom:-8px}
   body.menuMin #zoomBar{right:max(8px,env(safe-area-inset-right,0px))}
 }
+/* PC and tablet: names and descriptions in the build list are readable to the end */
+@media (min-width:900px) and (min-height:500px){.bb .nm{white-space:normal;overflow:visible;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}.bb .ds{-webkit-line-clamp:6}}
 </style>
 </head>
 <body>
@@ -581,26 +583,26 @@ const PRODS=['barracks','factory','shipyard','airfield'];
 for(const[k,v]of Object.entries(UDEF))v.key=k;for(const[k,v]of Object.entries(BDEF))v.key=k;
 // Research tree (Forschungszentrum)
 const RDEF={
-  panzer:{name:'Verbundpanzerung',desc:'+25 % Panzerung für Fahrzeuge, Schiffe und Flieger',cost:1200,time:30,req:[],ico:'shield'},
-  bau:{name:'Pionier-Logistik',desc:'Gebäude entstehen 40 % schneller, ein Bauplatz mehr',cost:1000,time:25,req:[],ico:'gear'},
-  erz:{name:'Erzveredelung',desc:'Erz +30 % wert, Ölbohrtürme +50 %',cost:1300,time:30,req:[],ico:'gem'},
-  uran:{name:'Uranmunition',desc:'Panzerkanonen +30 % Schaden',cost:1600,time:35,req:['panzer'],ico:'bolt'},
-  plasma:{name:'Thermobar-Sprengköpfe',desc:'Raketen, Granaten, Bomben, Torpedos +30 %, schaltet Railgun-Panzer frei',cost:1600,time:35,req:['erz'],ico:'fire'},
-  fusion:{name:'Fusionsreaktor',desc:'Kraftwerke liefern 60 % mehr Strom',cost:1100,time:28,req:['bau'],ico:'atom'},
+  panzer:{name:'Verbundpanzerung',desc:'+25 % Panzerung für Fahrzeuge, Schiffe und Flieger',cost:1200,time:30,req:[],ico:'shield'},
+  bau:{name:'Pionier-Logistik',desc:'Gebäude entstehen 40 % schneller, ein Bauplatz mehr',cost:1000,time:25,req:[],ico:'gear'},
+  erz:{name:'Erzveredelung',desc:'Erz +30 % wert, Ölbohrtürme +50 %',cost:1300,time:30,req:[],ico:'gem'},
+  uran:{name:'Uranmunition',desc:'Panzerkanonen +30 % Schaden',cost:1600,time:35,req:['panzer'],ico:'bolt'},
+  plasma:{name:'Thermobar-Sprengköpfe',desc:'Raketen, Granaten, Bomben, Torpedos +30 %, schaltet Railgun-Panzer frei',cost:1600,time:35,req:['erz'],ico:'fire'},
+  fusion:{name:'Fusionsreaktor',desc:'Kraftwerke liefern 60 % mehr Strom',cost:1100,time:28,req:['bau'],ico:'atom'},
   nano:{name:'Nano-Reparatur',desc:'Alle Einheiten reparieren sich langsam selbst',cost:1500,time:35,req:['panzer'],ico:'plus'},
   laser:{name:'Hochenergielaser',desc:'Schaltet die Laserabwehr frei (springt auf 3 Ziele)',cost:1800,time:35,req:['fusion'],ico:'beam'},
   tarn:{name:'Adaptive Tarnung',desc:'Schaltet Tarnkappenpanzer frei',cost:2000,time:40,req:['uran'],ico:'eye'},
-  schwarm:{name:'Schwarm-KI',desc:'Kampfdrohnen kommen doppelt und fliegen 25 % schneller',cost:1800,time:35,req:['nano'],ico:'swarm'},
+  schwarm:{name:'Schwarm-KI',desc:'Zwei Kampfdrohnen zum Preis von einer, 25 % schneller',cost:1800,time:35,req:['nano'],ico:'swarm'},
   sat:{name:'Spionagesatellit',desc:'Deckt die ganze Karte auf, zeigt Kisten',cost:2500,time:45,req:['bau'],ico:'sat'},
-  schild:{name:'Energieschild',desc:'Schaltet den Schildgenerator frei (30 % weniger Schaden)',cost:2000,time:40,req:['laser'],ico:'dome'},
+  schild:{name:'Energieschild',desc:'Schaltet den Schildgenerator frei (30 % weniger Schaden)',cost:2000,time:40,req:['laser'],ico:'dome'},
   emp:{name:'EMP-Impuls',desc:'Fähigkeit: lähmt alle Feinde in einem Gebiet 12 s lang',cost:2500,time:45,req:['schild'],ico:'emp'},
   titan:{name:'Projekt Koloss',desc:'Schaltet den überschweren Panzer frei',cost:3000,time:55,req:['uran','fusion'],ico:'tank'},
-  zielradar:{name:'Zielradar',desc:'Abwehranlagen +20 % Reichweite',cost:1200,time:28,req:[],ico:'radar'},
-  beton:{name:'Stahlbeton',desc:'Alle Gebäude +30 % Haltbarkeit',cost:1400,time:30,req:['bau'],ico:'brick'},
-  autolader:{name:'Autolader',desc:'Alle Waffen feuern 15 % schneller',cost:1600,time:34,req:['uran'],ico:'reload'},
-  turbo:{name:'Turbomotoren',desc:'Fahrzeuge, Schiffe und Flieger 20 % schneller',cost:1300,time:30,req:['fusion'],ico:'engine'},
+  zielradar:{name:'Zielradar',desc:'Abwehranlagen +20 % Reichweite',cost:1200,time:28,req:[],ico:'radar'},
+  beton:{name:'Stahlbeton',desc:'Alle Gebäude +30 % Haltbarkeit',cost:1400,time:30,req:['bau'],ico:'brick'},
+  autolader:{name:'Ladeautomatik',desc:'Alle Waffen feuern 15 % schneller',cost:1600,time:34,req:['uran'],ico:'reload'},
+  turbo:{name:'Turbomotoren',desc:'Fahrzeuge, Schiffe und Flieger 20 % schneller',cost:1300,time:30,req:['fusion'],ico:'engine'},
   tesla:{name:'Teslatechnik',desc:'Schaltet Teslaspule, Blitzsoldat, Blitzpanzer und Blitzdrohne frei',cost:1600,time:35,req:['fusion'],ico:'coil'},
-  hochvolt:{name:'Hochvolt-Netz',desc:'Tesla-Waffen +25 %, lähmen Fahrzeuge kurz, schaltet Gewitterturm und Gewitterwagen frei',cost:2400,time:45,req:['tesla'],ico:'storm'},
+  hochvolt:{name:'Hochvolt-Netz',desc:'Tesla-Waffen +25 %, lähmen Fahrzeuge kurz, schaltet Gewitterturm und Gewitterwagen frei',cost:2400,time:45,req:['tesla'],ico:'storm'},
   natw:{name:'Technikwaffe',desc:'Schaltet die Technikwaffe deines Landes frei',cost:1800,time:40,req:[],ico:'aim'},
   orbit:{name:'Kinetischer Orbitalschlag',desc:'Schaltet den Orbital-Uplink frei: Wolframstäbe aus dem All',cost:3500,time:60,req:['sat','plasma'],ico:'orbit'},
 };
@@ -626,28 +628,28 @@ const AD=t=>{const tm=G.teams[t];return tm&&tm.dk&&DIFF[tm.dk]||G.diff};
 // ---------- countries: colour, flag, bonus, own unit and two tech weapons (the player picks one) ----------
 const NATS={
   // off:true hides a country everywhere; everything it needs stays in the game (user wants Türkiye and Switzerland out for a while)
-  usa:{main:'#2f80ff',dark:'#123f8f',light:'#a9cbff',rgb:[47,128,255],name:'USA',bonus:'Flugzeuge halten 20 % mehr aus',special:'Tarnkappenjäger',weapons:[
+  usa:{main:'#2f80ff',dark:'#123f8f',light:'#a9cbff',rgb:[47,128,255],name:'USA',bonus:'Flugzeuge halten 20 % mehr aus',special:'Tarnkappenjäger',weapons:[
     {k:'bomb',name:'Bombenteppich',desc:'Ein Tarnbomber legt neun Bomben quer durch das Ziel.',r:4},
     {k:'para',name:'Fallschirmjäger',desc:'Acht Elitesoldaten springen über dem Ziel ab.',r:2.4,own:1}]},
-  tr:{off:true,main:'#e5262b',dark:'#7a0f12',light:'#ffa3a3',rgb:[229,38,43],name:'Türkei',bonus:'Drohnen mit 25 % mehr Schaden, Flugfeld baut 30 % schneller',special:'Langstreckendrohne',weapons:[
+  tr:{off:true,main:'#e5262b',dark:'#7a0f12',light:'#ffa3a3',rgb:[229,38,43],name:'Türkei',bonus:'Drohnen mit 25 % mehr Schaden, Flugfeld baut 30 % schneller',special:'Langstreckendrohne',weapons:[
     {k:'swarm',name:'Drohnenschwarm',desc:'Zwölf Kamikaze-Drohnen suchen sich ihre Ziele selbst.',r:5},
     {k:'jam',name:'Störsender',desc:'Legt Truppen und Abwehr im Gebiet 10 Sekunden lahm.',r:4.5}]},
-  de:{main:'#ffd21a',dark:'#8a6a00',light:'#fff09a',rgb:[255,210,26],name:'Deutschland',bonus:'Schwere Panzer halten 15 % mehr aus',special:'Donnerpanzer',weapons:[
+  de:{main:'#ffd21a',dark:'#8a6a00',light:'#fff09a',rgb:[255,210,26],name:'Deutschland',bonus:'Schwere Panzer halten 15 % mehr aus',special:'Donnerpanzer',weapons:[
     {k:'barrage',name:'Feuerwalze',desc:'Schweres Artilleriefeuer rollt über das Zielgebiet.',r:4},
     {k:'repair',name:'Eilreparatur',desc:'Repariert eigene Truppen und Gebäude im Gebiet sofort.',r:5,own:1}]},
-  ch:{off:true,main:'#2fc83a',dark:'#126318',light:'#aef5b1',rgb:[47,200,58],name:'Schweiz',bonus:'Gebäude halten 25 % mehr aus, Abwehr schiesst 10 % weiter',special:'Alpenfestung',weapons:[
+  ch:{off:true,main:'#2fc83a',dark:'#126318',light:'#aef5b1',rgb:[47,200,58],name:'Schweiz',bonus:'Gebäude halten 25 % mehr aus, Abwehr schiesst 10 % weiter',special:'Alpenfestung',weapons:[
     {k:'dome',name:'Alpenschild',desc:'Eigene Truppen und Gebäude nehmen 15 Sekunden deutlich weniger Schaden.',r:4.5,own:1},
     {k:'quake',name:'Bergsturz',desc:'Drei Erdstösse bringen feindliche Gebäude zum Einsturz.',r:4}]},
-  jp:{main:'#9a4dff',dark:'#45188f',light:'#d8bdff',rgb:[154,77,255],name:'Japan',bonus:'Laser und Tesla mit 20 % mehr Schaden, Forschung 30 % schneller',special:'Kampfläufer',weapons:[
+  jp:{main:'#9a4dff',dark:'#45188f',light:'#d8bdff',rgb:[154,77,255],name:'Japan',bonus:'Laser und Tesla mit 20 % mehr Schaden, Forschung 30 % schneller',special:'Kampfläufer',weapons:[
     {k:'beam',name:'Orbitallaser',desc:'Ein Laser aus dem All brennt sich durch das Zielgebiet.',r:3.4},
     {k:'storm',name:'Gewitterfront',desc:'Sechzehn Blitze schlagen in feindliche Ziele ein.',r:4.5}]},
-  ru:{main:'#ff8a12',dark:'#8a3f00',light:'#ffd0a0',rgb:[255,138,18],name:'Russland',bonus:'Raketen und Artillerie mit 15 % mehr Schaden',special:'Überschall-Raketenwerfer',weapons:[
+  ru:{main:'#ff8a12',dark:'#8a3f00',light:'#ffd0a0',rgb:[255,138,18],name:'Russland',bonus:'Raketen und Artillerie mit 15 % mehr Schaden',special:'Überschall-Raketenwerfer',weapons:[
     {k:'rain',name:'Raketenregen',desc:'Vierundzwanzig Raketen gehen über einem grossen Gebiet nieder.',r:4.5},
     {k:'hyper',name:'Überschallrakete',desc:'Ein einziger, gewaltiger Einschlag fast ohne Vorwarnung.',r:2.2}]},
-  cn:{main:'#14d8cf',dark:'#0a6a68',light:'#a8fff8',rgb:[20,216,207],name:'China',bonus:'Soldaten und Fahrzeuge werden 15 % schneller gebaut',special:'Drachenpanzer',weapons:[
+  cn:{main:'#14d8cf',dark:'#0a6a68',light:'#a8fff8',rgb:[20,216,207],name:'China',bonus:'Soldaten und Fahrzeuge werden 15 % schneller gebaut',special:'Drachenpanzer',weapons:[
     {k:'fire',name:'Feuersturm',desc:'Setzt das Zielgebiet in Brand. Es brennt sieben Sekunden lang.',r:3.6},
     {k:'hack',name:'Hackerangriff',desc:'Übernimmt bis zu vier feindliche Fahrzeuge im Zielgebiet.',r:3.6}]},
-  fr:{main:'#e5262b',dark:'#7a0f12',light:'#ffa3a3',rgb:[229,38,43],name:'Frankreich',bonus:'Fahrzeuge fahren 15 % schneller',special:'Radhaubitze',weapons:[
+  fr:{main:'#e5262b',dark:'#7a0f12',light:'#ffa3a3',rgb:[229,38,43],name:'Frankreich',bonus:'Fahrzeuge fahren 15 % schneller',special:'Radhaubitze',weapons:[
     {k:'raid',name:'Präzisionsschlag',desc:'Drei Kampfjets treffen die acht wertvollsten Ziele im Gebiet.',r:5},
     {k:'nuke',name:'Atomrakete',desc:'Grosse Explosion nach vier Sekunden Warnung. Der Boden strahlt danach weiter.',r:4.2}]},
 };
@@ -660,14 +662,14 @@ try{const q=JSON.parse(localStorage.getItem('wzc-nat')||'null');if(q&&q[0]==='in
 // ---------- troop weapons per country: factors on the normal weapon, by weapon type (dps stays close, the way of fighting differs) ----------
 // d damage, f pause between shots, r range, n extra shots per salvo, sp splash, t other weapon type, col/w tracer look
 const NATARMS={
-  usa:{txt:'Präzision. Soldaten und Panzer schiessen weiter, Flugzeuge haben Lenkraketen mit grosser Reichweite',bullet:{r:1.12,d:.85,f:1.08,col:'#a8d4ff'},cannon:{r:1.14,d:.98,col:'#a8d4ff'},rocket:{r:1.12,d:1.02,f:1.08},shell:{r:1.1,d:.95,f:1.05},air:{rocket:{r:1.2,d:.98,f:1.1},bullet:{r:1.12,d:.9,f:1.08,col:'#a8d4ff'}}},
+  usa:{txt:'Präzision. Soldaten und Panzer haben mehr Reichweite, Flugzeuge haben Lenkraketen mit grosser Reichweite',bullet:{r:1.12,d:.85,f:1.08,col:'#a8d4ff'},cannon:{r:1.14,d:.98,col:'#a8d4ff'},rocket:{r:1.12,d:1.02,f:1.08},shell:{r:1.1,d:.95,f:1.05},air:{rocket:{r:1.2,d:.98,f:1.1},bullet:{r:1.12,d:.9,f:1.08,col:'#a8d4ff'}}},
   de:{txt:'Schweres Kaliber. Soldaten, Panzer und Flugzeuge treffen viel härter, laden aber länger nach',bullet:{d:1.36,f:1.38,col:'#ffe48a',w:.045},cannon:{d:1.26,f:1.4,col:'#ffe48a',w:.085},rocket:{d:1.42,f:1.32},shell:{d:1.4,f:1.32},air:{rocket:{one:1,d:1.08},bullet:{d:1.42,f:1.38,col:'#ffe48a',w:.045}}},
   jp:{txt:'Energiewaffen. Soldaten und Flugzeuge schiessen Laser, Panzer haben ein Magnetgeschütz',bullet:{t:'laser',d:.65,snd:'laser',col:'#a35cff'},cannon:{t:'rail',d:.88,f:1.05,r:1.04,snd:'laser',col:'#a35cff'},rocket:{r:1.04,d:1.03},shell:{d:1.15},air:{rocket:{t:'laser',d:.82,snd:'laser',col:'#a35cff'}}},
   ru:{txt:'Wucht aus der Nähe. Soldaten und Panzer treffen hart auf kurze Distanz, Raketen kommen in Salven',bullet:{d:1.32,r:.92,f:1.06,col:'#ffa24a'},cannon:{d:1.23,r:.94,f:1.04,col:'#ffa24a'},rocket:{n:1,d:.94},shell:{sp:1.35,d:.79},air:{rocket:{n:2,r:.95},bullet:{d:1.2,r:.92,f:1.06,col:'#ffa24a'}}},
   cn:{txt:'Dauerfeuer. Soldaten, Panzer und Flugzeuge schiessen kleinere Schüsse in schneller Folge',bullet:{d:.71,f:.64,col:'#ff6a4a'},cannon:{d:.73,f:.6,col:'#ff6a4a',w:.04},rocket:{d:.73,f:.7},shell:{d:.92,f:.7},air:{rocket:{d:.77,f:.62},bullet:{d:.68,f:.64,col:'#ff6a4a'}}},
   fr:{txt:'Feuerstösse. Soldaten schiessen drei, Panzer zwei Schüsse kurz hintereinander, Flugzeuge drei Raketen',bullet:{n:2,d:1.1,col:'#ffffff'},cannon:{n:1,d:1.13,col:'#ffffff'},rocket:{d:1.04},shell:{r:1.12,d:.93,f:1.05},air:{rocket:{n:1,d:1.12}}},
-  tr:{txt:'Raketen und Drohnen. Raketen fliegen 15 % weiter',bullet:{f:.92,d:.94},rocket:{r:1.15,f:1.06}},
-  ch:{txt:'Scharfschützen. Gewehre und Kanonen schiessen weiter',bullet:{r:1.1,d:1.15,f:1.2},cannon:{r:1.08,f:1.05}},
+  tr:{txt:'Raketen und Drohnen. Raketen fliegen 15 % weiter',bullet:{f:.92,d:.94},rocket:{r:1.15,f:1.06}},
+  ch:{txt:'Scharfschützen. Gewehre und Kanonen haben mehr Reichweite',bullet:{r:1.1,d:1.15,f:1.2},cannon:{r:1.08,f:1.05}},
 };
 const NATD={};
 // unit data for one country: a copy of UDEF with that country's weapon (own special units keep theirs)
@@ -709,7 +711,7 @@ const MAPS=[
   {id:'fluesse',name:'Zwei Flüsse',desc:'Flüsse mit Furten',w:112,h:80,water:'rivers',rocks:24},
   {id:'ebene',noRegrow:true,name:'Weite Ebene',desc:'Schluchten, viel Erz',w:128,h:96,water:'none',rocks:46},
   {id:'front',noRegrow:true,name:'Grosse Front',desc:'See, Flüsse, Bergketten, Ölfelder',w:192,h:160,water:'mixed',rocks:120,ridges:8,big:true},
-  {id:'kontinent',name:'Kontinent',desc:'Riesig: 10× die Startkarte, Meer, Flüsse, Gebirge',w:256,h:208,water:'mixed',rocks:210,ridges:13,big:true,huge:true},
+  {id:'kontinent',name:'Kontinent',desc:'Riesig, zehnmal so gross wie die Startkarte: Meer, Flüsse, Gebirge',w:256,h:208,water:'mixed',rocks:210,ridges:13,big:true,huge:true},
   {id:'gletscher',noRegrow:true,name:'Gletscherpass',desc:'Schnee, Bergwälle mit engen Pässen, Eisseen',w:112,h:100,water:'lakes',layout:'walls',theme:'snow',rocks:22},
   {id:'fjord',name:'Fjordland',desc:'Schnee, Fjorde zwingen auf Umwege, schmale Furten',w:128,h:116,water:'fjords',layout:'fjords',theme:'snow',rocks:26},
   {id:'inseln',noRegrow:true,name:'Inselbrücken',desc:'Inseln, nur schmale Dämme verbinden sie',w:112,h:112,water:'islands',layout:'islands',rocks:18},
@@ -722,7 +724,7 @@ const MAPS=[
   {id:'erzinseln',name:'Erz-Archipel',desc:'Riesig, tropische Erzinseln und Sandbänke',w:256,h:224,water:'tropic',layout:'tropic',theme:'tropic',rocks:16,oreMul:3,oreRich:1.7,gemP:.5,oilMul:1.6,homeOre:2,big:true,neu:true},
   {id:'frosterz',name:'Frosterz',desc:'Riesig, Schnee, Eisseen und Erz überall',w:256,h:224,water:'ponds',layout:'mesas',theme:'snow',rocks:40,oreMul:3,oreRich:1.6,gemP:.55,oilMul:1.6,homeOre:2,big:true,neu:true},
   {id:'orhan',name:'Imperium Orhan',desc:'Gigantisch: Gletscher, Hochgebirge, Wälder, Ruinen der Hauptstadt, Wüste und Tropenmeer auf einer Karte',w:320,h:256,water:'imperium',layout:'imperium',theme:'mixed',rocks:70,ridges:4,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
-  {id:'chehan',name:'Che-Han World',desc:'Gigantisch, 3× Imperium Orhan: Vulkan mit Lavaströmen, rote Canyons, Gletscher, Gebirge, Oasen-Meer mit Inselhauptstadt, Wüste, Dschungel und Tropenmeer',w:554,h:443,water:'chehan',layout:'chehan',theme:'mixed',rocks:150,ridges:6,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
+  {id:'chehan',name:'Che-Han World',desc:'Gigantisch, dreimal so gross wie Imperium Orhan: Vulkan mit Lavaströmen, rote Canyons, Gletscher, Gebirge, Oasen-Meer mit Inselhauptstadt, Wüste, Dschungel und Tropenmeer',w:554,h:443,water:'chehan',layout:'chehan',theme:'mixed',rocks:150,ridges:6,oreMul:2,oreRich:1.3,gemP:.45,oilMul:1.4,homeOre:2,big:true,huge:true,neu:true},
   {id:'marc',name:'Marc Universum',desc:'Sonnige Küste: Steilklippen, Strände mit Palmen, Hafenstädte, Küstenstrasse, grosse Bucht, Halbinsel und Inseln, offenes Meer für Flotten',w:288,h:224,water:'marc',layout:'marc',theme:'mixed',rocks:40,oreMul:1.4,oreRich:1.3,gemP:.45,oilMul:1.3,homeOre:2,big:true,neu:true},
   {id:'thurgau',name:'Nignax',desc:'Thurgau und Bodensee: Obersee, Untersee und Überlinger See, Rhein und Thur mit Brücken, 23 Städte von Frauenfeld bis Bregenz, Apfelbäume, Säntis im Schnee',w:320,h:240,water:'thurgau',layout:'thurgau',theme:'mixed',rocks:16,oreMul:1.5,oreRich:1.3,gemP:.45,oilMul:1.2,homeOre:2,big:true,neu:true},
 ];
@@ -2258,7 +2260,7 @@ function placeAt(wx,wy){
   const type=G.placeType;if(!type){stopPlacing();return}
   const d=BDEF[type],tx=Math.round(wx/T-d.w/2),ty=Math.round(wy/T-d.h/2);
   const e=buildCheck(ME,type);if(e){toast(e==='locked'?'Nicht verfügbar.':e,true);stopPlacing();return}
-  if(!canPlace(ME,type,tx,ty)){G.ghost={tx,ty};toast(d.naval?'Die Werft muss am Ufer stehen, nahe deiner Gebäude.':d.oil?'Der Bohrturm muss auf einer erkundeten Ölquelle (dunkler Fleck) stehen.':'Hier nicht möglich. Freie Fläche nahe deiner Gebäude wählen.',true);sfx('error');return}
+  if(!canPlace(ME,type,tx,ty)){G.ghost={tx,ty};toast(d.naval?'Die Werft muss am Ufer stehen, nahe deinen Gebäuden.':d.oil?'Der Bohrturm muss auf einer erkundeten Ölquelle (dunkler Fleck) stehen.':'Hier nicht möglich. Freie Fläche nahe deinen Gebäuden wählen.',true);sfx('error');return}
   act('pl',type,tx,ty);sfx('place');fxL('ping',(tx+d.w/2)*T,(ty+d.h/2)*T,{life:.6,r:d.w*T*.7,col:'#f2a93b'});
   if(d.wall&&(NET.mode==='guest'?G.teams[ME].credits>=d.cost*2:!buildCheck(ME,type))){G.ghost=null;refreshUI(true);return}
   stopPlacing();refreshUI(true);
@@ -5095,7 +5097,7 @@ function tap(sx,sy,shift,cmdOnly){
     const engs=en.kind==='b'&&!en.d.wall?G.sel.filter(u=>u.d.engineer):[];
     const fighters=G.sel.filter(u=>u.d.weapon&&canHit(u.d.weapon,en));
     if(fighters.length||engs.length){act('at',[...engs,...fighters].map(u=>u.id),en.id);fxL('ping',en.x,en.y,{life:.5,r:radOf(en)+10,col:engs.length&&!fighters.length?'#f2a93b':'#ef5b4b'});sfx('attack',undefined,undefined,fighters.some(u=>u.d.armor==='heavy')?'heavy':'');say(engs.length&&!fighters.length?'engineer':'attack',fighters[0]||engs[0])}
-    else{toast(en.kind==='u'&&en.d.nav==='air'?'Diese Einheiten können keine Flugziele bekämpfen. Nimm Flugabwehr, Panzerabwehr oder Helikopter.':'Diese Einheiten können das Ziel nicht angreifen.',true);sfx('error')}
+    else{toast(en.kind==='u'&&en.d.nav==='air'?'Diese Einheiten können keine Flugziele bekämpfen. Nimm Flugabwehr, Panzerabwehr oder Hubschrauber.':'Diese Einheiten können das Ziel nicht angreifen.',true);sfx('error')}
     setAm(false);return}
   if(!gw){if(G.amMode)setAm(false);if(!cmdOnly){G.selB=null;refreshUI(true)}return}
   const wx=gw.x,wy=gw.y,tx=tf(wx),ty=tf(wy),ti=inB(tx,ty)?ty*MW+tx:-1;const ob=bh&&bh.team===ME?bh:null;
@@ -5375,14 +5377,14 @@ function joinRoom(code){
   netClose();NET.mode='guest';st.textContent='Verbinde mit Raum '+code+' …';
   loadPeer().then(()=>{const p=new Peer(PEER_OPT);NET.peer=p;let ok=false;
     p.on('open',()=>{const c=p.connect('wzc-'+code,{reliable:true,serialization:'json'});NET.hc=c;NET.code=code;
-      const to=setTimeout(()=>{if(!ok){st.textContent='Raum '+code+' nicht gefunden. Code prüfen, oder dein Freund soll den Raum neu erstellen.';netClose()}},15000);
+      const to=setTimeout(()=>{if(!ok){st.textContent='Raum '+code+' nicht gefunden. Prüfe den Code oder bitte deinen Freund, den Raum neu zu erstellen.';netClose()}},15000);
       c.on('open',()=>{ok=true;clearTimeout(to);natSend();st.textContent='Verbunden! Warte, bis der Gastgeber das Spiel startet …';$('#startOv .card').classList.add('guestwait');sfx('ready')});
       c.on('data',d=>{NET.seen=performance.now();guestRecv(d)});NET.seen=performance.now();
       clearInterval(NET.hbI);NET.hbI=setInterval(()=>{if(NET.hc!==c){clearInterval(NET.hbI);return}netSend(c,{t:'hb'});const q=performance.now()-NET.seen;if(G&&G.mp&&!G.over&&q>6000&&q<7100)toast('Der Gastgeber antwortet nicht …',true);if(q>25000)lost()},1000);
       const lost=()=>{if(NET.hc!==c)return;clearInterval(NET.hbI);netClose();if(G&&G.mp&&!G.over){G.over=true;G.fin=true;$('#endEyebrow').textContent='Verbindung';$('#endTitle').textContent='Getrennt';$('#endText').textContent='Die Verbindung zum Gastgeber ist abgebrochen. Vielleicht hat er das Spiel geschlossen oder das Handy gesperrt.';$('#endStats').innerHTML='';$('#watchBtn').hidden=true;$('#endOv').hidden=false}
         else{st.textContent='Verbindung beendet.';setMpMode('join')}};
       c.on('close',lost);c.on('error',lost)});
-    p.on('error',e=>{if(NET.peer!==p)return;st.textContent=e.type==='peer-unavailable'?'Raum '+code+' nicht gefunden. Code prüfen, oder dein Freund soll den Raum neu erstellen.':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Keine Verbindung zum Mehrspieler-Server. Prüfe dein Internet.':'Fehler: '+e.type;if(!ok)netClose()})
+    p.on('error',e=>{if(NET.peer!==p)return;st.textContent=e.type==='peer-unavailable'?'Raum '+code+' nicht gefunden. Prüfe den Code oder bitte deinen Freund, den Raum neu zu erstellen.':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Keine Verbindung zum Mehrspieler-Server. Prüfe dein Internet.':'Fehler: '+e.type;if(!ok)netClose()})
   }).catch(()=>{st.textContent='Mehrspieler-Baustein konnte nicht geladen werden. Prüfe dein Internet.'})
 }
 function guestRecv(d){if(!d||typeof d!=='object')return;
@@ -5391,7 +5393,7 @@ function guestRecv(d){if(!d||typeof d!=='object')return;
   if(d.t==='full'){$('#mpJoinSt').textContent=d.why==='voll'?'Der Raum ist voll (höchstens 4 Spieler).':'In diesem Raum läuft schon ein Spiel. Warte, bis es fertig ist.';netClose();return}
   if(d.t==='start'){audioInit();$('#endOv').hidden=true;NET.byId.clear();NET.alive='';
     newGame(Object.assign({},d.o,{net:'guest'}));
-    if(d.h!==undefined&&d.h!==mapHash())toast('Achtung: Karte weicht ab. Bitte beide die Seite neu laden.',true);
+    if(d.h!==undefined&&d.h!==mapHash())toast('Achtung: Eure Karten sind nicht gleich. Bitte ladet alle die Seite neu.',true);
     netSend(NET.hc,{t:'rdy'})}
 }
 function mapHash(){let h=7;for(let i=0;i<N;i+=3)h=(h*31+rock[i]*3+water[i]*5+(ore[i]>>4)+oil[i]*7)|0;return h}
@@ -5485,7 +5487,7 @@ const VPROF={rifle:[1,1.045],rocket:[0.972,1.022],flamer:[0.923,0.991],engineer:
   boat:[1,1.054],sub:[0.86,0.955,0.85],gunship:[0.895,1],frigate:[0.881,0.982]};
 const LINES={
   // announcer (short)
-  ready:['Einheit bereit.','Zum Dienst.','Bereit.','Frisch geliefert.'],
+  ready:['Einheit bereit.','Melde mich zum Dienst.','Bereit.','Frisch geliefert.'],
   built:['Bau fertig.','Gebäude steht.','Fertig. Vorerst.'],
   research:['Forschung fertig.','Neue Technik.'],
   research_start:['Labor läuft.','Forschung beginnt.'],
@@ -5498,66 +5500,66 @@ const LINES={
   crate:['Kiste gesichert.','Geschenk von oben.'],
   orbit_ready:['Orbitalschlag bereit.'],
   orbit_fire:['Kopf einziehen.','Gruss aus dem All.'],
-  emp:['EMP raus.'],
+  emp:['EMP ist raus.'],
   incoming:['Orbitalschlag! Weg da!'],
   storm:['Sandsturm. Wie gemütlich.'],
   enemy:['Feind im Anmarsch.','Radar meldet Kontakt.'],
   lost:['Einheit verloren.'],
   elim:['Gegner ausgeschaltet.','Einer weniger.'],
-  start:['Gebiet gehört Ihnen, Kommandant.','Viel Glück. Sie brauchen es.'],
+  start:['Sie haben das Kommando.','Viel Glück. Sie brauchen es.'],
   win:['Sieg. Wer hätte das gedacht.'],
-  lose:['Basis gefallen.'],
+  lose:['Die Basis ist gefallen.'],
   // units: selection by class
   sel_inf:['Ja?','Bereit.','Schon wieder ich?','Hier.','Was gibt es?','Einsatzbereit. Leider.'],
-  sel_veh:['Fahrbereit.','Motor läuft.','Ziel?','Laune leer, Tank voll.','Am Steuer.'],
-  sel_air:['In der Luft.','Bereit zum Abflug.','Von oben alles klein.'],
-  sel_sea:['Brücke hört.','Brücke hört.','Wasser ist nass.'],
+  sel_veh:['Fahrbereit.','Motor läuft.','Ziel?','Der Tank ist voll, die Laune nicht.','Am Steuer.'],
+  sel_air:['In der Luft.','Bereit zum Abflug.','Von oben ist alles klein.'],
+  sel_sea:['Brücke hört.','Brücke hört.','Das Wasser ist nass.'],
   sel_eng:['Pionier hier.','Werkzeug dabei.','Klebeband bereit.'],
-  sel_harv:['Jemand muss ja arbeiten.','Sammler hier.'],
+  sel_harv:['Jemand muss ja arbeiten.','Der Sammler ist bereit.'],
   sel_rocket:['Wo ist der Panzer?','Rakete geladen.'],
-  sel_flamer:['Heiss heute.','Heiss heute.'],
-  sel_sniper:['Ein Schuss.','Ein Schuss.'],
+  sel_flamer:['Heute wird es heiss.','Heute wird es heiss.'],
+  sel_sniper:['Ein Schuss genügt.','Ein Schuss genügt.'],
   sel_medic:['Wer blutet?','Pflaster bereit.'],
   sel_commando:['Ich mach das.','Sprengstoff? Gern.'],
-  sel_scout:['Vollgas!','Schnell rein, schnell raus.'],
+  sel_scout:['Mit Vollgas!','Schnell rein, schnell raus.'],
   sel_tank:['Panzer bereit.','Fünfzig Tonnen Ärger.'],
-  sel_titan:['Platz da.','Ich bin der Koloss.'],
+  sel_titan:['Achtung, ich brauche Platz.','Ich bin der Koloss.'],
   sel_arty:['Koordinaten?','Weit weg ist gut.'],
   sel_mlrs:['Feuerwerk bereit.','Ohren zu.'],
-  sel_stealth:['Bin gar nicht da.','Leise.'],
-  sel_flametank:['Wer will Toast?','Heiss.'],
-  sel_railtank:['Railgun geladen.','Nicht blinzeln.'],
+  sel_stealth:['Bin gar nicht da.','Ich bin ganz leise.'],
+  sel_flametank:['Wer will Toast?','Gleich wird es heiss.'],
+  sel_railtank:['Das Geschütz ist geladen.','Nicht blinzeln.'],
   sel_mechanic:['Werkstatt hier.','Wer hat das kaputt gemacht?'],
   sel_hover:['Ich schwebe.','Land oder Wasser?'],
   sel_jet:['Jäger bereit.','Schon weg.'],
-  sel_drone:['Drohne online.','Drohne online.'],
+  sel_drone:['Die Drohne ist online.','Die Drohne ist online.'],
   sel_heli:['Rotoren drehen.','Spucktüten an Bord.'],
   sel_bomber:['Fracht bereit.'],
   sel_sub:['Abgetaucht.','Periskop oben.'],
   // emotion
   sel_stress:['Nicht jetzt!','Wir werden beschossen!','Holt mich hier raus!'],
-  sel_proud:['Gesehen?','Bin in Form.','Applaus, bitte.'],
+  sel_proud:['Haben Sie das gesehen?','Bin in Form.','Applaus, bitte.'],
   annoyed:['Ja, immer noch ich.','Hören Sie auf zu klicken!','Ich bin kein Knopf.','Noch einmal und ich kündige.'],
   // orders
   move:['Verstanden.','Unterwegs.','Jawohl.','Wenn es sein muss.','Toller Plan.','Na gut.','Geht klar.','Haben Sie eine Karte?'],
-  move_veh:['Rolle los.','Gang drin.','Fahre.'],
-  move_air:['Kurs liegt an.','Fliege hin.'],
+  move_veh:['Ich rolle los.','Gang ist drin.','Ich fahre hin.'],
+  move_air:['Kurs liegt an.','Ich fliege hin.'],
   move_sea:['Volle Fahrt.','Kurs gesetzt.'],
   move_stress:['Endlich! Rückzug!','Nichts wie weg!'],
   attack:['Feuer frei!','Ziel erfasst.','Mit Vergnügen.','Endlich Arbeit.','Das wird laut.'],
   atk_stress:['Dann eben so!','Mit letzter Kraft!'],
   amove:['Vorrücken!','Wir räumen auf.'],
-  engineer:['Übernehme.','Neue Besitzer.'],
-  kill:['Erwischt.','Abgehakt.','Nächster.','Sauber.'],
-  kill_veh:['Schrott.','Ziel zerstört.'],
+  engineer:['Übernehme.','Das gehört bald uns.'],
+  kill:['Erwischt.','Abgehakt.','Der Nächste, bitte.','Sauber.'],
+  kill_veh:['Nur noch Schrott.','Ziel zerstört.'],
   hurt:['Getroffen!','Getroffen!'],
   // last words
-  die_inf:['Hätte Bäcker werden sollen.','Nicht im Vertrag.','Mein Urlaub!','Ich kündige.'],
-  die_veh:['Wir brennen!','Garantie weg.','Das wird teuer.'],
+  die_inf:['Ich hätte Bäcker werden sollen.','Das stand nicht im Vertrag.','Mein Urlaub!','Ich kündige.'],
+  die_veh:['Wir brennen!','Die Garantie ist weg.','Das wird teuer.'],
   die_air:['Mayday!','Ich geh runter!'],
   die_sea:['Wir sinken!','Wer hat das Loch bestellt?'],
   die_harv:['Und wer zahlt jetzt?'],
-  die_drone:['Signal weg.'],
+  die_drone:['Signal verloren.'],
   // elite soldier and mobile HQ: own voices (e1, z1)
   sel_elite:['Elite hier. Sie dürfen staunen.','Ich war zuerst da.','Keine Sorge. Ich bin da.','Sprechen Sie. Kurz.','Der goldene Helm steht mir.'],
   ready_elite:['Elite eingetroffen.','Elite ist da. Einer reicht.'],
@@ -5565,7 +5567,7 @@ const LINES={
   atk_elite:['Das wird kurz.','Die tun mir fast leid.','Sie dürfen zuschauen.'],
   kill_elite:['Wie erwartet.','Lektion erteilt.'],
   hurt_elite:['Ein Kratzer.','Mutig. Und dumm.'],
-  die_elite:['Unmöglich.','Das. Kommt. In die Akte.'],
+  die_elite:['Unmöglich.','Das kommt in die Akte.'],
   annoyed_elite:['Nicht drängeln. Ich bin Elite.','Klicken Sie ruhig. Ich warte.'],
   sel_mcv:['Zentrale hört.','Bordcomputer bereit.','Wo soll ich aufbauen?','Ich bin unbewaffnet. Bitte Begleitschutz.'],
   move_mcv:['Route wird berechnet.','Bitte festhalten.','Fahre los.'],
@@ -5596,11 +5598,11 @@ function voiceUnlock(){try{clipInit()}catch(e){}try{if(!window.speechSynthesis||
 const CLIP={meta:null,buf:{},bad:{},q:[],cur:null,req:0,failed:false,src:null,chain:null,until:0,base:(window.WZC_VO||'vo/')};
 const UV=['m1','m2','m3','m4','f1','f2','f3','f4'];
 function clipInit(){if(CLIP.req||!SND.ctx&&!window.OfflineAudioContext)return;CLIP.req=1;
-  fetch(CLIP.base+'vo.json?v=6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;clipLoad('nar');clipLoad('ann');let t=0;const go=()=>{if(!t){t=1;for(const v of [...UV,'e1','z1'])clipLoad(v)}};Promise.resolve(mLoad).then(go);setTimeout(go,9000)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
+  fetch(CLIP.base+'vo.json?v=7').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP.meta=j;CLIP.failed=false;clipLoad('nar');clipLoad('ann');let t=0;const go=()=>{if(!t){t=1;for(const v of [...UV,'e1','z1'])clipLoad(v)}};Promise.resolve(mLoad).then(go);setTimeout(go,9000)}).catch(()=>{CLIP.failed=true;CLIP.req=0})}
 function clipLoad(id,front){if(!CLIP.meta||!CLIP.meta.v[id]||CLIP.buf[id]||CLIP.bad[id]||CLIP.cur===id)return;const i=CLIP.q.indexOf(id);
   if(i>=0){if(!front)return;CLIP.q.splice(i,1)}if(front)CLIP.q.unshift(id);else CLIP.q.push(id);clipPump()}
 function clipPump(){if(CLIP.cur||!CLIP.q.length||!SND.ctx&&!window.OfflineAudioContext)return;const id=CLIP.cur=CLIP.q.shift();
-  fetch(CLIP.base+id+'.mp3?v=6').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
+  fetch(CLIP.base+id+'.mp3?v=7').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(clipDecode).then(b=>{CLIP.buf[id]=b}).catch(()=>{CLIP.bad[id]=1;setTimeout(()=>{delete CLIP.bad[id]},20000)}).then(()=>{CLIP.cur=null;clipPump()})}
 // decode at 16 kHz where possible (a quarter of the memory of a 48 kHz decode)
 function clipDecode(a){const copy=a.slice(0);
   const dec=(c,buf)=>new Promise((res,rej)=>{let done=0;const ok=b=>{if(!done){done=1;res(b)}},no=e=>{if(!done){done=1;rej(e)}};try{const p=c.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}});
